@@ -211,6 +211,7 @@ class DeskScreen(
             root.addView(widgets, root.indexOfChild(layer), FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, side).apply { topMargin = barHeight })
         }
         chromeViews = listOfNotNull(snap, bar, dock, tip, notice, cards, widgets)
+        showTray()
     }
 
     private var chromeViews: List<View> = emptyList()

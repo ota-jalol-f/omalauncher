@@ -112,7 +112,18 @@ class LinuxServices(
         if (started) return
         started = true
         registerAnswers()
-        thread(name = "linux-services", isDaemon = true) { keep(File(proot.runtimeDir, "bus"), ::serveSession) { session = it } }
+        thread(name = "linux-services", isDaemon = true) {
+            keep(File(proot.runtimeDir, "bus"), ::serveSession) { bus ->
+                session = bus
+                if (bus == null) {
+                    main.post {
+                        trayItems = emptyList()
+                        playing = null
+                        trayChanged()
+                    }
+                }
+            }
+        }
         thread(name = "linux-system", isDaemon = true) { keep(proot.hostFile(SYSTEM_BUS), ::serveSystem) { system = it } }
     }
 
@@ -136,7 +147,7 @@ class LinuxServices(
             runCatching {
                 val bus =
                     Bus(LocalWire(socket)) { e ->
-                        Log.i(TAG, "${socket.name}: ${e.message}")
+                        Log.w(TAG, socket.name, e)
                         synchronized(ended) { ended.notifyAll() }
                     }
                 use(bus)
@@ -144,11 +155,6 @@ class LinuxServices(
                 synchronized(ended) { while (bus.open) ended.wait(RETRY_MS) }
             }.onFailure { Log.w(TAG, "no ${socket.name}", it) }
             use(null)
-            main.post {
-                trayItems = emptyList()
-                playing = null
-                trayChanged()
-            }
             Thread.sleep(RETRY_MS)
         }
     }
