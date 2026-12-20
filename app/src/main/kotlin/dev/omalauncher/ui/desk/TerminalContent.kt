@@ -81,9 +81,18 @@ class TerminalContent(
         return true
     }
 
-    override fun closed() {
+    override fun park(): (DeskScreen) -> DeskContent? {
+        letGo()
+        return { s -> if (terminal.ended) null else TerminalContent(s.context, runtime, scope, terminal, icon, scalePercent) }
+    }
+
+    private fun letGo() {
         if (runtime.keyboard.target === terminalView) runtime.keyboard.target = null
         terminal.onEnd = null
+    }
+
+    override fun closed() {
+        letGo()
         runtime.terminalWindows.close(terminal)
     }
 }

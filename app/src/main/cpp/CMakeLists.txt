@@ -20,6 +20,8 @@ add_library(procstat SHARED procstat.c)
 target_compile_options(procstat PRIVATE -O2 -Wall)
 # android.airpods' L2CAP socket, see aap.c.
 add_library(aap SHARED aap.c)
+add_library(deskkeys SHARED deskkeys.c)
+target_compile_options(deskkeys PRIVATE -O2 -Wall)
 target_compile_options(aap PRIVATE -Wall)
 target_link_libraries(aap log)
 # The built-in terminal (terminal/), see pty.c and vt.c: on libghostty-vt, which scripts/fetch-ghostty-vt.sh builds.

@@ -134,4 +134,24 @@
     <string name="desk_resolution_keep">Pertahankan</string>
     <string name="desk_resolution_back">Kembalikan</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Tangkapan layar</string>
+    <string name="desk_shot">Tangkapan layar</string>
+    <string name="desk_shot_screen">Seluruh layar</string>
+    <string name="desk_shot_window">Jendela</string>
+    <string name="desk_shot_area">Area</string>
+    <string name="desk_shot_share">Bagikan</string>
+    <string name="desk_shot_copy">Salin</string>
+    <string name="desk_shot_delete">Hapus</string>
+    <string name="desk_shot_failed">Tangkapan layar gagal</string>
+    <string name="desk_shot_copies">Langsung salin ke papan klip</string>
+    <string name="desk_shot_card">Tampilkan gambar kecil di sudut</string>
+    <string name="desk_shot_keys">⌘ Shift 3: seluruh layar. ⌘ Shift 4: area, dan Spasi beralih ke jendela. Gambar ada di Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">Mikrofon</string>
+    <string name="desk_mic_test">Uji mikrofon</string>
+    <string name="desk_mic_test_note">Bicara empat detik, lalu dengarkan suaramu</string>
+    <string name="desk_mic_check">Uji</string>
+    <string name="desk_mic_speak">Bicaralah…</string>
+    <string name="desk_mic_listen">Dengarkan…</string>
+    <string name="desk_mic_allow">Izinkan mikrofon di ponsel</string>
+    <string name="desk_mic_failed">Mikrofon tidak bisa dibuka</string>
 </resources>

@@ -22,12 +22,14 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import android.widget.Toast
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.Appearance
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
 import dev.omalauncher.linux.AppRemoval
 import dev.omalauncher.linux.AudioBridge
 import dev.omalauncher.linux.MicBridge
 import dev.omalauncher.linux.Bootstrap
+import dev.omalauncher.linux.ChildProcesses
 import dev.omalauncher.linux.EDIT_COMMAND
 import dev.omalauncher.linux.FILES_COMMAND
 import dev.omalauncher.linux.OMATERMINAL_COMMAND
@@ -158,6 +160,7 @@ class Runtime(
 
     private val micBridge = MicBridge(proot, mic)
     private val sessionBus = SessionBus(proot)
+    private val appearance = Appearance(proot)
     private val openBridge =
         OpenBridge(
             proot,
@@ -239,6 +242,7 @@ class Runtime(
                 proot::managed,
                 pacman::managed,
                 agents::managed,
+                sessionBus::managed,
                 themes::managed,
                 widgets::guestManaged,
             ),
@@ -532,7 +536,14 @@ class Runtime(
             synchronized(server) { server.selection.system = clipboard }
             context.registerComponentCallbacks(
                 object : ComponentCallbacks {
-                    override fun onConfigurationChanged(newConfig: Configuration) = updateOutput()
+                    private var night = context.resources.configuration.uiMode
+
+                    override fun onConfigurationChanged(newConfig: Configuration) {
+                        updateOutput()
+                        if (newConfig.uiMode == night) return
+                        night = newConfig.uiMode
+                        followAndroidTheme()
+                    }
 
                     @Deprecated("Deprecated in Java")
                     override fun onLowMemory() = Unit
@@ -549,6 +560,7 @@ class Runtime(
             terminalFont.write()
         }
         linux = true
+        ChildProcesses.unlimit(context)
         scope.launch { launcherFont.apply() }
         scope.launch { refreshApps() }
         themes.renderGuest()
@@ -567,9 +579,19 @@ class Runtime(
         withContext(Dispatchers.IO) { updates.load() }
         scope.launch {
             bootstrap.runBacklog()
+            sessionBus.start()
+            followAndroidTheme()
             updates.check()
         }
         scope.launch { gpu.recheck() }
+    }
+
+    private fun followAndroidTheme() {
+        if (!linux) return
+        scope.launch(Dispatchers.IO) {
+            syncGuest()
+            appearance.apply()
+        }
     }
 
     fun setGpu(on: Boolean) {
@@ -831,17 +853,26 @@ class Runtime(
         // app_id org.quickshell; their window title is their name.
         wm.appWindows
             .firstOrNull { (it.appId.isNotEmpty() && app.matches(it.appId)) || it.title.equals(app.name, ignoreCase = true) }
-            ?.let { if (bringToFront(it)) return }
+            ?.let { if (bringToFront(it) || showAgain(it)) return }
         launchApp(app.exec)
     }
 
-    private fun bringToFront(window: XdgToplevel): Boolean {
-        val handle = wm.handleOf(window) ?: return false
-        val task =
-            context.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
-                runCatching { it.taskInfo?.baseIntent?.data?.lastPathSegment }.getOrNull() == handle
-            } ?: return false
-        return runCatching { task.moveToFront() }.isSuccess
+    private fun taskOf(window: XdgToplevel): ActivityManager.AppTask? {
+        val handle = wm.handleOf(window) ?: return null
+        return context.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
+            runCatching { it.taskInfo?.baseIntent?.data?.lastPathSegment }.getOrNull() == handle
+        }
+    }
+
+    private fun bringToFront(window: XdgToplevel): Boolean = taskOf(window)?.let { task -> runCatching { task.moveToFront() }.isSuccess } ?: false
+
+    private fun showAgain(window: XdgToplevel): Boolean {
+        wm.openAppWindow(wm.handleOf(window) ?: return false)
+        return true
+    }
+
+    fun leavePhone(window: XdgToplevel) {
+        taskOf(window)?.let { task -> runCatching { task.finishAndRemoveTask() } }
     }
 
     fun displayName(

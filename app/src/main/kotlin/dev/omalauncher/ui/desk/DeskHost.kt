@@ -3,16 +3,21 @@ package dev.omalauncher.ui.desk
 import android.content.Context
 import android.content.Intent
 import android.hardware.display.DisplayManager
+import android.hardware.input.InputManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.InputDevice
+import android.view.inputmethod.InputMethodManager
 import android.view.Display
 import androidx.core.net.toUri
 import dev.omalauncher.DeskActivity
 import dev.omalauncher.Runtime
 import dev.omalauncher.AuthTabActivity
+import dev.omalauncher.desk.input.HardwareKeyboard
 import dev.omalauncher.desk.shell.DeskProtocol
 import dev.omalauncher.desk.shell.ShellLink
+import dev.omalauncher.linux.ChildProcesses
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.terminal.TerminalWindows
 import kotlinx.coroutines.CoroutineScope
@@ -28,9 +33,12 @@ class DeskHost(
     val monitorMode = MonitorMode(this)
     val shell = ShellLink()
     val apps = DeskApps(context, runtime)
-    val sound = DeskSound(context, shell)
+    val sound = DeskSound(context, shell, prefs) { soundChanged() }
     val wallpapers = DeskWallpapers(context, runtime, prefs)
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
+    val screenshots = Screenshots(this)
+    var pending: Intent? = null
+    var parked: ParkedWindows? = null
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val displays = context.getSystemService(DisplayManager::class.java)
     private val main = Handler(Looper.getMainLooper())
@@ -39,22 +47,40 @@ class DeskHost(
             field = value
             runtime.monitor = value?.context?.resources?.displayMetrics
             applyPowerKey()
+            applyKeyboards()
             monitorMode.apply()
         }
     var activity: DeskActivity? = null
+    private val hardware = HardwareKeyboard { activity?.hardwareKey(it) ?: screen?.key(it) }
     private var screensaverChanged = false
     private val settingsWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     init {
         displays.registerDisplayListener(this, main)
+        context.getSystemService(InputManager::class.java).registerInputDeviceListener(
+            object : InputManager.InputDeviceListener {
+                override fun onInputDeviceAdded(id: Int) = applyKeyboards()
+
+                override fun onInputDeviceRemoved(id: Int) = applyKeyboards()
+
+                override fun onInputDeviceChanged(id: Int) {
+                    screen?.languageChanged()
+                }
+            },
+            main,
+        )
         shell.listen {
             screen?.refreshSound()
             activity?.shellChanged()
             if (shell.up && screen != null) applyScreensaver(true)
             monitorMode.apply()
             applyPowerKey()
+            applyKeyboards()
+            if (prefs.microphone.isNotEmpty()) sound.applyMicrophone()
+            if (shell.up) settingsWorker.execute { if (!ChildProcesses.unlimit(context)) shell.putSetting("global", ChildProcesses.SETTING, ChildProcesses.UNLIMITED) }
         }
         shell.onPower = { powerPressed() }
+        shell.onHardwareKey = hardware::key
         applyPowerKey()
     }
 
@@ -86,6 +112,32 @@ class DeskHost(
     }
 
     private fun canWriteSecure() = context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    fun applyKeyboards() {
+        if (shell.up) shell.holdKeyboards(screen != null)
+        screen?.languageChanged()
+    }
+
+    private val inputMethods = context.getSystemService(InputMethodManager::class.java)
+
+    private fun languages() = inputMethods.enabledInputMethodList.flatMap { inputMethods.getEnabledInputMethodSubtypeList(it, true) }.count { it.mode == "keyboard" && !it.isAuxiliary }
+
+    private fun typing() =
+        InputDevice.getDeviceIds().any { id ->
+            InputDevice.getDevice(id)?.let { !it.isVirtual && it.isExternal && it.keyboardType == InputDevice.KEYBOARD_TYPE_ALPHABETIC } == true
+        }
+
+    fun language(): String? {
+        if (!shell.up || !typing() || languages() < 2) return null
+        return inputMethods.currentInputMethodSubtype?.languageTag?.takeIf { it.isNotEmpty() }?.let { java.util.Locale.forLanguageTag(it).language.uppercase() }
+    }
+
+    fun nextLanguage() = shell.nextLanguage()
+
+    private fun soundChanged() {
+        screen?.refreshSound()
+        screen?.windows?.forEach { (it.content as? SettingsContent)?.build() }
+    }
 
     private fun powerPressed() {
         if (screen == null || prefs.powerKey != DeskPrefs.POWER_SCREEN) return
@@ -146,10 +198,15 @@ class DeskHost(
             }
             else -> {
                 val window = runtime.wm.windowByHandle(id) ?: return false
+                s.windows.firstOrNull { (it.content as? LinuxContent)?.toplevel === window }?.let {
+                    s.focus(it)
+                    return true
+                }
                 val icon =
                     runtime.linuxApps.apps.firstOrNull { app -> app.matches(window.appId) }?.let { app -> apps.find("l:${app.id}")?.icon }
                         ?: Glyph(Glyph.Kind.WINDOWS, s.style.text)
-                s.addWindow(LinuxContent(s.context, runtime, scope, window, icon))
+                val size = window.fixedSize?.let { (w, h) -> s.linuxSize(w, h) }
+                s.addWindow(LinuxContent(s.context, runtime, scope, window, icon), size?.first ?: 0, size?.second ?: 0)
             }
         }
         return true
@@ -171,6 +228,8 @@ class DeskHost(
     }
 
     private fun dev.omalauncher.linux.LinuxApp.matches(appId: String) = id.equals(appId, true) || wmClass?.equals(appId, true) == true || id.substringAfterLast('.').equals(appId, true)
+
+    fun shows(window: dev.omalauncher.wayland.XdgToplevel) = screen?.windows.orEmpty().any { (it.content as? LinuxContent)?.toplevel === window }
 
     fun exitDesk() {
         activity?.finish()
@@ -296,6 +355,7 @@ class DeskHost(
                 prefs.wallpaper = rest
                 s.loadWallpaper()
             }
+            "shot" -> if (rest == "screen") s.shootScreen() else s.openShotPicker(if (rest == "window") ShotPicker.Mode.WINDOW else ShotPicker.Mode.AREA)
             "hide" -> {
                 prefs.dockAutoHide = rest != "off"
                 s.rebuildChrome()

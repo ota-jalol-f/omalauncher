@@ -135,4 +135,24 @@
     <string name="desk_resolution_keep">Keep</string>
     <string name="desk_resolution_back">Go back</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Screenshots</string>
+    <string name="desk_shot">Screenshot</string>
+    <string name="desk_shot_screen">Whole screen</string>
+    <string name="desk_shot_window">Window</string>
+    <string name="desk_shot_area">Area</string>
+    <string name="desk_shot_share">Share</string>
+    <string name="desk_shot_copy">Copy</string>
+    <string name="desk_shot_delete">Delete</string>
+    <string name="desk_shot_failed">The screenshot didn’t work</string>
+    <string name="desk_shot_copies">Copy to the clipboard right away</string>
+    <string name="desk_shot_card">Show a thumbnail in the corner</string>
+    <string name="desk_shot_keys">⌘ Shift 3: the whole screen. ⌘ Shift 4: an area, and Space turns to windows. Pictures go to Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">Microphone</string>
+    <string name="desk_mic_test">Microphone check</string>
+    <string name="desk_mic_test_note">Speak for four seconds, then hear yourself</string>
+    <string name="desk_mic_check">Check</string>
+    <string name="desk_mic_speak">Speak…</string>
+    <string name="desk_mic_listen">Listen…</string>
+    <string name="desk_mic_allow">Allow the microphone on the phone</string>
+    <string name="desk_mic_failed">The microphone didn\'t open</string>
 </resources>

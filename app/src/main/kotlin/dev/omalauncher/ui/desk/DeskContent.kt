@@ -52,4 +52,6 @@ interface DeskContent {
     fun restyled(): DeskContent = this
 
     fun closed() = Unit
+
+    fun park(): ((DeskScreen) -> DeskContent?)? = null
 }

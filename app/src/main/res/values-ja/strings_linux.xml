@@ -237,4 +237,6 @@
     <string name="linux_engine_failed">もう一方のエンジンはこのスマホで起動しなかったため、現在のものを使い続けます。</string>
     <string name="linux_engine_body">Linux が再起動します：Linux のアプリ、ターミナル、エージェントが閉じ、実行中の作業は中断されます。ファイルとプログラムは残り、いつでも戻せます。</string>
     <string name="linux_engine_switch">%1$s に切り替え</string>
+    <string name="linux_step_secrets">パスワード保管庫をインストール中</string>
+    <string name="linux_step_portal">ライト／ダークテーマを Linux に反映中</string>
 </resources>

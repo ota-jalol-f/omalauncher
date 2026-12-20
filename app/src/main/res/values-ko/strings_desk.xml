@@ -134,4 +134,24 @@
     <string name="desk_resolution_keep">유지</string>
     <string name="desk_resolution_back">되돌리기</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">스크린샷</string>
+    <string name="desk_shot">스크린샷</string>
+    <string name="desk_shot_screen">전체 화면</string>
+    <string name="desk_shot_window">창</string>
+    <string name="desk_shot_area">영역</string>
+    <string name="desk_shot_share">공유</string>
+    <string name="desk_shot_copy">복사</string>
+    <string name="desk_shot_delete">삭제</string>
+    <string name="desk_shot_failed">스크린샷을 찍지 못했습니다</string>
+    <string name="desk_shot_copies">바로 클립보드에 복사</string>
+    <string name="desk_shot_card">모서리에 미리보기 표시</string>
+    <string name="desk_shot_keys">⌘ Shift 3: 전체 화면. ⌘ Shift 4: 영역, 스페이스를 누르면 창으로 바뀝니다. 그림은 Pictures/Screenshots에 저장됩니다.</string>
+    <string name="desk_settings_microphone">마이크</string>
+    <string name="desk_mic_test">마이크 확인</string>
+    <string name="desk_mic_test_note">4초 동안 말하면 내 목소리를 들려줍니다</string>
+    <string name="desk_mic_check">확인</string>
+    <string name="desk_mic_speak">말하세요…</string>
+    <string name="desk_mic_listen">들어보세요…</string>
+    <string name="desk_mic_allow">휴대전화에서 마이크를 허용하세요</string>
+    <string name="desk_mic_failed">마이크를 열지 못했습니다</string>
 </resources>

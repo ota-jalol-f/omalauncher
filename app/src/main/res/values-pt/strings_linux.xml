@@ -248,4 +248,6 @@
     <string name="linux_engine_failed">O outro motor não iniciou neste telefone, então este continua.</string>
     <string name="linux_engine_body">O Linux reinicia: seus apps, terminais e agentes fecham e o que faziam é interrompido. Seus arquivos e programas ficam, e você pode voltar quando quiser.</string>
     <string name="linux_engine_switch">mudar para %1$s</string>
+    <string name="linux_step_secrets">Instalando o cofre de senhas</string>
+    <string name="linux_step_portal">Passando o tema claro ou escuro para o Linux</string>
 </resources>

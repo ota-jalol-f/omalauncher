@@ -293,6 +293,16 @@ reach existing installs without breaking them. There are four mechanisms:
   failing. Bump the level with every addition a widget could depend on. The
   store's `index.json` format number only changes for incompatible changes.
 
+**The session** (`linux/SessionBus.kt`) is what a desktop's login would start: D-Bus, the Secret Service (oo7), which the
+launcher opens with a key sealed by Android's keystore, and ssh-agent. `linux/Appearance.kt` passes Android's light or dark
+theme on through gsettings, which xdg-desktop-portal-gtk hands to every toolkit.
+
+**A hardware keyboard on the desk.** Android takes Alt+Tab and Meta shortcuts before any app, so the window service
+(`desk/shell/HardwareKeys.kt`, `cpp/deskkeys.c`) grabs the keyboard from the kernel while the desk is open and gives it back
+when the desk closes or the service dies. The launcher runs the desk's shortcuts and sends the rest to the window on top:
+over Wayland with the keyboard's Android layout as a second xkb group (`wayland/KeyLayout.kt`), or, for an Android app,
+through a uinput keyboard, because Android gives injected events a US layout.
+
 **System updates** (`linux/SystemUpdates.kt`) are the user's own: pacman
 packages and the tools mise installed (the coding agents). The launcher
 checks at most every 6 hours while it's on screen: pacman against a private

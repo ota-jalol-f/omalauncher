@@ -135,4 +135,24 @@
     <string name="desk_resolution_keep">حفظ</string>
     <string name="desk_resolution_back">بازگشت</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">نماگرفت‌ها</string>
+    <string name="desk_shot">نماگرفت</string>
+    <string name="desk_shot_screen">تمام صفحه</string>
+    <string name="desk_shot_window">پنجره</string>
+    <string name="desk_shot_area">ناحیه</string>
+    <string name="desk_shot_share">هم‌رسانی</string>
+    <string name="desk_shot_copy">کپی</string>
+    <string name="desk_shot_delete">حذف</string>
+    <string name="desk_shot_failed">نماگرفت انجام نشد</string>
+    <string name="desk_shot_copies">کپی فوری در بریده‌دان</string>
+    <string name="desk_shot_card">نمایش بندانگشتی در گوشه</string>
+    <string name="desk_shot_keys">⌘ Shift 3: تمام صفحه. ⌘ Shift 4: یک ناحیه، و فاصله به پنجره‌ها می‌رود. تصویرها در Pictures/Screenshots هستند.</string>
+    <string name="desk_settings_microphone">میکروفون</string>
+    <string name="desk_mic_test">آزمایش میکروفون</string>
+    <string name="desk_mic_test_note">چهار ثانیه صحبت کن، بعد صدای خودت را بشنو</string>
+    <string name="desk_mic_check">آزمایش</string>
+    <string name="desk_mic_speak">صحبت کن…</string>
+    <string name="desk_mic_listen">گوش کن…</string>
+    <string name="desk_mic_allow">دسترسی میکروفون را روی گوشی مجاز کن</string>
+    <string name="desk_mic_failed">میکروفون باز نشد</string>
 </resources>

@@ -243,4 +243,6 @@
     <string name="linux_engine_failed">Die andere Engine ist auf diesem Handy nicht gestartet, also bleibt diese.</string>
     <string name="linux_engine_body">Linux startet neu: Seine Apps, Terminals und Coding-Agenten schließen sich, und ihre Arbeit bricht ab. Deine Dateien und Programme bleiben, und du kannst jederzeit zurückwechseln.</string>
     <string name="linux_engine_switch">zu %1$s wechseln</string>
+    <string name="linux_step_secrets">Passwortspeicher wird installiert</string>
+    <string name="linux_step_portal">Helles oder dunkles Thema an Linux weitergeben</string>
 </resources>

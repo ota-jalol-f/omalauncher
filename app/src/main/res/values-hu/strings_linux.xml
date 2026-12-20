@@ -227,4 +227,6 @@
     <string name="linux_engine_failed">A másik motor nem indult el ezen a telefonon, ezért ez marad.</string>
     <string name="linux_engine_body">A Linux újraindul: az alkalmazásai, termináljai és ügynökei bezáródnak, a munkájuk megszakad. A fájlok és programok megmaradnak, bármikor visszaválthatsz.</string>
     <string name="linux_engine_switch">váltás erre: %1$s</string>
+    <string name="linux_step_secrets">Jelszótároló telepítése</string>
+    <string name="linux_step_portal">Világos vagy sötét téma átadása a Linuxnak</string>
 </resources>

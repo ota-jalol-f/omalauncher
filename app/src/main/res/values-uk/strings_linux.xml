@@ -252,4 +252,6 @@
     <string name="linux_engine_failed">Інший рушій на цьому телефоні не запустився, лишається поточний.</string>
     <string name="linux_engine_body">Linux перезапуститься: його застосунки, термінали й ШІ-агенти закриються, їхня робота перерветься. Файли й програми залишаться, повернутися можна будь-коли.</string>
     <string name="linux_engine_switch">перейти на %1$s</string>
+    <string name="linux_step_secrets">Встановлення сховища паролів</string>
+    <string name="linux_step_portal">Передача світлої чи темної теми в Linux</string>
 </resources>

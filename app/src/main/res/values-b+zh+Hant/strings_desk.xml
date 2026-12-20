@@ -134,4 +134,24 @@
     <string name="desk_resolution_keep">保留</string>
     <string name="desk_resolution_back">恢復</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">螢幕截圖</string>
+    <string name="desk_shot">螢幕截圖</string>
+    <string name="desk_shot_screen">整個螢幕</string>
+    <string name="desk_shot_window">視窗</string>
+    <string name="desk_shot_area">區域</string>
+    <string name="desk_shot_share">分享</string>
+    <string name="desk_shot_copy">複製</string>
+    <string name="desk_shot_delete">刪除</string>
+    <string name="desk_shot_failed">截圖失敗</string>
+    <string name="desk_shot_copies">立即複製到剪貼簿</string>
+    <string name="desk_shot_card">在角落顯示縮圖</string>
+    <string name="desk_shot_keys">⌘ Shift 3：整個螢幕。⌘ Shift 4：區域，按空白鍵切換到視窗。圖片存放在 Pictures/Screenshots。</string>
+    <string name="desk_settings_microphone">麥克風</string>
+    <string name="desk_mic_test">麥克風測試</string>
+    <string name="desk_mic_test_note">說四秒鐘，然後聽自己的聲音</string>
+    <string name="desk_mic_check">測試</string>
+    <string name="desk_mic_speak">請說話…</string>
+    <string name="desk_mic_listen">請聽…</string>
+    <string name="desk_mic_allow">請在手機上允許使用麥克風</string>
+    <string name="desk_mic_failed">無法開啟麥克風</string>
 </resources>

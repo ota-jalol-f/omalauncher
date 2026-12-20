@@ -14,6 +14,7 @@ import dev.omalauncher.R
 import dev.omalauncher.ui.desk.chrome.DeskSlider
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
+import dev.omalauncher.ui.desk.chrome.MenuItem
 import dev.omalauncher.ui.desk.chrome.WrapLayout
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
@@ -44,6 +45,11 @@ class SettingsContent(
     override fun attached(window: DeskWindow) = host.shell.listen(shellListener)
 
     override fun closed() = host.shell.unlisten(shellListener)
+
+    override fun park(): (DeskScreen) -> DeskContent? {
+        closed()
+        return { s -> SettingsContent(s, icon) }
+    }
 
     private fun s(id: Int) = context.getString(id)
 
@@ -114,6 +120,11 @@ class SettingsContent(
             }
         }
 
+        section(R.string.desk_shots)
+        row(R.string.desk_shot_copies) { toggle(prefs.shotCopies) { prefs.shotCopies = it } }
+        row(R.string.desk_shot_card) { toggle(prefs.shotCard) { prefs.shotCard = it } }
+        note(s(R.string.desk_shot_keys))
+
         section(R.string.desk_settings_phone)
         row(R.string.desk_settings_phone_screen, s(R.string.desk_settings_phone_note)) {
             segmented(
@@ -151,9 +162,9 @@ class SettingsContent(
                     val now = host.sound.current()
                     box.post {
                         box.addView(
-                            segmented(outputs.map { it.id.toString() to it.label }, now.toString()) { id ->
+                            chooser(outputs, now) { id ->
                                 thread(name = "desk-sound") {
-                                    host.shell.audio(id.toInt())
+                                    host.shell.audio(id)
                                     box.post {
                                         screen.refreshSound()
                                         build()
@@ -165,6 +176,13 @@ class SettingsContent(
                 }
                 box
             }
+            row(R.string.desk_settings_microphone) {
+                chooser(host.sound.microphones(), host.sound.microphone()) {
+                    host.sound.chooseMicrophone(it)
+                    build()
+                }
+            }
+            row(R.string.desk_mic_test, s(R.string.desk_mic_test_note)) { MicrophoneCheck(screen) { label, click -> pill(label, false, click) } }
         } else {
             note(s(R.string.desk_need_shell))
         }
@@ -335,6 +353,23 @@ class SettingsContent(
         return box
     }
 
+    private fun chooser(
+        devices: List<DeskSound.Device>,
+        selected: Int,
+        pick: (Int) -> Unit,
+    ): View {
+        lateinit var button: TextView
+        button =
+            pill((devices.firstOrNull { it.id == selected } ?: devices.first()).label, false) {
+                screen.showMenu(devices.map { d -> MenuItem(d.label, checked = d.id == selected) { pick(d.id) } }, screen.anchorOf(button))
+            }
+        button.setCompoundDrawables(null, null, Glyph(Glyph.Kind.DOWN, style.textDim).apply { setBounds(0, 0, style.dp(14), style.dp(14)) }, null)
+        button.compoundDrawablePadding = style.dp(6)
+        button.maxWidth = style.dp(CHOOSER_WIDTH)
+        button.minHeight = style.dp(30)
+        return button
+    }
+
     private fun segmented(
         options: List<Pair<String, String>>,
         selected: String,
@@ -402,6 +437,7 @@ class SettingsContent(
         }
 
     companion object {
+        private const val CHOOSER_WIDTH = 320
         private const val TILE_WIDTH = 132
         private const val TILE_HEIGHT = 78
     }

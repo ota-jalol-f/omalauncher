@@ -248,4 +248,6 @@
     <string name="linux_engine_failed">El otro motor no arrancó en este teléfono, así que se queda este.</string>
     <string name="linux_engine_body">Linux se reinicia: sus aplicaciones, terminales y agentes se cierran y lo que hacían se interrumpe. Tus archivos y programas se quedan, y puedes volver cuando quieras.</string>
     <string name="linux_engine_switch">cambiar a %1$s</string>
+    <string name="linux_step_secrets">Instalando el almacén de contraseñas</string>
+    <string name="linux_step_portal">Pasando el tema claro u oscuro a Linux</string>
 </resources>

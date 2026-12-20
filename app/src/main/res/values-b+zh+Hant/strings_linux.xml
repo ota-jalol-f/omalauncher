@@ -237,4 +237,6 @@
     <string name="linux_engine_failed">另一個引擎無法在這支手機上啟動，因此保留目前的引擎。</string>
     <string name="linux_engine_body">Linux 會重新啟動：其應用程式、終端機和程式代理會關閉，進行中的工作會中斷。檔案和程式會保留，隨時可以切換回來。</string>
     <string name="linux_engine_switch">切換到 %1$s</string>
+    <string name="linux_step_secrets">正在安裝密碼儲存庫</string>
+    <string name="linux_step_portal">正在將淺色或深色主題傳給 Linux</string>
 </resources>

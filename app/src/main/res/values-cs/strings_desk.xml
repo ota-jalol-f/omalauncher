@@ -137,4 +137,24 @@
     <string name="desk_resolution_keep">Ponechat</string>
     <string name="desk_resolution_back">Vrátit</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Snímky obrazovky</string>
+    <string name="desk_shot">Snímek obrazovky</string>
+    <string name="desk_shot_screen">Celá obrazovka</string>
+    <string name="desk_shot_window">Okno</string>
+    <string name="desk_shot_area">Oblast</string>
+    <string name="desk_shot_share">Sdílet</string>
+    <string name="desk_shot_copy">Kopírovat</string>
+    <string name="desk_shot_delete">Smazat</string>
+    <string name="desk_shot_failed">Snímek se nepovedl</string>
+    <string name="desk_shot_copies">Rovnou kopírovat do schránky</string>
+    <string name="desk_shot_card">Zobrazit náhled v rohu</string>
+    <string name="desk_shot_keys">⌘ Shift 3: celá obrazovka. ⌘ Shift 4: oblast, mezerník přepne na okna. Obrázky jsou v Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">Mikrofon</string>
+    <string name="desk_mic_test">Zkouška mikrofonu</string>
+    <string name="desk_mic_test_note">Mluv čtyři sekundy, pak se uslyšíš</string>
+    <string name="desk_mic_check">Vyzkoušet</string>
+    <string name="desk_mic_speak">Mluv…</string>
+    <string name="desk_mic_listen">Poslouchej…</string>
+    <string name="desk_mic_allow">Povol mikrofon na telefonu</string>
+    <string name="desk_mic_failed">Mikrofon se nepodařilo otevřít</string>
 </resources>

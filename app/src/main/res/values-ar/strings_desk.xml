@@ -139,4 +139,24 @@
     <string name="desk_resolution_keep">إبقاء</string>
     <string name="desk_resolution_back">رجوع</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">لقطات الشاشة</string>
+    <string name="desk_shot">لقطة شاشة</string>
+    <string name="desk_shot_screen">الشاشة كاملة</string>
+    <string name="desk_shot_window">نافذة</string>
+    <string name="desk_shot_area">منطقة</string>
+    <string name="desk_shot_share">مشاركة</string>
+    <string name="desk_shot_copy">نسخ</string>
+    <string name="desk_shot_delete">حذف</string>
+    <string name="desk_shot_failed">تعذّر التقاط الشاشة</string>
+    <string name="desk_shot_copies">النسخ إلى الحافظة فورًا</string>
+    <string name="desk_shot_card">عرض مصغّرة في الزاوية</string>
+    <string name="desk_shot_keys">⌘ Shift 3: الشاشة كاملة. ⌘ Shift 4: منطقة، ومفتاح المسافة ينتقل إلى النوافذ. الصور في Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">الميكروفون</string>
+    <string name="desk_mic_test">اختبار الميكروفون</string>
+    <string name="desk_mic_test_note">تحدث أربع ثوانٍ ثم استمع إلى صوتك</string>
+    <string name="desk_mic_check">اختبار</string>
+    <string name="desk_mic_speak">تحدث…</string>
+    <string name="desk_mic_listen">استمع…</string>
+    <string name="desk_mic_allow">اسمح باستخدام الميكروفون على الهاتف</string>
+    <string name="desk_mic_failed">تعذر فتح الميكروفون</string>
 </resources>

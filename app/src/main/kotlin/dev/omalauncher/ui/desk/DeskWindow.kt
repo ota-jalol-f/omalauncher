@@ -39,7 +39,7 @@ class DeskWindow(
     var snapshot: Bitmap? = null
     var scalePercent = 100
     val border get() = style.dp(6)
-    private val barHeight get() = style.dp(28)
+    private val barHeight get() = barHeight(style)
 
     init {
         clipChildren = false
@@ -149,6 +149,25 @@ class DeskWindow(
     fun raise() {
         bringToFront()
         content.raised()
+    }
+
+    fun park(): ParkedWindow? {
+        val again = content.park()
+        if (again == null) content.closed()
+        return again?.let { ParkedWindow(beforeFullscreen ?: bounds(), restore, minimized, fullscreen, scalePercent, it) }
+    }
+
+    fun settle(
+        was: ParkedWindow,
+        from: Rect,
+        to: Rect,
+    ) {
+        scalePercent = was.scalePercent
+        place(was.bounds)
+        restore = was.restore
+        if (from != to) screenResized(from, to)
+        if (was.fullscreen) toggleFullscreen()
+        if (was.minimized) minimize()
     }
 
     fun close() {
@@ -375,7 +394,10 @@ class DeskWindow(
             return group
         }
 
-        private const val RADIUS = 11f
+        const val RADIUS = 11f
+
+        fun barHeight(style: DeskStyle) = style.dp(28)
+
         const val LEFT = 1
         const val TOP = 2
         const val RIGHT = 4

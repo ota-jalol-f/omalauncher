@@ -135,4 +135,24 @@
     <string name="desk_resolution_keep">Megtartás</string>
     <string name="desk_resolution_back">Visszaállítás</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Képernyőképek</string>
+    <string name="desk_shot">Képernyőkép</string>
+    <string name="desk_shot_screen">Teljes képernyő</string>
+    <string name="desk_shot_window">Ablak</string>
+    <string name="desk_shot_area">Terület</string>
+    <string name="desk_shot_share">Megosztás</string>
+    <string name="desk_shot_copy">Másolás</string>
+    <string name="desk_shot_delete">Törlés</string>
+    <string name="desk_shot_failed">A képernyőkép nem sikerült</string>
+    <string name="desk_shot_copies">Azonnal másolás a vágólapra</string>
+    <string name="desk_shot_card">Bélyegkép a sarokban</string>
+    <string name="desk_shot_keys">⌘ Shift 3: a teljes képernyő. ⌘ Shift 4: egy terület, a szóköz ablakokra vált. A képek helye: Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">Mikrofon</string>
+    <string name="desk_mic_test">Mikrofonpróba</string>
+    <string name="desk_mic_test_note">Beszélj négy másodpercig, aztán visszahallod magad</string>
+    <string name="desk_mic_check">Próba</string>
+    <string name="desk_mic_speak">Beszélj…</string>
+    <string name="desk_mic_listen">Hallgasd…</string>
+    <string name="desk_mic_allow">Engedélyezd a mikrofont a telefonon</string>
+    <string name="desk_mic_failed">Nem sikerült megnyitni a mikrofont</string>
 </resources>

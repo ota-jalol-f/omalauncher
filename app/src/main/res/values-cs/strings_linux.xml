@@ -237,4 +237,6 @@
     <string name="linux_engine_failed">Druhá varianta se na tomto telefonu nespustila, zůstává tato.</string>
     <string name="linux_engine_body">Linux se restartuje: jeho aplikace, terminály a agenti se zavřou a jejich práce se přeruší. Soubory a programy zůstanou a kdykoli se můžete vrátit.</string>
     <string name="linux_engine_switch">přepnout na %1$s</string>
+    <string name="linux_step_secrets">Instalace úložiště hesel</string>
+    <string name="linux_step_portal">Předání světlého nebo tmavého motivu do Linuxu</string>
 </resources>

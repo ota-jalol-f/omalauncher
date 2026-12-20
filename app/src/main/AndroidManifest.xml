@@ -161,6 +161,14 @@
             android:permission="android.permission.DUMP"
             android:taskAffinity=""
             android:theme="@style/Theme.Omalauncher.Dialog" />
+        <!-- Opens a screenshot of the desk in an app, or Android's share sheet, on the monitor; shows nothing itself. -->
+        <activity
+            android:name=".DeskIntentActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog" />
         <!-- Android's file picker for `omalauncher pick` (PhoneBridge); shows nothing itself. -->
         <activity
             android:name=".PickActivity"

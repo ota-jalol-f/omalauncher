@@ -12,6 +12,7 @@ object Keys {
     const val KEY_INSERT = 110
     const val KEY_RIGHTSHIFT = 54
     const val KEY_CAPSLOCK = 58
+    const val KEY_NUMLOCK = 69
     const val KEY_RIGHTCTRL = 97
     const val KEY_RIGHTALT = 100
     const val KEY_LEFTMETA = 125
@@ -64,6 +65,17 @@ object Keys {
             put(KeyEvent.KEYCODE_PAGE_DOWN, 109)
             put(KeyEvent.KEYCODE_INSERT, 110)
             put(KeyEvent.KEYCODE_FORWARD_DEL, 111)
+            val numpad = listOf(KeyEvent.KEYCODE_NUMPAD_7 to 71, KeyEvent.KEYCODE_NUMPAD_4 to 75, KeyEvent.KEYCODE_NUMPAD_1 to 79)
+            for ((first, code) in numpad) for (i in 0..2) put(first + i, code + i)
+            put(KeyEvent.KEYCODE_NUMPAD_0, 82)
+            put(KeyEvent.KEYCODE_NUMPAD_DOT, 83)
+            put(KeyEvent.KEYCODE_NUMPAD_MULTIPLY, 55)
+            put(KeyEvent.KEYCODE_NUMPAD_DIVIDE, 98)
+            put(KeyEvent.KEYCODE_NUMPAD_SUBTRACT, 74)
+            put(KeyEvent.KEYCODE_NUMPAD_ADD, 78)
+            put(KeyEvent.KEYCODE_NUM_LOCK, 69)
+            put(KeyEvent.KEYCODE_SYSRQ, 99)
+            put(KeyEvent.KEYCODE_MENU, 127)
             put(KeyEvent.KEYCODE_META_LEFT, 125)
             put(KeyEvent.KEYCODE_META_RIGHT, 126)
         }

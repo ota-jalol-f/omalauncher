@@ -294,4 +294,6 @@
     <string name="linux_engine_failed">موتور دیگر روی این گوشی اجرا نشد، پس همین می‌ماند.</string>
     <string name="linux_engine_body">لینوکس دوباره راه‌اندازی می‌شود: برنامه‌ها، ترمینال‌ها و عامل‌هایش بسته می‌شوند و کارشان متوقف می‌شود. فایل‌ها و برنامه‌ها می‌مانند و هر زمان می‌توانید برگردید.</string>
     <string name="linux_engine_switch">تغییر به %1$s</string>
+    <string name="linux_step_secrets">در حال نصب مخزن گذرواژه</string>
+    <string name="linux_step_portal">در حال انتقال پوستهٔ روشن یا تیره به لینوکس</string>
 </resources>

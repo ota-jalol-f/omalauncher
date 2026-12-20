@@ -253,4 +253,6 @@
     <string name="linux_engine_failed">Другой движок на этом телефоне не запустился, остаётся текущий.</string>
     <string name="linux_engine_body">Linux перезапустится: его приложения, терминалы и ИИ-агенты закроются, их работа прервётся. Файлы и программы останутся, вернуться можно в любой момент.</string>
     <string name="linux_engine_switch">перейти на %1$s</string>
+    <string name="linux_step_secrets">Установка хранилища паролей</string>
+    <string name="linux_step_portal">Передача светлой и тёмной темы в Linux</string>
 </resources>

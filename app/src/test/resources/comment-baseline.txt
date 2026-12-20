@@ -52,7 +52,7 @@
 14 app/src/main/kotlin/dev/omalauncher/linux/ProcShim.kt
 16 app/src/main/kotlin/dev/omalauncher/linux/ProcessTree.kt
 46 app/src/main/kotlin/dev/omalauncher/linux/Proot.kt
-10 app/src/main/kotlin/dev/omalauncher/linux/SessionBus.kt
+7 app/src/main/kotlin/dev/omalauncher/linux/SessionBus.kt
 11 app/src/main/kotlin/dev/omalauncher/linux/Shell.kt
 9 app/src/main/kotlin/dev/omalauncher/linux/SystemUpdates.kt
 16 app/src/main/kotlin/dev/omalauncher/linux/TerminalFont.kt

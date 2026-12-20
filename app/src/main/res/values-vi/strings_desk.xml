@@ -134,4 +134,24 @@
     <string name="desk_resolution_keep">Giữ</string>
     <string name="desk_resolution_back">Quay lại</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Ảnh chụp màn hình</string>
+    <string name="desk_shot">Ảnh chụp màn hình</string>
+    <string name="desk_shot_screen">Toàn màn hình</string>
+    <string name="desk_shot_window">Cửa sổ</string>
+    <string name="desk_shot_area">Vùng</string>
+    <string name="desk_shot_share">Chia sẻ</string>
+    <string name="desk_shot_copy">Sao chép</string>
+    <string name="desk_shot_delete">Xóa</string>
+    <string name="desk_shot_failed">Không chụp được màn hình</string>
+    <string name="desk_shot_copies">Sao chép ngay vào bộ nhớ tạm</string>
+    <string name="desk_shot_card">Hiện ảnh thu nhỏ ở góc</string>
+    <string name="desk_shot_keys">⌘ Shift 3: toàn màn hình. ⌘ Shift 4: một vùng, phím cách chuyển sang cửa sổ. Ảnh nằm trong Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">Micrô</string>
+    <string name="desk_mic_test">Thử micrô</string>
+    <string name="desk_mic_test_note">Nói trong bốn giây, rồi nghe lại giọng bạn</string>
+    <string name="desk_mic_check">Thử</string>
+    <string name="desk_mic_speak">Nói đi…</string>
+    <string name="desk_mic_listen">Nghe nhé…</string>
+    <string name="desk_mic_allow">Cho phép micrô trên điện thoại</string>
+    <string name="desk_mic_failed">Không mở được micrô</string>
 </resources>

@@ -222,4 +222,6 @@
     <string name="linux_engine_failed">เอนจินอีกตัวเริ่มทำงานบนโทรศัพท์นี้ไม่ได้ จึงใช้ตัวเดิมต่อไป</string>
     <string name="linux_engine_body">Linux จะเริ่มใหม่: แอป เทอร์มินัล และเอเจนต์จะปิด และงานที่ทำอยู่จะหยุด ไฟล์และโปรแกรมยังอยู่ครบ และเปลี่ยนกลับได้ทุกเมื่อ</string>
     <string name="linux_engine_switch">เปลี่ยนเป็น %1$s</string>
+    <string name="linux_step_secrets">กำลังติดตั้งที่เก็บรหัสผ่าน</string>
+    <string name="linux_step_portal">กำลังส่งธีมสว่างหรือมืดไปยัง Linux</string>
 </resources>

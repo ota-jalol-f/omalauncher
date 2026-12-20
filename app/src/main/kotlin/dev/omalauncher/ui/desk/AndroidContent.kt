@@ -14,6 +14,7 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.widget.FrameLayout
+import dev.omalauncher.R
 import dev.omalauncher.desk.shell.ShellLink
 
 @SuppressLint("ClickableViewAccessibility")
@@ -26,8 +27,8 @@ class AndroidContent(
     private val label: String,
     override val portrait: Boolean,
     private val density: Int,
-    percent: Int,
-    private val failed: (String) -> Unit,
+    private val percent: Int,
+    private val kept: Int = NONE,
 ) : DeskContent,
     SurfaceHolder.Callback {
     private lateinit var window: DeskWindow
@@ -37,10 +38,11 @@ class AndroidContent(
     override val scalable get() = true
     override val typesByItself get() = display >= 0
     private var surface: SurfaceView? = null
-    private var display = -1
+    private var display = kept
     private var width = 0
     private var height = 0
     private var closed = false
+    private var parked = false
     private var seenTask = false
     private var launched = false
     private var emptyPolls = 0
@@ -53,6 +55,19 @@ class AndroidContent(
         this.window = window
         holder.setBackgroundColor(0xFF000000.toInt())
         attachSurface()
+    }
+
+    private fun failed(reason: String) {
+        val text = if (reason == NO_SHELL) window.context.getString(R.string.desk_need_shell) else window.context.getString(R.string.desk_open_failed, label)
+        window.screen.showNotice(text)
+        window.close()
+    }
+
+    override fun park(): (DeskScreen) -> DeskContent? {
+        parked = true
+        if (display >= 0) shell.surface(display, null)
+        val id = display
+        return { s -> AndroidContent(s.context, shell, appKey, launchArgs, icon, label, portrait, s.context.resources.displayMetrics.densityDpi, percent, id) }
     }
 
     private fun attachSurface() {
@@ -93,38 +108,57 @@ class AndroidContent(
         height: Int,
     ) {
         if (closed || width < 2 || height < 2) return
-        if (display < 0) {
-            if (!shell.up) {
-                failed("shell")
-                return
+        if (display < 0) return start(holder, width, height)
+        if (width == this.width && height == this.height) return
+        if (this.width == 0) comeBack(holder)
+        this.width = width
+        this.height = height
+        shell.resize(display, width, height, dpi)
+    }
+
+    private fun start(
+        holder: SurfaceHolder,
+        width: Int,
+        height: Int,
+    ) {
+        if (!shell.up) return failed(NO_SHELL)
+        display = shell.create(holder.surface, width, height, dpi)
+        this.width = width
+        this.height = height
+        if (display < 0) return failed("")
+        window.screen.host.activity?.shareFocus()
+        val id = display
+        worker.post {
+            val out = shell.launch(id, launchArgs)
+            if (out.contains("Error") || out.contains("Exception")) {
+                window.post { failed(out.lineSequence().lastOrNull { it.isNotBlank() }.orEmpty()) }
+            } else {
+                launched = true
             }
-            display = shell.create(holder.surface, width, height, dpi)
-            this.width = width
-            this.height = height
-            if (display < 0) {
-                failed("display")
-                return
-            }
-            window.screen.host.activity?.shareFocus()
-            val id = display
-            worker.post {
-                val out = shell.launch(id, launchArgs)
-                if (out.contains("Error") || out.contains("Exception")) {
-                    window.post { failed(out.lineSequence().lastOrNull { it.isNotBlank() }.orEmpty()) }
-                } else {
+        }
+        watchTasks()
+    }
+
+    private fun comeBack(holder: SurfaceHolder) {
+        val id = display
+        worker.post {
+            val stayed = (shell.tasks(id)?.count ?: 0) > 0
+            window.post {
+                if (closed || parked || display != id) return@post
+                if (stayed) {
                     launched = true
+                    watchTasks()
+                } else {
+                    shell.release(id)
+                    display = NONE
+                    start(holder, width, height)
                 }
             }
-            watchTasks()
-        } else if (width != this.width || height != this.height) {
-            this.width = width
-            this.height = height
-            shell.resize(display, width, height, dpi)
         }
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) {
-        if (display >= 0 && !closed) shell.surface(display, null)
+        if (display >= 0 && !closed && !parked) shell.surface(display, null)
     }
 
     private fun watchTasks() {
@@ -132,7 +166,7 @@ class AndroidContent(
         worker.postDelayed(
             object : Runnable {
                 override fun run() {
-                    if (closed || display != id) return
+                    if (closed || parked || display != id) return
                     val tasks = shell.tasks(id)
                     if (tasks != null) {
                         if (tasks.count > 0) seenTask = true
@@ -280,6 +314,8 @@ class AndroidContent(
     }
 
     companion object {
+        const val NONE = -1
+        private const val NO_SHELL = "shell"
         const val TASK_POLL_MS = 1500L
         private const val EMPTY_POLLS = 2
         const val SNAPSHOT_WIDTH = 1280f

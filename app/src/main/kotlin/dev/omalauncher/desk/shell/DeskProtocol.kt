@@ -25,10 +25,18 @@ object DeskProtocol {
     const val SLEEP = 23
     const val FOCUS_DISPLAY = 24
     const val FOCUS_TASK = 25
-    const val LAST = FOCUS_TASK
+    const val SCREENSHOT = 26
+    const val KEYBOARDS = 27
+    const val MICROPHONE = 28
+    const val LANGUAGE = 29
+    const val LAST = LANGUAGE
 
     const val EVENT_POWER_PRESSED = 1
+    const val EVENT_HARDWARE_KEY = 2
     const val POWER_SETTING = "power_button_short_press"
+
+    const val KEYBOARD_NAME = "Omalauncher desk keyboard"
+    const val BACK_MICROPHONE = "back"
 
     const val OP_DELETE = 1
     const val OP_RENAME = 2

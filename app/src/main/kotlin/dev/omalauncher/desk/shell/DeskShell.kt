@@ -12,11 +12,14 @@ import android.media.AudioManager
 import android.os.Binder
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
 import android.os.SystemClock
+import android.view.InputDevice
 import android.view.InputEvent
+import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
@@ -27,6 +30,18 @@ import java.lang.reflect.Method
 @RequiresApi(Build.VERSION_CODES.S)
 object DeskShell {
     private const val SHELL_UID = 2000
+    private val SYSTEM_KEYS =
+        mapOf(
+            113 to KeyEvent.KEYCODE_VOLUME_MUTE,
+            114 to KeyEvent.KEYCODE_VOLUME_DOWN,
+            115 to KeyEvent.KEYCODE_VOLUME_UP,
+            163 to KeyEvent.KEYCODE_MEDIA_NEXT,
+            164 to KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            165 to KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            166 to KeyEvent.KEYCODE_MEDIA_STOP,
+            224 to KeyEvent.KEYCODE_BRIGHTNESS_DOWN,
+            225 to KeyEvent.KEYCODE_BRIGHTNESS_UP,
+        )
     private const val SHELL_PACKAGE = "com.android.shell"
 
     private lateinit var authority: String
@@ -35,6 +50,9 @@ object DeskShell {
     private lateinit var audio: AudioManager
     private lateinit var input: Any
     private lateinit var inject: Method
+    private val handler by lazy { Handler(Looper.getMainLooper()) }
+    private val microphones by lazy { Microphones(audio, handler, ::log) }
+    private val hardwareKeys by lazy { HardwareKeys(appLibraries(), handler, ::log, ::hardwareKey) }
     private val setDisplay: Method = InputEvent::class.java.getMethod("setDisplayId", Int::class.javaPrimitiveType)
     private val virtual = HashMap<Int, VirtualDisplay>()
     private val imePolicies = HashSet<Int>()
@@ -185,7 +203,8 @@ object DeskShell {
             }
             DeskProtocol.KEY -> {
                 val id = data.readInt()
-                send(KeyEvent.CREATOR.createFromParcel(data), id)
+                val event = KeyEvent.CREATOR.createFromParcel(data)
+                if (!hardwareKeys.pass(event)) send(event, id)
             }
             DeskProtocol.POWER_KEY -> {
                 val hold = data.readInt() == 1
@@ -207,6 +226,16 @@ object DeskShell {
             DeskProtocol.AUDIO_GET -> writeAudio(reply)
             DeskProtocol.FOCUS_DISPLAY -> focus("focusTopTask", data.readInt())
             DeskProtocol.FOCUS_TASK -> focus("setFocusedTask", data.readInt())
+            DeskProtocol.SCREENSHOT -> {
+                val id = data.readInt()
+                data.readFileDescriptor()?.let { Screenshot.write(displays, id, it) }
+            }
+            DeskProtocol.KEYBOARDS -> hardwareKeys.hold(data.readInt() == 1)
+            DeskProtocol.MICROPHONE -> {
+                val device = data.readInt()
+                handler.post { microphones.use(device) }
+            }
+            DeskProtocol.LANGUAGE -> nextLanguage()
             DeskProtocol.TASKS -> writeTasks(data.readInt(), reply)
             DeskProtocol.DISPLAY_SIZE -> {
                 val id = data.readInt()
@@ -399,7 +428,45 @@ object DeskShell {
         data.recycle()
     }
 
+    private fun hardwareKey(
+        device: Int,
+        code: Int,
+        value: Int,
+    ) {
+        val system = SYSTEM_KEYS[code]
+        if (system != null) {
+            val now = SystemClock.uptimeMillis()
+            inject.invoke(input, KeyEvent(now, now, if (value == 0) KeyEvent.ACTION_UP else KeyEvent.ACTION_DOWN, system, if (value == 2) 1 else 0), 0)
+            return
+        }
+        val target = app ?: return
+        val data = Parcel.obtain()
+        data.writeInt(device)
+        data.writeInt(code)
+        data.writeInt(value)
+        runCatching { target.transact(DeskProtocol.EVENT_HARDWARE_KEY, data, null, IBinder.FLAG_ONEWAY) }
+        data.recycle()
+    }
+
+    private fun nextLanguage() {
+        val now = SystemClock.uptimeMillis()
+        val ctrl = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
+
+        fun press(
+            action: Int,
+            code: Int,
+            meta: Int,
+        ) = inject.invoke(input, KeyEvent(now, SystemClock.uptimeMillis(), action, code, 0, meta, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD), 0)
+        press(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_CTRL_LEFT, ctrl)
+        press(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SPACE, ctrl)
+        press(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SPACE, ctrl)
+        press(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_CTRL_LEFT, 0)
+    }
+
+    private fun appLibraries() = java.io.File(run("pm", "path", appPackage).lineSequence().first().removePrefix("package:")).resolveSibling("lib/arm64")
+
     private fun cleanUp() {
+        hardwareKeys.hold(false)
         releasePower()
         val all = synchronized(virtual) { virtual.values.toList().also { virtual.clear() } }
         all.forEach { it.release() }

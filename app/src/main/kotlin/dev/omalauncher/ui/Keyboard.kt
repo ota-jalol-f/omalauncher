@@ -26,6 +26,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.omalauncher.theme.Style
 import dev.omalauncher.wayland.GuestImages
+import dev.omalauncher.wayland.KeyLayout
 import dev.omalauncher.wayland.Keys
 import dev.omalauncher.widgets.lang.KeyNames
 import kotlin.concurrent.thread
@@ -84,8 +85,13 @@ class KeyboardBridge(
         // Volume buttons stay Android's; their scancodes would otherwise reach the window as KEY_VOLUMEUP/DOWN. So do
         // Back and a gamepad's buttons: B is Back once nothing takes it, the way out of a window or a terminal tile.
         if (event.keyCode in volumeKeys || event.keyCode == KeyEvent.KEYCODE_BACK || KeyEvent.isGamepadButton(event.keyCode)) return false
-        val code = Keys.evdev(event) ?: event.scanCode.takeIf { it > 0 } ?: return false
+        val layout = hardware.layoutOf(event)
+        val placed = event.scanCode.takeIf { target == null && layout != null && it in layout.keys }
+        val code = placed ?: Keys.evdev(event) ?: event.scanCode.takeIf { it > 0 } ?: return false
         if (wm.focused == null && target == null) return false
+        val isLock = code == Keys.KEY_CAPSLOCK || code == Keys.KEY_NUMLOCK
+        if (!isLock) tellWindows(event, layout)
+        hardware.text(event, layout)?.takeIf { target != null && !latched }?.let { return typed(it) }
         if (!Keys.isModifier(code)) {
             holdImplied(event.metaState)
         } else if (event.action == KeyEvent.ACTION_DOWN) {
@@ -93,6 +99,22 @@ class KeyboardBridge(
         }
         forward(event, code)
         if (event.action == KeyEvent.ACTION_UP) liftImplied()
+        if (isLock) tellWindows(event, layout)
+        return true
+    }
+
+    private val hardware = HardwareLayout()
+
+    private fun tellWindows(
+        event: KeyEvent,
+        layout: KeyLayout?,
+    ) {
+        if (event.device?.isVirtual != false) return
+        wm.server.postInput { hardware(layout, event.isCapsLockOn, event.isNumLockOn) }
+    }
+
+    private fun typed(text: String): Boolean {
+        for (cp in text.codePoints().toArray()) target?.typeCodePoint(cp)
         return true
     }
 

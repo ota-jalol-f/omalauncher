@@ -302,4 +302,6 @@
     <string name="linux_engine_body">Linux restarts: its apps, terminals and coding agents close, and whatever they were doing ends. Your files and programs stay, and you can switch back any time.</string>
     <!-- %1$s is the engine's name, proot or Burrow. -->
     <string name="linux_engine_switch">switch to %1$s</string>
+    <string name="linux_step_secrets">Installing the password store</string>
+    <string name="linux_step_portal">Passing the light or dark theme to Linux</string>
 </resources>

@@ -247,4 +247,6 @@
     <string name="linux_engine_failed">L\'altro motore non si è avviato su questo telefono, quindi resta questo.</string>
     <string name="linux_engine_body">Linux si riavvia: le sue app, i terminali e gli agenti si chiudono e il loro lavoro si interrompe. File e programmi restano, e puoi tornare indietro quando vuoi.</string>
     <string name="linux_engine_switch">passa a %1$s</string>
+    <string name="linux_step_secrets">Installazione del portachiavi</string>
+    <string name="linux_step_portal">Passaggio del tema chiaro o scuro a Linux</string>
 </resources>

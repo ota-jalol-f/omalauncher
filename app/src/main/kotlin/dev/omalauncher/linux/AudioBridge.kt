@@ -1,6 +1,6 @@
 package dev.omalauncher.linux
 
-import dev.omalauncher.audio.AudioBus
+import dev.omalauncher.audio.FullRecording
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
@@ -32,7 +32,7 @@ class AudioBridge(
         load-module module-pipe-sink file=$runtimeDir/${fifo.name} format=s16le rate=$RATE channels=2 sink_name=android sink_properties=device.description=Android
         load-module module-suspend-on-idle timeout=1
         set-default-sink android
-        load-module module-pipe-source file=$runtimeDir/${MicBridge.FIFO} format=s16le rate=${AudioBus.RATE} channels=1 source_name=${MicBridge.SOURCE} source_properties=device.description=Microphone
+        load-module module-pipe-source file=$runtimeDir/${MicBridge.FIFO} format=s16le rate=${FullRecording.RATE} channels=1 source_name=${MicBridge.SOURCE} source_properties=device.description=Microphone
         set-default-source ${MicBridge.SOURCE}
         """.trimIndent() + "\n"
 

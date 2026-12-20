@@ -314,4 +314,6 @@
     <string name="linux_engine_failed">لم يعمل المحرك الآخر على هذا الهاتف، لذا يبقى الحالي.</string>
     <string name="linux_engine_body">سيُعاد تشغيل Linux: ستُغلق تطبيقاته وطرفياته ووكلاؤه ويتوقف ما كانت تفعله. تبقى ملفاتك وبرامجك، ويمكنك الرجوع في أي وقت.</string>
     <string name="linux_engine_switch">التبديل إلى %1$s</string>
+    <string name="linux_step_secrets">تثبيت مخزن كلمات المرور</string>
+    <string name="linux_step_portal">تمرير السمة الفاتحة أو الداكنة إلى Linux</string>
 </resources>

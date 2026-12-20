@@ -137,4 +137,24 @@
     <string name="desk_resolution_keep">Залишити</string>
     <string name="desk_resolution_back">Повернути</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Знімки екрана</string>
+    <string name="desk_shot">Знімок екрана</string>
+    <string name="desk_shot_screen">Увесь екран</string>
+    <string name="desk_shot_window">Вікно</string>
+    <string name="desk_shot_area">Область</string>
+    <string name="desk_shot_share">Поділитися</string>
+    <string name="desk_shot_copy">Копіювати</string>
+    <string name="desk_shot_delete">Видалити</string>
+    <string name="desk_shot_failed">Знімок не вдався</string>
+    <string name="desk_shot_copies">Одразу копіювати в буфер обміну</string>
+    <string name="desk_shot_card">Показувати мініатюру в кутку</string>
+    <string name="desk_shot_keys">⌘ Shift 3: увесь екран. ⌘ Shift 4: область, пробіл перемикає на вікна. Зображення лежать у Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">Мікрофон</string>
+    <string name="desk_mic_test">Перевірка мікрофона</string>
+    <string name="desk_mic_test_note">Говоріть чотири секунди, потім почуєте себе</string>
+    <string name="desk_mic_check">Перевірити</string>
+    <string name="desk_mic_speak">Говоріть…</string>
+    <string name="desk_mic_listen">Слухайте…</string>
+    <string name="desk_mic_allow">Дозвольте мікрофон на телефоні</string>
+    <string name="desk_mic_failed">Мікрофон не відкрився</string>
 </resources>

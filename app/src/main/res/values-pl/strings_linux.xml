@@ -304,4 +304,6 @@
     <string name="linux_engine_failed">Drugi silnik nie uruchomił się na tym telefonie, więc zostaje obecny.</string>
     <string name="linux_engine_body">Linux uruchomi się ponownie: jego aplikacje, terminale i agenci zamkną się, a ich praca zostanie przerwana. Pliki i programy zostaną, w każdej chwili możesz wrócić.</string>
     <string name="linux_engine_switch">przełącz na %1$s</string>
+    <string name="linux_step_secrets">Instalowanie magazynu haseł</string>
+    <string name="linux_step_portal">Przekazywanie jasnego lub ciemnego motywu do Linuksa</string>
 </resources>

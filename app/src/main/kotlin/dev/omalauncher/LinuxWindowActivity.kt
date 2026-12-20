@@ -229,7 +229,7 @@ class LinuxWindowActivity : InstantActivity() {
             if (isFinishing) runtime.terminalWindows.close(t)
         }
         val w = window ?: return
-        if (isFinishing && w in runtime.wm.appWindows) runtime.wm.close(w)
+        if (isFinishing && w in runtime.wm.appWindows && !runtime.desk.shows(w)) runtime.wm.close(w)
     }
 
     // Lint flags super.dispatchKeyEvent: ComponentActivity marks its override @RestrictTo, but Activity's is public API.

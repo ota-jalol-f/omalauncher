@@ -53,6 +53,7 @@ class DeskScreen(
     private lateinit var battery: TextView
     private lateinit var batteryGlyph: Glyph
     private lateinit var sound: TextView
+    private lateinit var language: TextView
     lateinit var dock: Dock
     private lateinit var pointer: PointerView
     private lateinit var snap: View
@@ -62,6 +63,8 @@ class DeskScreen(
     private var launchpad: Launchpad? = null
     private var switcher: WindowPanel? = null
     private var overview: WindowPanel? = null
+    private var shotPicker: ShotPicker? = null
+    private var shotCard: ShotCard? = null
     val windows = ArrayList<DeskWindow>()
     private var cx = 0f
     private var cy = 0f
@@ -139,6 +142,7 @@ class DeskScreen(
             cy = root.height / 2f
             pointer.moveTo(cx, cy)
             if (prefs.dockAutoHide) dock.hideNow()
+            unpark()
         }
         context.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         themeWatch =
@@ -191,7 +195,7 @@ class DeskScreen(
         themeWatch?.cancel()
         keys.active = false
         runCatching { context.unregisterReceiver(batteryReceiver) }
-        windows.toList().forEach { it.close() }
+        if (host.parked == null) host.parked = park()
         super.onStop()
     }
 
@@ -247,6 +251,12 @@ class DeskScreen(
         style.hoverable(sound, 6f)
         sound.setOnClickListener { soundMenu(it) }
         b.addView(sound, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
+        language = style.text("", 12f, style.text, bold = true)
+        language.setPadding(style.dp(8), 0, style.dp(8), 0)
+        style.hoverable(language, 6f)
+        language.setOnClickListener { host.nextLanguage() }
+        b.addView(language, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
+        languageChanged()
         battery = style.text("", 12.5f, style.text)
         batteryGlyph = Glyph(Glyph.Kind.BATTERY, style.text).apply { setBounds(0, 0, style.dp(20), style.dp(20)) }
         battery.setCompoundDrawables(batteryGlyph, null, null, null)
@@ -267,6 +277,13 @@ class DeskScreen(
         battery.invalidate()
         sound.visibility = if (host.shell.up) View.VISIBLE else View.GONE
         sound.text = soundLabel
+    }
+
+    fun languageChanged() {
+        if (!::language.isInitialized) return
+        val now = host.language()
+        language.visibility = if (now == null) View.GONE else View.VISIBLE
+        language.text = now
     }
 
     fun refreshSound() {
@@ -331,6 +348,14 @@ class DeskScreen(
         }
     }
 
+    fun linuxSize(
+        width: Int,
+        height: Int,
+    ): Pair<Int, Int> {
+        val scale = host.runtime.wm.scale
+        return width * scale to height * scale + DeskWindow.barHeight(style)
+    }
+
     fun addWindow(
         content: DeskContent,
         width: Int = 0,
@@ -355,6 +380,18 @@ class DeskScreen(
         return w
     }
 
+    private fun park(): ParkedWindows {
+        val parked = ParkedWindows(workArea(), windows.mapNotNull { it.park() })
+        windows.clear()
+        return parked
+    }
+
+    private fun unpark() {
+        val before = host.parked ?: return
+        host.parked = null
+        for (p in before.windows) p.again(this)?.let { addWindow(it).settle(p, before.area, workArea()) }
+    }
+
     fun removeWindow(w: DeskWindow) {
         if (full === w) exitFullscreen(w)
         layer.removeView(w)
@@ -366,7 +403,7 @@ class DeskScreen(
 
     fun takeKeyboard() = keys.attach()
 
-    val typing get() = launchpad != null || keepResolution != null
+    val typing get() = launchpad != null || keepResolution != null || shotPicker != null
 
     fun typing(on: Boolean) {
         keys.active = on
@@ -432,13 +469,8 @@ class DeskScreen(
                     return
                 }
                 val component = app.component ?: return
-                var opened: DeskWindow? = null
-                val content =
-                    AndroidContent(context, host.shell, app.key, listOf("-n", component.flattenToString()), app.icon, app.label, app.portrait, context.resources.displayMetrics.densityDpi, prefs.scaleOf(app.pkg)) { reason ->
-                        if (reason == "shell") showNotice(context.getString(R.string.desk_need_shell)) else showNotice(context.getString(R.string.desk_open_failed, app.label))
-                        opened?.close()
-                    }
-                opened = addWindow(content).also { it.scalePercent = prefs.scaleOf(app.pkg) }
+                val scale = prefs.scaleOf(app.pkg)
+                addWindow(AndroidContent(context, host.shell, app.key, listOf("-n", component.flattenToString()), app.icon, app.label, app.portrait, context.resources.displayMetrics.densityDpi, scale)).scalePercent = scale
             }
         }
     }
@@ -462,13 +494,7 @@ class DeskScreen(
         icon: android.graphics.drawable.Drawable?,
     ) {
         if (!host.shell.up) return showNotice(context.getString(R.string.desk_need_shell))
-        var opened: DeskWindow? = null
-        val content =
-            AndroidContent(context, host.shell, key, args, icon, label, false, context.resources.displayMetrics.densityDpi, prefs.windowScale) {
-                showNotice(context.getString(R.string.desk_open_failed, label))
-                opened?.close()
-            }
-        opened = addWindow(content)
+        addWindow(AndroidContent(context, host.shell, key, args, icon, label, false, context.resources.displayMetrics.densityDpi, prefs.windowScale))
     }
 
     fun showNotice(text: String) {
@@ -762,7 +788,7 @@ class DeskScreen(
         menu = null
     }
 
-    private fun anchorOf(v: View): Rect {
+    fun anchorOf(v: View): Rect {
         val at = IntArray(2)
         v.getLocationInWindow(at)
         return Rect(at[0], at[1], at[0] + v.width, at[1] + v.height)
@@ -773,6 +799,7 @@ class DeskScreen(
             listOf(
                 MenuItem(context.getString(R.string.desk_overview)) { openOverview() },
                 MenuItem(context.getString(R.string.desk_show_desktop)) { showDesktop() },
+                MenuItem(context.getString(R.string.desk_shot)) { openShotPicker() },
                 MenuItem(context.getString(R.string.desk_settings), separatorBefore = true) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
                 MenuItem(context.getString(R.string.desk_exit), separatorBefore = true) { host.exitDesk() },
             ),
@@ -843,7 +870,7 @@ class DeskScreen(
             val current = host.sound.current()
             val outputs = host.sound.outputs()
             root.post {
-                showMenu(
+                val sounds =
                     outputs.map { o ->
                         MenuItem(o.label, checked = o.id == current) {
                             thread(name = "desk-sound") {
@@ -851,7 +878,12 @@ class DeskScreen(
                                 root.post { refreshSound() }
                             }
                         }
-                    },
+                    }
+                val microphone = host.sound.microphone()
+                val microphones = host.sound.microphones().map { m -> MenuItem(m.label, checked = m.id == microphone) { host.sound.chooseMicrophone(m.id) } }
+                showMenu(
+                    listOf(MenuItem(context.getString(R.string.desk_settings_output), enabled = false)) + sounds +
+                        MenuItem(context.getString(R.string.desk_settings_microphone), enabled = false, separatorBefore = true) + microphones,
                     anchorOf(v),
                 )
             }
@@ -940,6 +972,65 @@ class DeskScreen(
         root.removeView(o)
     }
 
+    fun openShotPicker(mode: ShotPicker.Mode = ShotPicker.Mode.AREA) {
+        if (!host.shell.up) return showNotice(context.getString(R.string.desk_need_shell))
+        closeMenus()
+        closeShotPicker()
+        shotPicker = ShotPicker(this, mode).also { root.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) }
+        host.activity?.shareFocus()
+    }
+
+    fun closeShotPicker() {
+        val p = shotPicker ?: return
+        shotPicker = null
+        root.removeView(p)
+        host.activity?.shareFocus()
+    }
+
+    fun shootScreen() {
+        if (!host.shell.up) return showNotice(context.getString(R.string.desk_need_shell))
+        host.screenshots.take(this)
+    }
+
+    fun shootArea(area: Rect) = host.screenshots.take(this, area)
+
+    fun shootWindow(w: DeskWindow) {
+        focus(w)
+        host.screenshots.take(this, w.visibleBounds(), style.dp(DeskWindow.RADIUS).toFloat())
+    }
+
+    fun afterClean(then: () -> Unit) {
+        closeMenus()
+        closeShotPicker()
+        shotCard?.let(::closeShot)
+        pointer.alpha = 0f
+        tip.visibility = View.GONE
+        var frames = CLEAN_FRAMES
+        val clock = android.view.Choreographer.getInstance()
+        clock.postFrameCallback(
+            object : android.view.Choreographer.FrameCallback {
+                override fun doFrame(at: Long) {
+                    if (--frames > 0) clock.postFrameCallback(this) else then()
+                }
+            },
+        )
+    }
+
+    fun cleaned() {
+        pointer.alpha = 1f
+    }
+
+    fun showShot(shot: Shot) {
+        if (!prefs.shotCard) return
+        shotCard?.let(::closeShot)
+        shotCard = ShotCard(this, shot).also { root.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, style.dp(20), style.dp(20)) }) }
+    }
+
+    fun closeShot(card: ShotCard) {
+        if (shotCard === card) shotCard = null
+        root.removeView(card)
+    }
+
     fun showDesktop() {
         val visible = windows.filter { !it.minimized }
         if (visible.isNotEmpty()) {
@@ -959,6 +1050,7 @@ class DeskScreen(
     private fun closeOverlays(): Boolean {
         when {
             menu?.showing == true -> closeMenus()
+            shotPicker != null -> closeShotPicker()
             launchpad != null -> closeLaunchpad()
             switcher != null -> closeSwitcher(false)
             overview != null -> closeOverview()
@@ -979,6 +1071,12 @@ class DeskScreen(
             if (down && (code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER)) host.monitorMode.keep()
             return true
         }
+        shotPicker?.let { p ->
+            if (down && code == KeyEvent.KEYCODE_ESCAPE) closeShotPicker()
+            if (down && code == KeyEvent.KEYCODE_SPACE) p.swap()
+            return true
+        }
+        if (languageKey(event)) return true
         launchpad?.let { l ->
             if (!down) return true
             when (code) {
@@ -1019,6 +1117,13 @@ class DeskScreen(
         return false
     }
 
+    private fun languageKey(e: KeyEvent): Boolean {
+        val pressed = e.isCtrlPressed && !e.isAltPressed && !e.isMetaPressed && e.keyCode == KeyEvent.KEYCODE_SPACE
+        if (!pressed || e.device?.isVirtual != false || host.language() == null) return false
+        if (e.action == KeyEvent.ACTION_DOWN && e.repeatCount == 0) host.nextLanguage()
+        return true
+    }
+
     private fun shortcut(e: KeyEvent): Boolean {
         val w = top()
         val code = e.keyCode
@@ -1029,6 +1134,8 @@ class DeskScreen(
                 if (e.isShiftPressed) stepSwitcher(-2)
             }
             e.isMetaPressed && code == KeyEvent.KEYCODE_SPACE -> toggleLaunchpad()
+            code == KeyEvent.KEYCODE_SYSRQ || e.isMetaPressed && e.isShiftPressed && code == KeyEvent.KEYCODE_3 -> shootScreen()
+            e.isMetaPressed && e.isShiftPressed && code in SHOT_KEYS -> openShotPicker()
             e.isAltPressed && code == KeyEvent.KEYCODE_F4 -> w?.close()
             e.isMetaPressed && code == KeyEvent.KEYCODE_Q -> w?.close()
             e.isMetaPressed && code == KeyEvent.KEYCODE_M -> w?.minimize()
@@ -1115,6 +1222,8 @@ class DeskScreen(
         }
 
     companion object {
+        private const val CLEAN_FRAMES = 4
+        private val SHOT_KEYS = setOf(KeyEvent.KEYCODE_4, KeyEvent.KEYCODE_5, KeyEvent.KEYCODE_S)
         const val DESK_DEVICE = 0
         const val SWITCHER_TALLEST = 0.2f
         const val OVERVIEW_TALLEST = 0.34f

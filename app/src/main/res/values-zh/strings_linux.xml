@@ -238,4 +238,6 @@
     <string name="linux_engine_failed">另一个引擎无法在此手机上启动，因此保留当前引擎。</string>
     <string name="linux_engine_body">Linux 会重新启动：其应用、终端和编程智能体会关闭，正在进行的工作会中断。文件和程序会保留，随时可以切换回来。</string>
     <string name="linux_engine_switch">切换到 %1$s</string>
+    <string name="linux_step_secrets">正在安装密码存储</string>
+    <string name="linux_step_portal">正在将浅色或深色主题传给 Linux</string>
 </resources>

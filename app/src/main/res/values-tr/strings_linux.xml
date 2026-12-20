@@ -242,4 +242,6 @@
     <string name="linux_engine_failed">Diğer motor bu telefonda başlamadı, bu yüzden bu kalıyor.</string>
     <string name="linux_engine_body">Linux yeniden başlar: uygulamaları, terminalleri ve kodlama ajanları kapanır, yaptıkları iş kesilir. Dosyaların ve programların kalır, istediğin zaman geri dönebilirsin.</string>
     <string name="linux_engine_switch">%1$s motoruna geç</string>
+    <string name="linux_step_secrets">Parola deposu kuruluyor</string>
+    <string name="linux_step_portal">Açık veya koyu tema Linux’a aktarılıyor</string>
 </resources>

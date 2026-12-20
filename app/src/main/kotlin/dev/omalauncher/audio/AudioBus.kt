@@ -63,6 +63,32 @@ class AudioBus(
     }
 
     @MainThread
+    fun record(
+        heard: (ByteArray, Int) -> Unit,
+        failed: (String) -> Unit,
+    ): AutoCloseable? {
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return null
+        lateinit var recording: FullRecording
+        recording =
+            FullRecording(heard) { problem ->
+                main.post {
+                    if (!full.remove(recording)) return@post
+                    keep()
+                    failed(problem)
+                }
+            }
+        full += recording
+        keep()
+        recording.start()
+        return AutoCloseable {
+            recording.close()
+            if (full.remove(recording)) keep()
+        }
+    }
+
+    private val full = mutableSetOf<FullRecording>()
+
+    @MainThread
     private fun leave(entry: Entry) {
         if (!entries.remove(entry)) return
         reopen()
@@ -92,7 +118,7 @@ class AudioBus(
 
     @MainThread
     fun keep() {
-        val want = entries.isNotEmpty() && (kept || inForeground())
+        val want = (entries.isNotEmpty() || full.isNotEmpty()) && (kept || inForeground())
         if (want == kept) return
         kept = want
         MicService.set(context, want)

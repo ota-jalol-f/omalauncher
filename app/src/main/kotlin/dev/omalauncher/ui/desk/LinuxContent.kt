@@ -42,6 +42,7 @@ class LinuxContent(
     private var watch: kotlinx.coroutines.Job? = null
 
     override fun attached(window: DeskWindow) {
+        runtime.leavePhone(toplevel)
         watch =
             scope.launch {
                 launch {
@@ -127,6 +128,12 @@ class LinuxContent(
     }
 
     override fun snapshot(done: (Bitmap?) -> Unit) = surface?.picture()?.let(done) ?: copy(surface, done)
+
+    override fun park(): (DeskScreen) -> DeskContent? {
+        watch?.cancel()
+        if (wm.focused === toplevel) wm.focus(null)
+        return { s -> if (toplevel in wm.appWindows) LinuxContent(s.context, runtime, scope, toplevel, icon) else null }
+    }
 
     override fun closed() {
         watch?.cancel()

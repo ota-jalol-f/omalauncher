@@ -247,4 +247,6 @@
     <string name="linux_engine_failed">L\'autre moteur n\'a pas démarré sur ce téléphone, celui-ci reste donc en place.</string>
     <string name="linux_engine_body">Linux redémarre : ses applications, terminaux et agents se ferment et leur travail s\'arrête. Vos fichiers et programmes restent, et vous pouvez revenir en arrière à tout moment.</string>
     <string name="linux_engine_switch">passer à %1$s</string>
+    <string name="linux_step_secrets">Installation du coffre de mots de passe</string>
+    <string name="linux_step_portal">Transmission du thème clair ou sombre à Linux</string>
 </resources>

@@ -135,4 +135,24 @@
     <string name="desk_resolution_keep">Kalsın</string>
     <string name="desk_resolution_back">Geri al</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Ekran görüntüleri</string>
+    <string name="desk_shot">Ekran görüntüsü</string>
+    <string name="desk_shot_screen">Tüm ekran</string>
+    <string name="desk_shot_window">Pencere</string>
+    <string name="desk_shot_area">Alan</string>
+    <string name="desk_shot_share">Paylaş</string>
+    <string name="desk_shot_copy">Kopyala</string>
+    <string name="desk_shot_delete">Sil</string>
+    <string name="desk_shot_failed">Ekran görüntüsü alınamadı</string>
+    <string name="desk_shot_copies">Hemen panoya kopyala</string>
+    <string name="desk_shot_card">Köşede küçük resim göster</string>
+    <string name="desk_shot_keys">⌘ Shift 3: tüm ekran. ⌘ Shift 4: bir alan, boşluk tuşu pencerelere geçer. Resimler Pictures/Screenshots içinde.</string>
+    <string name="desk_settings_microphone">Mikrofon</string>
+    <string name="desk_mic_test">Mikrofon testi</string>
+    <string name="desk_mic_test_note">Dört saniye konuş, sonra kendini dinle</string>
+    <string name="desk_mic_check">Test et</string>
+    <string name="desk_mic_speak">Konuş…</string>
+    <string name="desk_mic_listen">Dinle…</string>
+    <string name="desk_mic_allow">Telefonda mikrofona izin ver</string>
+    <string name="desk_mic_failed">Mikrofon açılamadı</string>
 </resources>

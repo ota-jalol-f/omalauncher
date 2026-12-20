@@ -13,7 +13,7 @@ class Glyph(
     private val color: Int,
     private val weight: Float = 1.6f,
 ) : Drawable() {
-    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SHRINK, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE }
+    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SHRINK, SCREEN_WHOLE, SELECTION, SHARE, COPY, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, DOWN, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -64,6 +64,23 @@ class Glyph(
                 triangle(canvas, 11f, 11f, -7.4f)
                 triangle(canvas, 13f, 13f, 7.4f)
             }
+            Kind.SCREEN_WHOLE -> {
+                p.addRoundRect(3f, 5f, 21f, 17f, 2f, 2f, Path.Direction.CW); p.moveTo(9f, 20.5f); p.lineTo(15f, 20.5f)
+            }
+            Kind.SELECTION -> {
+                for (x in listOf(4f, 20f)) for (y in listOf(5f, 19f)) {
+                    val dx = if (x < 12f) 4.5f else -4.5f
+                    val dy = if (y < 12f) 4.5f else -4.5f
+                    p.moveTo(x + dx, y); p.lineTo(x, y); p.lineTo(x, y + dy)
+                }
+            }
+            Kind.SHARE -> {
+                p.moveTo(12f, 14f); p.lineTo(12f, 3.5f); p.moveTo(8.5f, 7f); p.lineTo(12f, 3.5f); p.lineTo(15.5f, 7f)
+                p.moveTo(8f, 10.5f); p.lineTo(5.5f, 10.5f); p.lineTo(5.5f, 20f); p.lineTo(18.5f, 20f); p.lineTo(18.5f, 10.5f); p.lineTo(16f, 10.5f)
+            }
+            Kind.COPY -> {
+                p.addRoundRect(8.5f, 8.5f, 20f, 20f, 2f, 2f, Path.Direction.CW); p.moveTo(15.5f, 8.5f); p.lineTo(15.5f, 4f); p.lineTo(4f, 4f); p.lineTo(4f, 15.5f); p.lineTo(8.5f, 15.5f)
+            }
             Kind.SEARCH -> {
                 p.addCircle(10.5f, 10.5f, 6f, Path.Direction.CW); p.moveTo(15f, 15f); p.lineTo(20f, 20f)
             }
@@ -97,6 +114,9 @@ class Glyph(
             }
             Kind.FORWARD, Kind.CHEVRON -> {
                 p.moveTo(9.5f, 6f); p.lineTo(15.5f, 12f); p.lineTo(9.5f, 18f)
+            }
+            Kind.DOWN -> {
+                p.moveTo(6f, 9.5f); p.lineTo(12f, 15.5f); p.lineTo(18f, 9.5f)
             }
             Kind.UP -> {
                 p.moveTo(6f, 14.5f); p.lineTo(12f, 8.5f); p.lineTo(18f, 14.5f)

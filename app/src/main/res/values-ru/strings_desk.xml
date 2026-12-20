@@ -137,4 +137,24 @@
     <string name="desk_resolution_keep">Оставить</string>
     <string name="desk_resolution_back">Вернуть</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">Снимки экрана</string>
+    <string name="desk_shot">Снимок экрана</string>
+    <string name="desk_shot_screen">Весь экран</string>
+    <string name="desk_shot_window">Окно</string>
+    <string name="desk_shot_area">Область</string>
+    <string name="desk_shot_share">Поделиться</string>
+    <string name="desk_shot_copy">Копировать</string>
+    <string name="desk_shot_delete">Удалить</string>
+    <string name="desk_shot_failed">Снимок не получился</string>
+    <string name="desk_shot_copies">Сразу копировать в буфер обмена</string>
+    <string name="desk_shot_card">Показывать миниатюру в углу</string>
+    <string name="desk_shot_keys">⌘ Shift 3: весь экран. ⌘ Shift 4: область, пробел переключает на окна. Картинки лежат в Pictures/Screenshots.</string>
+    <string name="desk_settings_microphone">Микрофон</string>
+    <string name="desk_mic_test">Проверка микрофона</string>
+    <string name="desk_mic_test_note">Говорите четыре секунды, потом услышите себя</string>
+    <string name="desk_mic_check">Проверить</string>
+    <string name="desk_mic_speak">Говорите…</string>
+    <string name="desk_mic_listen">Слушайте…</string>
+    <string name="desk_mic_allow">Разрешите микрофон на телефоне</string>
+    <string name="desk_mic_failed">Микрофон не открылся</string>
 </resources>

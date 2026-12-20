@@ -196,6 +196,11 @@ class XdgToplevel(
 
     val surface get() = xdg.surface
 
+    private var largest = 0 to 0
+    private var smallest = 0 to 0
+
+    val fixedSize get() = largest.takeIf { it == smallest && it.first > 0 && it.second > 0 }
+
     override fun request(
         opcode: Int,
         args: Args,
@@ -204,6 +209,8 @@ class XdgToplevel(
             0 -> destroy()
             2 -> title = args.string().orEmpty()
             3 -> appId = args.string().orEmpty()
+            7 -> largest = args.int() to args.int()
+            8 -> smallest = args.int() to args.int()
             else -> Unit // move/resize/maximize/etc.: every window fills its Android task
         }
     }

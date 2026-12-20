@@ -12,7 +12,6 @@ import dev.omalauncher.audio.AudioBus
 import java.io.File
 import java.io.FileDescriptor
 import kotlin.concurrent.thread
-import kotlin.math.roundToInt
 
 class MicBridge(
     private val proot: Proot,
@@ -119,9 +118,8 @@ class MicBridge(
             }
         stream = out
         Log.i(TAG, "Linux is recording")
-        val bytes = ByteArray(AudioBus.FRAME * 2)
         val heard =
-            bus.listen({ frame -> write(out, frame, bytes) }) { problem ->
+            bus.record({ bytes, n -> write(out, bytes, n) }) { problem ->
                 Log.w(TAG, "microphone: $problem")
                 if (stream === out) {
                     open = null
@@ -129,6 +127,11 @@ class MicBridge(
                 }
                 out.close()
             }
+        if (heard == null) {
+            Log.w(TAG, "no microphone permission")
+            stream = null
+            return out.close()
+        }
         open =
             AutoCloseable {
                 heard.close()
@@ -139,10 +142,10 @@ class MicBridge(
     @WorkerThread
     private fun write(
         out: Pipe,
-        frame: FloatArray,
         bytes: ByteArray,
+        n: Int,
     ) {
-        if (out.write(bytes, toPcm16(frame, bytes))) return
+        if (out.write(bytes, n)) return
         main.post {
             if (stream !== out) return@post
             Log.w(TAG, "microphone pipe closed")
@@ -164,18 +167,5 @@ class MicBridge(
         private val COUNT =
             "s=\$(pactl list short sources | awk '\$2 == \"$SOURCE\" { print \$1 }'); " +
                 "pactl list short source-outputs | awk -v s=\"\$s\" '\$2 == s' | wc -l"
-
-        fun toPcm16(
-            frame: FloatArray,
-            into: ByteArray,
-        ): Int {
-            val n = minOf(frame.size, into.size / 2)
-            for (i in 0 until n) {
-                val v = (frame[i].coerceIn(-1f, 1f) * Short.MAX_VALUE).roundToInt()
-                into[2 * i] = v.toByte()
-                into[2 * i + 1] = (v shr 8).toByte()
-            }
-            return n * 2
-        }
     }
 }

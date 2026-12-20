@@ -134,4 +134,24 @@
     <string name="desk_resolution_keep">ใช้ต่อ</string>
     <string name="desk_resolution_back">ย้อนกลับ</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">ภาพหน้าจอ</string>
+    <string name="desk_shot">ภาพหน้าจอ</string>
+    <string name="desk_shot_screen">ทั้งหน้าจอ</string>
+    <string name="desk_shot_window">หน้าต่าง</string>
+    <string name="desk_shot_area">พื้นที่</string>
+    <string name="desk_shot_share">แชร์</string>
+    <string name="desk_shot_copy">คัดลอก</string>
+    <string name="desk_shot_delete">ลบ</string>
+    <string name="desk_shot_failed">จับภาพหน้าจอไม่สำเร็จ</string>
+    <string name="desk_shot_copies">คัดลอกไปยังคลิปบอร์ดทันที</string>
+    <string name="desk_shot_card">แสดงภาพย่อที่มุม</string>
+    <string name="desk_shot_keys">⌘ Shift 3: ทั้งหน้าจอ ⌘ Shift 4: พื้นที่ กดเว้นวรรคเพื่อเลือกหน้าต่าง ภาพอยู่ใน Pictures/Screenshots</string>
+    <string name="desk_settings_microphone">ไมโครโฟน</string>
+    <string name="desk_mic_test">ทดสอบไมโครโฟน</string>
+    <string name="desk_mic_test_note">พูดสี่วินาที แล้วฟังเสียงตัวเอง</string>
+    <string name="desk_mic_check">ทดสอบ</string>
+    <string name="desk_mic_speak">พูดเลย…</string>
+    <string name="desk_mic_listen">ฟัง…</string>
+    <string name="desk_mic_allow">อนุญาตไมโครโฟนบนโทรศัพท์</string>
+    <string name="desk_mic_failed">เปิดไมโครโฟนไม่ได้</string>
 </resources>

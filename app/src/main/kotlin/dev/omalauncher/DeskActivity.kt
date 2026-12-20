@@ -31,6 +31,7 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import dev.omalauncher.desk.shell.DeskProtocol
 import dev.omalauncher.ui.ExtraKeys
 import dev.omalauncher.ui.ImagePicker
 import dev.omalauncher.ui.LeftToRight
@@ -234,6 +235,26 @@ class DeskActivity :
         shellChanged()
     }
 
+    private var microphoneAnswer: ((Boolean) -> Unit)? = null
+
+    fun askMicrophone(answer: (Boolean) -> Unit): Boolean {
+        microphoneAnswer = answer
+        requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), ASK_MICROPHONE)
+        return true
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != ASK_MICROPHONE) return
+        microphoneAnswer?.invoke(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        microphoneAnswer = null
+    }
+
     fun pickWallpaper(): Boolean =
         runCatching {
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK_WALLPAPER)
@@ -414,12 +435,13 @@ class DeskActivity :
         return hardwareKey(event) || super.dispatchKeyEvent(event)
     }
 
-    private fun hardwareKey(event: KeyEvent): Boolean {
+    fun hardwareKey(event: KeyEvent): Boolean {
         val s = screen ?: return false
         val code = event.keyCode
         if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE) return false
         if (event.device?.isVirtual != false) return false
         wake()
+        if (event.device?.name == DeskProtocol.KEYBOARD_NAME) return s.top()?.content?.key(event) ?: false
         s.key(event)
         return true
     }
@@ -501,5 +523,6 @@ class DeskActivity :
         const val BACKGROUND = 0xFF0E0E11.toInt()
         const val IDLE_MS = 30_000L
         const val PICK_WALLPAPER = 2
+        const val ASK_MICROPHONE = 3
     }
 }

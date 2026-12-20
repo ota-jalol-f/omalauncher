@@ -16,6 +16,8 @@ internal const val MOD_LOCK = 2
 internal const val MOD_CTRL = 4
 internal const val MOD_ALT = 8
 internal const val MOD_SUPER = 64
+internal const val MOD_NUM = 16
+internal const val MOD_LEVEL3 = 128
 
 class Input(
     private val server: WaylandServer,
@@ -31,6 +33,8 @@ class Input(
     private val pressedKeys = linkedSetOf<Int>()
     private var depressedMods = 0
     private var lockedMods = 0
+    private var group = 0
+    private var layout: KeyLayout? = null
 
     private fun now() = SystemClock.uptimeMillis().toInt()
 
@@ -43,6 +47,7 @@ class Input(
                 Log.w("wl.input", "cannot load keymap $path", e)
                 return
             }
+        layout?.let { keymap?.use(it) }
         keyboards.forEach(::sendKeymap)
     }
 
@@ -63,6 +68,26 @@ class Input(
         key(code, true)
         key(code, false)
     }
+
+    fun hardware(
+        layout: KeyLayout?,
+        capsLock: Boolean,
+        numLock: Boolean,
+    ) {
+        val locks = (if (capsLock) MOD_LOCK else 0) or (if (numLock) MOD_NUM else 0)
+        val group = if (layout == null) 0 else 1
+        if (layout != null && layout != this.layout) {
+            if (keymap?.use(layout) == true) keyboards.forEach(::sendKeymap)
+            this.layout = layout
+        } else if (group == this.group && locks == lockedMods) {
+            return
+        }
+        this.group = group
+        lockedMods = locks
+        keyboardFocus?.let { keyboardsOf(it.client).forEach(::sendModifiers) }
+    }
+
+    private fun modifierBit(code: Int) = if (code == Keys.KEY_RIGHTALT && group == 1 && layout?.deep == true) MOD_LEVEL3 else Keys.modifierBit(code)
 
     fun addKeyboard(k: KeyboardResource) {
         keyboards += k
@@ -131,19 +156,19 @@ class Input(
         keyboardsOf(focus.client).forEach {
             it.send(it.event(3).uint(serial).uint(time).uint(code).uint(if (pressed) 1 else 0))
         }
-        val bit = Keys.modifierBit(code)
+        val bit = modifierBit(code)
         if (bit != 0) {
             if (bit == MOD_LOCK) {
                 if (pressed) lockedMods = lockedMods xor MOD_LOCK
             } else {
-                depressedMods = pressedKeys.fold(0) { acc, k -> acc or (Keys.modifierBit(k).takeIf { it != MOD_LOCK } ?: 0) }
+                depressedMods = pressedKeys.fold(0) { acc, k -> acc or (modifierBit(k).takeIf { it != MOD_LOCK } ?: 0) }
             }
             keyboardsOf(focus.client).forEach(::sendModifiers)
         }
     }
 
     private fun sendModifiers(k: KeyboardResource) {
-        k.send(k.event(4).uint(server.nextSerial()).uint(depressedMods).uint(0).uint(lockedMods).uint(0))
+        k.send(k.event(4).uint(server.nextSerial()).uint(depressedMods).uint(0).uint(lockedMods).uint(group))
     }
 
 

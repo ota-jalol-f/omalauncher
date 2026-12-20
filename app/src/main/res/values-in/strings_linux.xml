@@ -238,4 +238,6 @@
     <string name="linux_engine_failed">Mesin yang lain tidak berjalan di ponsel ini, jadi yang ini tetap dipakai.</string>
     <string name="linux_engine_body">Linux dimulai ulang: aplikasi, terminal, dan agennya ditutup, dan pekerjaannya terhenti. File dan program tetap ada, dan Anda bisa kembali kapan saja.</string>
     <string name="linux_engine_switch">ganti ke %1$s</string>
+    <string name="linux_step_secrets">Memasang penyimpan kata sandi</string>
+    <string name="linux_step_portal">Meneruskan tema terang atau gelap ke Linux</string>
 </resources>

@@ -264,6 +264,10 @@ class Proot(
         listOf(Managed.asset(context, "bwrap-shim.sh", File(rootfs, "usr/local/bin/bwrap"), Policy.Owned, executable = true)) +
             if (fastLaneSource.isFile) listOf(Managed(fastLane, Policy.Owned) { fastLaneSource.readBytes() }) else emptyList()
 
+    private fun sessionEnv(): List<String> =
+        (if (SessionBus.hasSecrets(rootfs)) listOf("XDG_CURRENT_DESKTOP=Omalauncher:GNOME") else emptyList()) +
+            if (SessionBus.hasSsh(rootfs)) listOf("SSH_AUTH_SOCK=${SessionBus.SSH_AGENT}") else emptyList()
+
     private fun command(
         script: String,
         keepChildren: Boolean,
@@ -312,7 +316,7 @@ class Proot(
                 "QT_QPA_PLATFORM=wayland",
                 "MOZ_ENABLE_WAYLAND=1",
                 "SDL_VIDEODRIVER=wayland",
-            ) + (if (showsGpu) NativeMesa.env else graphicsEnv) +
+            ) + sessionEnv() + (if (showsGpu) NativeMesa.env else graphicsEnv) +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.
             (if (!burrow && cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
             listOf("/bin/sh", "-c", script)

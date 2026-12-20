@@ -134,4 +134,24 @@
     <string name="desk_resolution_keep">このままにする</string>
     <string name="desk_resolution_back">元に戻す</string>
     <string name="desk_apps_android">Android</string>
+    <string name="desk_shots">スクリーンショット</string>
+    <string name="desk_shot">スクリーンショット</string>
+    <string name="desk_shot_screen">画面全体</string>
+    <string name="desk_shot_window">ウィンドウ</string>
+    <string name="desk_shot_area">範囲</string>
+    <string name="desk_shot_share">共有</string>
+    <string name="desk_shot_copy">コピー</string>
+    <string name="desk_shot_delete">削除</string>
+    <string name="desk_shot_failed">スクリーンショットを撮れませんでした</string>
+    <string name="desk_shot_copies">すぐにクリップボードへコピー</string>
+    <string name="desk_shot_card">隅にサムネイルを表示</string>
+    <string name="desk_shot_keys">⌘ Shift 3：画面全体。⌘ Shift 4：範囲、スペースでウィンドウに切り替え。画像は Pictures/Screenshots に入ります。</string>
+    <string name="desk_settings_microphone">マイク</string>
+    <string name="desk_mic_test">マイクのテスト</string>
+    <string name="desk_mic_test_note">4秒間話すと自分の声が再生されます</string>
+    <string name="desk_mic_check">テスト</string>
+    <string name="desk_mic_speak">話してください…</string>
+    <string name="desk_mic_listen">聞いてください…</string>
+    <string name="desk_mic_allow">スマートフォンでマイクを許可してください</string>
+    <string name="desk_mic_failed">マイクを開けませんでした</string>
 </resources>

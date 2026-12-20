@@ -248,6 +248,11 @@ class FilesContent(
         }
     }
 
+    override fun park(): (DeskScreen) -> DeskContent? {
+        val at = location
+        return { s -> FilesContent(s, icon).also { it.go(at, remember = false) } }
+    }
+
     private fun go(
         p: Place,
         remember: Boolean = true,

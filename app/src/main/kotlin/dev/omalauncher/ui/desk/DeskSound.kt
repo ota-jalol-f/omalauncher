@@ -1,22 +1,42 @@
 package dev.omalauncher.ui.desk
 
 import android.content.Context
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import androidx.annotation.WorkerThread
 import dev.omalauncher.R
+import dev.omalauncher.desk.shell.DeskProtocol
 import dev.omalauncher.desk.shell.ShellLink
 
 class DeskSound(
     private val context: Context,
     private val shell: ShellLink,
+    private val prefs: DeskPrefs,
+    private val changed: () -> Unit,
 ) {
-    class Output(
+    class Device(
         val id: Int,
         val label: String,
     )
 
     private val audio = context.getSystemService(AudioManager::class.java)
+
+    init {
+        audio.registerAudioDeviceCallback(
+            object : AudioDeviceCallback() {
+                override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>) {
+                    if (added.any { it.isSource } && prefs.microphone.isNotEmpty()) applyMicrophone()
+                    changed()
+                }
+
+                override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>) = changed()
+            },
+            Handler(Looper.getMainLooper()),
+        )
+    }
 
     private fun kind(d: AudioDeviceInfo): Int? =
         when (d.type) {
@@ -29,13 +49,13 @@ class DeskSound(
             else -> null
         }
 
-    fun outputs(): List<Output> {
-        val list = arrayListOf(Output(0, context.getString(R.string.desk_sound_auto)))
+    fun outputs(): List<Device> {
+        val list = arrayListOf(Device(0, context.getString(R.string.desk_sound_auto)))
         val seen = HashSet<String>()
         for (d in audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
             val kind = kind(d) ?: continue
             val name = if (d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) context.getString(kind) else context.getString(kind) + ": " + d.productName
-            if (seen.add("${d.type}/${d.address}/$name")) list += Output(d.id, name)
+            if (seen.add("${d.type}/${d.address}/$name")) list += Device(d.id, name)
         }
         return list
     }
@@ -46,5 +66,37 @@ class DeskSound(
         return audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull { it.type == preferred.type && it.address == preferred.address && kind(it) != null }?.id ?: 0
     }
 
+    private fun input(d: AudioDeviceInfo): String? {
+        if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) return context.getString(R.string.desk_sound_phone)
+        val kind = if (d.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) R.string.desk_sound_bluetooth else kind(d)
+        return kind?.let { context.getString(it) + ": " + d.productName }
+    }
+
+    private fun microphoneKey(d: AudioDeviceInfo) = if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) PHONE else "${d.type}/${d.productName}"
+
+    private fun inputDevices() =
+        audio.getDevices(AudioManager.GET_DEVICES_INPUTS)
+            .filter { input(it) != null && it.address != DeskProtocol.BACK_MICROPHONE }
+            .distinctBy(::microphoneKey)
+
+    fun microphones(): List<Device> = listOf(Device(0, context.getString(R.string.desk_sound_auto))) + inputDevices().map { Device(it.id, input(it).orEmpty()) }
+
+    fun microphone(): Int = inputDevices().firstOrNull { microphoneKey(it) == prefs.microphone }?.id ?: 0
+
+    fun chooseMicrophone(id: Int) {
+        prefs.microphone = inputDevices().firstOrNull { it.id == id }?.let(::microphoneKey).orEmpty()
+        applyMicrophone()
+    }
+
+    fun applyMicrophone() {
+        if (shell.up) shell.microphone(microphone())
+    }
+
+    fun heardFrom(): String? = audio.activeRecordingConfigurations.firstNotNullOfOrNull { it.audioDevice }?.let(::input)
+
     fun name(id: Int) = outputs().firstOrNull { it.id == id }?.label ?: context.getString(R.string.desk_sound_auto)
+
+    private companion object {
+        const val PHONE = "phone"
+    }
 }

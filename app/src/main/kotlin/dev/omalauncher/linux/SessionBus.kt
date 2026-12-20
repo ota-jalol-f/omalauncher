@@ -1,59 +1,51 @@
 package dev.omalauncher.linux
 
-import android.os.SystemClock
-import android.util.Log
-import kotlin.concurrent.thread
-
-private const val TAG = "session-bus"
-
-private const val MAX_BACKOFF_MS = 60_000L
+import dev.omalauncher.upgrade.Managed
+import dev.omalauncher.upgrade.Policy
+import java.io.File
 
 /**
- * The guest's D-Bus session bus, which a desktop's login starts and the guest
- * has no login for. Without one every GTK app and Chromium complained that
- * it couldn't reach the bus, and what needs it (the portals, settings shared
- * between an app's windows) didn't work. One dbus-daemon runs for as long as
- * Linux does, at the address [Proot] puts into every guest command's
- * environment. Services start on it on demand, as their packages register them.
+ * What a desktop's login starts for a session, which the guest has no login for: the D-Bus session bus, where GTK
+ * apps and Chromium look for the portals and the settings an app's windows share, the Secret Service that keeps
+ * passwords, and ssh's agent. They run for as long as Linux does, at the addresses [Proot] puts into every guest
+ * command's environment.
  */
 class SessionBus(
-    private val proot: Proot,
+    proot: Proot,
 ) {
-    private var running = false
-    private val runLock = Object()
-    private var started = false
+    private val rootfs = proot.rootfs
+    private val key = KeyringKey(File(proot.filesDir, "linux-keyring.key"), File(proot.home, KEYRING))
 
-    fun start() {
-        synchronized(runLock) {
-            running = true
-            runLock.notify()
-        }
-        if (started) return
-        started = true
-        thread(name = "session-bus", isDaemon = true) { supervise() }
-    }
+    private val keyring = GuestService(proot, "keyring", "$AFTER_BUS exec $SECRETS --login", { hasSecrets(rootfs) }, input = key::read)
+    private val agent = GuestService(proot, "ssh-agent", "rm -f $SSH_AGENT; exec ssh-agent -D -a $SSH_AGENT", { hasSsh(rootfs) })
+    private val bus = GuestService(proot, "session-bus", "exec dbus-daemon --session --address=$ADDRESS --nofork --nopidfile", ended = keyring::restart)
 
-    fun stop() = synchronized(runLock) { running = false }
+    private val services = listOf(bus, keyring, agent)
 
-    /** Keeps dbus-daemon running. It replaces a socket file an earlier one left behind. */
-    private fun supervise() {
-        var backoff = 1000L
-        while (true) {
-            synchronized(runLock) { while (!running) runLock.wait() }
-            val started = SystemClock.elapsedRealtime()
-            val code =
-                runCatching {
-                    proot.run("exec dbus-daemon --session --address=$ADDRESS --nofork --nopidfile") { Log.i(TAG, "[dbus-daemon] $it") }
-                }.getOrElse { -1 }
-            if (SystemClock.elapsedRealtime() - started > MAX_BACKOFF_MS) backoff = 1000L
-            Log.w(TAG, "dbus-daemon exited $code; restarting in ${backoff / 1000} s")
-            Thread.sleep(backoff)
-            backoff = (backoff * 2).coerceAtMost(MAX_BACKOFF_MS)
-        }
-    }
+    fun start() = services.forEach(GuestService::start)
+
+    fun stop() = services.forEach(GuestService::stop)
+
+    fun managed(): List<Managed> =
+        listOf(
+            Managed.text(File(rootfs, "etc/ssh/ssh_config.d/20-omalauncher.conf"), Policy.Seeded) {
+                "# omalauncher: a key's passphrase is asked for once, then ssh-agent holds the key until Linux stops\nAddKeysToAgent yes\n"
+            },
+        )
 
     companion object {
         /** DBUS_SESSION_BUS_ADDRESS in the guest: where systemd puts a user's bus, so what looks there without asking finds it too. */
         const val ADDRESS = "unix:path=${Proot.GUEST_RUNTIME_DIR}/bus"
+
+        const val AFTER_BUS = "n=0; while [ ! -S ${Proot.GUEST_RUNTIME_DIR}/bus ] && [ \$n -lt 100 ]; do sleep 0.1; n=\$((n+1)); done;"
+
+        const val SSH_AGENT = "${Proot.GUEST_RUNTIME_DIR}/ssh-agent.socket"
+
+        private const val SECRETS = "/usr/lib/oo7-daemon"
+        private const val KEYRING = ".local/share/keyrings/v1/login.keyring"
+
+        fun hasSecrets(rootfs: File) = File(rootfs, SECRETS.removePrefix("/")).isFile
+
+        fun hasSsh(rootfs: File) = File(rootfs, "usr/bin/ssh-agent").isFile
     }
 }

@@ -68,6 +68,10 @@ private const val NO_EXTRACT = "NoExtract = usr/lib/firmware/* usr/lib/modules/*
 
 val CORE_PACKAGES = PACKAGES.toSet()
 
+private val SECRETS_PACKAGES = listOf("oo7", "openssh")
+
+private const val PORTAL_PACKAGE = "xdg-desktop-portal-gtk"
+
 enum class Stage(
     @StringRes val label: Int,
 ) {
@@ -171,6 +175,12 @@ class Bootstrap(
                 }
             },
             Step("opencode-npm-options-1", Stage.Configure, R.string.linux_step_configure, network = false) { dropOpenCodeNpmOptions() },
+            Step("secrets-1", Stage.Packages, R.string.linux_step_secrets, network = true, isDone = { "secrets-1" in journal || SECRETS_PACKAGES.all(pacman::has) }) {
+                guest(pacmanInstall(SECRETS_PACKAGES))
+            },
+            Step("portal-1", Stage.Packages, R.string.linux_step_portal, network = true, isDone = { "portal-1" in journal || !pacman.has("gtk3") || pacman.has(PORTAL_PACKAGE) }) {
+                guest(pacmanInstall(listOf(PORTAL_PACKAGE)))
+            },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
         )
 

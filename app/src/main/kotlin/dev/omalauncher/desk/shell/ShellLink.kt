@@ -5,14 +5,17 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Parcel
+import android.os.ParcelFileDescriptor
 import android.view.InputEvent
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.Surface
 import androidx.annotation.WorkerThread
+import java.io.InputStream
 
 class ShellLink {
     var onPower: () -> Unit = {}
+    var onHardwareKey: (device: Int, code: Int, value: Int) -> Unit = { _, _, _ -> }
 
     val token =
         object : Binder() {
@@ -22,8 +25,16 @@ class ShellLink {
                 reply: Parcel?,
                 flags: Int,
             ): Boolean {
-                if (code != DeskProtocol.EVENT_POWER_PRESSED) return super.onTransact(code, data, reply, flags)
-                main.post { onPower() }
+                when (code) {
+                    DeskProtocol.EVENT_POWER_PRESSED -> main.post { onPower() }
+                    DeskProtocol.EVENT_HARDWARE_KEY -> {
+                        val device = data.readInt()
+                        val key = data.readInt()
+                        val value = data.readInt()
+                        main.post { onHardwareKey(device, key, value) }
+                    }
+                    else -> return super.onTransact(code, data, reply, flags)
+                }
                 return true
             }
         }
@@ -125,6 +136,24 @@ class ShellLink {
 
     fun focusTask(task: Int) = send(DeskProtocol.FOCUS_TASK) { it.writeInt(task) }
 
+    fun holdKeyboards(on: Boolean) = send(DeskProtocol.KEYBOARDS) { it.writeInt(if (on) 1 else 0) }
+
+    @WorkerThread
+    fun <T> screenshot(
+        display: Int,
+        read: (InputStream) -> T?,
+    ): T? {
+        if (!up) return null
+        val (from, to) = ParcelFileDescriptor.createPipe()
+        to.use { end ->
+            send(DeskProtocol.SCREENSHOT) {
+                it.writeInt(display)
+                it.writeFileDescriptor(end.fileDescriptor)
+            }
+        }
+        return ParcelFileDescriptor.AutoCloseInputStream(from).use(read)
+    }
+
     fun release(display: Int) = send(DeskProtocol.RELEASE) { it.writeInt(display) }
 
     @WorkerThread
@@ -150,6 +179,10 @@ class ShellLink {
 
     @WorkerThread
     fun audio(device: Int) = call(DeskProtocol.AUDIO_SET, false, { it.writeInt(device) }) { it.readInt() == 1 } == true
+
+    fun microphone(device: Int) = send(DeskProtocol.MICROPHONE) { it.writeInt(device) }
+
+    fun nextLanguage() = send(DeskProtocol.LANGUAGE) { }
 
     class Preferred(
         val type: Int,

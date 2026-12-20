@@ -46,6 +46,18 @@ class DeskPrefs(context: Context) {
         get() = prefs.getString("power_before", null)
         set(value) = prefs.edit(commit = true) { putString("power_before", value) }
 
+    var microphone: String
+        get() = prefs.getString("microphone", "") ?: ""
+        set(value) = prefs.edit { putString("microphone", value) }
+
+    var shotCopies: Boolean
+        get() = prefs.getBoolean("shot_copies", true)
+        set(value) = prefs.edit { putBoolean("shot_copies", value) }
+
+    var shotCard: Boolean
+        get() = prefs.getBoolean("shot_card", true)
+        set(value) = prefs.edit { putBoolean("shot_card", value) }
+
     var noScreensaver: Boolean
         get() = prefs.getBoolean("no_screensaver", true)
         set(value) = prefs.edit { putBoolean("no_screensaver", value) }

@@ -252,4 +252,6 @@
     <string name="linux_engine_failed">Bộ máy kia không chạy được trên điện thoại này nên giữ nguyên bộ máy hiện tại.</string>
     <string name="linux_engine_body">Linux sẽ khởi động lại: ứng dụng, terminal và tác tử của nó sẽ đóng, việc đang làm bị dừng. Tệp và chương trình vẫn còn, bạn có thể đổi lại bất cứ lúc nào.</string>
     <string name="linux_engine_switch">chuyển sang %1$s</string>
+    <string name="linux_step_secrets">Đang cài kho mật khẩu</string>
+    <string name="linux_step_portal">Đang chuyển giao diện sáng hoặc tối sang Linux</string>
 </resources>

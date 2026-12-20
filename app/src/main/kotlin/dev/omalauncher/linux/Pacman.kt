@@ -98,6 +98,8 @@ class Pacman(
             localDb.list().orEmpty().mapTo(HashSet(), ::packageName)
         }
 
+    fun has(name: String): Boolean = localDb.list().orEmpty().any { packageName(it) == name }
+
     suspend fun withoutRemoved(packages: List<String>): List<String> = localNames().let { local -> packages.filter { it !in OPTIONAL_PACKAGES || it in local } }
 
     suspend fun installed(): List<Package> = withContext(Dispatchers.IO) { installedIn(localDb) }
