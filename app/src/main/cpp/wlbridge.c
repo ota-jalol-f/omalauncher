@@ -43,6 +43,13 @@ JNIEXPORT jint JNICALL FN(listen)(JNIEnv *env, jclass cls, jstring jpath) {
     return fd;
 }
 
+JNIEXPORT jint JNICALL FN(peerPid)(JNIEnv *env, jclass cls, jint fd) {
+    (void) env; (void) cls;
+    struct ucred peer;
+    socklen_t size = sizeof peer;
+    return getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &size) ? 0 : peer.pid;
+}
+
 JNIEXPORT jint JNICALL FN(accept)(JNIEnv *env, jclass cls, jint fd) {
     int c;
     do c = accept4(fd, NULL, NULL, SOCK_CLOEXEC); while (c < 0 && errno == EINTR);

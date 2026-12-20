@@ -85,6 +85,10 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Browsers with an Auth Tab, which hands a Linux app's own links back to it (AuthTabActivity). -->
+        <intent>
+            <action android:name="android.support.customtabs.action.CustomTabsService" />
+        </intent>
     </queries>
 
     <application
@@ -145,6 +149,16 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
             android:excludeFromRecents="true"
             android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Omalauncher.Dialog" />
+        <!-- A link of a Linux app that has links of its own (vscode://), in the browser's Auth Tab, which hands those back; shows nothing itself. The desk's shell opens it on the
+             monitor, so it's exported, to holders of a permission only the shell and the system have. -->
+        <activity
+            android:name=".AuthTabActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:permission="android.permission.DUMP"
             android:taskAffinity=""
             android:theme="@style/Theme.Omalauncher.Dialog" />
         <!-- Android's file picker for `omalauncher pick` (PhoneBridge); shows nothing itself. -->

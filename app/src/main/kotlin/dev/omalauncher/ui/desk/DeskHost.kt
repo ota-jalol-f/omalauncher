@@ -10,6 +10,7 @@ import android.view.Display
 import androidx.core.net.toUri
 import dev.omalauncher.DeskActivity
 import dev.omalauncher.Runtime
+import dev.omalauncher.AuthTabActivity
 import dev.omalauncher.desk.shell.DeskProtocol
 import dev.omalauncher.desk.shell.ShellLink
 import dev.omalauncher.ui.desk.chrome.Glyph
@@ -151,6 +152,21 @@ class DeskHost(
                 s.addWindow(LinuxContent(s.context, runtime, scope, window, icon))
             }
         }
+        return true
+    }
+
+    fun openLink(url: String): Boolean {
+        val s = screen?.takeIf { shell.up } ?: return false
+        s.openIntent(Intent(Intent.ACTION_VIEW, url.toUri()).addCategory(Intent.CATEGORY_BROWSABLE), listOf("-c", Intent.CATEGORY_BROWSABLE, "-d", url), url.toUri().host.orEmpty())
+        return true
+    }
+
+    fun openAuthTab(
+        browser: String,
+        url: String,
+    ): Boolean {
+        val s = screen?.takeIf { shell.up } ?: return false
+        s.openAndroid("a:$browser", listOf("-n", "${context.packageName}/${AuthTabActivity::class.java.name}"), url.toUri().host.orEmpty(), apps.androidIcon(browser))
         return true
     }
 

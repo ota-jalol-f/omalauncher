@@ -12,10 +12,13 @@ data class LinuxApp(
     val icon: String? = null,
 )
 
-fun LinuxApp.matches(appId: String): Boolean {
-    val id = appId.lowercase()
-    return this.id.lowercase() == id || wmClass?.lowercase() == id || this.id.substringAfterLast('.').lowercase() == id
-}
+fun LinuxApp.matches(appId: String): Boolean = matchesAppId(id, wmClass, appId)
+
+internal fun matchesAppId(
+    entry: String,
+    wmClass: String?,
+    appId: String,
+): Boolean = entry.equals(appId, true) || wmClass.equals(appId, true) || entry.substringAfterLast('.').equals(appId, true)
 
 private val FIELD_CODE = Regex("%[fFuUdDnNickvm]")
 
@@ -24,10 +27,7 @@ fun loadLinuxApps(
     rootfs: File,
     applications: File,
 ): List<LinuxApp> {
-    val files =
-        listOf(applications, File(rootfs, "usr/share/applications"))
-            .flatMap { it.listFiles { f -> f.extension == "desktop" }.orEmpty().toList() }
-            .distinctBy { it.name }
+    val files = desktopFiles(rootfs, applications)
     val entries =
         // An entry may be a link to an absolute guest path (AUR packages link from /opt), which the host can't open.
         files.mapNotNull { runCatching { parseDesktopEntry(it) }.getOrNull() }
@@ -36,7 +36,15 @@ fun loadLinuxApps(
         .sortedBy { it.name.lowercase() }
 }
 
-private fun parseDesktopEntry(file: File): LinuxApp? {
+internal fun desktopFiles(
+    rootfs: File,
+    applications: File,
+): List<File> =
+    listOf(applications, File(rootfs, "usr/share/applications"))
+        .flatMap { it.listFiles { f -> f.extension == "desktop" }.orEmpty().toList() }
+        .distinctBy { it.name }
+
+internal fun desktopFields(file: File): Map<String, String> {
     var inEntry = false
     val fields = mutableMapOf<String, String>()
     file.forEachLine { raw ->
@@ -48,6 +56,11 @@ private fun parseDesktopEntry(file: File): LinuxApp? {
             fields.putIfAbsent(key, line.substringAfter('='))
         }
     }
+    return fields
+}
+
+private fun parseDesktopEntry(file: File): LinuxApp? {
+    val fields = desktopFields(file)
     if (fields["Type"] != "Application") return null
     if (fields["NoDisplay"] == "true" || fields["Hidden"] == "true") return null
     val name = fields["Name"] ?: return null

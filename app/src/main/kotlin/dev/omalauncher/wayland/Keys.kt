@@ -68,7 +68,25 @@ object Keys {
             put(KeyEvent.KEYCODE_META_RIGHT, 126)
         }
 
+    private val byEvdev = byKeyCode.entries.associate { (keyCode, code) -> code to keyCode }
+
     fun evdev(event: KeyEvent): Int? = byKeyCode[event.keyCode]
+
+    fun keyCode(evdev: Int): Int? = byEvdev[evdev]
+
+    fun metaState(down: Set<Int>): Int = down.fold(0) { state, code -> state or (metaOf[code] ?: 0) }
+
+    private val metaOf =
+        mapOf(
+            KEY_LEFTSHIFT to (KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON),
+            KEY_RIGHTSHIFT to (KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_RIGHT_ON),
+            KEY_LEFTCTRL to (KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON),
+            KEY_RIGHTCTRL to (KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_RIGHT_ON),
+            KEY_LEFTALT to (KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON),
+            KEY_RIGHTALT to (KeyEvent.META_ALT_ON or KeyEvent.META_ALT_RIGHT_ON),
+            KEY_LEFTMETA to (KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON),
+            KEY_RIGHTMETA to (KeyEvent.META_META_ON or KeyEvent.META_META_RIGHT_ON),
+        )
 
     fun isModifier(code: Int) = modifierBit(code) != 0
 

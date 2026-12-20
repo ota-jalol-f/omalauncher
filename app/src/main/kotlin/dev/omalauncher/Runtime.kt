@@ -6,6 +6,7 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
 import android.content.Intent
+import android.net.Uri
 import android.util.DisplayMetrics
 import android.util.Log
 import android.view.KeyEvent
@@ -54,6 +55,10 @@ import dev.omalauncher.linux.rootFlags
 import dev.omalauncher.linux.matches
 import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
+import dev.omalauncher.linux.ReturningLink
+import dev.omalauncher.linux.ownSchemes
+import dev.omalauncher.linux.returningLink
+import dev.omalauncher.system.openUrl
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.theme.ThemeStore
@@ -155,8 +160,8 @@ class Runtime(
     private val sessionBus = SessionBus(proot)
     private val openBridge =
         OpenBridge(
-            context,
             proot,
+            onOpenLink = ::openLink,
             onOpenFiles = ::openFiles,
             onOpenFile = ::openFile,
             onOpenVoice = ::openVoice,
@@ -889,6 +894,28 @@ class Runtime(
     ) {
         InstantActivity.startInstantly(context, OpenFileActivity.intent(context, path, file))
     }
+
+    var returningLink: ReturningLink? = null
+        private set
+
+    private fun openLink(
+        url: String,
+        openedBy: List<Int>,
+    ) {
+        scope.launch {
+            val from = openedBy.firstNotNullOfOrNull { pid -> wm.appWindows.firstOrNull { it.client.pid == pid } }?.appId
+            val link = from?.let { withContext(Dispatchers.IO) { returningLink(url, ownSchemes(it, proot.rootfs, proot.applications)) } }
+            val browser = link?.let { AuthTabActivity.browser(context) }
+            if (browser != null) {
+                returningLink = link
+                if (!desk.openAuthTab(browser, url)) context.startActivity(Intent(context, AuthTabActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } else if (!desk.openLink(url) && !context.openUrl(url)) {
+                Log.w(TAG, "no browser for ${LogText.url(url)}")
+            }
+        }
+    }
+
+    fun linkReturned(answer: Uri) = launchApp("xdg-open " + shellQuote(answer.toString()))
 
     fun edit(
         path: String? = null,

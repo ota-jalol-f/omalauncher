@@ -14,6 +14,8 @@ object Native {
 
     @JvmStatic external fun accept(fd: Int): Int
 
+    @JvmStatic external fun peerPid(fd: Int): Int
+
     @JvmStatic external fun recv(fd: Int, buf: ByteBuffer, off: Int, fds: IntArray): Int
 
     @JvmStatic external fun send(fd: Int, buf: ByteBuffer, len: Int, fds: IntArray, nfds: Int): Int

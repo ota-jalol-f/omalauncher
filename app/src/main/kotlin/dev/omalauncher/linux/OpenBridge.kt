@@ -1,10 +1,8 @@
 package dev.omalauncher.linux
 
-import android.content.Context
 import android.system.Os
 import android.util.Log
 import dev.omalauncher.LogText
-import dev.omalauncher.system.openUrl
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
 import java.io.ByteArrayOutputStream
@@ -20,8 +18,8 @@ private const val TAG = "open"
  * localhost listener, since the guest shares the phone's network.
  */
 class OpenBridge(
-    private val context: Context,
     private val proot: Proot,
+    private val onOpenLink: (url: String, openedBy: List<Int>) -> Unit,
     private val onOpenFiles: (String) -> Unit,
     private val onOpenFile: (String, File) -> Unit,
     private val onOpenVoice: () -> Unit,
@@ -53,6 +51,10 @@ class OpenBridge(
 
     private fun open(target: String) {
         val url = target.trim()
+        if (url.startsWith(LINK_PREFIX)) {
+            val (pids, link) = openedBy(url.removePrefix(LINK_PREFIX))
+            return onOpenLink(link, pids)
+        }
         if (url.startsWith(FILES_PREFIX)) return onOpenFiles(url.removePrefix(FILES_PREFIX))
         if (url == VOICE_PREFIX) return onOpenVoice()
         if (url == TERMINAL_PREFIX) return onOpenTerminal()
@@ -70,18 +72,33 @@ class OpenBridge(
             }
             return onOpenFile(path, file)
         }
-        if (!context.openUrl(url)) Log.w(TAG, "no browser for ${LogText.url(url)}")
+        onOpenLink(url, emptyList())
     }
 
     /** The shims; /usr/local/bin precedes /usr/bin, so xdg-open wins over xdg-utils if that's installed. */
     fun managed(): List<Managed> {
         val bin = File(proot.rootfs, "usr/local/bin")
         return listOf(
+            Managed.text(File(proot.rootfs, "usr/local/share/applications/$BROWSER_ENTRY"), Policy.Owned) { browserEntry() },
+            Managed.text(File(proot.rootfs, "etc/xdg/mimeapps.list"), Policy.Seeded) { browserDefaults() },
             Managed.text(File(bin, "xdg-open"), Policy.Owned, executable = true) {
                 """
                 #!/bin/sh
-                # omalauncher: opens URLs in the Android browser, and asks where a file opens: in Files or Android's apps (see OpenBridge.kt)
-                case ${'$'}1 in /* | *:*) ;; *) set -- "${'$'}PWD/${'$'}1" ;; esac
+                # omalauncher: opens URLs in the Android browser, an app's own links (vscode://) in that app, and asks where a file opens: in Files or Android's apps (see OpenBridge.kt)
+                case ${'$'}1 in
+                http://* | https://*)
+                    pid=${'$'}${'$'} from=
+                    while [ "${'$'}{pid:-0}" -gt 1 ]; do
+                        from=${'$'}from${'$'}{from:+,}${'$'}pid up=
+                        while read -r key value; do [ "${'$'}key" = PPid: ] && up=${'$'}value && break; done 2>/dev/null < "/proc/${'$'}pid/status"
+                        pid=${'$'}up
+                    done
+                    set -- "$LINK_PREFIX${'$'}from ${'$'}1"
+                    ;;
+                /* | file:*) ;;
+                *:*) command -v gio >/dev/null && exec gio open "${'$'}1" ;;
+                *) set -- "${'$'}PWD/${'$'}1" ;;
+                esac
                 timeout 2 sh -c 'printf "%s\n" "${'$'}1" > $guestFifo' sh "${'$'}1"
                 """.trimIndent() + "\n"
             },
@@ -143,12 +160,31 @@ class OpenBridge(
     }
 
     private companion object {
+        const val LINK_PREFIX = "omarchy-link:"
         const val FILES_PREFIX = "omarchy-files:"
         const val EDIT_PREFIX = "omarchy-edit:"
         const val VOICE_PREFIX = "omarchy-voice:"
         const val TERMINAL_PREFIX = "omaterminal:"
     }
 }
+
+internal fun openedBy(link: String): Pair<List<Int>, String> = link.substringBefore(' ').split(',').mapNotNull { it.toIntOrNull() } to link.substringAfter(' ')
+
+private const val BROWSER_ENTRY = "omalauncher-browser.desktop"
+
+private val BROWSER_TYPES = listOf("x-scheme-handler/http", "x-scheme-handler/https", "text/html")
+
+internal fun browserEntry() =
+    """
+    [Desktop Entry]
+    Type=Application
+    Name=Android browser
+    Exec=/usr/local/bin/xdg-open %u
+    NoDisplay=true
+    MimeType=${BROWSER_TYPES.joinToString("") { "$it;" }}
+    """.trimIndent() + "\n"
+
+internal fun browserDefaults() = (listOf("[Default Applications]") + BROWSER_TYPES.map { "$it=$BROWSER_ENTRY" }).joinToString("\n", postfix = "\n")
 
 internal fun xdgOpenPath(target: String): String? {
     val path =

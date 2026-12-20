@@ -91,6 +91,9 @@ class DeskScreen(
             }
         }
 
+    private val keyboard get() = host.runtime.keyboard
+    private val keys = DeskKeys(this, host.runtime.keyboard)
+
     val barHeight get() = style.dp(24)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -186,6 +189,7 @@ class DeskScreen(
 
     override fun onStop() {
         themeWatch?.cancel()
+        keys.active = false
         runCatching { context.unregisterReceiver(batteryReceiver) }
         windows.toList().forEach { it.close() }
         super.onStop()
@@ -359,6 +363,13 @@ class DeskScreen(
         dock.rebuild()
     }
 
+    fun takeKeyboard() = keys.attach()
+
+    fun typing(on: Boolean) {
+        keys.active = on
+        if (on) top()?.focused(true)
+    }
+
     fun focus(w: DeskWindow) {
         closeMenus()
         if (full != null && full !== w) full?.toggleFullscreen()
@@ -425,6 +436,18 @@ class DeskScreen(
                 opened = addWindow(content).also { it.scalePercent = prefs.scaleOf(app.pkg) }
             }
         }
+    }
+
+    fun openIntent(
+        intent: Intent,
+        args: List<String>,
+        label: String,
+    ) {
+        val resolved = context.packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+        val handler = resolved?.takeIf { it.packageName != "android" && it.name != "com.android.internal.app.ResolverActivity" }
+        val target = handler?.let { listOf("-n", it.packageName + "/" + it.name) }.orEmpty()
+        val icon = handler?.let { apps.androidIcon(it.packageName) } ?: Glyph(Glyph.Kind.FILE, style.text)
+        openAndroid(handler?.let { "a:" + it.packageName } ?: "f:$label", listOf("-a", Intent.ACTION_VIEW) + args + target, label, icon)
     }
 
     fun openAndroid(
@@ -937,7 +960,11 @@ class DeskScreen(
         return true
     }
 
-    fun key(event: KeyEvent): Boolean {
+    fun softKey(event: KeyEvent): Boolean = if (keyboard.latched) keyboard.handle(event) else key(event)
+
+    fun key(event: KeyEvent): Boolean = ownKey(event) || top()?.content?.key(event) ?: false
+
+    fun ownKey(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
         val code = event.keyCode
         if (keepResolution != null) {
@@ -982,7 +1009,7 @@ class DeskScreen(
         if (down) metaAlone = false
         if (down && shortcut(event)) return true
         if (!down && (event.isMetaPressed || (event.isAltPressed && code == KeyEvent.KEYCODE_TAB))) return true
-        return top()?.content?.key(event) ?: false
+        return false
     }
 
     private fun shortcut(e: KeyEvent): Boolean {
@@ -1018,7 +1045,7 @@ class DeskScreen(
             it.type(value)
             return
         }
-        top()?.content?.text(value)
+        if (keyboard.latched) keyboard.type(value) else top()?.content?.text(value)
     }
 
     fun gesture(g: dev.omalauncher.desk.input.PadGesture) {

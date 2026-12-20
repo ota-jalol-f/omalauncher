@@ -9,6 +9,9 @@ launcher ships it, which it keeps that way; it shows while `keybar.owl` is gone 
 so), and comparing the two shows what changed in a newer launcher. The keys only show over a docked keyboard: a
 hardware keyboard has these keys already.
 
+While you type to the desk on a monitor, the bar is `desk-keybar.owl` instead, with `.stock-desk-keybar.owl` as shipped:
+the same kind of file, whose keys reach the window in front there, an Android app's too.
+
 ```owl
 keybar "my keys" {
   meta { owl: 12 }

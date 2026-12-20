@@ -72,13 +72,14 @@ fun extraKeysWanted(): Boolean {
 fun ExtraKeys(
     runtime: Runtime,
     modifier: Modifier = Modifier,
+    desk: Boolean = false,
 ) {
     val widgets = runtime.widgets
     DisposableEffect(widgets) {
         widgets.keybarShown(true)
         onDispose { widgets.keybarShown(false) }
     }
-    val inst = widgets.keybarInstance() ?: return
+    val inst = widgets.keybarInstance(desk) ?: return
     WidgetKeybar(inst, modifier.fillMaxWidth())
 }
 

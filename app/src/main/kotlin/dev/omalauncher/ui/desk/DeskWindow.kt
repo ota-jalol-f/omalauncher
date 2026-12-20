@@ -93,6 +93,7 @@ class DeskWindow(
         frame.elevation = style.dp(if (on) 22 else 8).toFloat()
         bar.setBackgroundColor(if (on) style.chromeFocused else style.chrome)
         title.setTextColor(if (on) style.text else style.textDim)
+        if (on) screen.takeKeyboard()
         content.focusChanged(on)
     }
 

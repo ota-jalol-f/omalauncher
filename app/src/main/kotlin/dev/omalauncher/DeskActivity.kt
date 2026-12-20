@@ -1,7 +1,6 @@
 package dev.omalauncher
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -20,12 +19,22 @@ import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.platform.ComposeView
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import dev.omalauncher.ui.ExtraKeys
+import dev.omalauncher.ui.ImagePicker
+import dev.omalauncher.ui.LeftToRight
+import dev.omalauncher.ui.extraKeysWanted
 import dev.omalauncher.ui.desk.DeskHost
 import dev.omalauncher.ui.desk.DeskPrefs
 import dev.omalauncher.ui.desk.DeskScreen
@@ -39,7 +48,7 @@ import dev.omalauncher.ui.desk.chrome.Glyph
 import kotlin.concurrent.thread
 
 class DeskActivity :
-    Activity(),
+    ComponentActivity(),
     PadOutput {
     private lateinit var host: DeskHost
     private lateinit var style: DeskStyle
@@ -51,6 +60,7 @@ class DeskActivity :
     private lateinit var hint: TextView
     private lateinit var keys: EditText
     private var screen: DeskScreen? = null
+    private val imagePicker = ImagePicker(this) { host.runtime }
     private var darkened = false
     private lateinit var cover: View
     private var clearing = false
@@ -104,7 +114,6 @@ class DeskActivity :
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
         column.setBackgroundColor(BACKGROUND)
-        column.fitsSystemWindows = !sideways
         val pad =
             object : View(this) {
                 override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -149,6 +158,7 @@ class DeskActivity :
         column.addView(main, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         keys = EditText(this)
         keys.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        keys.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         keys.alpha = 0.01f
         keys.addTextChangedListener(
             object : TextWatcher {
@@ -178,13 +188,28 @@ class DeskActivity :
         )
         keys.setOnKeyListener { _, code, e ->
             if (code == KeyEvent.KEYCODE_DEL || code == KeyEvent.KEYCODE_ENTER) {
-                screen?.key(e)
+                screen?.softKey(e)
                 true
             } else {
                 false
             }
         }
         column.addView(keys, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1))
+        val bar = ComposeView(this)
+        bar.setContent { LeftToRight { if (extraKeysWanted()) ExtraKeys(host.runtime, desk = true) } }
+        column.addView(bar, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        ViewCompat.setOnApplyWindowInsetsListener(column) { _, insets ->
+            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val bars =
+                when {
+                    !sideways -> insets.getInsets(WindowInsetsCompat.Type.systemBars())
+                    keyboard > 0 -> insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.navigationBars())
+                    else -> Insets.NONE
+                }
+            column.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, keyboard))
+            row.visibility = if (sideways && keyboard > 0) View.GONE else View.VISIBLE
+            insets
+        }
         setContentView(column)
         cover =
             object : View(this) {
@@ -302,6 +327,7 @@ class DeskActivity :
             screen = s
             host.screen = s
             s.show()
+            s.typing(resumed)
             host.applyScreensaver(true)
             applyPhoneScreen()
         }
@@ -375,6 +401,7 @@ class DeskActivity :
         getSystemService(InputMethodManager::class.java).showSoftInput(keys, 0)
     }
 
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val s = screen ?: return super.dispatchKeyEvent(event)
         val code = event.keyCode
@@ -420,6 +447,8 @@ class DeskActivity :
         super.onResume()
         resumed = true
         monitorChanged()
+        screen?.typing(true)
+        host.runtime.keyboard.imagePicker = imagePicker
         shellChanged()
         if (darkOnResume) dark(true)
         darkOnResume = false
@@ -428,6 +457,7 @@ class DeskActivity :
     override fun onPause() {
         super.onPause()
         resumed = false
+        screen?.typing(false)
         main.removeCallbacks(idle)
         dark(false)
         touchpad.cancel()
@@ -443,6 +473,7 @@ class DeskActivity :
         screen = null
         host.screen = null
         if (host.activity === this) host.activity = null
+        if (host.runtime.keyboard.imagePicker === imagePicker) host.runtime.keyboard.imagePicker = null
         super.onDestroy()
     }
 

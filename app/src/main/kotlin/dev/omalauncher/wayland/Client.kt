@@ -52,6 +52,7 @@ class Client(
     val server: WaylandServer,
     private val fd: Int,
 ) {
+    val pid = Native.peerPid(fd)
     val objects = HashMap<Int, Resource>()
     private val fds = ArrayDeque<Int>()
 

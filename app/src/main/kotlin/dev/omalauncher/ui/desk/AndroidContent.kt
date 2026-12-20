@@ -41,6 +41,8 @@ class AndroidContent(
     private var height = 0
     private var closed = false
     private var seenTask = false
+    private var launched = false
+    private var emptyPolls = 0
     private var taskLabel = ""
     private var buttons = 0
     private var hovering = false
@@ -105,7 +107,11 @@ class AndroidContent(
             val id = display
             worker.post {
                 val out = shell.launch(id, launchArgs)
-                if (out.contains("Error") || out.contains("Exception")) window.post { failed(out.lineSequence().lastOrNull { it.isNotBlank() }.orEmpty()) }
+                if (out.contains("Error") || out.contains("Exception")) {
+                    window.post { failed(out.lineSequence().lastOrNull { it.isNotBlank() }.orEmpty()) }
+                } else {
+                    launched = true
+                }
             }
             watchTasks()
         } else if (width != this.width || height != this.height) {
@@ -128,9 +134,11 @@ class AndroidContent(
                     val tasks = shell.tasks(id)
                     if (tasks != null) {
                         if (tasks.count > 0) seenTask = true
+                        emptyPolls = if (launched && tasks.count == 0) emptyPolls + 1 else 0
+                        val gone = emptyPolls > 0 && (seenTask || emptyPolls >= EMPTY_POLLS)
                         window.post {
                             if (closed) return@post
-                            if (seenTask && tasks.count == 0) {
+                            if (gone) {
                                 window.close()
                             } else if (tasks.label.isNotEmpty() && tasks.label != taskLabel) {
                                 taskLabel = tasks.label
@@ -271,6 +279,7 @@ class AndroidContent(
 
     companion object {
         const val TASK_POLL_MS = 1500L
+        private const val EMPTY_POLLS = 2
         const val SNAPSHOT_WIDTH = 1280f
         private val worker by lazy { Handler(HandlerThread("desk-android").apply { start() }.looper) }
     }

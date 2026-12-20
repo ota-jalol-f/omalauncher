@@ -60,6 +60,8 @@ class KeyboardBridge(
 
     var flush: () -> Unit = {}
 
+    var intercept: ((Int, Boolean) -> Boolean)? = null
+
     var target: KeyTarget? = null
         set(value) {
             if (value === field) return
@@ -103,7 +105,7 @@ class KeyboardBridge(
             return
         }
         if (event.action == KeyEvent.ACTION_UP && code !in down) return
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && latched() && !Keys.isModifier(code)) {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && latched && !Keys.isModifier(code)) {
             tap(code)
             swallowUp = code
             return
@@ -125,7 +127,7 @@ class KeyboardBridge(
     fun type(text: CharSequence) {
         liftImplied()
         for (cp in text.codePoints().toArray()) {
-            val mapped = if (cp <= 0xffff) KeyNames.forChar(cp.toChar()) else null
+            val mapped = if (cp <= 0xffff) KeyNames.forChar(cp.toChar()) ?: cyrillicKey(cp.toChar()).takeIf { latched } else null
             if (mapped == null) {
                 if (!Character.isISOControl(cp)) target?.typeCodePoint(cp) ?: wm.server.postInput { typeCodePoint(cp) }
                 continue
@@ -208,7 +210,7 @@ class KeyboardBridge(
 
     fun clearLatches() = sticky.forEach { it.latch = Latch.Off }
 
-    private fun latched() = sticky.any { it.latch != Latch.Off }
+    val latched get() = sticky.any { it.latch != Latch.Off }
 
     private inline fun withLatched(block: () -> Unit) {
         val held = sticky.filter { it.latch != Latch.Off }
@@ -240,6 +242,8 @@ class KeyboardBridge(
 
     private val down = mutableSetOf<Int>()
 
+    val metaState get() = Keys.metaState(down)
+
     private fun key(
         code: Int,
         pressed: Boolean,
@@ -250,6 +254,7 @@ class KeyboardBridge(
             down -= code
             implied -= code
         }
+        if (intercept?.invoke(code, pressed) == true) return
         target?.key(code, pressed) ?: wm.server.postInput { key(code, pressed) }
     }
 
@@ -484,6 +489,12 @@ class KeyboardSink(
 }
 
 /** The terminal input's type: plain text, or a password field that hides suggestions and takes raw keys. */
+internal fun cyrillicKey(c: Char): Pair<Int, Boolean>? {
+    val at = "йцукенгшщзхъфывапролджэячсмитьбюёі".indexOf(c.lowercaseChar())
+    if (at < 0) return null
+    return KeyNames.forChar("qwertyuiop[]asdfghjkl;'zxcvbnm,.`s"[at])?.copy(second = c.isUpperCase())
+}
+
 internal fun terminalInputType(plain: Boolean) =
     if (plain) {
         InputType.TYPE_CLASS_TEXT

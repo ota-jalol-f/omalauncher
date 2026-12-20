@@ -269,8 +269,8 @@ class WidgetEngine(
 
     private fun gesturePanels() = setOfNotNull(drawerPanel(), LauncherStyle.style[Style.SWIPE_DOWN])
 
-    fun keybarInstance(): WidgetInstance? =
-        listOf(KEYBAR, STOCK_KEYBAR).firstNotNullOfOrNull { name -> specs.firstOrNull { it.file.name == name && it.kind == OwlKind.Keybar }?.let(::instance) }
+    fun keybarInstance(desk: Boolean = false): WidgetInstance? =
+        (if (desk) listOf(DESK_KEYBAR, STOCK_DESK_KEYBAR) else listOf(KEYBAR, STOCK_KEYBAR)).firstNotNullOfOrNull { name -> specs.firstOrNull { it.file.name == name && it.kind == OwlKind.Keybar }?.let(::instance) }
 
     private var keybarShown by mutableIntStateOf(0)
 
@@ -667,7 +667,7 @@ class WidgetEngine(
         }
     }
 
-    private fun widgetFiles() = dir.listFiles { f -> (!f.name.startsWith(".") || f.name == STOCK_DRAWER || f.name == STOCK_KEYBAR || f.name == STOCK_STRIP) && f.extension == "owl" }.orEmpty().sortedBy { it.name }
+    private fun widgetFiles() = dir.listFiles { f -> (!f.name.startsWith(".") || f.name == STOCK_DRAWER || f.name == STOCK_KEYBAR || f.name == STOCK_DESK_KEYBAR || f.name == STOCK_STRIP) && f.extension == "owl" }.orEmpty().sortedBy { it.name }
 
     @WorkerThread
     private fun isApp(file: File) = runCatching { OwlKind.of(file.readText()) == OwlKind.App }.getOrDefault(false)
@@ -1148,6 +1148,7 @@ class WidgetEngine(
             for (name in assets.list("widgets").orEmpty().filter { it.endsWith(".owl") }) add(asset("widgets/$name", File(dir, name), Policy.Seeded))
             add(asset("widgets/$DRAWER", File(dir, STOCK_DRAWER), Policy.Owned))
             add(asset("widgets/$KEYBAR", File(dir, STOCK_KEYBAR), Policy.Owned))
+            add(asset("widgets/$DESK_KEYBAR", File(dir, STOCK_DESK_KEYBAR), Policy.Owned))
             add(asset("widgets/$STRIP", File(dir, STOCK_STRIP), Policy.Owned))
         }
     }
@@ -1178,6 +1179,10 @@ class WidgetEngine(
         const val KEYBAR = "keybar.owl"
 
         const val STOCK_KEYBAR = ".stock-keybar.owl"
+
+        const val DESK_KEYBAR = "desk-keybar.owl"
+
+        const val STOCK_DESK_KEYBAR = ".stock-desk-keybar.owl"
 
         const val STRIP = "strip.owl"
 

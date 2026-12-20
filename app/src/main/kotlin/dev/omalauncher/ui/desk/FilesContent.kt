@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.net.Uri
@@ -26,6 +25,7 @@ import dev.omalauncher.R
 import dev.omalauncher.desk.shell.DeskProtocol
 import dev.omalauncher.desk.shell.ShellLink
 import dev.omalauncher.ui.desk.chrome.DeskStyle
+import dev.omalauncher.linux.shellQuote
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.MenuItem
 import java.io.File
@@ -321,26 +321,16 @@ class FilesContent(
         if (item.directory) return go(Place(full(item), item.name, location.linux))
         if (location.linux) {
             val guest = "/root" + full(item).removePrefix(screen.host.runtime.proot.home.path)
-            screen.host.runtime.launchApp("xdg-open " + quote(guest))
+            screen.host.runtime.launchApp("xdg-open " + shellQuote(guest))
             return
         }
         val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(item.name.substringAfterLast('.', "").lowercase()) ?: "*/*"
         thread(name = "desk-open") {
             val uri = shell.mediaUri(full(item)) ?: Uri.fromFile(File(full(item))).toString()
             val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), mime)
-            val resolved = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
-            val handler = resolved?.takeIf { it.packageName != "android" && it.name != "com.android.internal.app.ResolverActivity" }
-            val args = arrayListOf("-a", Intent.ACTION_VIEW, "-d", uri, "-t", mime, "--grant-read-uri-permission")
-            if (handler != null) args += listOf("-n", handler.packageName + "/" + handler.name)
-            rootView.post {
-                val key = handler?.let { "a:" + it.packageName } ?: ("f:" + item.name)
-                val appIcon = handler?.let { screen.apps.androidIcon(it.packageName) } ?: Glyph(Glyph.Kind.FILE, style.text)
-                screen.openAndroid(key, args, item.name, appIcon)
-            }
+            rootView.post { screen.openIntent(intent, listOf("-d", uri, "-t", mime, "--grant-read-uri-permission"), item.name) }
         }
     }
-
-    private fun quote(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
     private fun contextMenu(
         index: Int,
