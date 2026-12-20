@@ -748,12 +748,13 @@ static void drop(ASurfaceTransaction *t, Swaps *swaps, Shown *shown) {
 
 
 JNIEXPORT jboolean JNICALL FN(layersShow)(JNIEnv *env, jclass cls, jlong ptr, jlongArray jstores, jintArray jplaces, jint count) {
+    const int parts = 8;
     Layers *l = (Layers *) (intptr_t) ptr;
     if (count > MAX_LAYERS) count = MAX_LAYERS;
     jlong stores[MAX_LAYERS];
-    jint places[MAX_LAYERS * 4];
+    jint places[MAX_LAYERS * 8];
     (*env)->GetLongArrayRegion(env, jstores, 0, count, stores);
-    (*env)->GetIntArrayRegion(env, jplaces, 0, count * 4, places);
+    (*env)->GetIntArrayRegion(env, jplaces, 0, count * parts, places);
     Swaps *swaps = calloc(1, sizeof(Swaps));
     ASurfaceTransaction *t = ASurfaceTransaction_create();
     if (!swaps || !t) {
@@ -826,8 +827,9 @@ JNIEXPORT jboolean JNICALL FN(layersShow)(JNIEnv *env, jclass cls, jlong ptr, jl
             at->frame = frame;
             frame_unref(frame);
         }
-        ARect source = {0, 0, s->width, s->height};
-        ARect target = {places[i * 4], places[i * 4 + 1], places[i * 4] + places[i * 4 + 2], places[i * 4 + 1] + places[i * 4 + 3]};
+        const jint *place = places + i * parts;
+        ARect source = {place[0], place[1], place[2], place[3]};
+        ARect target = {place[4], place[5], place[6], place[7]};
         ASurfaceTransaction_setGeometry(t, at->control->surface, &source, &target, ANATIVEWINDOW_TRANSFORM_IDENTITY);
         ASurfaceTransaction_setZOrder(t, at->control->surface, i + 1);
         ASurfaceTransaction_setVisibility(t, at->control->surface, visible ? ASURFACE_TRANSACTION_VISIBILITY_SHOW : ASURFACE_TRANSACTION_VISIBILITY_HIDE);

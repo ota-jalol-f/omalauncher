@@ -5,16 +5,24 @@
 
 ## Сейчас
 
-- [ ] Кадр без последней копии: программа рисует сразу в `AHardwareBuffer`, лаунчер отдаёт его SurfaceFlinger.
-- [ ] Своя сборка Mesa из основной ветки с закреплённой версией и нашими патчами вместо сборки lfdevs.
-- [ ] Видео через декодер телефона (VA-API → MediaCodec), YouTube в Linux-браузере.
-- [ ] Claude Desktop на новом пути видеокарты, потом поставить его в рабочий Linux пользователя.
-- [ ] WebGPU: выяснить, почему Chrome не включает его на Linux сам, и что нужно для Adreno.
+- [x] Кадр без последней копии, со сжатием UBWC: Vulkan, OpenGL и Chromium (через GBM). 2026-12-20, сборка .19.
+- [x] Своя сборка Mesa 26.3.2 (`scripts/mesa/native`), внутри APK. Обновление: сменить `MESA=` в build.sh, наложить патч,
+      собрать, новый SHA256 в `NativeMesa.kt`, проверить на телефоне.
+- [ ] Видео через декодер телефона, YouTube в Linux-браузере. Основа: Re-s/droidspaces-media-decode (Apache 2.0), VA-API
+      драйвер под Qualcomm с разбором H.264/HEVC/VP9/AV1. Менять надо `dmd_session_*` (у них /dev/video32, приложению он
+      закрыт) на свой канал к MediaCodec в лаунчере. Мост lfdevs (termux-va) под GPL-3, не брать. Chromium раздаёт буферы
+      до декодирования (doc/browser-vaapi-guide.md), поэтому одна копия кадра нужна; делать её на видеокарте.
+- [x] Claude Desktop на новом пути видеокарты: работает, вход не проверялся.
+- [ ] Поставить Claude Desktop в рабочий Linux пользователя.
+- [ ] WebGPU. Выяснено: software_rendering_list.json, запись 186 (crbug 442791440, 475935650) пускает WebGPU рядом с OpenGL
+      на Linux только Intel 12+ и NVIDIA; остальные не проверены, это не вендор-лок. Даже без запрета Dawn отказывает: у Turnip
+      на KGSL, похоже, нет семафоров OPAQUE_FD (есть только SYNC_FD). Нужна доработка драйвера.
 
 ## Потом
 
 - [ ] Mali: сделать тот же путь (узел `/dev/dri` в Burrow, dma-buf из PanVK, приём в драйвере Android). Проверить на
       настоящем телефоне с Mali: купить, взять у знакомых или удалённый (Google Android Device Streaming, AWS Device Farm).
+      Посмотреть ZenFox3/Mali_Termux-WSI: похожий путь без копий на Mali.
 - [ ] Бэкапы Linux и данных лаунчера (виджеты, настройки, дом Linux): сделать, восстановить, проверить восстановление.
 - [ ] Xwayland, Wine, FEX, Steam ARM64 (`notes/gpu-plan.md`).
 - [ ] Debian 13 рядом с Arch, только если упрёмся в пакеты (`notes/linux-distro.md`).

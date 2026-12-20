@@ -38,6 +38,26 @@ internal fun fitScale(
     viewH: Int,
 ): Float = if (w <= 0 || h <= 0 || viewW <= 0 || viewH <= 0) 1f else minOf(1f, viewW.toFloat() / w, viewH.toFloat() / h)
 
+internal fun cropped(
+    x: Int,
+    y: Int,
+    w: Int,
+    h: Int,
+    storeWidth: Int,
+    storeHeight: Int,
+    viewWidth: Int,
+    viewHeight: Int,
+): IntArray? {
+    val left = maxOf(x, 0)
+    val top = maxOf(y, 0)
+    val right = minOf(x + w, viewWidth)
+    val bottom = minOf(y + h, viewHeight)
+    if (left >= right || top >= bottom) return null
+    fun across(at: Int) = ((at - x).toLong() * storeWidth / w).toInt()
+    fun down(at: Int) = ((at - y).toLong() * storeHeight / h).toInt()
+    return intArrayOf(across(left), down(top), across(right), down(bottom), left, top, right, bottom)
+}
+
 private fun whole(
     rect: IntArray,
     out: IntArray,
@@ -213,9 +233,12 @@ class WindowRenderer(
             redrawAll = !draw(emptyList())
         }
         uploads.keys.retainAll { pixels -> layers.any { it.store === pixels }.also { if (!it) uploads[pixels]?.free() } }
-        val shown = layers.mapNotNull { layer -> (layer.gpu ?: layer.store?.let(::uploaded))?.let { layer to it } }
-        val places = IntArray(shown.size * 4)
-        shown.forEachIndexed { i, (l, _) -> intArrayOf(l.x, l.y, l.width, l.height).copyInto(places, i * 4) }
+        val shown =
+            layers
+                .filter { it.x < width && it.y < height && it.x + it.width > 0 && it.y + it.height > 0 && it.width > 0 && it.height > 0 }
+                .mapNotNull { layer -> (layer.gpu ?: layer.store?.let(::uploaded))?.let { layer to it } }
+        val places = IntArray(shown.size * 8)
+        shown.forEachIndexed { i, (l, store) -> cropped(l.x, l.y, l.width, l.height, store.width, store.height, width, height)?.copyInto(places, i * 8) }
         holding(shown.map { it.second }) { stores -> GpuFrames.layersShow(gpuLayers, stores, places, stores.size) }
     }
 

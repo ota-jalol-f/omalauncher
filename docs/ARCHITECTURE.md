@@ -232,14 +232,20 @@ Vulkan WSI. The patched libraries live under `/usr/local/omalauncher-mesa`,
 off the default linker path. Frames still arrive as wl_shm buffers
 (`MESA_VK_WSI_DEBUG=sw`), so the compositor is the same either way.
 
-On an Adreno phone with the Burrow engine it goes further (`linux/NativeMesa.kt`, `linux/RenderNode.kt`): one whole
-Mesa 27 from lfdevs/mesa-for-android-container, pinned by sha256 under `/usr/local/omalauncher-gpu`, and
-`/dev/dri/renderD128` with its PCI entry in sysfs, both leading to `/dev/kgsl-3d0`. Programs get `NativeMesa.env`, which
-picks zink, and the compositor offers them `zwp_linux_dmabuf_v1` (`wayland/Dmabuf.kt`, linear formats only: Android's
-driver has no DRM modifiers). `cpp/gpuframes.c` imports each dma-buf into Vulkan, copies it on the GPU into an
-`AHardwareBuffer` and shows every surface of the window as its own `ASurfaceControl`, so pixels never pass through the
-CPU. It's used once `NativeMesa.PROBE` passes; if it fails, programs keep the path above, and the next launcher version
-tries again. The check needs a real Wayland window system: zink fails on GBM.
+On an Adreno phone with the Burrow engine it goes further (`linux/NativeMesa.kt`, `linux/RenderNode.kt`). The APK
+carries one whole Mesa, the stable 26.3.2 built by `scripts/mesa/native/build.sh` with one patch, unpacked to
+`/usr/local/omalauncher-gpu`. `/dev/dri/renderD128` and its PCI entry in sysfs lead to `/dev/kgsl-3d0`. Programs get
+`NativeMesa.env`, which picks zink. It's used once `NativeMesa.PROBE` passes; if it fails, programs keep the path above,
+and the next launcher version tries again.
+
+A frame is copied nowhere on this path. The compositor has a protocol of its own, `oma_hardware_buffers_v1`
+(`wayland/HardwareBuffers.kt`; its XML is in the Mesa patch), that gives out the memory of an `AHardwareBuffer`. The
+patched Mesa asks for it in its Vulkan window system and in GBM, which is how Chromium makes buffers. The memory comes
+back through `zwp_linux_dmabuf_v1` from any connection, `cpp/gpuframes.c` knows it by the dma-buf's inode, and the same
+`AHardwareBuffer` goes to an `ASurfaceControl`, one for each surface of the window. Fences travel with the dma-buf both
+ways. RGBA buffers are compressed (UBWC): bit 28 asks Qualcomm's gralloc for it (`GRALLOC_USAGE_PRIVATE_ALLOC_UBWC` in its
+`gralloc_priv.h`), and a buffer counts as compressed only if its size is exactly that layout's. The display has no
+compressed BGRA, so only RGBA is offered. A linear dma-buf a program allocated itself is copied once, on the GPU.
 
 `linux/Gpu.kt` only switches guest apps to the GPU (`Proot.graphicsEnv`)
 after a check passes (vulkaninfo finds PanVK or Turnip, eglinfo gets zink),
