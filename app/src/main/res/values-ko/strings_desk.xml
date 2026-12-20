@@ -163,4 +163,10 @@
     <string name="desk_settings_language_note">데스크와 변경 후 여는 Linux 프로그램에 적용</string>
     <string name="desk_settings_widgets">데스크의 위젯</string>
     <string name="desk_settings_widgets_note">홈 화면의 위젯을 휴대전화와 같은 크기로</string>
+    <string name="desk_network_none">연결 없음</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">모바일 데이터</string>
+    <string name="desk_network_wired">유선 네트워크</string>
+    <string name="desk_network_settings">네트워크 설정…</string>
+    <string name="desk_network_settings_title">네트워크</string>
 </resources>

@@ -164,4 +164,10 @@
     <string name="desk_settings_language_note">برای میز و برنامه‌های Linux که پس از تغییر باز می‌شوند</string>
     <string name="desk_settings_widgets">ابزارک‌ها روی میز</string>
     <string name="desk_settings_widgets_note">ابزارک‌های صفحهٔ اصلی، به همان اندازهٔ گوشی</string>
+    <string name="desk_network_none">بدون اتصال</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">دادهٔ تلفن همراه</string>
+    <string name="desk_network_wired">شبکهٔ سیمی</string>
+    <string name="desk_network_settings">تنظیمات شبکه…</string>
+    <string name="desk_network_settings_title">شبکه</string>
 </resources>

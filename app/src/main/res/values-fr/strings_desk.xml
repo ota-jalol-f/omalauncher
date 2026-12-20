@@ -165,4 +165,10 @@
     <string name="desk_settings_language_note">Pour le bureau et les programmes Linux ouverts après le changement</string>
     <string name="desk_settings_widgets">Widgets sur le bureau</string>
     <string name="desk_settings_widgets_note">Les widgets de l\'écran d\'accueil, à leur taille sur le téléphone</string>
+    <string name="desk_network_none">Aucune connexion</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Données mobiles</string>
+    <string name="desk_network_wired">Réseau filaire</string>
+    <string name="desk_network_settings">Réglages réseau…</string>
+    <string name="desk_network_settings_title">Réseau</string>
 </resources>

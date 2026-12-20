@@ -163,4 +163,10 @@
     <string name="desk_settings_language_note">Untuk meja dan program Linux yang dibuka setelah perubahan</string>
     <string name="desk_settings_widgets">Widget di meja</string>
     <string name="desk_settings_widgets_note">Widget layar utama, seukuran di ponsel</string>
+    <string name="desk_network_none">Tidak ada koneksi</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Data seluler</string>
+    <string name="desk_network_wired">Jaringan kabel</string>
+    <string name="desk_network_settings">Setelan jaringan…</string>
+    <string name="desk_network_settings_title">Jaringan</string>
 </resources>

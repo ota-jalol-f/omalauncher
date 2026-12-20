@@ -163,4 +163,10 @@
     <string name="desk_settings_language_note">Cho bàn làm việc và các chương trình Linux mở sau khi đổi</string>
     <string name="desk_settings_widgets">Tiện ích trên bàn làm việc</string>
     <string name="desk_settings_widgets_note">Các tiện ích của màn hình chính, cùng kích thước như trên điện thoại</string>
+    <string name="desk_network_none">Không có kết nối</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Dữ liệu di động</string>
+    <string name="desk_network_wired">Mạng có dây</string>
+    <string name="desk_network_settings">Cài đặt mạng…</string>
+    <string name="desk_network_settings_title">Mạng</string>
 </resources>

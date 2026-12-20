@@ -164,4 +164,10 @@
     <string name="desk_settings_language_note">Masaüstü ve değişiklikten sonra açılan Linux programları için</string>
     <string name="desk_settings_widgets">Masaüstünde widget\'lar</string>
     <string name="desk_settings_widgets_note">Ana ekrandaki widget\'lar, telefondaki boyutlarında</string>
+    <string name="desk_network_none">Bağlantı yok</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Mobil veri</string>
+    <string name="desk_network_wired">Kablolu ağ</string>
+    <string name="desk_network_settings">Ağ ayarları…</string>
+    <string name="desk_network_settings_title">Ağ</string>
 </resources>

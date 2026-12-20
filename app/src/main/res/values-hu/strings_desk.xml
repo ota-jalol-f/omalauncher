@@ -164,4 +164,10 @@
     <string name="desk_settings_language_note">Az asztalra és a változás után megnyitott Linux-programokra</string>
     <string name="desk_settings_widgets">Widgetek az asztalon</string>
     <string name="desk_settings_widgets_note">A kezdőképernyő widgetjei, a telefonon látható méretben</string>
+    <string name="desk_network_none">Nincs kapcsolat</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Mobiladat</string>
+    <string name="desk_network_wired">Vezetékes hálózat</string>
+    <string name="desk_network_settings">Hálózati beállítások…</string>
+    <string name="desk_network_settings_title">Hálózat</string>
 </resources>

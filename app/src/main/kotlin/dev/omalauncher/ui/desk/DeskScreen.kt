@@ -65,6 +65,7 @@ class DeskScreen(
     private lateinit var battery: TextView
     private lateinit var batteryGlyph: Glyph
     private lateinit var soundGlyph: Glyph
+    private lateinit var networkView: ImageView
     private var volumeSlider: DeskSlider? = null
     private lateinit var language: TextView
     lateinit var dock: Dock
@@ -273,6 +274,12 @@ class DeskScreen(
         trayBox = LinearLayout(ui).apply { gravity = Gravity.CENTER_VERTICAL }
         b.addView(trayBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(22)))
         showTray()
+        networkView = ImageView(ui)
+        networkView.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(2))
+        style.hoverable(networkView, 6f)
+        networkView.setOnClickListener { networkMenu(it) }
+        b.addView(networkView, LinearLayout.LayoutParams(style.dp(32), style.dp(20)))
+        networkChanged()
         val sound = ImageView(ui)
         soundGlyph = Glyph(Glyph.Kind.SOUND, style.text)
         sound.setImageDrawable(soundGlyph)
@@ -994,6 +1001,41 @@ class DeskScreen(
     private fun showWallpapers() {
         apps.find(DeskApps.SETTINGS)?.let(::activate)
         windows.firstNotNullOfOrNull { it.content as? SettingsContent }?.showWallpapers()
+    }
+
+    fun networkChanged() {
+        if (!::networkView.isInitialized) return
+        val now = host.network.now
+        val kind =
+            when (now.kind) {
+                DeskNetwork.Kind.MOBILE -> Glyph.Kind.MOBILE
+                DeskNetwork.Kind.WIRED -> Glyph.Kind.WIRED
+                else -> Glyph.Kind.WIFI
+            }
+        networkView.setImageDrawable(Glyph(kind, style.text).apply { level = if (now.kind == DeskNetwork.Kind.NONE) 0f else now.level })
+        networkView.contentDescription = networkTitle(now)
+    }
+
+    private fun networkTitle(now: DeskNetwork.Now) =
+        when (now.kind) {
+            DeskNetwork.Kind.NONE -> ui.getString(R.string.desk_network_none)
+            DeskNetwork.Kind.WIFI -> now.name.ifEmpty { ui.getString(R.string.desk_network_wifi) }
+            DeskNetwork.Kind.MOBILE -> now.name.ifEmpty { ui.getString(R.string.desk_network_mobile) }
+            DeskNetwork.Kind.WIRED -> ui.getString(R.string.desk_network_wired)
+        }
+
+    private fun networkMenu(v: View) {
+        val now = host.network.now
+        val settings = if (now.kind == DeskNetwork.Kind.MOBILE) android.provider.Settings.ACTION_NETWORK_OPERATOR_SETTINGS else android.provider.Settings.ACTION_WIFI_SETTINGS
+        showMenu(
+            listOf(
+                MenuItem(networkTitle(now), checked = now.kind != DeskNetwork.Kind.NONE, enabled = false),
+                MenuItem(ui.getString(R.string.desk_network_settings), separatorBefore = true) {
+                    openAndroid("a:com.android.settings", listOf("-a", settings), ui.getString(R.string.desk_network_settings_title), apps.androidIcon("com.android.settings"))
+                },
+            ),
+            anchorOf(v),
+        )
     }
 
     private fun soundMenu(v: View) {

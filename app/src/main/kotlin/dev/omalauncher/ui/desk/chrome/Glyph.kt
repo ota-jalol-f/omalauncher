@@ -13,7 +13,7 @@ class Glyph(
     private val color: Int,
     private val weight: Float = 1.6f,
 ) : Drawable() {
-    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SHRINK, SCREEN_WHOLE, SELECTION, SHARE, COPY, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, DOWN, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE }
+    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SHRINK, SCREEN_WHOLE, SELECTION, SHARE, COPY, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, DOWN, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE, WIFI, MOBILE, WIRED }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -101,6 +101,27 @@ class Glyph(
                 if (level > 2 / 3f) {
                     p.moveTo(19.2f, 5.8f); p.quadTo(23f, 12f, 19.2f, 18.2f)
                 }
+            }
+            Kind.WIFI -> {
+                canvas.drawCircle(12f, 18.5f, 1.4f, fill)
+                for ((i, r) in listOf(5f, 9f, 13f).withIndex()) {
+                    if (level > 0f && level <= i / 3f) continue
+                    p.addArc(RectF(12f - r, 19f - r, 12f + r, 19f + r), 225f, 90f)
+                }
+                if (level <= 0f) {
+                    p.moveTo(4f, 4f); p.lineTo(20f, 20f)
+                }
+            }
+            Kind.MOBILE -> {
+                for (i in 0..3) {
+                    val bar = RectF(4.5f + i * 4.2f, 17.5f - (i + 1) * 3.2f, 6.9f + i * 4.2f, 18.5f)
+                    if (level > i / 4f) canvas.drawRoundRect(bar, 0.8f, 0.8f, fill) else p.addRoundRect(bar, 0.8f, 0.8f, Path.Direction.CW)
+                }
+            }
+            Kind.WIRED -> {
+                p.addRoundRect(RectF(9f, 3.5f, 15f, 9.5f), 1f, 1f, Path.Direction.CW)
+                p.moveTo(12f, 9.5f); p.lineTo(12f, 13f); p.moveTo(5.5f, 16f); p.lineTo(5.5f, 13f); p.lineTo(18.5f, 13f); p.lineTo(18.5f, 16f)
+                p.addRoundRect(RectF(3f, 16f, 8f, 20.5f), 1f, 1f, Path.Direction.CW); p.addRoundRect(RectF(16f, 16f, 21f, 20.5f), 1f, 1f, Path.Direction.CW)
             }
             Kind.GRID -> {
                 for (r in 0..2) for (c in 0..2) canvas.drawCircle(6f + c * 6f, 6f + r * 6f, 1.7f, fill)

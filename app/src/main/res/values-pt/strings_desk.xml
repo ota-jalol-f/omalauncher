@@ -165,4 +165,10 @@
     <string name="desk_settings_language_note">Para a mesa e os programas Linux abertos depois da mudança</string>
     <string name="desk_settings_widgets">Widgets na mesa</string>
     <string name="desk_settings_widgets_note">Os widgets da tela inicial, no tamanho do telefone</string>
+    <string name="desk_network_none">Sem conexão</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Dados móveis</string>
+    <string name="desk_network_wired">Rede cabeada</string>
+    <string name="desk_network_settings">Configurações de rede…</string>
+    <string name="desk_network_settings_title">Rede</string>
 </resources>

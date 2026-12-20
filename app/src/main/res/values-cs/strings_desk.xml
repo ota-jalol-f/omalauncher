@@ -166,4 +166,10 @@
     <string name="desk_settings_language_note">Pro plochu a programy Linuxu otevřené po změně</string>
     <string name="desk_settings_widgets">Widgety na ploše</string>
     <string name="desk_settings_widgets_note">Widgety z domovské obrazovky ve velikosti jako v telefonu</string>
+    <string name="desk_network_none">Bez připojení</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Mobilní data</string>
+    <string name="desk_network_wired">Kabelová síť</string>
+    <string name="desk_network_settings">Nastavení sítě…</string>
+    <string name="desk_network_settings_title">Síť</string>
 </resources>

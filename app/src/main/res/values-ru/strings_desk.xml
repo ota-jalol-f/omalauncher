@@ -166,4 +166,10 @@
     <string name="desk_settings_language_note">Для стола и для программ Linux, открытых после смены</string>
     <string name="desk_settings_widgets">Виджеты на столе</string>
     <string name="desk_settings_widgets_note">Виджеты домашнего экрана, в том же размере, что на телефоне</string>
+    <string name="desk_network_none">Нет подключения</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Мобильная сеть</string>
+    <string name="desk_network_wired">Проводная сеть</string>
+    <string name="desk_network_settings">Настройки сети…</string>
+    <string name="desk_network_settings_title">Сеть</string>
 </resources>

@@ -163,4 +163,10 @@
     <string name="desk_settings_language_note">用于桌面和更改后打开的 Linux 程序</string>
     <string name="desk_settings_widgets">桌面上的小组件</string>
     <string name="desk_settings_widgets_note">主屏幕上的小组件，大小与手机上相同</string>
+    <string name="desk_network_none">无网络连接</string>
+    <string name="desk_network_wifi">WLAN</string>
+    <string name="desk_network_mobile">移动数据</string>
+    <string name="desk_network_wired">有线网络</string>
+    <string name="desk_network_settings">网络设置…</string>
+    <string name="desk_network_settings_title">网络</string>
 </resources>

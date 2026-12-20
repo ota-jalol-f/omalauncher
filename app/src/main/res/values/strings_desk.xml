@@ -164,4 +164,10 @@
     <string name="desk_settings_language_note">For the desk and for Linux programs opened after the change</string>
     <string name="desk_settings_widgets">Widgets on the desk</string>
     <string name="desk_settings_widgets_note">The home screen\'s widgets, at their size on the phone</string>
+    <string name="desk_network_none">No connection</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">Mobile data</string>
+    <string name="desk_network_wired">Wired network</string>
+    <string name="desk_network_settings">Network settings…</string>
+    <string name="desk_network_settings_title">Network</string>
 </resources>

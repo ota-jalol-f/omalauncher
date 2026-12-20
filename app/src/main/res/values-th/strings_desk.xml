@@ -163,4 +163,10 @@
     <string name="desk_settings_language_note">สำหรับเดสก์และโปรแกรม Linux ที่เปิดหลังการเปลี่ยน</string>
     <string name="desk_settings_widgets">วิดเจ็ตบนเดสก์</string>
     <string name="desk_settings_widgets_note">วิดเจ็ตจากหน้าจอหลัก ขนาดเท่าบนโทรศัพท์</string>
+    <string name="desk_network_none">ไม่มีการเชื่อมต่อ</string>
+    <string name="desk_network_wifi">Wi-Fi</string>
+    <string name="desk_network_mobile">ข้อมูลมือถือ</string>
+    <string name="desk_network_wired">เครือข่ายแบบใช้สาย</string>
+    <string name="desk_network_settings">การตั้งค่าเครือข่าย…</string>
+    <string name="desk_network_settings_title">เครือข่าย</string>
 </resources>
