@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import dev.omalauncher.storage.LauncherData
+import dev.omalauncher.BuildConfig
 import dev.omalauncher.R
 import kotlinx.coroutines.sync.Mutex
 import java.io.File
@@ -51,6 +52,34 @@ class Gpu(
     private val build get() = Build.FINGERPRINT + " " + System.getProperty("os.version")
 
     suspend fun recheck() {
+        recheckDriver()
+        goNative()
+    }
+
+    private suspend fun goNative() {
+        if (!active || spec?.kind != GpuKind.TURNIP || !proot.burrow || state is JobState.Working) return
+        val installed = runCatching { proot.hostFile(NativeMesa.STAMP).readText().trim() }.getOrNull() == NativeMesa.SHA256
+        val checked = NativeMesa.SHA256 + " " + build
+        val failed = "failed in ${BuildConfig.VERSION_CODE} $checked"
+        val known = prefs.getString(NATIVE_CHECKED, null)
+        if (installed && known == checked) {
+            proot.nativeGpu = true
+            return
+        }
+        if (known == failed) return
+        if (!installed && !run(R.string.linux_job_installing, NativeMesa.installScript(), pacman.lock)) {
+            state = JobState.Idle
+            return
+        }
+        proot.nativeGpu = true
+        val works = run(R.string.linux_job_checking, NativeMesa.PROBE)
+        proot.nativeGpu = works
+        if (!works) state = JobState.Idle
+        prefs.edit { putString(NATIVE_CHECKED, if (works) checked else failed) }
+        Log.i(TAG, "programs use the GPU ${if (works) "natively" else "as before"}")
+    }
+
+    private suspend fun recheckDriver() {
         val driver = spec ?: return
         if (!wanted || active || state is JobState.Working) return
         if (!proot.hostFile(driver.driverPath).isFile) return turnOff()
@@ -93,6 +122,8 @@ class Gpu(
         val script = GpuDrivers.installScript(driver) + " && " + GpuDrivers.probeScript(driver)
         if (run(R.string.linux_job_installing, script, pacman.lock)) {
             activate(driver)
+            prefs.edit { remove(NATIVE_CHECKED) }
+            goNative()
         } else {
             prefs.edit { putBoolean(WANTED, false) }
             wanted = false
@@ -105,6 +136,7 @@ class Gpu(
     /** The ICD manifest goes: while it exists the Vulkan loader finds it with no env var set. */
     fun turnOff() {
         prefs.edit { putBoolean(WANTED, false).remove(CHECKED_BUILD) }
+        proot.nativeGpu = false
         wanted = false
         active = false
         state = JobState.Idle
@@ -142,7 +174,7 @@ class Gpu(
     ): Boolean {
         val (ok, tail) = proot.trackedJob(action, script, lock) { state = it }
         val name = tail.toList().firstNotNullOfOrNull { DEVICE_NAME.find(it)?.groupValues?.get(1) }
-        Log.i(TAG, "${context.getString(action)}: ${if (ok) "ok, $name" else "failed"}")
+        Log.i(TAG, "${context.getString(action)}: ${if (ok) "ok, $name" else "failed: ${tail.toList().takeLast(6).joinToString(" | ")}"}")
         if (ok) {
             device = name
             prefs.edit { putString(CHECKED_BUILD, build).putString(DEVICE, name) }
@@ -155,6 +187,7 @@ class Gpu(
         private const val WANTED = "gpu_wanted"
         private const val CHECKED_BUILD = "gpu_checked_build"
         private const val DEVICE = "gpu_device"
+        private const val NATIVE_CHECKED = "gpu_native_checked"
 
         private val DEVICE_NAME = Regex("""deviceName\s*=\s*(.+)""")
     }

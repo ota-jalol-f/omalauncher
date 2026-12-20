@@ -13,8 +13,8 @@
 ## Шаги
 
 1. [x] Замер на телефоне (ниже). Батарею и Claude Desktop не мерили.
-2. [ ] Браузеры и Electron видят видеокарту: узел render и дерево PCI через Burrow; проверка по `chrome://gpu` и WebGL.
-3. [ ] Кадры без процессора: `zwp_linux_dmabuf_v1` в композиторе. Сначала импорт dma-buf и один проход GPU в лаунчере,
+2. [x] Браузеры видят видеокарту (Electron не проверен): узел render и дерево PCI через Burrow; проверка по `chrome://gpu` и WebGL.
+3. [x] Кадры без процессора (одна копия внутри видеокарты остаётся): `zwp_linux_dmabuf_v1` в композиторе. Сначала импорт dma-buf и один проход GPU в лаунчере,
        потом по возможности прямой показ через `AHardwareBuffer`. Проверить, какие буферы Turnip отдаёт и принимает.
 4. [ ] Видео через декодер телефона: VA-API → MediaCodec.
 5. [ ] Xwayland: старые программы под X11, Wine.
@@ -41,8 +41,16 @@
   падает на llvmpipe, потому что композитор не предлагает dmabuf. Её Turnip просит `libdisplay-info.so.3`.
 - Декодирование видео и WebGPU пока без видеокарты.
 
-Следующее: `zwp_linux_dmabuf_v1` в композиторе и цельная Mesa 27 вместо двух, одной заменой; иначе обычные программы
-потеряют ускорение, которое сейчас даёт zink.
+Готово в тот же день (сборка .12): узел, Mesa 27 и dmabuf ставятся и включаются сами. Chromium без ключей: 0 буферов
+`wl_shm`, все кадры dma-buf; шейдер выше — 30 кадров/с на zink против 20–22 на kgsl (kgsl отдаёт кадры через память);
+WebGL Aquarium 15 000 рыб — 60 кадров/с, лаунчер 6 % ядра. Подводные камни:
+
+- импорт dma-buf в драйвер Android падал с `VK_ERROR_INVALID_EXTERNAL_HANDLE`, пока передавали
+  `VkMemoryDedicatedAllocateInfo` с буфером;
+- без `MESA_LOADER_DRIVER_OVERRIDE` Mesa 27 падает в OpenGL под Wayland; zink не умеет GBM;
+- `ptrace` приложениям запрещён, gdb в гостевом Linux не работает.
+
+Осталось: Claude Desktop, видео через декодер, WebGPU, прямой рендер в `AHardwareBuffer` без последней копии, Mali.
 
 ## Ориентиры из xdesx (Xiaomi 15 Ultra, Adreno 830, WebGL Aquarium, 20 000 рыб)
 

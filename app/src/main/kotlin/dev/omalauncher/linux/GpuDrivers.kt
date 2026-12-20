@@ -138,8 +138,6 @@ internal object GpuDrivers {
      * The archive's sha256, written after a good extract. Zink lives in
      * libgallium, so a rebuilt bundle can keep the same libEGL; this changes anyway.
      */
-    const val KGSL_MESA = "/usr/local/omalauncher-mesa/lib/dri/kgsl_dri.so"
-
     const val MESA_ZINK_STAMP = "/usr/local/omalauncher-mesa/bundle.sha256"
 
     private val mali = GpuDriver(

@@ -151,9 +151,11 @@ class Proot(
      */
     private val cjkFont = File("/system/fonts/NotoSansCJK-Regular.ttc")
 
-    val showsGpu get() = burrow && graphicsEnv !== SOFTWARE_ENV && renderNode.usable
+    @Volatile var nativeGpu = false
 
-    private val renderNode = RenderNode(File(filesDir, "gpu-node"), File(rootfs, GpuDrivers.KGSL_MESA.removePrefix("/")))
+    val showsGpu get() = burrow && nativeGpu && renderNode.usable
+
+    private val renderNode = RenderNode(File(filesDir, "gpu-node"), File(rootfs, NativeMesa.LIBRARY.removePrefix("/")))
 
     private val fixedBinds = listOf("/tmp" to tmpDir, "/dev/shm" to tmpDir, GUEST_RUNTIME_DIR to runtimeDir) + dataBinds
 
@@ -310,7 +312,7 @@ class Proot(
                 "QT_QPA_PLATFORM=wayland",
                 "MOZ_ENABLE_WAYLAND=1",
                 "SDL_VIDEODRIVER=wayland",
-            ) + graphicsEnv +
+            ) + (if (showsGpu) NativeMesa.env else graphicsEnv) +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.
             (if (!burrow && cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
             listOf("/bin/sh", "-c", script)

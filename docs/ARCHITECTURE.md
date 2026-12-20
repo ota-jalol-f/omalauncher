@@ -232,6 +232,15 @@ Vulkan WSI. The patched libraries live under `/usr/local/omalauncher-mesa`,
 off the default linker path. Frames still arrive as wl_shm buffers
 (`MESA_VK_WSI_DEBUG=sw`), so the compositor is the same either way.
 
+On an Adreno phone with the Burrow engine it goes further (`linux/NativeMesa.kt`, `linux/RenderNode.kt`): one whole
+Mesa 27 from lfdevs/mesa-for-android-container, pinned by sha256 under `/usr/local/omalauncher-gpu`, and
+`/dev/dri/renderD128` with its PCI entry in sysfs, both leading to `/dev/kgsl-3d0`. Programs get `NativeMesa.env`, which
+picks zink, and the compositor offers them `zwp_linux_dmabuf_v1` (`wayland/Dmabuf.kt`, linear formats only: Android's
+driver has no DRM modifiers). `cpp/gpuframes.c` imports each dma-buf into Vulkan, copies it on the GPU into an
+`AHardwareBuffer` and shows every surface of the window as its own `ASurfaceControl`, so pixels never pass through the
+CPU. It's used once `NativeMesa.PROBE` passes; if it fails, programs keep the path above, and the next launcher version
+tries again. The check needs a real Wayland window system: zink fails on GBM.
+
 `linux/Gpu.kt` only switches guest apps to the GPU (`Proot.graphicsEnv`)
 after a check passes (vulkaninfo finds PanVK or Turnip, eglinfo gets zink),
 and checks again after every system update; if that fails, the ICD manifest
