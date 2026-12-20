@@ -58,6 +58,11 @@ class Launchpad(
         filter()
     }
 
+    fun reload() {
+        all = screen.apps.all()
+        filter()
+    }
+
     fun type(text: CharSequence) {
         for (ch in text) {
             if (ch == '\n') {

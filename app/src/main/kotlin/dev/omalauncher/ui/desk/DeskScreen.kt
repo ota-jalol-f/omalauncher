@@ -144,6 +144,7 @@ class DeskScreen(
             }
         tick()
         refreshSound()
+        refreshApps { dock.rebuild() }
     }
 
     private fun buildChrome() {
@@ -829,6 +830,15 @@ class DeskScreen(
         }
     }
 
+    private fun refreshApps(shown: () -> Unit) {
+        host.scope.launch {
+            val before = apps.all().map { it.key }
+            host.runtime.refreshApps()
+            apps.refresh()
+            if (apps.all().map { it.key } != before) shown()
+        }
+    }
+
     fun toggleLaunchpad() {
         if (launchpad != null) return closeLaunchpad()
         closeMenus()
@@ -838,6 +848,7 @@ class DeskScreen(
         l.alpha = 0f
         l.animate().alpha(1f).setDuration(140).start()
         l.post { l.open() }
+        refreshApps { l.reload() }
         if (dock.shown && prefs.dockAutoHide) dock.reveal(false)
     }
 

@@ -13,7 +13,8 @@
       закрыт) на свой канал к MediaCodec в лаунчере. Мост lfdevs (termux-va) под GPL-3, не брать. Chromium раздаёт буферы
       до декодирования (doc/browser-vaapi-guide.md), поэтому одна копия кадра нужна; делать её на видеокарте.
 - [x] Claude Desktop на новом пути видеокарты: работает, вход не проверялся.
-- [ ] Поставить Claude Desktop в рабочий Linux пользователя.
+- [x] Claude Desktop стоит в рабочем Linux пользователя (AUR, makepkg напрямую: yay ошибочно требует edk2-ovmf), `--no-sandbox` в
+      `~/.config/claude-desktop-flags.conf`. Вход через Google возвращается ссылкой claude:// в Android-приложение: нужен мост.
 - [ ] WebGPU. Выяснено: software_rendering_list.json, запись 186 (crbug 442791440, 475935650) пускает WebGPU рядом с OpenGL
       на Linux только Intel 12+ и NVIDIA; остальные не проверены, это не вендор-лок. Даже без запрета Dawn отказывает: у Turnip
       на KGSL, похоже, нет семафоров OPAQUE_FD (есть только SYNC_FD). Нужна доработка драйвера.
