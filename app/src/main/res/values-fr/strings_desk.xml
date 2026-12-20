@@ -160,4 +160,7 @@
     <string name="desk_notifications_clear">Effacer</string>
     <string name="desk_notifications_none">Aucune notification</string>
     <string name="desk_notifications_now">maintenant</string>
+    <string name="desk_settings_language">Langue</string>
+    <string name="desk_language_phone">Comme sur le téléphone</string>
+    <string name="desk_settings_language_note">Pour le bureau et les programmes Linux ouverts après le changement</string>
 </resources>

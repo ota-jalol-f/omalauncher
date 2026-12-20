@@ -36,6 +36,7 @@ class DeskHost(
     val apps = DeskApps(context, runtime)
     val sound = DeskSound(context, shell, prefs, { monitor()?.name }, { soundChanged() }, { screen?.volumeChanged() })
     val wallpapers = DeskWallpapers(context, runtime, prefs)
+    val agent = DeskAgent(this)
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val screenshots = Screenshots(this)
     var pending: Intent? = null
@@ -208,7 +209,7 @@ class DeskHost(
                 val terminal = runtime.terminalWindows[id] ?: return false
                 val icon = apps.find(DeskApps.TERMINAL)?.icon ?: Glyph(Glyph.Kind.TERMINAL, s.style.text)
                 val percent = prefs.scaleOf("t:" + terminal.name)
-                s.addWindow(TerminalContent(s.context, runtime, scope, terminal, icon, percent)).scalePercent = percent
+                s.addWindow(TerminalContent(s.ui, runtime, scope, terminal, icon, percent)).scalePercent = percent
             }
             else -> {
                 val window = runtime.wm.windowByHandle(id) ?: return false
@@ -220,7 +221,7 @@ class DeskHost(
                     runtime.linuxApps.apps.firstOrNull { app -> app.matches(window.appId) }?.let { app -> apps.find("l:${app.id}")?.icon }
                         ?: Glyph(Glyph.Kind.WINDOWS, s.style.text)
                 val size = window.fixedSize?.let { (w, h) -> s.linuxSize(w, h) }
-                s.addWindow(LinuxContent(s.context, runtime, scope, window, icon), size?.first ?: 0, size?.second ?: 0)
+                s.addWindow(LinuxContent(s.ui, runtime, scope, window, icon), size?.first ?: 0, size?.second ?: 0)
             }
         }
         return true
@@ -253,7 +254,7 @@ class DeskHost(
 
     fun wallpaperPicked(ok: Boolean) {
         val s = screen ?: return
-        if (ok) s.loadWallpaper() else s.showNotice(s.context.getString(dev.omalauncher.R.string.desk_wallpaper_failed))
+        if (ok) s.loadWallpaper() else s.showNotice(s.ui.getString(dev.omalauncher.R.string.desk_wallpaper_failed))
         s.windows.forEach { (it.content as? SettingsContent)?.build() }
     }
 

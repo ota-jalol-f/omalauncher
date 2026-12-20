@@ -83,7 +83,7 @@ class TerminalContent(
 
     override fun park(): (DeskScreen) -> DeskContent? {
         letGo()
-        return { s -> if (terminal.ended) null else TerminalContent(s.context, runtime, scope, terminal, icon, scalePercent) }
+        return { s -> if (terminal.ended) null else TerminalContent(s.ui, runtime, scope, terminal, icon, scalePercent) }
     }
 
     private fun letGo() {

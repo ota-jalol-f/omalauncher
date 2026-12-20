@@ -34,6 +34,7 @@ import dev.omalauncher.ui.desk.chrome.MenuItem
 import dev.omalauncher.ui.desk.chrome.PointerView
 import dev.omalauncher.wayland.CursorShape
 import java.text.DateFormat
+import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -46,6 +47,8 @@ class DeskScreen(
     display: Display,
 ) : Presentation(outer, display) {
     lateinit var style: DeskStyle
+    lateinit var ui: Context
+        private set
     val prefs get() = host.prefs
     val apps get() = host.apps
     lateinit var root: FrameLayout
@@ -107,10 +110,11 @@ class DeskScreen(
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        style = DeskStyle(context, prefs.uiScale / 100f)
+        ui = deskContext(context, prefs.language)
+        style = DeskStyle(ui, prefs.uiScale / 100f)
         apps.refresh()
         root =
-            object : FrameLayout(context) {
+            object : FrameLayout(ui) {
                 override fun onSizeChanged(
                     w: Int,
                     h: Int,
@@ -131,13 +135,13 @@ class DeskScreen(
                 }
             }
         root.clipChildren = false
-        wallpaper = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
+        wallpaper = ImageView(ui).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         root.addView(wallpaper, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wallpaper.setOnClickListener { focusNone() }
-        layer = FrameLayout(context).apply { clipChildren = false }
+        layer = FrameLayout(ui).apply { clipChildren = false }
         root.addView(layer, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         buildChrome()
-        pointer = PointerView(context, style).apply { elevation = style.dp(100).toFloat() }
+        pointer = PointerView(ui, style).apply { elevation = style.dp(100).toFloat() }
         root.addView(pointer, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         setContentView(root)
         loadWallpaper()
@@ -149,7 +153,7 @@ class DeskScreen(
             if (prefs.dockAutoHide) dock.hideNow()
             unpark()
         }
-        context.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        ui.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         themeWatch =
             host.scope.launch {
                 androidx.compose.runtime.snapshotFlow { host.runtime.themes.backdrop?.path }.collect { loadWallpaper() }
@@ -162,7 +166,7 @@ class DeskScreen(
     private fun buildChrome() {
         for (v in chromeViews) root.removeView(v)
         snap =
-            View(context).apply {
+            View(ui).apply {
                 background = style.round((style.accent and 0x00FFFFFF) or 0x33000000, 12f, style.accent)
                 elevation = style.dp(30).toFloat()
                 visibility = View.GONE
@@ -201,7 +205,7 @@ class DeskScreen(
     override fun onStop() {
         themeWatch?.cancel()
         keys.active = false
-        runCatching { context.unregisterReceiver(batteryReceiver) }
+        runCatching { ui.unregisterReceiver(batteryReceiver) }
         if (host.parked == null) host.parked = park()
         super.onStop()
     }
@@ -213,7 +217,8 @@ class DeskScreen(
 
     private fun updateClock() {
         val now = Date()
-        clock.text = android.text.format.DateFormat.format("EEE d MMM", now).toString() + "   " + DateFormat.getTimeInstance(DateFormat.SHORT).format(now)
+        val locale = ui.resources.configuration.locales[0]
+        clock.text = SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(locale, "EEEdMMM"), locale).format(now) + "   " + DateFormat.getTimeInstance(DateFormat.SHORT, locale).format(now)
     }
 
     fun loadWallpaper() {
@@ -222,7 +227,7 @@ class DeskScreen(
             wallpaper.setImageDrawable(host.wallpapers.painted(key))
             return
         }
-        val w = context.resources.displayMetrics.widthPixels
+        val w = ui.resources.displayMetrics.widthPixels
         thread(name = "desk-wallpaper") {
             val picture = host.wallpapers.picture(key, w)
             root.post { if (prefs.wallpaper == key) wallpaper.setImageDrawable(picture ?: host.wallpapers.painted(key)) }
@@ -230,7 +235,7 @@ class DeskScreen(
     }
 
     private fun menuBar(): LinearLayout {
-        val b = LinearLayout(context)
+        val b = LinearLayout(ui)
         b.gravity = Gravity.CENTER_VERTICAL
         b.setBackgroundColor(style.bar)
         b.elevation = style.dp(42).toFloat()
@@ -239,7 +244,7 @@ class DeskScreen(
         fullLights.setPadding(style.dp(6), 0, 0, 0)
         fullLights.visibility = if (full == null) View.GONE else View.VISIBLE
         b.addView(fullLights, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
-        val logo = style.text(context.getString(R.string.desk_brand), 13f, style.text, bold = true)
+        val logo = style.text(ui.getString(R.string.desk_brand), 13f, style.text, bold = true)
         logo.setPadding(style.dp(8), 0, style.dp(8), 0)
         style.hoverable(logo, 6f)
         logo.setOnClickListener { deskMenu(it) }
@@ -249,15 +254,15 @@ class DeskScreen(
         style.hoverable(appName, 6f)
         appName.setOnClickListener { appMenu(it) }
         b.addView(appName, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
-        b.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        trayBox = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        b.addView(View(ui), LinearLayout.LayoutParams(0, 1, 1f))
+        trayBox = LinearLayout(ui).apply { gravity = Gravity.CENTER_VERTICAL }
         b.addView(trayBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(22)))
         showTray()
-        val sound = ImageView(context)
+        val sound = ImageView(ui)
         soundGlyph = Glyph(Glyph.Kind.SOUND, style.text)
         sound.setImageDrawable(soundGlyph)
         volumeChanged()
-        sound.contentDescription = context.getString(R.string.desk_settings_sound)
+        sound.contentDescription = ui.getString(R.string.desk_settings_sound)
         sound.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(2))
         style.hoverable(sound, 6f)
         sound.setOnClickListener { soundMenu(it) }
@@ -309,7 +314,7 @@ class DeskScreen(
         val tray = services.tray ?: return
         for (item in services.trayItems) {
             val picture = item.pixmap?.let(services::bitmap) ?: item.iconName?.let { services.icon(it, item.iconDir) }
-            val v = ImageView(context)
+            val v = ImageView(ui)
             if (picture != null) v.setImageBitmap(picture) else v.setImageDrawable(Glyph(Glyph.Kind.WINDOWS, style.text))
             v.setPadding(style.dp(5), style.dp(2), style.dp(5), style.dp(2))
             v.contentDescription = item.title
@@ -367,7 +372,7 @@ class DeskScreen(
         oldWidth: Int,
         oldHeight: Int,
     ) {
-        host.runtime.monitor = context.resources.displayMetrics
+        host.runtime.monitor = ui.resources.displayMetrics
         closeMenus()
         val from = workArea(oldWidth, oldHeight)
         rebuildChrome()
@@ -524,12 +529,12 @@ class DeskScreen(
             DeskApp.Kind.LINUX -> app.linux?.let { host.runtime.launch(it) }
             DeskApp.Kind.ANDROID -> {
                 if (!host.shell.up) {
-                    showNotice(context.getString(R.string.desk_need_shell))
+                    showNotice(ui.getString(R.string.desk_need_shell))
                     return
                 }
                 val component = app.component ?: return
                 val scale = prefs.scaleOf(app.pkg)
-                addWindow(AndroidContent(context, host.shell, app.key, listOf("-n", component.flattenToString()), app.icon, app.label, app.portrait, context.resources.displayMetrics.densityDpi, scale)).scalePercent = scale
+                addWindow(AndroidContent(ui, host.shell, app.key, listOf("-n", component.flattenToString()), app.icon, app.label, app.portrait, ui.resources.displayMetrics.densityDpi, scale)).scalePercent = scale
             }
         }
     }
@@ -539,7 +544,7 @@ class DeskScreen(
         args: List<String>,
         label: String,
     ) {
-        val resolved = context.packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
+        val resolved = ui.packageManager.resolveActivity(intent, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo
         val handler = resolved?.takeIf { it.packageName != "android" && it.name != "com.android.internal.app.ResolverActivity" }
         val target = handler?.let { listOf("-n", it.packageName + "/" + it.name) }.orEmpty()
         val icon = handler?.let { apps.androidIcon(it.packageName) } ?: Glyph(Glyph.Kind.FILE, style.text)
@@ -552,8 +557,8 @@ class DeskScreen(
         label: String,
         icon: android.graphics.drawable.Drawable?,
     ) {
-        if (!host.shell.up) return showNotice(context.getString(R.string.desk_need_shell))
-        addWindow(AndroidContent(context, host.shell, key, args, icon, label, false, context.resources.displayMetrics.densityDpi, prefs.windowScale))
+        if (!host.shell.up) return showNotice(ui.getString(R.string.desk_need_shell))
+        addWindow(AndroidContent(ui, host.shell, key, args, icon, label, false, ui.resources.displayMetrics.densityDpi, prefs.windowScale))
     }
 
     fun showNotice(text: String) {
@@ -899,11 +904,11 @@ class DeskScreen(
     private fun deskMenu(v: View) =
         showMenu(
             listOf(
-                MenuItem(context.getString(R.string.desk_overview)) { openOverview() },
-                MenuItem(context.getString(R.string.desk_show_desktop)) { showDesktop() },
-                MenuItem(context.getString(R.string.desk_shot)) { openShotPicker() },
-                MenuItem(context.getString(R.string.desk_settings), separatorBefore = true) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
-                MenuItem(context.getString(R.string.desk_exit), separatorBefore = true) { host.exitDesk() },
+                MenuItem(ui.getString(R.string.desk_overview)) { openOverview() },
+                MenuItem(ui.getString(R.string.desk_show_desktop)) { showDesktop() },
+                MenuItem(ui.getString(R.string.desk_shot)) { openShotPicker() },
+                MenuItem(ui.getString(R.string.desk_settings), separatorBefore = true) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
+                MenuItem(ui.getString(R.string.desk_exit), separatorBefore = true) { host.exitDesk() },
             ),
             anchorOf(v),
         )
@@ -928,18 +933,18 @@ class DeskScreen(
     ) = showMenu(
         if (w.fullscreen) {
             listOf(
-                MenuItem(context.getString(R.string.desk_exit_fullscreen)) { w.toggleFullscreen() },
-                MenuItem(context.getString(R.string.desk_minimize)) { w.minimize() },
-                MenuItem(context.getString(R.string.desk_close_window), separatorBefore = true) { w.close() },
+                MenuItem(ui.getString(R.string.desk_exit_fullscreen)) { w.toggleFullscreen() },
+                MenuItem(ui.getString(R.string.desk_minimize)) { w.minimize() },
+                MenuItem(ui.getString(R.string.desk_close_window), separatorBefore = true) { w.close() },
             )
         } else {
             listOf(
-                MenuItem(context.getString(R.string.desk_minimize)) { w.minimize() },
-                MenuItem(context.getString(if (w.restore != null) R.string.desk_restore else R.string.desk_maximize)) { w.toggleMaximize() },
-                MenuItem(context.getString(R.string.desk_fullscreen)) { w.toggleFullscreen() },
-                MenuItem(context.getString(R.string.desk_snap_left), separatorBefore = true) { w.snapTo(Rect(workArea().left, workArea().top, workArea().centerX(), workArea().bottom)) },
-                MenuItem(context.getString(R.string.desk_snap_right)) { w.snapTo(Rect(workArea().centerX(), workArea().top, workArea().right, workArea().bottom)) },
-                MenuItem(context.getString(R.string.desk_close_window), separatorBefore = true) { w.close() },
+                MenuItem(ui.getString(R.string.desk_minimize)) { w.minimize() },
+                MenuItem(ui.getString(if (w.restore != null) R.string.desk_restore else R.string.desk_maximize)) { w.toggleMaximize() },
+                MenuItem(ui.getString(R.string.desk_fullscreen)) { w.toggleFullscreen() },
+                MenuItem(ui.getString(R.string.desk_snap_left), separatorBefore = true) { w.snapTo(Rect(workArea().left, workArea().top, workArea().centerX(), workArea().bottom)) },
+                MenuItem(ui.getString(R.string.desk_snap_right)) { w.snapTo(Rect(workArea().centerX(), workArea().top, workArea().right, workArea().bottom)) },
+                MenuItem(ui.getString(R.string.desk_close_window), separatorBefore = true) { w.close() },
             )
         },
         anchor,
@@ -951,7 +956,7 @@ class DeskScreen(
     ) {
         val items =
             SCALES.map { percent ->
-                MenuItem(context.getString(R.string.desk_scale, percent), checked = w.scalePercent == percent) {
+                MenuItem(ui.getString(R.string.desk_scale, percent), checked = w.scalePercent == percent) {
                     w.scalePercent = percent
                     w.content.setScale(percent)
                     prefs.setScaleOf(w.content.appKey.removePrefix("a:"), percent)
@@ -963,10 +968,10 @@ class DeskScreen(
     private fun desktopMenu(anchor: Rect) =
         showMenu(
             listOf(
-                MenuItem(context.getString(R.string.desk_apps)) { toggleLaunchpad() },
-                MenuItem(context.getString(R.string.desk_overview)) { openOverview() },
-                MenuItem(context.getString(R.string.desk_wallpaper), separatorBefore = true) { showWallpapers() },
-                MenuItem(context.getString(R.string.desk_settings)) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
+                MenuItem(ui.getString(R.string.desk_apps)) { toggleLaunchpad() },
+                MenuItem(ui.getString(R.string.desk_overview)) { openOverview() },
+                MenuItem(ui.getString(R.string.desk_wallpaper), separatorBefore = true) { showWallpapers() },
+                MenuItem(ui.getString(R.string.desk_settings)) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
             ),
             anchor,
         )
@@ -985,9 +990,9 @@ class DeskScreen(
                 volumeSlider = volume
                 showMenu(
                     listOf(
-                        MenuItem(context.getString(R.string.desk_settings_sound), enabled = false),
+                        MenuItem(ui.getString(R.string.desk_settings_sound), enabled = false),
                         MenuItem("", own = volume),
-                        MenuItem(context.getString(R.string.desk_settings_output), enabled = false, separatorBefore = true),
+                        MenuItem(ui.getString(R.string.desk_settings_output), enabled = false, separatorBefore = true),
                     ) +
                         outputs.map { o ->
                             MenuItem(o.name, checked = o.id == playing, enabled = host.shell.up) { thread(name = "desk-sound") { host.shell.audio(o.id) } }
@@ -1081,7 +1086,7 @@ class DeskScreen(
     }
 
     fun openShotPicker(mode: ShotPicker.Mode = ShotPicker.Mode.AREA) {
-        if (!host.shell.up) return showNotice(context.getString(R.string.desk_need_shell))
+        if (!host.shell.up) return showNotice(ui.getString(R.string.desk_need_shell))
         closeMenus()
         closeShotPicker()
         shotPicker = ShotPicker(this, mode).also { root.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)) }
@@ -1096,7 +1101,7 @@ class DeskScreen(
     }
 
     fun shootScreen() {
-        if (!host.shell.up) return showNotice(context.getString(R.string.desk_need_shell))
+        if (!host.shell.up) return showNotice(ui.getString(R.string.desk_need_shell))
         host.screenshots.take(this)
     }
 
@@ -1296,6 +1301,12 @@ class DeskScreen(
         dock.showNow()
         dockHeldUntil = SystemClock.uptimeMillis() + DOCK_PREVIEW_MS
         root.postDelayed(::edges, DOCK_PREVIEW_MS + 50)
+    }
+
+    fun relanguage() {
+        ui = deskContext(context, prefs.language)
+        style.context = ui
+        resizeDesk()
     }
 
     fun resizeDesk() {

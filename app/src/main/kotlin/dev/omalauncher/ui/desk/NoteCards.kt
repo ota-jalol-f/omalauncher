@@ -18,7 +18,7 @@ import dev.omalauncher.ui.desk.chrome.Glyph
 @SuppressLint("ViewConstructor")
 class NoteCards(
     private val screen: DeskScreen,
-) : LinearLayout(screen.context),
+) : LinearLayout(screen.ui),
     NotificationFeed.Listener {
     private val style: DeskStyle = screen.style
     private val shown = LinkedHashMap<String, View>()

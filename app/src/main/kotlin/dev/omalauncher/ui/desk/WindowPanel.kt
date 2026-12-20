@@ -16,7 +16,7 @@ class WindowPanel(
     private val screen: DeskScreen,
     private val tallest: Float,
     private val picked: (DeskWindow?) -> Unit,
-) : FrameLayout(screen.context) {
+) : FrameLayout(screen.ui) {
     private val style: DeskStyle = screen.style
     private val panel = LinearLayout(context)
     private val cards = ArrayList<View>()

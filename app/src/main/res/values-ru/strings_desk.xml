@@ -161,4 +161,7 @@
     <string name="desk_notifications_clear">Очистить</string>
     <string name="desk_notifications_none">Уведомлений нет</string>
     <string name="desk_notifications_now">сейчас</string>
+    <string name="desk_settings_language">Язык</string>
+    <string name="desk_language_phone">Как на телефоне</string>
+    <string name="desk_settings_language_note">Для стола и для программ Linux, открытых после смены</string>
 </resources>

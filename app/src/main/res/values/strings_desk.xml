@@ -159,4 +159,7 @@
     <string name="desk_notifications_clear">Clear</string>
     <string name="desk_notifications_none">No notifications</string>
     <string name="desk_notifications_now">now</string>
+    <string name="desk_settings_language">Language</string>
+    <string name="desk_language_phone">Same as the phone</string>
+    <string name="desk_settings_language_note">For the desk and for Linux programs opened after the change</string>
 </resources>

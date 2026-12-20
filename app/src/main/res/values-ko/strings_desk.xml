@@ -158,4 +158,7 @@
     <string name="desk_notifications_clear">지우기</string>
     <string name="desk_notifications_none">알림 없음</string>
     <string name="desk_notifications_now">지금</string>
+    <string name="desk_settings_language">언어</string>
+    <string name="desk_language_phone">휴대전화와 같음</string>
+    <string name="desk_settings_language_note">데스크와 변경 후 여는 Linux 프로그램에 적용</string>
 </resources>

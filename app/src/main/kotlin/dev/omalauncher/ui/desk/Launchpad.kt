@@ -17,7 +17,7 @@ import dev.omalauncher.ui.desk.chrome.TypedField
 @SuppressLint("ViewConstructor")
 class Launchpad(
     private val screen: DeskScreen,
-) : FrameLayout(screen.context) {
+) : FrameLayout(screen.ui) {
     private val style: DeskStyle = screen.style
     private val groups = LinearLayout(context)
     private val cells = ArrayList<View>()

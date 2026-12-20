@@ -158,4 +158,7 @@
     <string name="desk_notifications_clear">清除</string>
     <string name="desk_notifications_none">没有通知</string>
     <string name="desk_notifications_now">现在</string>
+    <string name="desk_settings_language">语言</string>
+    <string name="desk_language_phone">与手机相同</string>
+    <string name="desk_settings_language_note">用于桌面和更改后打开的 Linux 程序</string>
 </resources>

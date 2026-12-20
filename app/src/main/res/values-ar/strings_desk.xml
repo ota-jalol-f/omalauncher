@@ -163,4 +163,7 @@
     <string name="desk_notifications_clear">مسح</string>
     <string name="desk_notifications_none">لا توجد إشعارات</string>
     <string name="desk_notifications_now">الآن</string>
+    <string name="desk_settings_language">اللغة</string>
+    <string name="desk_language_phone">مثل الهاتف</string>
+    <string name="desk_settings_language_note">للمكتب ولبرامج Linux المفتوحة بعد التغيير</string>
 </resources>

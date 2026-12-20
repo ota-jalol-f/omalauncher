@@ -25,7 +25,7 @@ import kotlin.math.log10
 class MicrophoneCheck(
     private val screen: DeskScreen,
     private val button: (String, () -> Unit) -> TextView,
-) : LinearLayout(screen.context) {
+) : LinearLayout(screen.ui) {
     private enum class Stage { IDLE, LISTENING, PLAYING }
 
     private val style = screen.style

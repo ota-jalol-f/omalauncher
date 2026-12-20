@@ -50,10 +50,15 @@ class DeskWallpapers(
     }
 
     @WorkerThread
-    fun keep(uri: Uri): Boolean {
+    fun keep(uri: Uri) = keep { context.contentResolver.openInputStream(uri)!! }
+
+    @WorkerThread
+    fun keep(file: File) = keep { file.inputStream() }
+
+    private fun keep(open: () -> java.io.InputStream): Boolean {
         val fresh = File(own.path + ".new")
         own.parentFile?.mkdirs()
-        val copied = runCatching { context.contentResolver.openInputStream(uri)!!.use { input -> fresh.outputStream().use { input.copyTo(it) } } }.isSuccess
+        val copied = runCatching { open().use { input -> fresh.outputStream().use { input.copyTo(it) } } }.isSuccess
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         if (copied) BitmapFactory.decodeFile(fresh.path, bounds)
         if (!copied || bounds.outWidth <= 0 || !fresh.renameTo(own)) {

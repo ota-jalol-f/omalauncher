@@ -25,7 +25,7 @@ class SettingsContent(
     override val icon: Drawable?,
 ) : DeskContent {
     private val style: DeskStyle = screen.style
-    private val context = screen.context
+    private val context = screen.ui
     private val prefs get() = screen.prefs
     private val host get() = screen.host
     private val scroll = ScrollView(context)
@@ -78,6 +78,13 @@ class SettingsContent(
             }
         }
         row(R.string.desk_settings_open_on_connect) { toggle(prefs.openOnConnect) { prefs.openOnConnect = it } }
+        row(R.string.desk_settings_language, s(R.string.desk_settings_language_note)) {
+            chooser(listOf("" to s(R.string.desk_language_phone)) + DESK_LANGUAGES.map { it to languageName(it) }, prefs.language) {
+                prefs.language = it
+                host.runtime.followLanguage()
+                scroll.post { screen.relanguage() }
+            }
+        }
 
         section(R.string.desk_settings_dock)
         row(R.string.desk_settings_dock_side) {
@@ -248,6 +255,7 @@ class SettingsContent(
     }
 
     override fun restyled(): DeskContent {
+        if (context !== screen.ui) return SettingsContent(screen, icon)
         build()
         return this
     }
@@ -361,6 +369,23 @@ class SettingsContent(
         button =
             pill((devices.firstOrNull { it.id == selected } ?: devices.first()).label, false) {
                 screen.showMenu(devices.map { d -> MenuItem(d.label, checked = d.id == selected) { pick(d.id) } }, screen.anchorOf(button))
+            }
+        button.setCompoundDrawables(null, null, Glyph(Glyph.Kind.DOWN, style.textDim).apply { setBounds(0, 0, style.dp(14), style.dp(14)) }, null)
+        button.compoundDrawablePadding = style.dp(6)
+        button.maxWidth = style.dp(CHOOSER_WIDTH)
+        button.minHeight = style.dp(30)
+        return button
+    }
+
+    private fun chooser(
+        options: List<Pair<String, String>>,
+        selected: String,
+        pick: (String) -> Unit,
+    ): View {
+        lateinit var button: TextView
+        button =
+            pill(options.firstOrNull { it.first == selected }?.second ?: options.first().second, false) {
+                screen.showMenu(options.map { (value, label) -> MenuItem(label, checked = value == selected) { pick(value) } }, screen.anchorOf(button))
             }
         button.setCompoundDrawables(null, null, Glyph(Glyph.Kind.DOWN, style.textDim).apply { setBounds(0, 0, style.dp(14), style.dp(14)) }, null)
         button.compoundDrawablePadding = style.dp(6)

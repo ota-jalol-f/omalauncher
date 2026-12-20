@@ -67,7 +67,7 @@ class AndroidContent(
         parked = true
         if (display >= 0) shell.surface(display, null)
         val id = display
-        return { s -> AndroidContent(s.context, shell, appKey, launchArgs, icon, label, portrait, s.context.resources.displayMetrics.densityDpi, percent, id) }
+        return { s -> AndroidContent(s.ui, shell, appKey, launchArgs, icon, label, portrait, s.context.resources.displayMetrics.densityDpi, percent, id) }
     }
 
     private fun attachSurface() {

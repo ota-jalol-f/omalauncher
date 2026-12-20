@@ -11,7 +11,7 @@ import dev.omalauncher.R
 @SuppressLint("ViewConstructor")
 class KeepResolution(
     screen: DeskScreen,
-) : FrameLayout(screen.context) {
+) : FrameLayout(screen.ui) {
     private val style = screen.style
     private val left: TextView
 

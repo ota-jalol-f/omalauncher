@@ -46,6 +46,10 @@ class DeskPrefs(context: Context) {
         get() = prefs.getString("power_before", null)
         set(value) = prefs.edit(commit = true) { putString("power_before", value) }
 
+    var language: String
+        get() = prefs.getString("language", "") ?: ""
+        set(value) = prefs.edit { putString("language", value) }
+
     var microphone: String
         get() = prefs.getString("microphone", "") ?: ""
         set(value) = prefs.edit { putString("microphone", value) }

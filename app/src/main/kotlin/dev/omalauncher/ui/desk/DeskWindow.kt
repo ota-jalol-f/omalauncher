@@ -21,9 +21,10 @@ import dev.omalauncher.wayland.WindowAsk
 class DeskWindow(
     val screen: DeskScreen,
     content: DeskContent,
-) : FrameLayout(screen.context) {
+) : FrameLayout(screen.ui) {
     var content = content
         private set
+    val number = ids.incrementAndGet()
     private val style: DeskStyle = screen.style
     private val shadow = WindowShadow(style)
     val frame = LinearLayout(context)
@@ -131,6 +132,8 @@ class DeskWindow(
             layoutParams = lp
         }
     }
+
+    fun placedBounds() = if (placed.isEmpty) visibleBounds() else Rect(placed.left + border, placed.top + border, placed.right - border, placed.bottom - border)
 
     fun visibleBounds() = Rect(x.toInt() + border, y.toInt() + border, x.toInt() + width - border, y.toInt() + height - border)
 
@@ -391,6 +394,8 @@ class DeskWindow(
     }
 
     companion object {
+        private val ids = java.util.concurrent.atomic.AtomicInteger()
+
         fun lights(
             screen: DeskScreen,
             close: () -> Unit,
@@ -399,11 +404,11 @@ class DeskWindow(
             full: Boolean = false,
         ): LinearLayout {
             val style = screen.style
-            val group = LinearLayout(screen.context)
+            val group = LinearLayout(screen.ui)
             group.gravity = Gravity.CENTER_VERTICAL
             val all =
                 listOf(Triple(style.red, Glyph.Kind.CLOSE, close), Triple(style.yellow, Glyph.Kind.MINUS, minimize), Triple(style.green, if (full) Glyph.Kind.SHRINK else Glyph.Kind.EXPAND, expand)).map { (color, glyph, action) ->
-                    ImageView(screen.context).apply {
+                    ImageView(screen.ui).apply {
                         background = style.round(color, 7f)
                         setImageDrawable(Glyph(glyph, 0xB0000000.toInt(), 2.6f))
                         imageAlpha = 0

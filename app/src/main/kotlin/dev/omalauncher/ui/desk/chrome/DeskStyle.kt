@@ -14,7 +14,7 @@ import androidx.compose.ui.graphics.toArgb
 import dev.omalauncher.theme.Palette
 
 class DeskStyle(
-    val context: Context,
+    var context: Context,
     var scale: Float = 1f,
 ) {
     val density get() = context.resources.displayMetrics.density * scale

@@ -158,4 +158,7 @@
     <string name="desk_notifications_clear">すべて消去</string>
     <string name="desk_notifications_none">通知はありません</string>
     <string name="desk_notifications_now">今</string>
+    <string name="desk_settings_language">言語</string>
+    <string name="desk_language_phone">スマートフォンと同じ</string>
+    <string name="desk_settings_language_note">デスクと、変更後に開く Linux プログラムに適用</string>
 </resources>

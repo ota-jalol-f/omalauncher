@@ -254,7 +254,7 @@ class LinuxContent(
     override fun park(): (DeskScreen) -> DeskContent? {
         watch?.cancel()
         if (wm.focused === toplevel) wm.focus(null)
-        return { s -> if (toplevel in wm.appWindows) LinuxContent(s.context, runtime, scope, toplevel, icon) else null }
+        return { s -> if (toplevel in wm.appWindows) LinuxContent(s.ui, runtime, scope, toplevel, icon) else null }
     }
 
     override fun closed() {

@@ -159,4 +159,7 @@
     <string name="desk_notifications_clear">Temizle</string>
     <string name="desk_notifications_none">Bildirim yok</string>
     <string name="desk_notifications_now">şimdi</string>
+    <string name="desk_settings_language">Dil</string>
+    <string name="desk_language_phone">Telefondakiyle aynı</string>
+    <string name="desk_settings_language_note">Masaüstü ve değişiklikten sonra açılan Linux programları için</string>
 </resources>

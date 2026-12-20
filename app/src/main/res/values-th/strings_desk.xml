@@ -158,4 +158,7 @@
     <string name="desk_notifications_clear">ล้าง</string>
     <string name="desk_notifications_none">ไม่มีการแจ้งเตือน</string>
     <string name="desk_notifications_now">ตอนนี้</string>
+    <string name="desk_settings_language">ภาษา</string>
+    <string name="desk_language_phone">เหมือนโทรศัพท์</string>
+    <string name="desk_settings_language_note">สำหรับเดสก์และโปรแกรม Linux ที่เปิดหลังการเปลี่ยน</string>
 </resources>

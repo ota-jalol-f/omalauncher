@@ -18,7 +18,7 @@ import dev.omalauncher.ui.desk.chrome.SharedIcon
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Dock(
     private val screen: DeskScreen,
-) : LinearLayout(screen.context) {
+) : LinearLayout(screen.ui) {
     private val style: DeskStyle = screen.style
     var shown = true
         private set

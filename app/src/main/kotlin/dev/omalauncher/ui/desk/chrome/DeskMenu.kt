@@ -57,6 +57,8 @@ class DeskMenu(
             if (item.checked) check.setImageDrawable(Glyph(Glyph.Kind.CHECK, style.text, 2f))
             row.addView(check, LinearLayout.LayoutParams(style.dp(16), style.dp(16)).apply { rightMargin = style.dp(8) })
             val label = style.text(item.label, 13f, if (item.enabled) style.text else style.textFaint)
+            label.textDirection = View.TEXT_DIRECTION_LOCALE
+            label.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
             row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             if (item.enabled) {
                 style.hoverable(row, 6f)

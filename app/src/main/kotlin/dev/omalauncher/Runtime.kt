@@ -205,7 +205,7 @@ class Runtime(
     val phoneFolders = PhoneFolders(context)
 
     /** `omalauncher` in the guest; `phone` is its old name. */
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, { widgets.visible }, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, scope) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, location, { widgets.visible }, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, { desk.agent.run(it) }, scope) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
@@ -611,6 +611,7 @@ class Runtime(
         withContext(Dispatchers.IO) { updates.load() }
         scope.launch {
             bootstrap.runBacklog()
+            followLanguage()
             sessionBus.start()
             if (gpuKnown) sessionBus.startWindows()
             followAndroidTheme()
@@ -625,6 +626,12 @@ class Runtime(
     }
 
     private var gpuKnown = false
+
+    fun followLanguage() {
+        if (!linux) return
+        val wanted = dev.omalauncher.ui.desk.DeskPrefs(context).language.takeIf { it.isNotEmpty() }?.let(java.util.Locale::forLanguageTag) ?: android.os.LocaleList.getDefault()[0]
+        scope.launch(Dispatchers.IO) { runCatching { proot.locale.follow(wanted.toLanguageTag(), wanted.country) } }
+    }
 
     private fun followAndroidTheme() {
         if (!linux) return

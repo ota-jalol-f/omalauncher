@@ -1286,6 +1286,17 @@ class WidgetEngine(
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
 
+            ## The desk on a monitor
+
+            With a monitor on the phone's USB-C port the launcher shows a desktop there: a bar, a dock and windows for
+            Linux, Android and the launcher's own apps. `omalauncher desk` prints it as JSON (the windows with their ids,
+            places and states, the dock, the wallpaper, the size and the language). The user can ask you to change it:
+            `omalauncher desk open <app>` (`desk apps` lists them), `desk window <id> focus|close|minimize|maximize|fullscreen`,
+            `desk window <id> move <x> <y>` and `size <width> <height>`, `desk dock side|size|hide|pin|unpin`,
+            `desk wallpaper <picture>|theme|<gradient>|#rrggbb`, `desk size <percent>`, `desk window-size <percent>` and
+            `desk language <code>|phone`, which also sets LANG for Linux programs started afterwards. Each prints the desk
+            again. The colors follow the launcher's theme.
+
             ## Other devices
 
             Connected devices (the user's other phones and Omarchy computers with the Omalauncher plugin) keep widgets,

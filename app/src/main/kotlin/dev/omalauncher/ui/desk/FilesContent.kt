@@ -39,7 +39,7 @@ class FilesContent(
     override val icon: Drawable?,
 ) : DeskContent {
     private val style: DeskStyle = screen.style
-    private val context = screen.context
+    private val context = screen.ui
     private val shell: ShellLink get() = screen.host.shell
     private val rootView = FrameLayout(context)
     override val view: View get() = rootView

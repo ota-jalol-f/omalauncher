@@ -159,4 +159,7 @@
     <string name="desk_notifications_clear">leeren</string>
     <string name="desk_notifications_none">keine mitteilungen</string>
     <string name="desk_notifications_now">jetzt</string>
+    <string name="desk_settings_language">Sprache</string>
+    <string name="desk_language_phone">Wie auf dem Handy</string>
+    <string name="desk_settings_language_note">Für den Schreibtisch und für Linux-Programme, die danach geöffnet werden</string>
 </resources>

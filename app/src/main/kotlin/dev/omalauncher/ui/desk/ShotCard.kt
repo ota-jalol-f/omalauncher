@@ -15,7 +15,7 @@ import dev.omalauncher.ui.desk.chrome.Glyph
 class ShotCard(
     private val screen: DeskScreen,
     private val shot: Shot,
-) : LinearLayout(screen.context) {
+) : LinearLayout(screen.ui) {
     private val style: DeskStyle = screen.style
     private val leave = Runnable { screen.closeShot(this) }
 

@@ -18,7 +18,7 @@ import dev.omalauncher.ui.desk.chrome.Glyph
 class ShotPicker(
     private val screen: DeskScreen,
     mode: Mode,
-) : FrameLayout(screen.context) {
+) : FrameLayout(screen.ui) {
     enum class Mode { WINDOW, AREA }
 
     private val style: DeskStyle = screen.style

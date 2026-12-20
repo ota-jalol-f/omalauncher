@@ -30,6 +30,7 @@ class Proot(
     val home = File(rootfs, "root")
 
     val account = LinuxAccount(rootfs)
+    val locale = LinuxLocale(this)
     val applications = File(home, ".local/share/applications")
     val launcherConfig = File(home, ".config/omalauncher")
 
@@ -316,7 +317,7 @@ class Proot(
                 "HOME=${account.home}",
                 "USER=${user ?: "root"}",
                 "LOGNAME=${user ?: "root"}",
-                "LANG=C.UTF-8",
+                "LANG=${if (root) LinuxLocale.PLAIN else locale.current}",
                 "TZ=${java.util.TimeZone.getDefault().id}",
                 "TERM=xterm-256color",
                 "PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:${account.home}/.local/bin:${account.home}/.local/share/mise/shims",
