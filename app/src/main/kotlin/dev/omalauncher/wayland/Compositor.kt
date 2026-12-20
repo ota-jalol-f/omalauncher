@@ -57,6 +57,12 @@ interface SurfaceRole {
     fun onCommit()
 }
 
+interface ClientBuffer {
+    val id: Int
+    val width: Int
+    val height: Int
+}
+
 class PixelStore(
     val width: Int,
     val height: Int,
@@ -98,7 +104,7 @@ class Surface(
 ) : Resource(client, id, version) {
     override val iface = "wl_surface"
 
-    private var pendingBuffer: ShmBuffer? = null
+    private var pendingBuffer: ClientBuffer? = null
     private var pendingAttach = false
     private var pendingScale = 1
     private var pendingInput: List<IntArray>? = null
@@ -114,6 +120,10 @@ class Surface(
 
     @Volatile
     var store: PixelStore? = null
+        private set
+
+    @Volatile
+    var gpu: GpuStore? = null
         private set
 
     var bufferScale = 1
@@ -152,7 +162,7 @@ class Surface(
         when (opcode) {
             0 -> destroy()
             1 -> { // attach
-                pendingBuffer = client.get<ShmBuffer>(args.obj())
+                pendingBuffer = client.get<Resource>(args.obj()) as? ClientBuffer
                 pendingAttach = true
             }
             2 -> pendingDamage += intArrayOf(args.int(), args.int(), args.int(), args.int())
@@ -185,10 +195,11 @@ class Surface(
                 bufferWidth = 0
                 bufferHeight = 0
                 replaceStore(null)
+                replaceGpu(null)
             } else {
                 bufferWidth = buffer.width
                 bufferHeight = buffer.height
-                upload(buffer, full = scaleChanged)
+                if (buffer is ShmBuffer) upload(buffer, full = scaleChanged) else if (buffer is DmabufBuffer) take(buffer)
             }
         }
         pendingDamage.clear()
@@ -227,7 +238,33 @@ class Surface(
             buffer.pool.unref()
             buffer.release()
             if (fresh) {
-                if (!destroyed && bufferWidth == target.width && bufferHeight == target.height) replaceStore(target) else target.free()
+                if (!destroyed && bufferWidth == target.width && bufferHeight == target.height) {
+                    replaceStore(target)
+                    replaceGpu(null)
+                } else {
+                    target.free()
+                }
+            }
+            client.server.contentChanged(this)
+        }
+    }
+
+    private fun take(buffer: DmabufBuffer) {
+        val current = gpu
+        val fresh = current == null || current.width != buffer.width || current.height != buffer.height || current.opaque != buffer.opaque
+        val target = if (fresh) GpuStore(buffer.width, buffer.height, buffer.opaque) else current!!
+        buffer.ref()
+        client.defer {
+            val moved = buffer.moveTo(target)
+            buffer.unref()
+            buffer.release()
+            if (fresh) {
+                if (moved && !destroyed && bufferWidth == target.width && bufferHeight == target.height) {
+                    replaceGpu(target)
+                    replaceStore(null)
+                } else {
+                    target.free()
+                }
             }
             client.server.contentChanged(this)
         }
@@ -254,6 +291,12 @@ class Surface(
         old?.free()
     }
 
+    private fun replaceGpu(next: GpuStore?) {
+        val old = gpu
+        gpu = next
+        old?.free()
+    }
+
     fun flushFrames(timeMs: Int) {
         frames.forEach { cb ->
             client.send(Event(cb, 0).uint(timeMs))
@@ -272,6 +315,7 @@ class Surface(
         pendingFrames.clear()
         children.toList().forEach { it.parentDestroyed() }
         replaceStore(null)
+        replaceGpu(null)
         bufferWidth = 0
         role = null
         client.server.surfaceDestroyed(this)
@@ -393,11 +437,12 @@ class ShmBuffer(
     id: Int,
     val pool: ShmPool,
     private val offset: Int,
-    val width: Int,
-    val height: Int,
+    override val width: Int,
+    override val height: Int,
     private val stride: Int,
     val format: Int,
-) : Resource(client, id, 1) {
+) : Resource(client, id, 1),
+    ClientBuffer {
     override val iface = "wl_buffer"
 
     override fun request(

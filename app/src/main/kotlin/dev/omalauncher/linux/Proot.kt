@@ -151,6 +151,8 @@ class Proot(
      */
     private val cjkFont = File("/system/fonts/NotoSansCJK-Regular.ttc")
 
+    val showsGpu get() = burrow && graphicsEnv !== SOFTWARE_ENV && renderNode.usable
+
     private val renderNode = RenderNode(File(filesDir, "gpu-node"), File(rootfs, GpuDrivers.KGSL_MESA.removePrefix("/")))
 
     private val fixedBinds = listOf("/tmp" to tmpDir, "/dev/shm" to tmpDir, GUEST_RUNTIME_DIR to runtimeDir) + dataBinds
@@ -278,7 +280,7 @@ class Proot(
                 "-b", "/proc",
                 "-b", "${at(sysDir)}:/sys",
                 "-b", "/sys/devices/system/cpu",
-            ) + (if (burrow && graphicsEnv !== SOFTWARE_ENV) renderNode.binds(::at) else emptyList()) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
+            ) + (if (showsGpu) renderNode.binds(::at) else emptyList()) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
             binds.flatMap { (guest, host) -> listOf(if (burrow && host != PhoneStorage.root) "-B" else "-b", "${at(host)}:$guest") } +
             listOf("-w", GUEST_HOME) +
             (if (burrow) listOf("--") else emptyList()) +

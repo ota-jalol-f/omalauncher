@@ -126,7 +126,7 @@ class LinuxContent(
         return true
     }
 
-    override fun snapshot(done: (Bitmap?) -> Unit) = copy(surface, done)
+    override fun snapshot(done: (Bitmap?) -> Unit) = surface?.picture()?.let(done) ?: copy(surface, done)
 
     override fun closed() {
         watch?.cancel()

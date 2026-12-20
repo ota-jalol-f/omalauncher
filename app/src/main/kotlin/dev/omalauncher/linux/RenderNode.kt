@@ -10,8 +10,10 @@ class RenderNode(
     private val kgslMesa: File,
     private val gpu: File = File("/dev/kgsl-3d0"),
 ) {
+    val usable get() = gpu.exists() && kgslMesa.exists()
+
     fun binds(at: (File) -> String): List<String> {
-        if (!gpu.exists() || !kgslMesa.exists()) return emptyList()
+        if (!usable) return emptyList()
         prepare()
         return listOf("-b", "${at(File(tree, "dev/dri"))}:/dev/dri", "-b", "${gpu.path}:/dev/dri/$NAME") +
             GUEST_ROOTS.flatMap { listOf("-B", "${at(File(tree, it.removePrefix("/")))}:$it") }

@@ -257,7 +257,7 @@ class Client(
     private companion object {
         const val MAX_FDS = 28
 
-        val FD_REQUESTS = mapOf("wl_shm" to setOf(0), "wl_data_offer" to setOf(1))
+        val FD_REQUESTS = mapOf("wl_shm" to setOf(0), "wl_data_offer" to setOf(1), DmabufParams.IFACE to setOf(DmabufParams.ADD))
     }
 }
 
@@ -291,7 +291,7 @@ class RegistryResource(
 
     fun announce() {
         client.server.globals.forEachIndexed { i, g ->
-            send(event(0).uint(i + 1).string(g.iface).uint(g.version))
+            if (g.offered()) send(event(0).uint(i + 1).string(g.iface).uint(g.version))
         }
     }
 
@@ -317,4 +317,5 @@ class Global(
     val iface: String,
     val version: Int,
     val bind: (Client, Int, Int) -> Resource,
+    val offered: () -> Boolean = { true },
 )

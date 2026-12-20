@@ -376,6 +376,8 @@ internal class WindowSurfaceView(
 
     var background by renderer::background
 
+    fun picture() = renderer.picture()
+
     private var surfaceWidth = 0
     private var surfaceHeight = 0
 

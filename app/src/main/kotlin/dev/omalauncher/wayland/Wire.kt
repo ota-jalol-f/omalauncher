@@ -119,6 +119,14 @@ class Event(
             for (v in values) int(v)
         }
 
+    fun shorts(
+        packed: IntArray,
+        count: Int,
+    ) = apply {
+        int(count * 2)
+        for (v in packed) int(v)
+    }
+
     /** Wayland's wire format: a length-prefixed blob, a string's NUL included, padded to 4. */
     private fun bytes(
         data: ByteArray,
