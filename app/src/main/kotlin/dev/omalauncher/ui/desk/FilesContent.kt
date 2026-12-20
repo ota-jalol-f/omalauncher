@@ -200,6 +200,8 @@ class FilesContent(
         buildSidebar()
     }
 
+    override fun restyled(): DeskContent = FilesContent(screen, icon).also { it.location = location }
+
     override fun attached(window: DeskWindow) {
         this.window = window
         load()

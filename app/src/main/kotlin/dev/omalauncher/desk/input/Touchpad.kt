@@ -23,7 +23,7 @@ interface PadOutput {
     fun gesture(gesture: PadGesture)
 }
 
-enum class PadGesture { TAP3, SWITCH_START, SWITCH_NEXT, SWITCH_PREVIOUS, SWITCH_END, OVERVIEW, DESKTOP }
+enum class PadGesture { DOUBLE_TAP, TAP3, SWITCH_START, SWITCH_NEXT, SWITCH_PREVIOUS, SWITCH_END, OVERVIEW, DESKTOP }
 
 interface PadScheduler {
     fun post(
@@ -42,6 +42,7 @@ class PadTuning(
     var speed: Float = 1f,
     var naturalScroll: Boolean = true,
     var scrollStepDp: Float = 28f,
+    var doubleTapWakes: Boolean = false,
 ) {
     fun gain(paceDp: Float) = speed * min(MAX_GAIN, BASE_GAIN + ACCEL_PER_DP * paceDp)
 
@@ -88,6 +89,7 @@ class Touchpad(
     private var scrollTravelY = 0f
     private var longPress: Any? = null
     private var momentum: Any? = null
+    private var waitingClick: Any? = null
     private val velocity = Velocity()
 
     val pressed get() = state == State.DRAG
@@ -151,6 +153,8 @@ class Touchpad(
         ys: FloatArray,
     ) {
         stopMomentum()
+        scheduler.cancel(waitingClick)
+        waitingClick = null
         fingers = 1
         maxFingers = 1
         downAt = time
@@ -384,12 +388,16 @@ class Touchpad(
         when (state) {
             State.ONE, State.CURSOR ->
                 if (quick && still) {
-                    click(BUTTON_PRIMARY)
+                    if (tuning.doubleTapWakes) {
+                        waitingClick = scheduler.post(tuning.doubleTapMs) { click(BUTTON_PRIMARY) }
+                    } else {
+                        click(BUTTON_PRIMARY)
+                    }
                     lastTapUp = time
                 }
             State.ARMED ->
                 if (still) {
-                    click(BUTTON_PRIMARY)
+                    if (tuning.doubleTapWakes) out.gesture(PadGesture.DOUBLE_TAP) else click(BUTTON_PRIMARY)
                     lastTapUp = -1_000_000L
                 }
             State.HOLD -> click(BUTTON_SECONDARY)

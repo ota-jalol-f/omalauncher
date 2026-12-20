@@ -27,10 +27,6 @@
     <string name="desk_scale">Skala %1$d%%</string>
     <string name="desk_wallpaper">Wallpaper</string>
     <string name="desk_wallpaper_theme">Tema launcher</string>
-    <string name="desk_wallpaper_dusk">Senja</string>
-    <string name="desk_wallpaper_ocean">Samudra</string>
-    <string name="desk_wallpaper_graphite">Grafit</string>
-    <string name="desk_wallpaper_forest">Hutan</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Aplikasi Android dalam jendela memerlukan layanan jendela. Mulai di Setelan desktop › Layanan jendela.</string>
     <string name="desk_need_shell_short">Perlu layanan jendela</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Bawaan monitor</string>
     <string name="desk_settings_ui_scale">Ukuran desktop</string>
     <string name="desk_settings_window_scale">Ukuran jendela Android</string>
-    <string name="desk_settings_window_scale_note">Untuk jendela baru; setiap jendela punya sendiri di menu ⋯</string>
+    <string name="desk_settings_window_scale_note">Sebuah jendela bisa punya ukuran sendiri, di menu ⋯</string>
     <string name="desk_settings_open_on_connect">Buka desktop saat monitor terhubung</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Posisi</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Konten mengikuti jari saat menggulir</string>
     <string name="desk_settings_phone">Ponsel</string>
     <string name="desk_settings_phone_screen">Layar ponsel saat desktop terbuka</string>
-    <string name="desk_settings_phone_note">Monitor tetap jalan saat layar ponsel mati; tahan satu jari di touchpad untuk menyalakannya.</string>
+    <string name="desk_settings_phone_note">Monitor dan touchpad tetap berfungsi saat layar ponsel mati. Ketuk dua kali untuk menyalakannya.</string>
     <string name="desk_phone_keep">Menyala</string>
     <string name="desk_phone_dim">Mati setelah 30 dtk</string>
     <string name="desk_phone_off">Mati</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Sekali saja: di Opsi developer aktifkan Proses debug nirkabel, ketuk Sambungkan perangkat dengan kode penyambungan, lalu ketik kodenya di notifikasi yang muncul. Setelah itu desktop memulai layanan sendiri.</string>
     <string name="desk_shell_chip_starting">Jendela: memulai</string>
     <string name="desk_settings_dock_size">Ukuran</string>
-    <string name="desk_phone_dark">Layar ponsel mati. Tahan satu jari di layar untuk menyalakannya lagi.</string>
+    <string name="desk_phone_dark">Layar ponsel mati. Untuk menyalakannya, ketuk dua kali atau tekan tombol daya.</string>
     <string name="desk_settings_power">Tombol daya saat desktop terbuka</string>
     <string name="desk_power_screen">Layar ponsel saja</string>
     <string name="desk_power_usual">Seperti biasa</string>
     <string name="desk_settings_power_note">“Layar ponsel saja” hanya menyalakan dan mematikan layar ponsel. Selama itu ponsel tidak terkunci, jadi siapa pun yang memegangnya bisa memakainya. Setelah monitor dilepas atau Anda keluar dari desktop, tombol bekerja seperti biasa.</string>
+    <string name="desk_exit_fullscreen">Keluar dari layar penuh</string>
+    <string name="desk_pad_turn">Putar</string>
+    <string name="desk_wallpaper_pick">Pilih gambar…</string>
+    <string name="desk_wallpaper_on_phone">Pilih gambar di ponsel</string>
+    <string name="desk_wallpaper_failed">Gambar itu tidak bisa dipakai</string>
     <plurals name="desk_files_items">
         <item quantity="other">%1$d item</item>
     </plurals>

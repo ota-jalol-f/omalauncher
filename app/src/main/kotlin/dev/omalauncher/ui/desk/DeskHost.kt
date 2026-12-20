@@ -27,6 +27,7 @@ class DeskHost(
     val shell = ShellLink()
     val apps = DeskApps(context, runtime)
     val sound = DeskSound(context, shell)
+    val wallpapers = DeskWallpapers(context, runtime, prefs)
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val displays = context.getSystemService(DisplayManager::class.java)
@@ -153,8 +154,10 @@ class DeskHost(
         activity?.finish()
     }
 
-    fun restartDesk() {
-        activity?.restartDesk()
+    fun wallpaperPicked(ok: Boolean) {
+        val s = screen ?: return
+        if (ok) s.loadWallpaper() else s.showNotice(s.context.getString(dev.omalauncher.R.string.desk_wallpaper_failed))
+        s.windows.forEach { (it.content as? SettingsContent)?.build() }
     }
 
     fun tuningChanged() {
@@ -259,7 +262,15 @@ class DeskHost(
             }
             "docksize" -> {
                 prefs.dockSize = n[0].toInt()
-                s.rebuildChrome()
+                s.resizeDock()
+            }
+            "size" -> {
+                prefs.uiScale = n[0].toInt()
+                s.resizeDesk()
+            }
+            "wallpaper" -> {
+                prefs.wallpaper = rest
+                s.loadWallpaper()
             }
             "hide" -> {
                 prefs.dockAutoHide = rest != "off"

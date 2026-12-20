@@ -27,10 +27,6 @@
     <string name="desk_scale">ขนาด %1$d%%</string>
     <string name="desk_wallpaper">วอลเปเปอร์</string>
     <string name="desk_wallpaper_theme">ธีมของลันเชอร์</string>
-    <string name="desk_wallpaper_dusk">สนธยา</string>
-    <string name="desk_wallpaper_ocean">มหาสมุทร</string>
-    <string name="desk_wallpaper_graphite">กราไฟต์</string>
-    <string name="desk_wallpaper_forest">ป่า</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">แอป Android ในหน้าต่างต้องใช้บริการหน้าต่าง เริ่มได้ที่ การตั้งค่าเดสก์ท็อป › บริการหน้าต่าง</string>
     <string name="desk_need_shell_short">ต้องใช้บริการหน้าต่าง</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">ตามจอภาพ</string>
     <string name="desk_settings_ui_scale">ขนาดเดสก์ท็อป</string>
     <string name="desk_settings_window_scale">ขนาดหน้าต่าง Android</string>
-    <string name="desk_settings_window_scale_note">สำหรับหน้าต่างใหม่ แต่ละหน้าต่างมีของตัวเองในเมนู ⋯</string>
+    <string name="desk_settings_window_scale_note">แต่ละหน้าต่างมีขนาดของตัวเองได้ ในเมนู ⋯</string>
     <string name="desk_settings_open_on_connect">เปิดเดสก์ท็อปเมื่อเชื่อมต่อจอภาพ</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">ตำแหน่ง</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">เนื้อหาเลื่อนตามนิ้ว</string>
     <string name="desk_settings_phone">โทรศัพท์</string>
     <string name="desk_settings_phone_screen">หน้าจอโทรศัพท์ขณะเปิดเดสก์ท็อป</string>
-    <string name="desk_settings_phone_note">จอภาพยังทำงานแม้หน้าจอโทรศัพท์ดับ แตะนิ้วค้างไว้บนทัชแพดเพื่อเปิด</string>
+    <string name="desk_settings_phone_note">จอภาพและทัชแพดยังทำงานแม้หน้าจอโทรศัพท์ดับ แตะสองครั้งเพื่อเปิด</string>
     <string name="desk_phone_keep">เปิด</string>
     <string name="desk_phone_dim">ดับหลัง 30 วินาที</string>
     <string name="desk_phone_off">ดับ</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">ครั้งเดียว: ในตัวเลือกสำหรับนักพัฒนาซอฟต์แวร์ เปิดการแก้ไขข้อบกพร่องผ่าน Wi-Fi แตะจับคู่อุปกรณ์ด้วยรหัสการจับคู่ แล้วพิมพ์รหัสในการแจ้งเตือนที่ขึ้นมา จากนั้นเดสก์ท็อปจะเริ่มบริการเอง</string>
     <string name="desk_shell_chip_starting">หน้าต่าง: กำลังเริ่ม</string>
     <string name="desk_settings_dock_size">ขนาด</string>
-    <string name="desk_phone_dark">หน้าจอโทรศัพท์ดับอยู่ แตะนิ้วค้างไว้เพื่อเปิดอีกครั้ง</string>
+    <string name="desk_phone_dark">หน้าจอโทรศัพท์ดับอยู่ แตะสองครั้งหรือกดปุ่มเปิดปิดเพื่อเปิด</string>
     <string name="desk_settings_power">ปุ่มเปิดปิดขณะเปิดเดสก์ท็อป</string>
     <string name="desk_power_screen">เฉพาะหน้าจอโทรศัพท์</string>
     <string name="desk_power_usual">ตามปกติ</string>
     <string name="desk_settings_power_note">“เฉพาะหน้าจอโทรศัพท์” จะเปิดและดับเฉพาะหน้าจอนั้น ระหว่างนี้โทรศัพท์จะไม่ล็อก ใครที่ถืออยู่ก็ใช้ได้ เมื่อถอดจอภาพหรือออกจากเดสก์ท็อป ปุ่มจะทำงานตามปกติ</string>
+    <string name="desk_exit_fullscreen">ออกจากโหมดเต็มหน้าจอ</string>
+    <string name="desk_pad_turn">หมุน</string>
+    <string name="desk_wallpaper_pick">เลือกรูปภาพ…</string>
+    <string name="desk_wallpaper_on_phone">เลือกรูปภาพบนโทรศัพท์</string>
+    <string name="desk_wallpaper_failed">ใช้รูปภาพนี้ไม่ได้</string>
     <plurals name="desk_files_items">
         <item quantity="other">%1$d รายการ</item>
     </plurals>

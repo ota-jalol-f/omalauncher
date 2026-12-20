@@ -27,10 +27,6 @@
     <string name="desk_scale">Skala %1$d%%</string>
     <string name="desk_wallpaper">Tapeta</string>
     <string name="desk_wallpaper_theme">Motyw launchera</string>
-    <string name="desk_wallpaper_dusk">Zmierzch</string>
-    <string name="desk_wallpaper_ocean">Ocean</string>
-    <string name="desk_wallpaper_graphite">Grafit</string>
-    <string name="desk_wallpaper_forest">Las</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Aplikacje Androida w oknach potrzebują usługi okien. Uruchom ją w Ustawieniach pulpitu › Usługa okien.</string>
     <string name="desk_need_shell_short">Wymaga usługi okien</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Jak monitor</string>
     <string name="desk_settings_ui_scale">Rozmiar pulpitu</string>
     <string name="desk_settings_window_scale">Rozmiar okien Androida</string>
-    <string name="desk_settings_window_scale_note">Dla nowych okien; każde okno ma własny w menu ⋯</string>
+    <string name="desk_settings_window_scale_note">Okno może mieć własny rozmiar, w swoim menu ⋯</string>
     <string name="desk_settings_open_on_connect">Otwieraj pulpit po podłączeniu monitora</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Położenie</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Treść podąża za palcami przy przewijaniu</string>
     <string name="desk_settings_phone">Telefon</string>
     <string name="desk_settings_phone_screen">Ekran telefonu przy otwartym pulpicie</string>
-    <string name="desk_settings_phone_note">Monitor działa także przy wygaszonym ekranie telefonu; przytrzymaj palec na touchpadzie, by go włączyć.</string>
+    <string name="desk_settings_phone_note">Monitor i touchpad działają także przy wygaszonym ekranie telefonu. Dotknij go dwukrotnie, by go włączyć.</string>
     <string name="desk_phone_keep">Włączony</string>
     <string name="desk_phone_dim">Gaśnie po 30 s</string>
     <string name="desk_phone_off">Wygaszony</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Jednorazowo: w Opcjach programisty włącz Debugowanie bezprzewodowe, dotknij Sparuj urządzenie za pomocą kodu parowania i wpisz kod w powiadomieniu, które się pojawi. Potem pulpit sam uruchamia usługę.</string>
     <string name="desk_shell_chip_starting">Okna: uruchamianie</string>
     <string name="desk_settings_dock_size">Rozmiar</string>
-    <string name="desk_phone_dark">Ekran telefonu jest wygaszony. Przytrzymaj na nim palec, by go włączyć.</string>
+    <string name="desk_phone_dark">Ekran telefonu jest wygaszony. Aby go włączyć, dotknij go dwukrotnie lub naciśnij przycisk zasilania.</string>
     <string name="desk_settings_power">Przycisk zasilania przy otwartym pulpicie</string>
     <string name="desk_power_screen">Tylko ekran telefonu</string>
     <string name="desk_power_usual">Jak zwykle</string>
     <string name="desk_settings_power_note">„Tylko ekran telefonu” włącza i wygasza ten ekran i nic więcej. Telefon się wtedy nie blokuje, więc może go użyć każdy, kto go trzyma. Po odłączeniu monitora lub wyjściu z pulpitu przycisk działa jak zwykle.</string>
+    <string name="desk_exit_fullscreen">Wyjdź z pełnego ekranu</string>
+    <string name="desk_pad_turn">Obróć</string>
+    <string name="desk_wallpaper_pick">Wybierz obraz…</string>
+    <string name="desk_wallpaper_on_phone">Wybierz obraz na telefonie</string>
+    <string name="desk_wallpaper_failed">Nie można użyć tego obrazu</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d element</item>
         <item quantity="few">%1$d elementy</item>

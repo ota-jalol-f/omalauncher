@@ -27,10 +27,6 @@
     <string name="desk_scale">Échelle %1$d %%</string>
     <string name="desk_wallpaper">Fond d’écran</string>
     <string name="desk_wallpaper_theme">Thème du launcher</string>
-    <string name="desk_wallpaper_dusk">Crépuscule</string>
-    <string name="desk_wallpaper_ocean">Océan</string>
-    <string name="desk_wallpaper_graphite">Graphite</string>
-    <string name="desk_wallpaper_forest">Forêt</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Les apps Android en fenêtres ont besoin du service de fenêtres. Lancez-le dans Réglages du bureau › Service de fenêtres.</string>
     <string name="desk_need_shell_short">Nécessite le service de fenêtres</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Celle du moniteur</string>
     <string name="desk_settings_ui_scale">Taille du bureau</string>
     <string name="desk_settings_window_scale">Taille des fenêtres Android</string>
-    <string name="desk_settings_window_scale_note">Pour les nouvelles fenêtres ; chaque fenêtre a la sienne dans son menu ⋯</string>
+    <string name="desk_settings_window_scale_note">Une fenêtre peut avoir sa propre taille, dans son menu ⋯</string>
     <string name="desk_settings_open_on_connect">Ouvrir le bureau quand un moniteur est branché</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Position</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Le contenu suit les doigts au défilement</string>
     <string name="desk_settings_phone">Téléphone</string>
     <string name="desk_settings_phone_screen">Écran du téléphone quand le bureau est ouvert</string>
-    <string name="desk_settings_phone_note">Le moniteur continue de fonctionner écran du téléphone éteint ; gardez un doigt sur le pavé tactile pour l’allumer.</string>
+    <string name="desk_settings_phone_note">Le moniteur et le pavé tactile fonctionnent aussi écran du téléphone éteint. Touchez-le deux fois pour l’allumer.</string>
     <string name="desk_phone_keep">Allumé</string>
     <string name="desk_phone_dim">Éteint après 30 s</string>
     <string name="desk_phone_off">Éteint</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Une seule fois : dans Options pour les développeurs, activez Débogage sans fil, touchez Associer l’appareil avec un code d’association et tapez le code dans la notification qui apparaît. Ensuite le bureau démarre le service tout seul.</string>
     <string name="desk_shell_chip_starting">Fenêtres : démarrage</string>
     <string name="desk_settings_dock_size">Taille</string>
-    <string name="desk_phone_dark">L’écran du téléphone est éteint. Gardez un doigt dessus pour le rallumer.</string>
+    <string name="desk_phone_dark">L’écran du téléphone est éteint. Pour l’allumer, touchez-le deux fois ou appuyez sur le bouton marche/arrêt.</string>
     <string name="desk_settings_power">Bouton marche/arrêt quand le bureau est ouvert</string>
     <string name="desk_power_screen">Écran du téléphone seul</string>
     <string name="desk_power_usual">Comme d’habitude</string>
     <string name="desk_settings_power_note">« Écran du téléphone seul » allume et éteint cet écran, rien d’autre. Le téléphone ne se verrouille pas pendant ce temps : quiconque l’a en main peut l’utiliser. Une fois le moniteur débranché ou le bureau quitté, le bouton fonctionne comme d’habitude.</string>
+    <string name="desk_exit_fullscreen">Quitter le plein écran</string>
+    <string name="desk_pad_turn">Tourner</string>
+    <string name="desk_wallpaper_pick">Choisir une image…</string>
+    <string name="desk_wallpaper_on_phone">Choisissez une image sur le téléphone</string>
+    <string name="desk_wallpaper_failed">Cette image est inutilisable</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d élément</item>
         <item quantity="many">%1$d éléments</item>

@@ -27,10 +27,6 @@
     <string name="desk_scale">Ölçek %%%1$d</string>
     <string name="desk_wallpaper">Duvar kâğıdı</string>
     <string name="desk_wallpaper_theme">Başlatıcı teması</string>
-    <string name="desk_wallpaper_dusk">Alacakaranlık</string>
-    <string name="desk_wallpaper_ocean">Okyanus</string>
-    <string name="desk_wallpaper_graphite">Grafit</string>
-    <string name="desk_wallpaper_forest">Orman</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Pencerelerdeki Android uygulamaları pencere hizmetine ihtiyaç duyar. Masaüstü ayarları › Pencere hizmeti bölümünden başlatın.</string>
     <string name="desk_need_shell_short">Pencere hizmeti gerekir</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Monitörünki</string>
     <string name="desk_settings_ui_scale">Masaüstü boyutu</string>
     <string name="desk_settings_window_scale">Android pencere boyutu</string>
-    <string name="desk_settings_window_scale_note">Yeni pencereler için; her pencerenin kendi ayarı ⋯ menüsünde</string>
+    <string name="desk_settings_window_scale_note">Bir pencerenin kendi boyutu olabilir, ⋯ menüsünde</string>
     <string name="desk_settings_open_on_connect">Monitör bağlanınca masaüstünü aç</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Konum</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Kaydırırken içerik parmakları izlesin</string>
     <string name="desk_settings_phone">Telefon</string>
     <string name="desk_settings_phone_screen">Masaüstü açıkken telefon ekranı</string>
-    <string name="desk_settings_phone_note">Telefon ekranı kapalıyken de monitör çalışır; açmak için parmağınızı dokunmatik yüzeyde basılı tutun.</string>
+    <string name="desk_settings_phone_note">Telefon ekranı kapalıyken de monitör ve dokunmatik yüzey çalışır. Açmak için çift dokunun.</string>
     <string name="desk_phone_keep">Açık</string>
     <string name="desk_phone_dim">30 sn sonra kapanır</string>
     <string name="desk_phone_off">Kapalı</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Bir kez: Geliştirici seçeneklerinde Kablosuz hata ayıklamayı açın, Cihazı eşleme koduyla eşle\'ye dokunun ve kodu çıkan bildirime yazın. Sonra masaüstü hizmeti kendisi başlatır.</string>
     <string name="desk_shell_chip_starting">Pencereler: başlıyor</string>
     <string name="desk_settings_dock_size">Boyut</string>
-    <string name="desk_phone_dark">Telefon ekranı kapalı. Yeniden açmak için parmağınızı üzerinde basılı tutun.</string>
+    <string name="desk_phone_dark">Telefon ekranı kapalı. Açmak için çift dokunun ya da güç düğmesine basın.</string>
     <string name="desk_settings_power">Masaüstü açıkken güç düğmesi</string>
     <string name="desk_power_screen">Yalnızca telefon ekranı</string>
     <string name="desk_power_usual">Her zamanki gibi</string>
     <string name="desk_settings_power_note">“Yalnızca telefon ekranı” yalnızca o ekranı açıp kapatır. Bu sırada telefon kilitlenmez, eline alan herkes kullanabilir. Monitör çıkarılınca ya da masaüstünden çıkınca düğme her zamanki gibi çalışır.</string>
+    <string name="desk_exit_fullscreen">Tam ekrandan çık</string>
+    <string name="desk_pad_turn">Döndür</string>
+    <string name="desk_wallpaper_pick">Resim seç…</string>
+    <string name="desk_wallpaper_on_phone">Telefonda bir resim seçin</string>
+    <string name="desk_wallpaper_failed">Bu resim kullanılamıyor</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d öğe</item>
         <item quantity="other">%1$d öğe</item>

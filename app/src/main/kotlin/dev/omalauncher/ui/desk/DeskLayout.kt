@@ -3,6 +3,43 @@ package dev.omalauncher.ui.desk
 import android.graphics.Rect
 
 object DeskLayout {
+    class Flow(
+        val height: Int,
+        val widths: List<Int>,
+        val rows: List<IntRange>,
+    )
+
+    fun flow(
+        aspects: List<Float>,
+        maxWidth: Int,
+        maxHeight: Int,
+        tallest: Int,
+        shortest: Int,
+        gap: Int,
+        extra: Int,
+    ): Flow {
+        var height = tallest
+        while (true) {
+            val widths = aspects.map { (height * it).toInt().coerceIn(minOf(height * 3 / 4, maxWidth), maxWidth) }
+            val rows = ArrayList<IntRange>()
+            var start = 0
+            var used = 0
+            for ((i, w) in widths.withIndex()) {
+                val next = if (i == start) w else used + gap + w
+                if (i > start && next > maxWidth) {
+                    rows += start until i
+                    start = i
+                    used = w
+                } else {
+                    used = next
+                }
+            }
+            if (widths.isNotEmpty()) rows += start until widths.size
+            if (height <= shortest || rows.size * (height + extra) + (rows.size - 1) * gap <= maxHeight) return Flow(height, widths, rows)
+            height = maxOf(shortest, height - 4)
+        }
+    }
+
     fun resize(
         start: Rect,
         edge: Int,
@@ -51,40 +88,5 @@ object DeskLayout {
         val left = work.left + (work.width() - w) / 2 - room * step / 2 + n * step
         val top = work.top + maxOf(0, (work.height() - h) / 2 - room * step / 2) + n * step
         return Rect(left.coerceIn(work.left, work.right - w), top.coerceIn(work.top, work.bottom - h), 0, 0).let { Rect(it.left, it.top, it.left + w, it.top + h) }
-    }
-
-    fun grid(
-        count: Int,
-        area: Rect,
-        gap: Int,
-        aspect: Float,
-    ): List<Rect> {
-        if (count == 0) return emptyList()
-        var best = 1
-        var bestSize = 0f
-        for (cols in 1..count) {
-            val rows = (count + cols - 1) / cols
-            val cellW = (area.width() - gap * (cols + 1)) / cols.toFloat()
-            val cellH = (area.height() - gap * (rows + 1)) / rows.toFloat()
-            val w = minOf(cellW, cellH * aspect)
-            if (w > bestSize) {
-                bestSize = w
-                best = cols
-            }
-        }
-        val cols = best
-        val rows = (count + cols - 1) / cols
-        val w = bestSize.toInt()
-        val h = (bestSize / aspect).toInt()
-        val totalH = rows * h + (rows - 1) * gap
-        val top0 = area.top + (area.height() - totalH) / 2
-        return List(count) { i ->
-            val row = i / cols
-            val inRow = if (row == rows - 1) count - row * cols else cols
-            val rowW = inRow * w + (inRow - 1) * gap
-            val left = area.left + (area.width() - rowW) / 2 + (i % cols) * (w + gap)
-            val top = top0 + row * (h + gap)
-            Rect(left, top, left + w, top + h)
-        }
     }
 }

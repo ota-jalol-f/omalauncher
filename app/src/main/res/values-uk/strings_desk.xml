@@ -27,10 +27,6 @@
     <string name="desk_scale">Масштаб %1$d%%</string>
     <string name="desk_wallpaper">Шпалери</string>
     <string name="desk_wallpaper_theme">Тема лончера</string>
-    <string name="desk_wallpaper_dusk">Сутінки</string>
-    <string name="desk_wallpaper_ocean">Океан</string>
-    <string name="desk_wallpaper_graphite">Графіт</string>
-    <string name="desk_wallpaper_forest">Ліс</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Застосункам Android у вікнах потрібна служба вікон. Запустіть її в налаштуваннях столу › Служба вікон.</string>
     <string name="desk_need_shell_short">Потрібна служба вікон</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Як у монітора</string>
     <string name="desk_settings_ui_scale">Розмір столу</string>
     <string name="desk_settings_window_scale">Розмір вікон Android</string>
-    <string name="desk_settings_window_scale_note">Для нових вікон; у кожного вікна свій у меню ⋯</string>
+    <string name="desk_settings_window_scale_note">Вікно може мати власний розмір, у його меню ⋯</string>
     <string name="desk_settings_open_on_connect">Відкривати стіл, коли підключено монітор</string>
     <string name="desk_settings_dock">Док</string>
     <string name="desk_settings_dock_side">Положення</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Прокручування за пальцями</string>
     <string name="desk_settings_phone">Телефон</string>
     <string name="desk_settings_phone_screen">Екран телефона, поки відкрито стіл</string>
-    <string name="desk_settings_phone_note">Монітор працює і з вимкненим екраном телефона; щоб увімкнути його, потримайте палець на трекпаді.</string>
+    <string name="desk_settings_phone_note">Монітор і трекпад працюють і з вимкненим екраном телефона. Увімкнути його — подвійний дотик.</string>
     <string name="desk_phone_keep">Увімкнений</string>
     <string name="desk_phone_dim">Гасне за 30 с</string>
     <string name="desk_phone_off">Вимкнений</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Один раз: у «Для розробників» увімкніть «Налагодження через Wi‑Fi», натисніть «Підключити пристрій за допомогою коду» і введіть код у сповіщення, що з’явиться. Далі стіл запускає службу сам.</string>
     <string name="desk_shell_chip_starting">Вікна: запуск</string>
     <string name="desk_settings_dock_size">Розмір</string>
-    <string name="desk_phone_dark">Екран телефона вимкнено. Щоб увімкнути, потримайте на ньому палець.</string>
+    <string name="desk_phone_dark">Екран телефона вимкнено. Увімкнути: подвійний дотик або кнопка живлення.</string>
     <string name="desk_settings_power">Кнопка живлення, коли відкрито стіл</string>
     <string name="desk_power_screen">Лише екран телефона</string>
     <string name="desk_power_usual">Як завжди</string>
     <string name="desk_settings_power_note">«Лише екран телефона»: кнопка вимикає та вмикає екран, монітор працює далі. Телефон тим часом не блокується, ним може скористатися будь-хто, хто візьме його в руки. Після від’єднання монітора або виходу зі столу кнопка працює як завжди.</string>
+    <string name="desk_exit_fullscreen">Вийти з повного екрана</string>
+    <string name="desk_pad_turn">Повернути</string>
+    <string name="desk_wallpaper_pick">Вибрати картинку…</string>
+    <string name="desk_wallpaper_on_phone">Виберіть картинку на телефоні</string>
+    <string name="desk_wallpaper_failed">Цю картинку не відкрити</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d об’єкт</item>
         <item quantity="few">%1$d об’єкти</item>

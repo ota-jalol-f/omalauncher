@@ -27,10 +27,6 @@
     <string name="desk_scale">Měřítko %1$d %%</string>
     <string name="desk_wallpaper">Tapeta</string>
     <string name="desk_wallpaper_theme">Motiv launcheru</string>
-    <string name="desk_wallpaper_dusk">Soumrak</string>
-    <string name="desk_wallpaper_ocean">Oceán</string>
-    <string name="desk_wallpaper_graphite">Grafit</string>
-    <string name="desk_wallpaper_forest">Les</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Aplikace Android v oknech potřebují službu oken. Spusťte ji v Nastavení plochy › Služba oken.</string>
     <string name="desk_need_shell_short">Vyžaduje službu oken</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Podle monitoru</string>
     <string name="desk_settings_ui_scale">Velikost plochy</string>
     <string name="desk_settings_window_scale">Velikost oken Android</string>
-    <string name="desk_settings_window_scale_note">Pro nová okna; každé okno má vlastní v nabídce ⋯</string>
+    <string name="desk_settings_window_scale_note">Okno může mít vlastní velikost, v nabídce ⋯</string>
     <string name="desk_settings_open_on_connect">Otevřít plochu po připojení monitoru</string>
     <string name="desk_settings_dock">Dok</string>
     <string name="desk_settings_dock_side">Umístění</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Obsah se při posouvání řídí prsty</string>
     <string name="desk_settings_phone">Telefon</string>
     <string name="desk_settings_phone_screen">Obrazovka telefonu při otevřené ploše</string>
-    <string name="desk_settings_phone_note">Monitor funguje i se zhasnutou obrazovkou telefonu; podržením prstu na touchpadu ji rozsvítíte.</string>
+    <string name="desk_settings_phone_note">Monitor i touchpad fungují i se zhasnutou obrazovkou telefonu. Rozsvítíte ji dvojitým klepnutím.</string>
     <string name="desk_phone_keep">Zapnutá</string>
     <string name="desk_phone_dim">Zhasne po 30 s</string>
     <string name="desk_phone_off">Zhasnutá</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Jednou: v Možnostech pro vývojáře zapněte Bezdrátové ladění, klepněte na Spárovat zařízení pomocí párovacího kódu a kód napište do oznámení, které se zobrazí. Pak plocha spouští službu sama.</string>
     <string name="desk_shell_chip_starting">Okna: spouštění</string>
     <string name="desk_settings_dock_size">Velikost</string>
-    <string name="desk_phone_dark">Obrazovka telefonu je zhasnutá. Podržením prstu ji znovu rozsvítíte.</string>
+    <string name="desk_phone_dark">Obrazovka telefonu je zhasnutá. Rozsvítíte ji dvojitým klepnutím nebo vypínačem.</string>
     <string name="desk_settings_power">Vypínač při otevřené ploše</string>
     <string name="desk_power_screen">Jen obrazovka telefonu</string>
     <string name="desk_power_usual">Jako obvykle</string>
     <string name="desk_settings_power_note">„Jen obrazovka telefonu“ zapíná a zhasíná jen tuto obrazovku. Telefon se přitom nezamyká, takže ho může použít každý, kdo ho drží. Po odpojení monitoru nebo opuštění plochy funguje vypínač jako obvykle.</string>
+    <string name="desk_exit_fullscreen">Ukončit celou obrazovku</string>
+    <string name="desk_pad_turn">Otočit</string>
+    <string name="desk_wallpaper_pick">Vybrat obrázek…</string>
+    <string name="desk_wallpaper_on_phone">Vyberte obrázek v telefonu</string>
+    <string name="desk_wallpaper_failed">Tento obrázek nelze použít</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d položka</item>
         <item quantity="few">%1$d položky</item>

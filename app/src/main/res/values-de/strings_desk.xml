@@ -27,10 +27,6 @@
     <string name="desk_scale">Skalierung %1$d%%</string>
     <string name="desk_wallpaper">Hintergrund</string>
     <string name="desk_wallpaper_theme">Launcher-Thema</string>
-    <string name="desk_wallpaper_dusk">Dämmerung</string>
-    <string name="desk_wallpaper_ocean">Ozean</string>
-    <string name="desk_wallpaper_graphite">Graphit</string>
-    <string name="desk_wallpaper_forest">Wald</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Android-Apps in Fenstern brauchen den Fensterdienst. Starte ihn in den Schreibtisch-Einstellungen › Fensterdienst.</string>
     <string name="desk_need_shell_short">Braucht den Fensterdienst</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Wie der Monitor</string>
     <string name="desk_settings_ui_scale">Schreibtischgröße</string>
     <string name="desk_settings_window_scale">Größe der Android-Fenster</string>
-    <string name="desk_settings_window_scale_note">Für neue Fenster; jedes Fenster hat seine eigene im ⋯-Menü</string>
+    <string name="desk_settings_window_scale_note">Ein Fenster kann seine eigene Größe haben, im ⋯-Menü</string>
     <string name="desk_settings_open_on_connect">Schreibtisch öffnen, wenn ein Monitor angeschlossen wird</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Position</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Inhalt folgt beim Scrollen den Fingern</string>
     <string name="desk_settings_phone">Telefon</string>
     <string name="desk_settings_phone_screen">Telefonbildschirm, solange der Schreibtisch offen ist</string>
-    <string name="desk_settings_phone_note">Der Monitor läuft auch bei ausgeschaltetem Telefonbildschirm weiter; halte einen Finger auf das Touchpad, um ihn einzuschalten.</string>
+    <string name="desk_settings_phone_note">Monitor und Touchpad funktionieren auch bei ausgeschaltetem Telefonbildschirm. Doppeltippen schaltet ihn ein.</string>
     <string name="desk_phone_keep">An</string>
     <string name="desk_phone_dim">Aus nach 30 s</string>
     <string name="desk_phone_off">Aus</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Einmalig: Schalte in den Entwickleroptionen Debugging über WLAN ein, tippe auf Gerät über Kopplungscode koppeln und gib den Code in die erscheinende Benachrichtigung ein. Danach startet der Schreibtisch den Dienst selbst.</string>
     <string name="desk_shell_chip_starting">Fenster: startet</string>
     <string name="desk_settings_dock_size">Größe</string>
-    <string name="desk_phone_dark">Der Telefonbildschirm ist aus. Halte einen Finger darauf, um ihn wieder einzuschalten.</string>
+    <string name="desk_phone_dark">Der Telefonbildschirm ist aus. Einschalten: doppeltippen oder Ein-/Aus-Taste drücken.</string>
     <string name="desk_settings_power">Ein-/Aus-Taste bei offenem Schreibtisch</string>
     <string name="desk_power_screen">Nur Telefonbildschirm</string>
     <string name="desk_power_usual">Wie gewohnt</string>
     <string name="desk_settings_power_note">„Nur Telefonbildschirm“ schaltet den Telefonbildschirm und sonst nichts. Das Telefon sperrt sich dabei nicht, jeder, der es in der Hand hat, kann es benutzen. Ohne Monitor oder nach dem Verlassen des Schreibtischs arbeitet die Taste wie gewohnt.</string>
+    <string name="desk_exit_fullscreen">Vollbild verlassen</string>
+    <string name="desk_pad_turn">Drehen</string>
+    <string name="desk_wallpaper_pick">Bild wählen …</string>
+    <string name="desk_wallpaper_on_phone">Wähle ein Bild auf dem Telefon</string>
+    <string name="desk_wallpaper_failed">Dieses Bild lässt sich nicht verwenden</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d Element</item>
         <item quantity="other">%1$d Elemente</item>

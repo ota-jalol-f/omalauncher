@@ -27,10 +27,6 @@
     <string name="desk_scale">مقیاس %1$d%%</string>
     <string name="desk_wallpaper">کاغذدیواری</string>
     <string name="desk_wallpaper_theme">زمینهٔ لانچر</string>
-    <string name="desk_wallpaper_dusk">غروب</string>
-    <string name="desk_wallpaper_ocean">اقیانوس</string>
-    <string name="desk_wallpaper_graphite">گرافیت</string>
-    <string name="desk_wallpaper_forest">جنگل</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">برنامه‌های Android در پنجره به سرویس پنجره نیاز دارند. آن را در تنظیمات میز کار › سرویس پنجره روشن کنید.</string>
     <string name="desk_need_shell_short">به سرویس پنجره نیاز دارد</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">مطابق مانیتور</string>
     <string name="desk_settings_ui_scale">اندازهٔ میز کار</string>
     <string name="desk_settings_window_scale">اندازهٔ پنجره‌های Android</string>
-    <string name="desk_settings_window_scale_note">برای پنجره‌های جدید؛ هر پنجره در منوی ⋯ خودش تنظیم خودش را دارد</string>
+    <string name="desk_settings_window_scale_note">هر پنجره می‌تواند اندازهٔ خودش را داشته باشد، در منوی ⋯</string>
     <string name="desk_settings_open_on_connect">باز کردن میز کار هنگام اتصال مانیتور</string>
     <string name="desk_settings_dock">داک</string>
     <string name="desk_settings_dock_side">جایگاه</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">محتوا هنگام پیمایش دنبال انگشت‌ها بیاید</string>
     <string name="desk_settings_phone">تلفن</string>
     <string name="desk_settings_phone_screen">صفحهٔ تلفن وقتی میز کار باز است</string>
-    <string name="desk_settings_phone_note">مانیتور با خاموش بودن صفحهٔ تلفن هم کار می‌کند؛ برای روشن کردن، انگشت را روی صفحهٔ لمسی نگه دارید.</string>
+    <string name="desk_settings_phone_note">مانیتور و صفحهٔ لمسی با خاموش بودن صفحهٔ تلفن هم کار می‌کنند. برای روشن کردن، دو بار ضربه بزنید.</string>
     <string name="desk_phone_keep">روشن</string>
     <string name="desk_phone_dim">خاموش پس از ۳۰ ثانیه</string>
     <string name="desk_phone_off">خاموش</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">یک بار: در گزینه‌های برنامه‌نویسان «اشکال‌زدایی بی‌سیم» را روشن کنید، روی «جفت کردن دستگاه با کد مرتبط‌سازی» بزنید و کد را در اعلانی که ظاهر می‌شود بنویسید. پس از آن میز کار سرویس را خودش اجرا می‌کند.</string>
     <string name="desk_shell_chip_starting">پنجره‌ها: در حال اجرا</string>
     <string name="desk_settings_dock_size">اندازه</string>
-    <string name="desk_phone_dark">صفحهٔ تلفن خاموش است. برای روشن کردن، انگشت را روی آن نگه دارید.</string>
+    <string name="desk_phone_dark">صفحهٔ تلفن خاموش است. برای روشن کردن، دو بار ضربه بزنید یا دکمهٔ روشن/خاموش را فشار دهید.</string>
     <string name="desk_settings_power">دکمهٔ روشن/خاموش وقتی میز کار باز است</string>
     <string name="desk_power_screen">فقط صفحهٔ تلفن</string>
     <string name="desk_power_usual">مثل همیشه</string>
     <string name="desk_settings_power_note">«فقط صفحهٔ تلفن» تنها همان صفحه را روشن و خاموش می‌کند. تلفن در این مدت قفل نمی‌شود و هر کس آن را در دست بگیرد می‌تواند استفاده کند. با جدا کردن مانیتور یا خروج از میز کار، دکمه مثل همیشه کار می‌کند.</string>
+    <string name="desk_exit_fullscreen">خروج از تمام‌صفحه</string>
+    <string name="desk_pad_turn">چرخش</string>
+    <string name="desk_wallpaper_pick">انتخاب تصویر…</string>
+    <string name="desk_wallpaper_on_phone">تصویری را روی تلفن انتخاب کنید</string>
+    <string name="desk_wallpaper_failed">این تصویر قابل استفاده نیست</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d مورد</item>
         <item quantity="other">%1$d مورد</item>

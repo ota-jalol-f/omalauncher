@@ -6,10 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.BitmapFactory
 import android.graphics.Rect
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.GradientDrawable
 import android.os.BatteryManager
 import android.os.Bundle
 import android.os.SystemClock
@@ -51,6 +48,7 @@ class DeskScreen(
     private lateinit var layer: FrameLayout
     private lateinit var bar: LinearLayout
     private lateinit var appName: TextView
+    private lateinit var fullLights: LinearLayout
     private lateinit var clock: TextView
     private lateinit var battery: TextView
     private lateinit var batteryGlyph: Glyph
@@ -62,14 +60,16 @@ class DeskScreen(
     private lateinit var notice: TextView
     private var menu: DeskMenu? = null
     private var launchpad: Launchpad? = null
-    private var switcher: Switcher? = null
-    private var overview: Overview? = null
+    private var switcher: WindowPanel? = null
+    private var overview: WindowPanel? = null
     val windows = ArrayList<DeskWindow>()
     private var cx = 0f
     private var cy = 0f
     private var buttons = 0
     private var downTime = 0L
     private var swallowed = 0
+    private var pressedOutsideMenu: FloatArray? = null
+    private var dockHeldUntil = 0L
     private var full: DeskWindow? = null
     private var barShown = true
     private var metaAlone = false
@@ -116,6 +116,29 @@ class DeskScreen(
         wallpaper.setOnClickListener { focusNone() }
         layer = FrameLayout(context).apply { clipChildren = false }
         root.addView(layer, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        buildChrome()
+        pointer = PointerView(context, style).apply { elevation = style.dp(100).toFloat() }
+        root.addView(pointer, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        setContentView(root)
+        loadWallpaper()
+        dock.rebuild()
+        root.post {
+            cx = root.width / 2f
+            cy = root.height / 2f
+            pointer.moveTo(cx, cy)
+            if (prefs.dockAutoHide) dock.hideNow()
+        }
+        context.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        themeWatch =
+            host.scope.launch {
+                androidx.compose.runtime.snapshotFlow { host.runtime.themes.backdrop?.path }.collect { loadWallpaper() }
+            }
+        tick()
+        refreshSound()
+    }
+
+    private fun buildChrome() {
+        for (v in chromeViews) root.removeView(v)
         snap =
             View(context).apply {
                 background = style.round((style.accent and 0x00FFFFFF) or 0x33000000, 12f, style.accent)
@@ -145,26 +168,10 @@ class DeskScreen(
                 maxLines = 3
             }
         root.addView(notice, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = style.dp(44) })
-        pointer = PointerView(context, style).apply { elevation = style.dp(100).toFloat() }
-        root.addView(pointer, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        setContentView(root)
-        loadWallpaper()
-        dock.rebuild()
-        root.post {
-            cx = root.width / 2f
-            cy = root.height / 2f
-            pointer.moveTo(cx, cy)
-            if (prefs.dockAutoHide) dock.hideNow()
-        }
-        context.registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        themeWatch =
-            host.scope.launch {
-                androidx.compose.runtime.snapshotFlow { host.runtime.themes.backdrop?.path }.collect { loadWallpaper() }
-            }
-        tick()
-        refreshSound()
+        chromeViews = listOf(snap, bar, dock, tip, notice)
     }
 
+    private var chromeViews: List<View> = emptyList()
     private var themeWatch: kotlinx.coroutines.Job? = null
 
     override fun onStop() {
@@ -175,39 +182,26 @@ class DeskScreen(
     }
 
     private fun tick() {
-        clock.text = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date()).let { time ->
-            android.text.format.DateFormat.format("EEE d MMM", Date()).toString() + "   " + time
-        }
+        updateClock()
         root.postDelayed(::tick, 15_000)
     }
 
+    private fun updateClock() {
+        val now = Date()
+        clock.text = android.text.format.DateFormat.format("EEE d MMM", now).toString() + "   " + DateFormat.getTimeInstance(DateFormat.SHORT).format(now)
+    }
+
     fun loadWallpaper() {
-        val choice = prefs.wallpaper
-        val file = if (choice == DeskPrefs.WALLPAPER_THEME) host.runtime.themes.backdrop else null
-        if (file == null) {
-            wallpaper.setImageDrawable(gradient(choice))
+        val key = prefs.wallpaper
+        if (host.wallpapers.fileOf(key) == null) {
+            wallpaper.setImageDrawable(host.wallpapers.painted(key))
             return
         }
         val w = context.resources.displayMetrics.widthPixels
         thread(name = "desk-wallpaper") {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            BitmapFactory.decodeFile(file.path, bounds)
-            var sample = 1
-            while (bounds.outWidth / (sample * 2) >= w) sample *= 2
-            val bitmap = runCatching { BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample }) }.getOrNull()
-            root.post { wallpaper.setImageDrawable(bitmap?.let { BitmapDrawable(context.resources, it) } ?: gradient("dusk")) }
+            val picture = host.wallpapers.picture(key, w)
+            root.post { if (prefs.wallpaper == key) wallpaper.setImageDrawable(picture ?: host.wallpapers.painted(key)) }
         }
-    }
-
-    private fun gradient(name: String): GradientDrawable {
-        val colors =
-            when (name) {
-                "ocean" -> intArrayOf(0xFF0B2A4A.toInt(), 0xFF145374.toInt(), 0xFF0E6E78.toInt())
-                "graphite" -> intArrayOf(0xFF17181C.toInt(), 0xFF26272D.toInt(), 0xFF33343B.toInt())
-                "forest" -> intArrayOf(0xFF0F2318.toInt(), 0xFF1D3B2A.toInt(), 0xFF2F4F3A.toInt())
-                else -> intArrayOf(0xFF16233F.toInt(), 0xFF35204A.toInt(), 0xFF0E3A3C.toInt())
-            }
-        return GradientDrawable(GradientDrawable.Orientation.TL_BR, colors)
     }
 
     private fun menuBar(): LinearLayout {
@@ -216,6 +210,10 @@ class DeskScreen(
         b.setBackgroundColor(style.bar)
         b.elevation = style.dp(42).toFloat()
         b.setPadding(style.dp(8), 0, style.dp(8), 0)
+        fullLights = DeskWindow.lights(this, { full?.close() }, { full?.minimize() }, { full?.toggleFullscreen() })
+        fullLights.setPadding(style.dp(6), 0, 0, 0)
+        fullLights.visibility = if (full == null) View.GONE else View.VISIBLE
+        b.addView(fullLights, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
         val logo = style.text(context.getString(R.string.desk_brand), 13f, style.text, bold = true)
         logo.setPadding(style.dp(8), 0, style.dp(8), 0)
         style.hoverable(logo, 6f)
@@ -375,10 +373,9 @@ class DeskScreen(
                     return
                 }
                 val component = app.component ?: return
-                val dpi = (context.resources.displayMetrics.densityDpi * prefs.scaleOf(app.pkg) / 100f).toInt()
                 var opened: DeskWindow? = null
                 val content =
-                    AndroidContent(context, host.shell, app.key, listOf("-n", component.flattenToString()), app.icon, app.label, app.portrait, dpi) { reason ->
+                    AndroidContent(context, host.shell, app.key, listOf("-n", component.flattenToString()), app.icon, app.label, app.portrait, context.resources.displayMetrics.densityDpi, prefs.scaleOf(app.pkg)) { reason ->
                         if (reason == "shell") showNotice(context.getString(R.string.desk_need_shell)) else showNotice(context.getString(R.string.desk_open_failed, app.label))
                         opened?.close()
                     }
@@ -394,10 +391,9 @@ class DeskScreen(
         icon: android.graphics.drawable.Drawable?,
     ) {
         if (!host.shell.up) return showNotice(context.getString(R.string.desk_need_shell))
-        val dpi = context.resources.displayMetrics.densityDpi * prefs.windowScale / 100
         var opened: DeskWindow? = null
         val content =
-            AndroidContent(context, host.shell, key, args, icon, label, false, dpi) {
+            AndroidContent(context, host.shell, key, args, icon, label, false, context.resources.displayMetrics.densityDpi, prefs.windowScale) {
                 showNotice(context.getString(R.string.desk_open_failed, label))
                 opened?.close()
             }
@@ -465,6 +461,7 @@ class DeskScreen(
     fun enterFullscreen(w: DeskWindow) {
         full = w
         for (o in windows) if (o !== w) o.visibility = View.INVISIBLE
+        fullLights.visibility = View.VISIBLE
         showBar(false)
         if (dock.shown) dock.reveal(false)
         pointerActive()
@@ -475,6 +472,7 @@ class DeskScreen(
         full = null
         for (o in windows) if (!o.minimized) o.visibility = View.VISIBLE
         top()?.raise()
+        fullLights.visibility = View.GONE
         showBar(true)
         if (!prefs.dockAutoHide) dock.reveal(true)
         pointerActive()
@@ -502,7 +500,7 @@ class DeskScreen(
             if (!dock.shown) dock.reveal(true)
         } else if (!dock.shown && dock.near(cx, cy, w, h)) {
             dock.reveal(true)
-        } else if (dock.shown && dock.away(cx, cy, w, h) && (menu?.showing != true)) {
+        } else if (dock.shown && dock.away(cx, cy, w, h) && menu?.showing != true && SystemClock.uptimeMillis() >= dockHeldUntil) {
             dock.reveal(false)
         }
         if (full != null) {
@@ -590,7 +588,7 @@ class DeskScreen(
                 return
             }
             if (menu?.showing == true && !insideMenu(cx, cy)) {
-                closeMenus()
+                pressedOutsideMenu = floatArrayOf(cx, cy)
                 swallowed = button
                 return
             }
@@ -603,6 +601,8 @@ class DeskScreen(
         } else {
             if (swallowed == button) {
                 swallowed = 0
+                pressedOutsideMenu?.let { if (Math.hypot((cx - it[0]).toDouble(), (cy - it[1]).toDouble()) < style.dp(6)) closeMenus() }
+                pressedOutsideMenu = null
                 return
             }
             if (buttons == 0) return
@@ -717,14 +717,22 @@ class DeskScreen(
         w: DeskWindow,
         anchor: Rect,
     ) = showMenu(
-        listOf(
-            MenuItem(context.getString(R.string.desk_minimize)) { w.minimize() },
-            MenuItem(context.getString(if (w.restore != null) R.string.desk_restore else R.string.desk_maximize)) { w.toggleMaximize() },
-            MenuItem(context.getString(R.string.desk_fullscreen)) { w.toggleFullscreen() },
-            MenuItem(context.getString(R.string.desk_snap_left), separatorBefore = true) { w.snapTo(Rect(workArea().left, workArea().top, workArea().centerX(), workArea().bottom)) },
-            MenuItem(context.getString(R.string.desk_snap_right)) { w.snapTo(Rect(workArea().centerX(), workArea().top, workArea().right, workArea().bottom)) },
-            MenuItem(context.getString(R.string.desk_close_window), separatorBefore = true) { w.close() },
-        ),
+        if (w.fullscreen) {
+            listOf(
+                MenuItem(context.getString(R.string.desk_exit_fullscreen)) { w.toggleFullscreen() },
+                MenuItem(context.getString(R.string.desk_minimize)) { w.minimize() },
+                MenuItem(context.getString(R.string.desk_close_window), separatorBefore = true) { w.close() },
+            )
+        } else {
+            listOf(
+                MenuItem(context.getString(R.string.desk_minimize)) { w.minimize() },
+                MenuItem(context.getString(if (w.restore != null) R.string.desk_restore else R.string.desk_maximize)) { w.toggleMaximize() },
+                MenuItem(context.getString(R.string.desk_fullscreen)) { w.toggleFullscreen() },
+                MenuItem(context.getString(R.string.desk_snap_left), separatorBefore = true) { w.snapTo(Rect(workArea().left, workArea().top, workArea().centerX(), workArea().bottom)) },
+                MenuItem(context.getString(R.string.desk_snap_right)) { w.snapTo(Rect(workArea().centerX(), workArea().top, workArea().right, workArea().bottom)) },
+                MenuItem(context.getString(R.string.desk_close_window), separatorBefore = true) { w.close() },
+            )
+        },
         anchor,
     )
 
@@ -748,33 +756,16 @@ class DeskScreen(
             listOf(
                 MenuItem(context.getString(R.string.desk_apps)) { toggleLaunchpad() },
                 MenuItem(context.getString(R.string.desk_overview)) { openOverview() },
-                MenuItem(context.getString(R.string.desk_wallpaper), separatorBefore = true) { wallpaperMenu(anchor) },
+                MenuItem(context.getString(R.string.desk_wallpaper), separatorBefore = true) { showWallpapers() },
                 MenuItem(context.getString(R.string.desk_settings)) { apps.find(DeskApps.SETTINGS, style)?.let(::activate) },
             ),
             anchor,
         )
 
-    private fun wallpaperMenu(anchor: Rect) =
-        showMenu(
-            DeskPrefs.WALLPAPERS.map { name ->
-                MenuItem(wallpaperName(name), checked = prefs.wallpaper == name) {
-                    prefs.wallpaper = name
-                    loadWallpaper()
-                }
-            },
-            anchor,
-        )
-
-    fun wallpaperName(name: String) =
-        context.getString(
-            when (name) {
-                "dusk" -> R.string.desk_wallpaper_dusk
-                "ocean" -> R.string.desk_wallpaper_ocean
-                "graphite" -> R.string.desk_wallpaper_graphite
-                "forest" -> R.string.desk_wallpaper_forest
-                else -> R.string.desk_wallpaper_theme
-            },
-        )
+    private fun showWallpapers() {
+        apps.find(DeskApps.SETTINGS, style)?.let(::activate)
+        windows.firstNotNullOfOrNull { it.content as? SettingsContent }?.showWallpapers()
+    }
 
     private fun soundMenu(v: View) {
         thread(name = "desk-sound") {
@@ -817,16 +808,28 @@ class DeskScreen(
     private fun mru() = windows.asReversed().toList()
 
     fun openSwitcher() {
-        if (switcher != null) return
-        if (windows.isEmpty()) return
+        if (switcher != null || windows.isEmpty()) return
         closeMenus()
-        val s = Switcher(this)
-        switcher = s
-        root.addView(s, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        val order = mru()
-        s.open(order)
-        var left = order.count { !it.minimized }
-        order.filter { !it.minimized }.forEach { w -> w.grabSnapshot { if (--left == 0 && switcher === s) s.refresh() } }
+        switcher =
+            showWindows(SWITCHER_TALLEST, mru(), if (windows.size > 1) 1 else 0) { w ->
+                closeSwitcher(commit = false)
+                w?.let(::focus)
+            }
+    }
+
+    private fun showWindows(
+        tallest: Float,
+        order: List<DeskWindow>,
+        selected: Int,
+        picked: (DeskWindow?) -> Unit,
+    ): WindowPanel {
+        val panel = WindowPanel(this, tallest, picked)
+        root.addView(panel, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        panel.open(order, selected)
+        val live = order.filter { !it.minimized }
+        var left = live.size
+        live.forEach { w -> w.grabSnapshot { if (--left == 0 && panel.parent != null) panel.refresh() } }
+        return panel
     }
 
     fun stepSwitcher(delta: Int) = switcher?.step(delta)
@@ -841,13 +844,11 @@ class DeskScreen(
     fun openOverview() {
         if (overview != null) return closeOverview()
         closeMenus()
-        val o = Overview(this)
-        overview = o
-        root.addView(o, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-        val shown = windows.filter { !it.minimized }
-        var left = shown.size
-        if (left == 0) o.open(emptyList())
-        shown.forEach { w -> w.grabSnapshot { if (--left == 0 && overview === o) o.open(windows.filter { !it.minimized }.asReversed()) } }
+        overview =
+            showWindows(OVERVIEW_TALLEST, mru(), -1) { w ->
+                closeOverview()
+                w?.let(::focus)
+            }
     }
 
     fun closeOverview() {
@@ -970,17 +971,45 @@ class DeskScreen(
             dev.omalauncher.desk.input.PadGesture.SWITCH_END -> closeSwitcher(true)
             dev.omalauncher.desk.input.PadGesture.OVERVIEW -> openOverview()
             dev.omalauncher.desk.input.PadGesture.DESKTOP -> showDesktop()
+            dev.omalauncher.desk.input.PadGesture.DOUBLE_TAP -> Unit
             dev.omalauncher.desk.input.PadGesture.TAP3 -> click(Touchpad.BUTTON_TERTIARY)
         }
     }
 
     fun rebuildChrome() {
-        style.scale = prefs.uiScale / 100f
-        val lp = dock.layoutParamsFor()
-        dock.layoutParams = lp
+        dock.layoutParams = dock.layoutParamsFor()
         dock.rebuild()
         dock.post { if (prefs.dockAutoHide) dock.hideNow() else dock.showNow() }
+    }
+
+    fun resizeDock() {
+        dock.rebuild()
+        dock.showNow()
+        dockHeldUntil = SystemClock.uptimeMillis() + DOCK_PREVIEW_MS
+        root.postDelayed(::edges, DOCK_PREVIEW_MS + 50)
+    }
+
+    fun resizeDesk() {
+        closeMenus()
+        style.scale = prefs.uiScale / 100f
+        buildChrome()
+        rebuildChrome()
         pointer.build()
+        windows.forEach { it.restyle() }
+        barShown = true
+        if (full != null) showBar(false)
+        updateClock()
+        updateStatus()
+        titlesChanged()
+    }
+
+    fun rescaleWindows() {
+        for (w in windows) {
+            val app = w.content.appKey.removePrefix("a:")
+            if (w.content !is AndroidContent || prefs.hasOwnScale(app)) continue
+            w.scalePercent = prefs.windowScale
+            w.content.setScale(prefs.windowScale)
+        }
     }
 
     fun state(): String =
@@ -995,6 +1024,9 @@ class DeskScreen(
 
     companion object {
         const val DESK_DEVICE = 0
+        const val SWITCHER_TALLEST = 0.2f
+        const val OVERVIEW_TALLEST = 0.34f
+        const val DOCK_PREVIEW_MS = 1500L
         val SCALES = listOf(75, 90, 100, 110, 125, 150)
     }
 }

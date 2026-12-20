@@ -27,10 +27,6 @@
     <string name="desk_scale">Escala %1$d%%</string>
     <string name="desk_wallpaper">Fondo</string>
     <string name="desk_wallpaper_theme">Tema del launcher</string>
-    <string name="desk_wallpaper_dusk">Atardecer</string>
-    <string name="desk_wallpaper_ocean">Océano</string>
-    <string name="desk_wallpaper_graphite">Grafito</string>
-    <string name="desk_wallpaper_forest">Bosque</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Las apps de Android en ventanas necesitan el servicio de ventanas. Inícialo en Ajustes del escritorio › Servicio de ventanas.</string>
     <string name="desk_need_shell_short">Necesita el servicio de ventanas</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">La del monitor</string>
     <string name="desk_settings_ui_scale">Tamaño del escritorio</string>
     <string name="desk_settings_window_scale">Tamaño de las ventanas Android</string>
-    <string name="desk_settings_window_scale_note">Para ventanas nuevas; cada ventana tiene el suyo en su menú ⋯</string>
+    <string name="desk_settings_window_scale_note">Una ventana puede tener su propio tamaño, en su menú ⋯</string>
     <string name="desk_settings_open_on_connect">Abrir el escritorio al conectar un monitor</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Posición</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">El contenido sigue a los dedos al desplazar</string>
     <string name="desk_settings_phone">Teléfono</string>
     <string name="desk_settings_phone_screen">Pantalla del teléfono con el escritorio abierto</string>
-    <string name="desk_settings_phone_note">El monitor sigue funcionando con la pantalla del teléfono apagada; mantén un dedo en el touchpad para encenderla.</string>
+    <string name="desk_settings_phone_note">El monitor y el touchpad siguen funcionando con la pantalla del teléfono apagada. Tócala dos veces para encenderla.</string>
     <string name="desk_phone_keep">Encendida</string>
     <string name="desk_phone_dim">Apagada tras 30 s</string>
     <string name="desk_phone_off">Apagada</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Una vez: en Opciones para desarrolladores activa Depuración inalámbrica, toca Vincular dispositivo con código de vinculación y escribe el código en la notificación que aparece. Después el escritorio inicia el servicio solo.</string>
     <string name="desk_shell_chip_starting">Ventanas: iniciando</string>
     <string name="desk_settings_dock_size">Tamaño</string>
-    <string name="desk_phone_dark">La pantalla del teléfono está apagada. Mantén un dedo sobre ella para encenderla.</string>
+    <string name="desk_phone_dark">La pantalla del teléfono está apagada. Para encenderla, tócala dos veces o pulsa el botón de encendido.</string>
     <string name="desk_settings_power">Botón de encendido con el escritorio abierto</string>
     <string name="desk_power_screen">Solo la pantalla del teléfono</string>
     <string name="desk_power_usual">Como siempre</string>
     <string name="desk_settings_power_note">«Solo la pantalla del teléfono» enciende y apaga esa pantalla y nada más. El teléfono no se bloquea mientras tanto: cualquiera que lo tenga en la mano puede usarlo. Al desconectar el monitor o salir del escritorio, el botón funciona como siempre.</string>
+    <string name="desk_exit_fullscreen">Salir de pantalla completa</string>
+    <string name="desk_pad_turn">Girar</string>
+    <string name="desk_wallpaper_pick">Elegir una imagen…</string>
+    <string name="desk_wallpaper_on_phone">Elige una imagen en el teléfono</string>
+    <string name="desk_wallpaper_failed">No se puede usar esa imagen</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d elemento</item>
         <item quantity="many">%1$d elementos</item>

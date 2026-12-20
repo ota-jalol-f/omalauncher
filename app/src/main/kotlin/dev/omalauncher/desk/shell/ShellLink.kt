@@ -156,9 +156,6 @@ class ShellLink {
         call(DeskProtocol.AUDIO_GET, false, { }) { Preferred(it.readInt(), it.readString().orEmpty()) }?.takeIf { it.type >= 0 }
 
     @WorkerThread
-    fun panel(on: Boolean) = call(DeskProtocol.PANEL, false, { it.writeInt(if (on) 1 else 0) }) { it.readInt() == 1 } == true
-
-    @WorkerThread
     fun powerKey(
         hold: Boolean,
         before: String?,

@@ -25,7 +25,8 @@ class AndroidContent(
     override val icon: Drawable?,
     private val label: String,
     override val portrait: Boolean,
-    private var dpi: Int,
+    private val density: Int,
+    percent: Int,
     private val failed: (String) -> Unit,
 ) : DeskContent,
     SurfaceHolder.Callback {
@@ -43,7 +44,7 @@ class AndroidContent(
     private var taskLabel = ""
     private var buttons = 0
     private var hovering = false
-    private val baseDpi = dpi
+    private var dpi = density * percent / 100
 
     override fun attached(window: DeskWindow) {
         this.window = window
@@ -247,7 +248,7 @@ class AndroidContent(
     }
 
     override fun setScale(percent: Int) {
-        dpi = baseDpi * percent / 100
+        dpi = density * percent / 100
         if (display >= 0 && width > 0) shell.resize(display, width, height, dpi)
     }
 
@@ -256,6 +257,7 @@ class AndroidContent(
         if (view == null || view.width < 2 || view.height < 2 || !view.holder.surface.isValid) return done(null)
         val scale = minOf(1f, SNAPSHOT_WIDTH / view.width.toFloat())
         val bitmap = Bitmap.createBitmap((view.width * scale).toInt().coerceAtLeast(1), (view.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        bitmap.setHasMipMap(true)
         runCatching {
             PixelCopy.request(view, bitmap, { result -> done(if (result == PixelCopy.SUCCESS) bitmap else null) }, Handler(android.os.Looper.getMainLooper()))
         }.onFailure { done(null) }
@@ -269,7 +271,7 @@ class AndroidContent(
 
     companion object {
         const val TASK_POLL_MS = 1500L
-        const val SNAPSHOT_WIDTH = 480f
+        const val SNAPSHOT_WIDTH = 1280f
         private val worker by lazy { Handler(HandlerThread("desk-android").apply { start() }.looper) }
     }
 }

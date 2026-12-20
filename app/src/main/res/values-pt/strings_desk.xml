@@ -27,10 +27,6 @@
     <string name="desk_scale">Escala %1$d%%</string>
     <string name="desk_wallpaper">Plano de fundo</string>
     <string name="desk_wallpaper_theme">Tema do launcher</string>
-    <string name="desk_wallpaper_dusk">Crepúsculo</string>
-    <string name="desk_wallpaper_ocean">Oceano</string>
-    <string name="desk_wallpaper_graphite">Grafite</string>
-    <string name="desk_wallpaper_forest">Floresta</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Apps Android em janelas precisam do serviço de janelas. Inicie-o em Ajustes da área de trabalho › Serviço de janelas.</string>
     <string name="desk_need_shell_short">Precisa do serviço de janelas</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">A do monitor</string>
     <string name="desk_settings_ui_scale">Tamanho da área de trabalho</string>
     <string name="desk_settings_window_scale">Tamanho das janelas Android</string>
-    <string name="desk_settings_window_scale_note">Para novas janelas; cada janela tem o seu no menu ⋯</string>
+    <string name="desk_settings_window_scale_note">Uma janela pode ter tamanho próprio, no menu ⋯ dela</string>
     <string name="desk_settings_open_on_connect">Abrir a área de trabalho ao conectar um monitor</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Posição</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">O conteúdo segue os dedos ao rolar</string>
     <string name="desk_settings_phone">Telefone</string>
     <string name="desk_settings_phone_screen">Tela do telefone com a área de trabalho aberta</string>
-    <string name="desk_settings_phone_note">O monitor continua funcionando com a tela do telefone apagada; mantenha um dedo no touchpad para acendê-la.</string>
+    <string name="desk_settings_phone_note">O monitor e o touchpad continuam funcionando com a tela do telefone apagada. Toque nela duas vezes para ligá-la.</string>
     <string name="desk_phone_keep">Ligada</string>
     <string name="desk_phone_dim">Apaga após 30 s</string>
     <string name="desk_phone_off">Apagada</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Uma vez: em Opções do desenvolvedor ative Depuração por Wi-Fi, toque em Parear dispositivo com código de pareamento e digite o código na notificação que aparece. Depois a área de trabalho inicia o serviço sozinha.</string>
     <string name="desk_shell_chip_starting">Janelas: iniciando</string>
     <string name="desk_settings_dock_size">Tamanho</string>
-    <string name="desk_phone_dark">A tela do telefone está apagada. Mantenha um dedo nela para acendê-la de novo.</string>
+    <string name="desk_phone_dark">A tela do telefone está apagada. Para ligá-la, toque duas vezes ou pressione o botão liga/desliga.</string>
     <string name="desk_settings_power">Botão liga/desliga com a área de trabalho aberta</string>
     <string name="desk_power_screen">Só a tela do telefone</string>
     <string name="desk_power_usual">Como sempre</string>
     <string name="desk_settings_power_note">“Só a tela do telefone” liga e desliga essa tela e mais nada. Enquanto isso o telefone não bloqueia: quem estiver com ele na mão pode usá-lo. Ao desconectar o monitor ou sair da área de trabalho, o botão funciona como sempre.</string>
+    <string name="desk_exit_fullscreen">Sair da tela cheia</string>
+    <string name="desk_pad_turn">Girar</string>
+    <string name="desk_wallpaper_pick">Escolher uma imagem…</string>
+    <string name="desk_wallpaper_on_phone">Escolha uma imagem no telefone</string>
+    <string name="desk_wallpaper_failed">Não dá para usar essa imagem</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d item</item>
         <item quantity="many">%1$d itens</item>

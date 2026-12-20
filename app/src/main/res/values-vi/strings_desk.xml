@@ -27,10 +27,6 @@
     <string name="desk_scale">Tỷ lệ %1$d%%</string>
     <string name="desk_wallpaper">Hình nền</string>
     <string name="desk_wallpaper_theme">Chủ đề launcher</string>
-    <string name="desk_wallpaper_dusk">Hoàng hôn</string>
-    <string name="desk_wallpaper_ocean">Đại dương</string>
-    <string name="desk_wallpaper_graphite">Than chì</string>
-    <string name="desk_wallpaper_forest">Rừng</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Ứng dụng Android trong cửa sổ cần dịch vụ cửa sổ. Hãy khởi động nó trong Cài đặt màn hình nền › Dịch vụ cửa sổ.</string>
     <string name="desk_need_shell_short">Cần dịch vụ cửa sổ</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Theo màn hình</string>
     <string name="desk_settings_ui_scale">Kích thước màn hình nền</string>
     <string name="desk_settings_window_scale">Kích thước cửa sổ Android</string>
-    <string name="desk_settings_window_scale_note">Cho cửa sổ mới; mỗi cửa sổ có riêng trong menu ⋯</string>
+    <string name="desk_settings_window_scale_note">Một cửa sổ có thể có kích thước riêng, trong menu ⋯</string>
     <string name="desk_settings_open_on_connect">Mở màn hình nền khi cắm màn hình</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Vị trí</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Nội dung đi theo ngón tay khi cuộn</string>
     <string name="desk_settings_phone">Điện thoại</string>
     <string name="desk_settings_phone_screen">Màn hình điện thoại khi màn hình nền đang mở</string>
-    <string name="desk_settings_phone_note">Màn hình ngoài vẫn chạy khi màn hình điện thoại tắt; giữ một ngón trên bàn di chuột để bật lại.</string>
+    <string name="desk_settings_phone_note">Màn hình ngoài và bàn di chuột vẫn hoạt động khi màn hình điện thoại tắt. Chạm hai lần để bật.</string>
     <string name="desk_phone_keep">Bật</string>
     <string name="desk_phone_dim">Tắt sau 30 giây</string>
     <string name="desk_phone_off">Tắt</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Một lần: trong Tùy chọn cho nhà phát triển bật Gỡ lỗi không dây, nhấn Ghép nối thiết bị bằng mã ghép nối và nhập mã vào thông báo hiện ra. Sau đó màn hình nền tự khởi động dịch vụ.</string>
     <string name="desk_shell_chip_starting">Cửa sổ: đang khởi động</string>
     <string name="desk_settings_dock_size">Kích thước</string>
-    <string name="desk_phone_dark">Màn hình điện thoại đã tắt. Giữ một ngón tay trên đó để bật lại.</string>
+    <string name="desk_phone_dark">Màn hình điện thoại đã tắt. Để bật, chạm hai lần hoặc nhấn nút nguồn.</string>
     <string name="desk_settings_power">Nút nguồn khi màn hình nền đang mở</string>
     <string name="desk_power_screen">Chỉ màn hình điện thoại</string>
     <string name="desk_power_usual">Như bình thường</string>
     <string name="desk_settings_power_note">“Chỉ màn hình điện thoại” chỉ bật và tắt màn hình đó. Trong lúc này điện thoại không khóa, nên ai cầm cũng dùng được. Khi rút màn hình ngoài hoặc rời màn hình nền, nút hoạt động như bình thường.</string>
+    <string name="desk_exit_fullscreen">Thoát toàn màn hình</string>
+    <string name="desk_pad_turn">Xoay</string>
+    <string name="desk_wallpaper_pick">Chọn ảnh…</string>
+    <string name="desk_wallpaper_on_phone">Hãy chọn ảnh trên điện thoại</string>
+    <string name="desk_wallpaper_failed">Không dùng được ảnh này</string>
     <plurals name="desk_files_items">
         <item quantity="other">%1$d mục</item>
     </plurals>

@@ -27,10 +27,6 @@
     <string name="desk_scale">Scale %1$d%%</string>
     <string name="desk_wallpaper">Wallpaper</string>
     <string name="desk_wallpaper_theme">Launcher theme</string>
-    <string name="desk_wallpaper_dusk">Dusk</string>
-    <string name="desk_wallpaper_ocean">Ocean</string>
-    <string name="desk_wallpaper_graphite">Graphite</string>
-    <string name="desk_wallpaper_forest">Forest</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Android apps in windows need the window service. Start it in Desk settings › Window service.</string>
     <string name="desk_need_shell_short">Needs the window service</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Monitor\'s own</string>
     <string name="desk_settings_ui_scale">Desk size</string>
     <string name="desk_settings_window_scale">Android window size</string>
-    <string name="desk_settings_window_scale_note">For new windows; each window has its own in its ⋯ menu</string>
+    <string name="desk_settings_window_scale_note">A window can have its own size, in its ⋯ menu</string>
     <string name="desk_settings_open_on_connect">Open the desk when a monitor is connected</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">Position</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Content follows the fingers when scrolling</string>
     <string name="desk_settings_phone">Phone</string>
     <string name="desk_settings_phone_screen">Phone screen while the desk is open</string>
-    <string name="desk_settings_phone_note">The monitor keeps working with the phone screen off; hold a finger on the touchpad to light it.</string>
+    <string name="desk_settings_phone_note">The monitor and the touchpad keep working with the phone screen off. Double-tap it to turn it on.</string>
     <string name="desk_phone_keep">On</string>
     <string name="desk_phone_dim">Off after 30 s</string>
     <string name="desk_phone_off">Off</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Once: in Developer options turn on Wireless debugging, tap Pair device with pairing code, and type the code into the notification that appears. After that the desk starts the service by itself.</string>
     <string name="desk_shell_chip_starting">Windows: starting</string>
     <string name="desk_settings_dock_size">Size</string>
-    <string name="desk_phone_dark">The phone screen is off. Hold a finger on it to light it again.</string>
+    <string name="desk_phone_dark">The phone screen is off. To turn it on, double-tap it or press the power button.</string>
     <string name="desk_settings_power">Power button while the desk is open</string>
     <string name="desk_power_screen">Phone screen only</string>
     <string name="desk_power_usual">As usual</string>
     <string name="desk_settings_power_note">“Phone screen only” switches the phone screen and nothing else. The phone doesn’t lock meanwhile, so anyone holding it can use it. Once the monitor is unplugged or you leave the desk, the button works as usual.</string>
+    <string name="desk_exit_fullscreen">Leave full screen</string>
+    <string name="desk_pad_turn">Rotate</string>
+    <string name="desk_wallpaper_pick">Choose a picture…</string>
+    <string name="desk_wallpaper_on_phone">Choose a picture on the phone</string>
+    <string name="desk_wallpaper_failed">That picture can\'t be used</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d item</item>
         <item quantity="other">%1$d items</item>

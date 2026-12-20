@@ -131,7 +131,6 @@
             android:exported="true"
             android:label="@string/desk_app_name"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
             android:taskAffinity="${applicationId}.desk"
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
             android:windowSoftInputMode="adjustResize">

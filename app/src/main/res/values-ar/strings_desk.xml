@@ -27,10 +27,6 @@
     <string name="desk_scale">المقياس %1$d%%</string>
     <string name="desk_wallpaper">الخلفية</string>
     <string name="desk_wallpaper_theme">سمة المشغّل</string>
-    <string name="desk_wallpaper_dusk">غسق</string>
-    <string name="desk_wallpaper_ocean">محيط</string>
-    <string name="desk_wallpaper_graphite">جرافيت</string>
-    <string name="desk_wallpaper_forest">غابة</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">تحتاج تطبيقات Android في النوافذ إلى خدمة النوافذ. شغّلها من إعدادات سطح المكتب › خدمة النوافذ.</string>
     <string name="desk_need_shell_short">تحتاج إلى خدمة النوافذ</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">دقة الشاشة نفسها</string>
     <string name="desk_settings_ui_scale">حجم سطح المكتب</string>
     <string name="desk_settings_window_scale">حجم نوافذ Android</string>
-    <string name="desk_settings_window_scale_note">للنوافذ الجديدة؛ لكل نافذة حجمها في قائمة ⋯ الخاصة بها</string>
+    <string name="desk_settings_window_scale_note">يمكن أن يكون للنافذة حجمها الخاص، في قائمة ⋯</string>
     <string name="desk_settings_open_on_connect">فتح سطح المكتب عند توصيل شاشة</string>
     <string name="desk_settings_dock">الشريط</string>
     <string name="desk_settings_dock_side">الموضع</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">المحتوى يتبع الأصابع عند التمرير</string>
     <string name="desk_settings_phone">الهاتف</string>
     <string name="desk_settings_phone_screen">شاشة الهاتف أثناء فتح سطح المكتب</string>
-    <string name="desk_settings_phone_note">تبقى الشاشة الخارجية تعمل وشاشة الهاتف مطفأة؛ أبقِ إصبعك على لوحة اللمس لإضاءتها.</string>
+    <string name="desk_settings_phone_note">تبقى الشاشة الخارجية ولوحة اللمس تعملان وشاشة الهاتف مطفأة. انقر عليها مرتين لإضاءتها.</string>
     <string name="desk_phone_keep">مضاءة</string>
     <string name="desk_phone_dim">تنطفئ بعد 30 ث</string>
     <string name="desk_phone_off">مطفأة</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">مرة واحدة: في خيارات المطوّرين فعّل تصحيح الأخطاء اللاسلكي، وانقر على إقران الجهاز باستخدام رمز الإقران، واكتب الرمز في الإشعار الذي يظهر. بعد ذلك يشغّل سطح المكتب الخدمة بنفسه.</string>
     <string name="desk_shell_chip_starting">النوافذ: جارٍ التشغيل</string>
     <string name="desk_settings_dock_size">الحجم</string>
-    <string name="desk_phone_dark">شاشة الهاتف مطفأة. أبقِ إصبعك عليها لإضاءتها من جديد.</string>
+    <string name="desk_phone_dark">شاشة الهاتف مطفأة. لإضاءتها انقر مرتين أو اضغط زر التشغيل.</string>
     <string name="desk_settings_power">زر التشغيل أثناء فتح سطح المكتب</string>
     <string name="desk_power_screen">شاشة الهاتف فقط</string>
     <string name="desk_power_usual">كالمعتاد</string>
     <string name="desk_settings_power_note">«شاشة الهاتف فقط» يضيء تلك الشاشة ويطفئها لا غير. لا يُقفل الهاتف خلال ذلك، فيمكن لأي شخص يمسكه استخدامه. بعد فصل الشاشة الخارجية أو مغادرة سطح المكتب يعمل الزر كالمعتاد.</string>
+    <string name="desk_exit_fullscreen">الخروج من ملء الشاشة</string>
+    <string name="desk_pad_turn">تدوير</string>
+    <string name="desk_wallpaper_pick">اختيار صورة…</string>
+    <string name="desk_wallpaper_on_phone">اختر صورة على الهاتف</string>
+    <string name="desk_wallpaper_failed">لا يمكن استخدام هذه الصورة</string>
     <plurals name="desk_files_items">
         <item quantity="zero">%1$d عنصر</item>
         <item quantity="one">عنصر واحد (%1$d)</item>

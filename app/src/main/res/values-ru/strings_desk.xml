@@ -27,10 +27,6 @@
     <string name="desk_scale">Масштаб %1$d%%</string>
     <string name="desk_wallpaper">Обои</string>
     <string name="desk_wallpaper_theme">Тема лончера</string>
-    <string name="desk_wallpaper_dusk">Сумерки</string>
-    <string name="desk_wallpaper_ocean">Океан</string>
-    <string name="desk_wallpaper_graphite">Графит</string>
-    <string name="desk_wallpaper_forest">Лес</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Android-приложениям в окнах нужна служба окон. Запустите её в настройках стола › Служба окон.</string>
     <string name="desk_need_shell_short">Нужна служба окон</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">Как у монитора</string>
     <string name="desk_settings_ui_scale">Размер стола</string>
     <string name="desk_settings_window_scale">Размер Android-окон</string>
-    <string name="desk_settings_window_scale_note">Для новых окон; у каждого окна свой в меню ⋯</string>
+    <string name="desk_settings_window_scale_note">У окна может быть свой размер, в его меню ⋯</string>
     <string name="desk_settings_open_on_connect">Открывать стол при подключении монитора</string>
     <string name="desk_settings_dock">Док</string>
     <string name="desk_settings_dock_side">Положение</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Прокрутка за пальцами</string>
     <string name="desk_settings_phone">Телефон</string>
     <string name="desk_settings_phone_screen">Экран телефона, пока открыт стол</string>
-    <string name="desk_settings_phone_note">Монитор работает и с погашенным экраном телефона; чтобы включить его, подержите палец на трекпаде.</string>
+    <string name="desk_settings_phone_note">Монитор и трекпад работают и с погашенным экраном телефона. Включить его — двойной тап.</string>
     <string name="desk_phone_keep">Включён</string>
     <string name="desk_phone_dim">Гаснет через 30 с</string>
     <string name="desk_phone_off">Погашен</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Один раз: в «Для разработчиков» включите «Отладку по Wi‑Fi», нажмите «Сопряжение с помощью кода» и введите код в появившееся уведомление. Дальше стол запускает службу сам.</string>
     <string name="desk_shell_chip_starting">Окна: запуск</string>
     <string name="desk_settings_dock_size">Размер</string>
-    <string name="desk_phone_dark">Экран телефона погашен. Чтобы включить, подержите на нём палец.</string>
+    <string name="desk_phone_dark">Экран телефона погашен. Включить: двойной тап или кнопка питания.</string>
     <string name="desk_settings_power">Кнопка питания при открытом столе</string>
     <string name="desk_power_screen">Только экран телефона</string>
     <string name="desk_power_usual">Как обычно</string>
     <string name="desk_settings_power_note">«Только экран телефона»: кнопка гасит и зажигает экран, монитор работает дальше. Телефон при этом не блокируется, им сможет воспользоваться любой, кто возьмёт его в руки. После отключения монитора или выхода из стола кнопка работает как обычно.</string>
+    <string name="desk_exit_fullscreen">Выйти из полного экрана</string>
+    <string name="desk_pad_turn">Повернуть</string>
+    <string name="desk_wallpaper_pick">Выбрать картинку…</string>
+    <string name="desk_wallpaper_on_phone">Выберите картинку на телефоне</string>
+    <string name="desk_wallpaper_failed">Эту картинку не открыть</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d объект</item>
         <item quantity="few">%1$d объекта</item>

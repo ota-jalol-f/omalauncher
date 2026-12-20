@@ -27,10 +27,6 @@
     <string name="desk_scale">Méretezés: %1$d%%</string>
     <string name="desk_wallpaper">Háttérkép</string>
     <string name="desk_wallpaper_theme">Launcher témája</string>
-    <string name="desk_wallpaper_dusk">Alkonyat</string>
-    <string name="desk_wallpaper_ocean">Óceán</string>
-    <string name="desk_wallpaper_graphite">Grafit</string>
-    <string name="desk_wallpaper_forest">Erdő</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">Az ablakos Android-alkalmazásokhoz kell az ablakszolgáltatás. Indítsd el: Asztal beállításai › Ablakszolgáltatás.</string>
     <string name="desk_need_shell_short">Kell hozzá az ablakszolgáltatás</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">A monitoré</string>
     <string name="desk_settings_ui_scale">Asztal mérete</string>
     <string name="desk_settings_window_scale">Android-ablakok mérete</string>
-    <string name="desk_settings_window_scale_note">Új ablakokhoz; minden ablaknak saját van a ⋯ menüjében</string>
+    <string name="desk_settings_window_scale_note">Egy ablaknak lehet saját mérete, a ⋯ menüjében</string>
     <string name="desk_settings_open_on_connect">Asztal megnyitása monitor csatlakoztatásakor</string>
     <string name="desk_settings_dock">Dokk</string>
     <string name="desk_settings_dock_side">Helyzet</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">Görgetéskor a tartalom követi az ujjakat</string>
     <string name="desk_settings_phone">Telefon</string>
     <string name="desk_settings_phone_screen">Telefon képernyője, amíg az asztal nyitva van</string>
-    <string name="desk_settings_phone_note">A monitor kikapcsolt telefonképernyővel is működik; tartsd az ujjad az érintőpadon a bekapcsolásához.</string>
+    <string name="desk_settings_phone_note">A monitor és az érintőpad kikapcsolt telefonképernyővel is működik. Koppints rá duplán a bekapcsoláshoz.</string>
     <string name="desk_phone_keep">Bekapcsolva</string>
     <string name="desk_phone_dim">30 mp után kikapcsol</string>
     <string name="desk_phone_off">Kikapcsolva</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">Egyszer: a Fejlesztői beállításokban kapcsold be a Vezeték nélküli hibakeresést, koppints az Eszköz párosítása párosítókóddal elemre, és írd be a kódot a megjelenő értesítésbe. Ezután az asztal maga indítja a szolgáltatást.</string>
     <string name="desk_shell_chip_starting">Ablakok: indul</string>
     <string name="desk_settings_dock_size">Méret</string>
-    <string name="desk_phone_dark">A telefon képernyője ki van kapcsolva. Tartsd rajta az ujjad, hogy újra bekapcsoljon.</string>
+    <string name="desk_phone_dark">A telefon képernyője ki van kapcsolva. Bekapcsolás: dupla koppintás vagy a bekapcsológomb.</string>
     <string name="desk_settings_power">Bekapcsológomb nyitott asztalnál</string>
     <string name="desk_power_screen">Csak a telefon képernyője</string>
     <string name="desk_power_usual">A megszokott módon</string>
     <string name="desk_settings_power_note">A „Csak a telefon képernyője” csak azt a képernyőt kapcsolja. A telefon közben nem zárolódik, így bárki használhatja, akinél van. A monitor leválasztása vagy az asztalból kilépés után a gomb a megszokott módon működik.</string>
+    <string name="desk_exit_fullscreen">Kilépés a teljes képernyőből</string>
+    <string name="desk_pad_turn">Forgatás</string>
+    <string name="desk_wallpaper_pick">Kép választása…</string>
+    <string name="desk_wallpaper_on_phone">Válassz képet a telefonon</string>
+    <string name="desk_wallpaper_failed">Ez a kép nem használható</string>
     <plurals name="desk_files_items">
         <item quantity="one">%1$d elem</item>
         <item quantity="other">%1$d elem</item>

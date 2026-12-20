@@ -11,7 +11,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import dev.omalauncher.R
+import dev.omalauncher.ui.desk.chrome.DeskSlider
 import dev.omalauncher.ui.desk.chrome.DeskStyle
+import dev.omalauncher.ui.desk.chrome.Glyph
+import dev.omalauncher.ui.desk.chrome.WrapLayout
 import kotlin.concurrent.thread
 
 @SuppressLint("ViewConstructor")
@@ -33,7 +36,6 @@ class SettingsContent(
     init {
         scroll.setBackgroundColor(style.panelSolid)
         column.orientation = LinearLayout.VERTICAL
-        column.setPadding(style.dp(28), style.dp(18), style.dp(28), style.dp(28))
         scroll.addView(column)
         build()
     }
@@ -46,6 +48,7 @@ class SettingsContent(
 
     fun build() {
         column.removeAllViews()
+        column.setPadding(style.dp(28), style.dp(18), style.dp(28), style.dp(28))
         section(R.string.desk_settings_monitor)
         val display = screen.display
         val modes = display.supportedModes.map { it.physicalWidth to it.physicalHeight }.distinct().sortedByDescending { it.first * it.second }
@@ -65,15 +68,15 @@ class SettingsContent(
             }
         }
         row(R.string.desk_settings_ui_scale) {
-            segmented(listOf(85, 100, 115, 130, 150).map { it.toString() to "$it%" }, prefs.uiScale.toString()) {
-                prefs.uiScale = it.toInt()
-                host.restartDesk()
+            slider(DeskPrefs.DESK_SIZES, prefs.uiScale) {
+                prefs.uiScale = it
+                scroll.post { screen.resizeDesk() }
             }
         }
         row(R.string.desk_settings_window_scale, s(R.string.desk_settings_window_scale_note)) {
-            segmented(listOf(75, 90, 100, 110, 125, 150).map { it.toString() to "$it%" }, prefs.windowScale.toString()) {
-                prefs.windowScale = it.toInt()
-                build()
+            slider(DeskPrefs.WINDOW_SIZES, prefs.windowScale) {
+                prefs.windowScale = it
+                screen.rescaleWindows()
             }
         }
         row(R.string.desk_settings_open_on_connect) { toggle(prefs.openOnConnect) { prefs.openOnConnect = it } }
@@ -90,11 +93,10 @@ class SettingsContent(
             }
         }
         row(R.string.desk_settings_dock_size) {
-            segmented(listOf(75, 100, 125, 150, 180).map { it.toString() to "$it%" }, prefs.dockSize.toString()) {
-                prefs.dockSize = it.toInt()
-                screen.rebuildChrome()
-                build()
-            }
+            slider(DeskPrefs.DOCK_SIZES, prefs.dockSize, live = {
+                prefs.dockSize = it
+                screen.resizeDock()
+            }) { }
         }
         row(R.string.desk_settings_dock_hide) {
             toggle(prefs.dockAutoHide) {
@@ -103,14 +105,8 @@ class SettingsContent(
             }
         }
 
-        section(R.string.desk_wallpaper)
-        row(R.string.desk_wallpaper) {
-            segmented(DeskPrefs.WALLPAPERS.map { it to screen.wallpaperName(it) }, prefs.wallpaper) {
-                prefs.wallpaper = it
-                screen.loadWallpaper()
-                build()
-            }
-        }
+        wallpapersAt = section(R.string.desk_wallpaper)
+        column.addView(wallpapers(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(6) })
 
         section(R.string.desk_settings_touchpad)
         row(R.string.desk_settings_speed) {
@@ -128,11 +124,10 @@ class SettingsContent(
         }
 
         section(R.string.desk_settings_phone)
-        row(R.string.desk_settings_phone_screen, if (host.shell.up) s(R.string.desk_settings_phone_note) else s(R.string.desk_need_shell_short)) {
+        row(R.string.desk_settings_phone_screen, s(R.string.desk_settings_phone_note)) {
             segmented(
                 listOf(DeskPrefs.PHONE_KEEP to s(R.string.desk_phone_keep), DeskPrefs.PHONE_DIM to s(R.string.desk_phone_dim), DeskPrefs.PHONE_OFF to s(R.string.desk_phone_off)),
                 prefs.phoneScreen,
-                enabled = host.shell.up,
             ) {
                 prefs.phoneScreen = it
                 host.phoneScreenChanged()
@@ -214,10 +209,11 @@ class SettingsContent(
         }
     }
 
-    private fun section(id: Int) {
+    private fun section(id: Int): View {
         val t = style.text(s(id), 12f, style.accent, bold = true)
         t.setPadding(0, style.dp(if (column.childCount == 0) 0 else 22), 0, style.dp(6))
         column.addView(t)
+        return t
     }
 
     private fun note(text: String) {
@@ -241,6 +237,111 @@ class SettingsContent(
         r.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = style.dp(12) })
         r.addView(control())
         column.addView(r, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(6) })
+    }
+
+    override fun restyled(): DeskContent {
+        build()
+        return this
+    }
+
+    private var wallpapersAt: View? = null
+
+    fun showWallpapers() {
+        scroll.post { wallpapersAt?.let { scroll.smoothScrollTo(0, it.top) } }
+    }
+
+    private fun wallpapers(): View {
+        val tiles = WrapLayout(context, style.dp(10))
+        fun pick(key: String) {
+            prefs.wallpaper = key
+            screen.loadWallpaper()
+            build()
+        }
+        tiles.addView(tile(DeskPrefs.WALLPAPER_THEME, s(R.string.desk_wallpaper_theme), ::pick))
+        val shown = host.runtime.themes.backdrop?.name
+        for (f in host.wallpapers.themed()) if (f.name != shown) tiles.addView(tile(DeskPrefs.WALLPAPER_BACKGROUND + f.name, null, ::pick))
+        if (host.wallpapers.own.isFile) tiles.addView(tile(DeskPrefs.WALLPAPER_FILE, null, ::pick))
+        tiles.addView(
+            FrameLayout(context).apply {
+                background = style.round(0x14FFFFFF, 10f, style.line)
+                val inside = LinearLayout(context)
+                inside.orientation = LinearLayout.VERTICAL
+                inside.gravity = Gravity.CENTER
+                inside.addView(android.widget.ImageView(context).apply { setImageDrawable(Glyph(Glyph.Kind.PLUS, style.text)) }, LinearLayout.LayoutParams(style.dp(22), style.dp(22)))
+                val name =
+                    style.text(s(R.string.desk_wallpaper_pick), 11f, style.textDim).apply {
+                        isSingleLine = false
+                        maxLines = 2
+                        gravity = Gravity.CENTER
+                    }
+                inside.addView(name, LinearLayout.LayoutParams(style.dp(TILE_WIDTH - 12), LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(4) })
+                addView(inside, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+                setOnClickListener {
+                    if (host.activity?.pickWallpaper() == true) screen.showNotice(s(R.string.desk_wallpaper_on_phone))
+                }
+                layoutParams = android.view.ViewGroup.LayoutParams(style.dp(TILE_WIDTH), style.dp(TILE_HEIGHT))
+            },
+        )
+        for (key in DeskWallpapers.GRADIENTS.keys + DeskWallpapers.COLORS) tiles.addView(tile(key, null, ::pick))
+        return tiles
+    }
+
+    private fun tile(
+        key: String,
+        label: String?,
+        pick: (String) -> Unit,
+    ): View {
+        val on = prefs.wallpaper == key
+        val box = FrameLayout(context)
+        val inset = style.dp(3)
+        box.setPadding(inset, inset, inset, inset)
+        box.background = style.round(if (on) style.accent else 0, 12f)
+        val picture = android.widget.ImageView(context)
+        picture.scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
+        picture.background = style.round(0xFF26272D.toInt(), 9f)
+        picture.clipToOutline = true
+        box.addView(picture, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        if (host.wallpapers.fileOf(key) == null) {
+            picture.setImageDrawable(host.wallpapers.painted(key))
+        } else {
+            thread(name = "desk-wallpaper") {
+                val small = host.wallpapers.picture(key, style.dp(TILE_WIDTH))
+                picture.post { picture.setImageDrawable(small) }
+            }
+        }
+        if (label != null) {
+            box.addView(
+                style.text(label, 11f, 0xFFFFFFFF.toInt(), bold = true).apply {
+                    background = style.round(0x99000000.toInt(), 5f)
+                    setPadding(style.dp(6), style.dp(3), style.dp(6), style.dp(3))
+                },
+                FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(style.dp(6), 0, 0, style.dp(6)) },
+            )
+        }
+        box.contentDescription = label ?: s(R.string.desk_wallpaper)
+        box.setOnClickListener { pick(key) }
+        box.layoutParams = android.view.ViewGroup.LayoutParams(style.dp(TILE_WIDTH), style.dp(TILE_HEIGHT))
+        return box
+    }
+
+    private fun slider(
+        range: IntRange,
+        value: Int,
+        live: (Int) -> Unit = {},
+        done: (Int) -> Unit,
+    ): View {
+        val box = LinearLayout(context)
+        box.gravity = Gravity.CENTER_VERTICAL
+        val number = style.text("$value%", 12.5f, style.textDim)
+        number.gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        val slider =
+            DeskSlider(style, range, DeskPrefs.SCALE_STEP, value, {
+                number.text = "$it%"
+                live(it)
+            }, done)
+        box.addView(slider, LinearLayout.LayoutParams(style.dp(220), style.dp(26)))
+        box.addView(number, LinearLayout.LayoutParams(style.dp(44), LinearLayout.LayoutParams.WRAP_CONTENT))
+        return box
     }
 
     private fun segmented(
@@ -308,4 +409,9 @@ class SettingsContent(
             setPadding(style.dp(14), 0, style.dp(14), 0)
             setOnClickListener { click() }
         }
+
+    companion object {
+        private const val TILE_WIDTH = 132
+        private const val TILE_HEIGHT = 78
+    }
 }

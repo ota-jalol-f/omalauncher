@@ -16,12 +16,15 @@ import dev.omalauncher.ui.desk.chrome.Glyph
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class DeskWindow(
     val screen: DeskScreen,
-    val content: DeskContent,
+    content: DeskContent,
 ) : FrameLayout(screen.context) {
+    var content = content
+        private set
     private val style: DeskStyle = screen.style
     val frame = LinearLayout(context)
     val bar = LinearLayout(context)
-    val title: TextView
+    lateinit var title: TextView
+        private set
     private val body = FrameLayout(context)
     var minimized = false
         private set
@@ -31,31 +34,43 @@ class DeskWindow(
     private var beforeFullscreen: Rect? = null
     var snapshot: Bitmap? = null
     var scalePercent = 100
-    val border = style.dp(6)
-    private val barHeight = style.dp(28)
+    val border get() = style.dp(6)
+    private val barHeight get() = style.dp(28)
 
     init {
         clipChildren = false
-        setPadding(border, border, border, border)
+        addView(frame, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        bar.setOnTouchListener(TitleDrag())
+        build()
+        content.attached(this)
+    }
+
+    fun restyle() {
+        val fresh = content.restyled()
+        val replaced = fresh !== content
+        if (replaced) {
+            content.closed()
+            content = fresh
+        }
+        build()
+        if (replaced) fresh.attached(this) else fresh.raised()
+        focused(screen.top() === this)
+    }
+
+    private fun build() {
+        frame.removeAllViews()
+        bar.removeAllViews()
+        body.removeAllViews()
+        if (!fullscreen) setPadding(border, border, border, border)
         frame.orientation = LinearLayout.VERTICAL
-        frame.background = style.round(style.chrome, 11f, style.line)
+        if (!fullscreen) frame.background = style.round(style.chrome, 11f, style.line)
         frame.clipToOutline = true
         frame.elevation = style.dp(10).toFloat()
         bar.gravity = Gravity.CENTER_VERTICAL
         bar.setPadding(style.dp(12), 0, style.dp(10), 0)
-        val lights = listOf(light(style.red, Glyph.Kind.CLOSE) { close() }, light(style.yellow, Glyph.Kind.MINUS) { minimize() }, light(style.green, Glyph.Kind.EXPAND) { toggleFullscreen() })
-        lights.forEach { light ->
-            bar.addView(light)
-            light.setOnHoverListener { _, e ->
-                when (e.actionMasked) {
-                    MotionEvent.ACTION_HOVER_ENTER -> lights.forEach { (it as ImageView).imageAlpha = 255 }
-                    MotionEvent.ACTION_HOVER_EXIT -> lights.forEach { (it as ImageView).imageAlpha = 0 }
-                }
-                false
-            }
-        }
+        bar.addView(lights(screen, { close() }, { minimize() }, { toggleFullscreen() }))
         val icon = ImageView(context).apply { setImageDrawable(content.icon) }
-        bar.addView(icon, LinearLayout.LayoutParams(style.dp(15), style.dp(15)).apply { leftMargin = style.dp(10) })
+        bar.addView(icon, LinearLayout.LayoutParams(style.dp(15), style.dp(15)).apply { leftMargin = style.dp(6) })
         title = style.text(content.title, 12.5f, style.textDim, bold = true)
         title.setPadding(style.dp(8), 0, style.dp(8), 0)
         bar.addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
@@ -71,23 +86,7 @@ class DeskWindow(
         body.setBackgroundColor(style.panelSolid)
         frame.addView(body, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         body.addView(content.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        addView(frame, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        bar.setOnTouchListener(TitleDrag())
-        content.attached(this)
     }
-
-    private fun light(
-        color: Int,
-        glyph: Glyph.Kind,
-        action: () -> Unit,
-    ): View =
-        ImageView(context).apply {
-            background = style.round(color, 7f)
-            setImageDrawable(Glyph(glyph, 0xB0000000.toInt(), 2.6f))
-            imageAlpha = 0
-            setOnClickListener { action() }
-            layoutParams = LinearLayout.LayoutParams(style.dp(12), style.dp(12)).apply { rightMargin = style.dp(8) }
-        }
 
     fun focused(on: Boolean) {
         frame.elevation = style.dp(if (on) 22 else 8).toFloat()
@@ -133,6 +132,7 @@ class DeskWindow(
 
     fun minimize() {
         if (minimized) return
+        if (fullscreen) toggleFullscreen()
         grabSnapshot()
         minimized = true
         visibility = GONE
@@ -166,6 +166,7 @@ class DeskWindow(
     }
 
     fun snapTo(area: Rect) {
+        if (fullscreen) toggleFullscreen()
         if (restore == null) restore = bounds()
         place(area.withBorder())
     }
@@ -315,6 +316,37 @@ class DeskWindow(
     }
 
     companion object {
+        fun lights(
+            screen: DeskScreen,
+            close: () -> Unit,
+            minimize: () -> Unit,
+            expand: () -> Unit,
+        ): LinearLayout {
+            val style = screen.style
+            val group = LinearLayout(screen.context)
+            group.gravity = Gravity.CENTER_VERTICAL
+            val all =
+                listOf(Triple(style.red, Glyph.Kind.CLOSE, close), Triple(style.yellow, Glyph.Kind.MINUS, minimize), Triple(style.green, Glyph.Kind.EXPAND, expand)).map { (color, glyph, action) ->
+                    ImageView(screen.context).apply {
+                        background = style.round(color, 7f)
+                        setImageDrawable(Glyph(glyph, 0xB0000000.toInt(), 2.6f))
+                        imageAlpha = 0
+                        setOnClickListener { action() }
+                    }
+                }
+            for (light in all) {
+                group.addView(light, LinearLayout.LayoutParams(style.dp(12), style.dp(12)).apply { rightMargin = style.dp(8) })
+                light.setOnHoverListener { _, e ->
+                    when (e.actionMasked) {
+                        MotionEvent.ACTION_HOVER_ENTER -> all.forEach { it.imageAlpha = 255 }
+                        MotionEvent.ACTION_HOVER_EXIT -> all.forEach { it.imageAlpha = 0 }
+                    }
+                    false
+                }
+            }
+            return group
+        }
+
         const val LEFT = 1
         const val TOP = 2
         const val RIGHT = 4

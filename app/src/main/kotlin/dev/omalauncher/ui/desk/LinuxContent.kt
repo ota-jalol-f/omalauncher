@@ -144,6 +144,7 @@ class LinuxContent(
             if (view == null || view.width < 2 || view.height < 2 || !view.holder.surface.isValid) return done(null)
             val scale = minOf(1f, AndroidContent.SNAPSHOT_WIDTH / view.width)
             val bitmap = Bitmap.createBitmap((view.width * scale).toInt().coerceAtLeast(1), (view.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+            bitmap.setHasMipMap(true)
             runCatching { PixelCopy.request(view, bitmap, { done(if (it == PixelCopy.SUCCESS) bitmap else null) }, Handler(Looper.getMainLooper())) }
                 .onFailure { done(null) }
         }

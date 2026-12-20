@@ -27,10 +27,6 @@
     <string name="desk_scale">缩放 %1$d%%</string>
     <string name="desk_wallpaper">壁纸</string>
     <string name="desk_wallpaper_theme">启动器主题</string>
-    <string name="desk_wallpaper_dusk">黄昏</string>
-    <string name="desk_wallpaper_ocean">海洋</string>
-    <string name="desk_wallpaper_graphite">石墨</string>
-    <string name="desk_wallpaper_forest">森林</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">在窗口中打开 Android 应用需要窗口服务。请在 桌面设置 › 窗口服务 中启动。</string>
     <string name="desk_need_shell_short">需要窗口服务</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">显示器默认</string>
     <string name="desk_settings_ui_scale">桌面大小</string>
     <string name="desk_settings_window_scale">Android 窗口大小</string>
-    <string name="desk_settings_window_scale_note">用于新窗口；每个窗口可在其 ⋯ 菜单中单独设置</string>
+    <string name="desk_settings_window_scale_note">每个窗口可在其 ⋯ 菜单中单独设置大小</string>
     <string name="desk_settings_open_on_connect">连接显示器时打开桌面</string>
     <string name="desk_settings_dock">程序坞</string>
     <string name="desk_settings_dock_side">位置</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">滚动时内容跟随手指</string>
     <string name="desk_settings_phone">手机</string>
     <string name="desk_settings_phone_screen">桌面打开时的手机屏幕</string>
-    <string name="desk_settings_phone_note">手机屏幕关闭时显示器仍可工作；在触控板上按住手指即可点亮。</string>
+    <string name="desk_settings_phone_note">手机屏幕熄灭时，显示器和触控板仍可使用。双击屏幕即可点亮。</string>
     <string name="desk_phone_keep">开启</string>
     <string name="desk_phone_dim">30 秒后熄灭</string>
     <string name="desk_phone_off">熄灭</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">仅需一次：在开发者选项中开启“无线调试”，点按“使用配对码配对设备”，然后在弹出的通知中输入配对码。之后桌面会自动启动服务。</string>
     <string name="desk_shell_chip_starting">窗口：启动中</string>
     <string name="desk_settings_dock_size">大小</string>
-    <string name="desk_phone_dark">手机屏幕已熄灭。按住屏幕即可重新点亮。</string>
+    <string name="desk_phone_dark">手机屏幕已熄灭。双击屏幕或按电源键即可点亮。</string>
     <string name="desk_settings_power">桌面打开时的电源键</string>
     <string name="desk_power_screen">仅手机屏幕</string>
     <string name="desk_power_usual">照常</string>
     <string name="desk_settings_power_note">“仅手机屏幕”只会点亮或熄灭手机屏幕。期间手机不会锁定，拿到手机的人都可以使用。拔下显示器或退出桌面后，电源键恢复照常。</string>
+    <string name="desk_exit_fullscreen">退出全屏</string>
+    <string name="desk_pad_turn">旋转</string>
+    <string name="desk_wallpaper_pick">选择图片…</string>
+    <string name="desk_wallpaper_on_phone">请在手机上选择图片</string>
+    <string name="desk_wallpaper_failed">无法使用这张图片</string>
     <plurals name="desk_files_items">
         <item quantity="other">%1$d 项</item>
     </plurals>

@@ -2,6 +2,9 @@ package dev.omalauncher
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,6 +16,9 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
@@ -45,7 +51,8 @@ class DeskActivity :
     private lateinit var hint: TextView
     private lateinit var keys: EditText
     private var screen: DeskScreen? = null
-    private var panelOff = false
+    private var darkened = false
+    private lateinit var cover: View
     private var clearing = false
     private val xs = FloatArray(10)
     private val ys = FloatArray(10)
@@ -79,19 +86,25 @@ class DeskActivity :
         window.navigationBarColor = BACKGROUND
         tune()
         touchpad = Touchpad(tuning, this, scheduler)
+        requestedOrientation = orientation()
+        buildViews()
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { screen?.back() ?: finish() }
+        }
+        monitorChanged()
+        shellChanged()
+        if (!host.shell.up && host.starter.paired) host.startShell(byUser = false)
+    }
+
+    private fun orientation() = if (host.prefs.padSideways) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun buildViews() {
+        val sideways = sideways()
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
         column.setBackgroundColor(BACKGROUND)
-        column.fitsSystemWindows = true
-        val top = LinearLayout(this)
-        top.gravity = Gravity.CENTER_VERTICAL
-        top.setPadding(style.dp(18), style.dp(14), style.dp(18), style.dp(10))
-        status = style.text("", 14f, style.text, bold = true)
-        top.addView(status, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        shellChip = style.text("", 12f, style.textDim)
-        shellChip.setPadding(style.dp(10), style.dp(5), style.dp(10), style.dp(5))
-        top.addView(shellChip)
-        column.addView(top)
+        column.fitsSystemWindows = !sideways
         val pad =
             object : View(this) {
                 override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -107,15 +120,33 @@ class DeskActivity :
         hint.gravity = Gravity.CENTER
         hint.setLineSpacing(style.dp(4).toFloat(), 1f)
         padBox.addView(hint, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(style.dp(30), 0, style.dp(30), 0) })
-        column.addView(padBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(style.dp(12), style.dp(4), style.dp(12), style.dp(10)) })
+        val state = LinearLayout(this)
+        state.gravity = Gravity.CENTER
+        status = style.text("", 12f, 0xFF5C5C66.toInt())
+        state.addView(status, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        shellChip = style.text("", 12f, 0xFF5C5C66.toInt())
+        state.addView(shellChip, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = style.dp(12) })
+        padBox.addView(state, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP).apply { topMargin = style.dp(14) })
+        val main = LinearLayout(this)
+        main.orientation = if (sideways) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+        val gap = style.dp(6)
+        main.addView(padBox, (if (sideways) LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f) else LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)).apply { setMargins(gap, gap, if (sideways) 0 else gap, gap) })
         val row = LinearLayout(this)
-        row.setPadding(style.dp(8), 0, style.dp(8), style.dp(10))
-        row.addView(button(Glyph.Kind.BACK, R.string.desk_pad_back) { screen?.back() })
-        row.addView(button(Glyph.Kind.KEYBOARD, R.string.desk_pad_keyboard) { showKeys() })
-        row.addView(button(Glyph.Kind.WINDOWS, R.string.desk_pad_windows) { screen?.openOverview() })
-        row.addView(button(Glyph.Kind.GRID, R.string.desk_apps) { screen?.toggleLaunchpad() })
-        row.addView(button(Glyph.Kind.SCREEN, R.string.desk_pad_screen) { panel(false) })
-        column.addView(row)
+        row.orientation = if (sideways) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        if (sideways) row.setPadding(gap, style.dp(3), gap, style.dp(3)) else row.setPadding(style.dp(3), 0, style.dp(3), gap)
+        row.addView(button(sideways, Glyph.Kind.BACK, R.string.desk_pad_back) { screen?.back() })
+        row.addView(button(sideways, Glyph.Kind.KEYBOARD, R.string.desk_pad_keyboard) { showKeys() })
+        row.addView(button(sideways, Glyph.Kind.WINDOWS, R.string.desk_pad_windows) { screen?.openOverview() })
+        row.addView(button(sideways, Glyph.Kind.GRID, R.string.desk_apps) { screen?.toggleLaunchpad() })
+        row.addView(button(sideways, Glyph.Kind.SCREEN, R.string.desk_pad_screen) { dark(true) })
+        row.addView(
+            button(sideways, Glyph.Kind.ROTATE, R.string.desk_pad_turn) {
+                host.prefs.padSideways = !host.prefs.padSideways
+                requestedOrientation = orientation()
+            },
+        )
+        main.addView(row, if (sideways) LinearLayout.LayoutParams(style.dp(76), LinearLayout.LayoutParams.MATCH_PARENT) else LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        column.addView(main, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         keys = EditText(this)
         keys.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_MULTI_LINE
         keys.alpha = 0.01f
@@ -155,12 +186,45 @@ class DeskActivity :
         }
         column.addView(keys, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 1))
         setContentView(column)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
-            onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { screen?.back() ?: finish() }
-        }
+        cover =
+            object : View(this) {
+                override fun onTouchEvent(e: MotionEvent): Boolean {
+                    pad(e)
+                    return true
+                }
+            }
+        cover.setBackgroundColor(0xFF000000.toInt())
+        cover.visibility = if (darkened) View.VISIBLE else View.GONE
+        bars()
+        addContentView(cover, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        touchpad.cancel()
+        buildViews()
         monitorChanged()
         shellChanged()
-        if (!host.shell.up && host.starter.paired) host.startShell(byUser = false)
+    }
+
+    fun pickWallpaper(): Boolean =
+        runCatching {
+            startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), PICK_WALLPAPER)
+        }.isSuccess
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?,
+    ) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data ?: return
+        if (requestCode != PICK_WALLPAPER || resultCode != RESULT_OK) return
+        thread(name = "desk-wallpaper") {
+            val ok = host.wallpapers.keep(uri)
+            runOnUiThread { host.wallpaperPicked(ok) }
+        }
     }
 
     fun askNotifications() {
@@ -170,6 +234,7 @@ class DeskActivity :
     }
 
     private fun button(
+        sideways: Boolean,
         kind: Glyph.Kind,
         label: Int,
         click: () -> Unit,
@@ -179,9 +244,14 @@ class DeskActivity :
         b.gravity = Gravity.CENTER
         b.background = style.pressable(0xFF1D1D22.toInt(), 14f)
         b.addView(ImageView(this).apply { setImageDrawable(Glyph(kind, style.text)) }, LinearLayout.LayoutParams(style.dp(22), style.dp(22)))
-        b.addView(style.text(getString(label), 11f, style.textDim).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(5) })
+        b.addView(style.text(getString(label), 10f, style.textDim).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(4) })
         b.setOnClickListener { click() }
-        b.layoutParams = LinearLayout.LayoutParams(0, style.dp(64), 1f).apply { setMargins(style.dp(4), 0, style.dp(4), 0) }
+        b.layoutParams =
+            if (sideways) {
+                LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f).apply { setMargins(0, style.dp(3), 0, style.dp(3)) }
+            } else {
+                LinearLayout.LayoutParams(0, style.dp(56), 1f).apply { setMargins(style.dp(3), 0, style.dp(3), 0) }
+            }
         return b
     }
 
@@ -207,18 +277,14 @@ class DeskActivity :
         val monitor = host.monitor()
         if (monitor == null) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            val wasDark = panelOff
+            val wasDark = darkened
             screen?.dismiss()
             screen = null
             host.screen = null
             status.text = getString(R.string.desk_no_monitor)
             hint.text = getString(R.string.desk_no_monitor_hint)
-            if (wasDark && host.shell.up) {
-                panelOff = false
-                thread(name = "desk-panel") { host.shell.sleep() }
-            } else {
-                panel(true)
-            }
+            if (wasDark && host.shell.up) thread(name = "desk-sleep") { host.shell.sleep() }
+            dark(false)
             host.applyScreensaver(false)
             return
         }
@@ -236,35 +302,25 @@ class DeskActivity :
         }
     }
 
-    fun restartDesk() {
-        screen?.dismiss()
-        screen = null
-        host.screen = null
-        monitorChanged()
-    }
-
     fun shellChanged() {
         val up = host.shell.up
         val starting = host.starter.state == dev.omalauncher.desk.shell.ShellStarter.State.STARTING || host.starter.state == dev.omalauncher.desk.shell.ShellStarter.State.PAIRING
         shellChip.text = getString(if (up) R.string.desk_shell_chip_on else if (starting) R.string.desk_shell_chip_starting else R.string.desk_shell_chip_off)
-        shellChip.setTextColor(if (up) 0xFF7BD88F.toInt() else style.textDim)
-        shellChip.background = style.round(if (up) 0x1F7BD88F else 0x14FFFFFF, 12f)
-        if (up) applyPhoneScreen()
     }
 
-    private val idle = Runnable { panel(false) }
+    private val idle = Runnable { dark(true) }
     private var resumed = false
     private var darkOnResume = false
 
     fun powerPressed() {
         when {
-            panelOff -> {
-                panel(true)
+            darkened -> {
+                dark(false)
                 wake()
             }
             resumed -> {
                 main.removeCallbacks(idle)
-                panel(false)
+                dark(true)
             }
             else -> {
                 darkOnResume = true
@@ -275,50 +331,38 @@ class DeskActivity :
 
     fun applyPhoneScreen() {
         main.removeCallbacks(idle)
-        if (screen == null || !host.shell.up) return
+        if (screen == null) return
         when (host.prefs.phoneScreen) {
-            DeskPrefs.PHONE_OFF -> panel(false)
+            DeskPrefs.PHONE_OFF -> dark(true)
             DeskPrefs.PHONE_DIM -> main.postDelayed(idle, IDLE_MS)
         }
     }
 
     private fun wake() {
         main.removeCallbacks(idle)
-        if (host.prefs.phoneScreen != DeskPrefs.PHONE_KEEP && screen != null && host.shell.up) main.postDelayed(idle, IDLE_MS)
+        if (host.prefs.phoneScreen != DeskPrefs.PHONE_KEEP && screen != null) main.postDelayed(idle, IDLE_MS)
     }
 
-    private fun panel(on: Boolean) {
-        if (!on && (screen == null || !host.shell.up)) return
-        if (panelOff == !on) return
-        panelOff = !on
-        if (!on) screen?.showNotice(getString(R.string.desk_phone_dark))
-        thread(name = "desk-panel") { host.shell.panel(on) }
+    private fun dark(on: Boolean) {
+        if (on && screen == null || darkened == on) return
+        darkened = on
+        tuning.doubleTapWakes = on
+        touchpad.cancel()
+        cover.visibility = if (on) View.VISIBLE else View.GONE
+        window.attributes = window.attributes.apply { screenBrightness = if (on) WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_OFF else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE }
+        bars()
+        if (on) screen?.showNotice(getString(R.string.desk_phone_dark))
     }
 
-    private var heldAt = floatArrayOf(0f, 0f)
-    private var swallowTouch = false
-    private val lightUp =
-        Runnable {
-            swallowTouch = true
-            panel(true)
-            wake()
-        }
+    private fun sideways() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
-    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-        when (e.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                swallowTouch = false
-                heldAt = floatArrayOf(e.x, e.y)
-                if (panelOff) main.postDelayed(lightUp, LIGHT_UP_MS)
-            }
-            MotionEvent.ACTION_MOVE -> if (Math.hypot((e.x - heldAt[0]).toDouble(), (e.y - heldAt[1]).toDouble()) > style.dp(PadTuning.SLOP_DP)) main.removeCallbacks(lightUp)
-            else -> main.removeCallbacks(lightUp)
+    private fun bars() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return
+        window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS }
+        window.insetsController?.let {
+            it.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (darkened || sideways()) it.hide(WindowInsets.Type.systemBars()) else it.show(WindowInsets.Type.systemBars())
         }
-        if (!swallowTouch) return super.dispatchTouchEvent(e)
-        val cancel = MotionEvent.obtain(e).apply { action = MotionEvent.ACTION_CANCEL }
-        super.dispatchTouchEvent(cancel)
-        cancel.recycle()
-        return true
     }
 
     private fun showKeys() {
@@ -359,6 +403,11 @@ class DeskActivity :
     }
 
     override fun gesture(gesture: PadGesture) {
+        if (gesture == PadGesture.DOUBLE_TAP) {
+            dark(false)
+            wake()
+            return
+        }
         screen?.gesture(gesture)
     }
 
@@ -367,7 +416,7 @@ class DeskActivity :
         resumed = true
         monitorChanged()
         shellChanged()
-        if (darkOnResume) panel(false)
+        if (darkOnResume) dark(true)
         darkOnResume = false
     }
 
@@ -375,14 +424,13 @@ class DeskActivity :
         super.onPause()
         resumed = false
         main.removeCallbacks(idle)
-        main.removeCallbacks(lightUp)
-        panel(true)
+        dark(false)
         touchpad.cancel()
     }
 
     override fun onDestroy() {
         main.removeCallbacks(idle)
-        panel(true)
+        dark(false)
         host.applyScreensaver(false)
         screen?.dismiss()
         screen = null
@@ -394,6 +442,6 @@ class DeskActivity :
     companion object {
         const val BACKGROUND = 0xFF0E0E11.toInt()
         const val IDLE_MS = 30_000L
-        const val LIGHT_UP_MS = 700L
+        const val PICK_WALLPAPER = 2
     }
 }

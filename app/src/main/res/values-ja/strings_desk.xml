@@ -27,10 +27,6 @@
     <string name="desk_scale">拡大率 %1$d%%</string>
     <string name="desk_wallpaper">壁紙</string>
     <string name="desk_wallpaper_theme">ランチャーのテーマ</string>
-    <string name="desk_wallpaper_dusk">夕暮れ</string>
-    <string name="desk_wallpaper_ocean">海</string>
-    <string name="desk_wallpaper_graphite">グラファイト</string>
-    <string name="desk_wallpaper_forest">森</string>
     <string name="desk_linux_badge">Linux</string>
     <string name="desk_need_shell">ウィンドウで開く Android アプリにはウィンドウサービスが必要です。デスクの設定 › ウィンドウサービスで起動してください。</string>
     <string name="desk_need_shell_short">ウィンドウサービスが必要</string>
@@ -69,7 +65,7 @@
     <string name="desk_settings_native">モニター本来</string>
     <string name="desk_settings_ui_scale">デスクのサイズ</string>
     <string name="desk_settings_window_scale">Android ウィンドウのサイズ</string>
-    <string name="desk_settings_window_scale_note">新しいウィンドウ用。各ウィンドウの ⋯ メニューで個別に変えられます</string>
+    <string name="desk_settings_window_scale_note">ウィンドウごとのサイズは ⋯ メニューで設定できます</string>
     <string name="desk_settings_open_on_connect">モニター接続時にデスクを開く</string>
     <string name="desk_settings_dock">Dock</string>
     <string name="desk_settings_dock_side">位置</string>
@@ -82,7 +78,7 @@
     <string name="desk_settings_natural">スクロールで内容が指についてくる</string>
     <string name="desk_settings_phone">スマートフォン</string>
     <string name="desk_settings_phone_screen">デスクを開いている間のスマートフォンの画面</string>
-    <string name="desk_settings_phone_note">スマートフォンの画面を消してもモニターは動き続けます。タッチパッドを長押しすると点灯します。</string>
+    <string name="desk_settings_phone_note">スマートフォンの画面を消しても、モニターとタッチパッドは使えます。ダブルタップで点灯します。</string>
     <string name="desk_phone_keep">点灯</string>
     <string name="desk_phone_dim">30 秒後に消灯</string>
     <string name="desk_phone_off">消灯</string>
@@ -120,11 +116,16 @@
     <string name="desk_shell_pair_steps">最初の 1 回だけ: 開発者向けオプションでワイヤレス デバッグをオンにし、ペア設定コードによるデバイスのペア設定をタップして、表示される通知にコードを入力します。その後はデスクが自動でサービスを起動します。</string>
     <string name="desk_shell_chip_starting">ウィンドウ: 起動中</string>
     <string name="desk_settings_dock_size">サイズ</string>
-    <string name="desk_phone_dark">スマートフォンの画面は消えています。画面を長押しすると点灯します。</string>
+    <string name="desk_phone_dark">スマートフォンの画面は消えています。ダブルタップか電源ボタンで点灯します。</string>
     <string name="desk_settings_power">デスクを開いている間の電源ボタン</string>
     <string name="desk_power_screen">スマートフォンの画面だけ</string>
     <string name="desk_power_usual">通常どおり</string>
     <string name="desk_settings_power_note">「スマートフォンの画面だけ」では、その画面の点灯と消灯だけを行います。その間スマートフォンはロックされないため、手に取った人は誰でも使えます。モニターを外すかデスクを終了すると、ボタンは通常どおりに戻ります。</string>
+    <string name="desk_exit_fullscreen">フルスクリーンを終了</string>
+    <string name="desk_pad_turn">回転</string>
+    <string name="desk_wallpaper_pick">画像を選ぶ…</string>
+    <string name="desk_wallpaper_on_phone">スマートフォンで画像を選んでください</string>
+    <string name="desk_wallpaper_failed">この画像は使えません</string>
     <plurals name="desk_files_items">
         <item quantity="other">%1$d 個の項目</item>
     </plurals>

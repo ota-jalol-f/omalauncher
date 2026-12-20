@@ -41,8 +41,6 @@ object DeskShell {
 
     @Volatile private var app: IBinder? = null
 
-    @Volatile private var panelOff = false
-    private var panelToken: IBinder? = null
 
     @Volatile private var powerHeld = false
     private var powerBefore: String? = null
@@ -196,7 +194,6 @@ object DeskShell {
                 reply?.writeInt(1)
             }
             DeskProtocol.SLEEP -> {
-                if (panelOff) panel(true)
                 run("input", "keyevent", "KEYCODE_SLEEP")
                 log("sleep")
                 reply?.writeInt(1)
@@ -208,10 +205,6 @@ object DeskShell {
             }
             DeskProtocol.AUDIO_SET -> reply?.writeInt(if (setAudio(data.readInt())) 1 else 0)
             DeskProtocol.AUDIO_GET -> writeAudio(reply)
-            DeskProtocol.PANEL -> {
-                panel(data.readInt() == 1)
-                reply?.writeInt(1)
-            }
             DeskProtocol.TASKS -> writeTasks(data.readInt(), reply)
             DeskProtocol.DISPLAY_SIZE -> {
                 val id = data.readInt()
@@ -346,40 +339,6 @@ object DeskShell {
         reply?.writeString(attributes.javaClass.getMethod("getAddress").invoke(attributes) as String)
     }
 
-    private fun internalPanel(): IBinder {
-        panelToken?.let { return it }
-        val global = Class.forName("android.hardware.display.DisplayManagerGlobal").getMethod("getInstance").invoke(null)!!
-        val info = global.javaClass.getMethod("getDisplayInfo", Int::class.javaPrimitiveType).invoke(global, 0)!!
-        val address = info.javaClass.getField("address").get(info)!!
-        val id = address.javaClass.getMethod("getPhysicalDisplayId").invoke(address) as Long
-        val factory = Class.forName("com.android.internal.os.ClassLoaderFactory")
-        val create =
-            factory.getDeclaredMethod(
-                "createClassLoader",
-                String::class.java,
-                String::class.java,
-                String::class.java,
-                ClassLoader::class.java,
-                Int::class.javaPrimitiveType,
-                Boolean::class.javaPrimitiveType,
-                String::class.java,
-            )
-        val loader = create.invoke(null, "/system/framework/services.jar", null, null, ClassLoader.getSystemClassLoader(), 0, true, null) as ClassLoader
-        val control = loader.loadClass("com.android.server.display.DisplayControl")
-        Runtime::class.java.getDeclaredMethod("loadLibrary0", Class::class.java, String::class.java).apply { isAccessible = true }
-            .invoke(Runtime.getRuntime(), control, "android_servers")
-        val token = control.getMethod("getPhysicalDisplayToken", Long::class.javaPrimitiveType).invoke(null, id) as IBinder
-        panelToken = token
-        return token
-    }
-
-    private fun panel(on: Boolean) {
-        Class.forName("android.view.SurfaceControl").getMethod("setDisplayPowerMode", IBinder::class.java, Int::class.javaPrimitiveType)
-            .invoke(null, internalPanel(), if (on) 2 else 0)
-        panelOff = !on
-        log("panel ${if (on) "on" else "off"}")
-    }
-
     @Synchronized
     private fun holdPower(before: String?) {
         powerBefore = before
@@ -432,7 +391,6 @@ object DeskShell {
         releasePower()
         val all = synchronized(virtual) { virtual.values.toList().also { virtual.clear() } }
         all.forEach { it.release() }
-        if (panelOff) runCatching { panel(true) }
     }
 
     private fun announce(self: IBinder) {

@@ -15,7 +15,7 @@ class DeskPrefs(context: Context) {
         set(value) = prefs.edit { putBoolean("dock_hide", value) }
 
     var dockSize: Int
-        get() = prefs.getInt("dock_size", 100)
+        get() = prefs.getInt("dock_size", 100).coerceIn(DOCK_SIZES)
         set(value) = prefs.edit { putInt("dock_size", value) }
 
     var pinned: List<String>
@@ -74,6 +74,12 @@ class DeskPrefs(context: Context) {
         get() = prefs.getBoolean("open_on_connect", true)
         set(value) = prefs.edit { putBoolean("open_on_connect", value) }
 
+    var padSideways: Boolean
+        get() = prefs.getBoolean("pad_sideways", false)
+        set(value) = prefs.edit { putBoolean("pad_sideways", value) }
+
+    fun hasOwnScale(app: String) = prefs.contains("scale.$app")
+
     fun scaleOf(app: String) = prefs.getInt("scale.$app", windowScale)
 
     fun setScaleOf(
@@ -91,7 +97,12 @@ class DeskPrefs(context: Context) {
         const val POWER_SCREEN = "screen"
         const val POWER_USUAL = "usual"
         const val WALLPAPER_THEME = "theme"
-        val WALLPAPERS = listOf(WALLPAPER_THEME, "dusk", "ocean", "graphite", "forest")
+        const val WALLPAPER_FILE = "file"
+        const val WALLPAPER_BACKGROUND = "bg:"
+        const val SCALE_STEP = 5
+        val DOCK_SIZES = 50..150
+        val DESK_SIZES = 70..150
+        val WINDOW_SIZES = 50..150
         val DEFAULT_PINNED = listOf("b:files", "b:terminal", "a:com.android.chrome", "a:com.google.android.youtube", "a:org.telegram.messenger", "b:settings")
     }
 }

@@ -36,11 +36,14 @@ interface DeskContent {
         if (v.width < 2 || v.height < 2) return done(null)
         val scale = minOf(1f, AndroidContent.SNAPSHOT_WIDTH / v.width)
         val bitmap = Bitmap.createBitmap((v.width * scale).toInt().coerceAtLeast(1), (v.height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        bitmap.setHasMipMap(true)
         val canvas = android.graphics.Canvas(bitmap)
         canvas.scale(scale, scale)
         v.draw(canvas)
         done(bitmap)
     }
+
+    fun restyled(): DeskContent = this
 
     fun closed() = Unit
 }

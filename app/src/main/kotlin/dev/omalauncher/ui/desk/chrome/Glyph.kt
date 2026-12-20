@@ -13,7 +13,7 @@ class Glyph(
     private val color: Int,
     private val weight: Float = 1.6f,
 ) : Drawable() {
-    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS }
+    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -107,6 +107,12 @@ class Glyph(
             Kind.TRASH -> {
                 p.moveTo(4.5f, 7f); p.lineTo(19.5f, 7f); p.moveTo(9.5f, 7f); p.lineTo(9.5f, 4.5f); p.lineTo(14.5f, 4.5f); p.lineTo(14.5f, 7f)
                 p.moveTo(6.5f, 7f); p.lineTo(7.5f, 20f); p.lineTo(16.5f, 20f); p.lineTo(17.5f, 7f)
+            }
+            Kind.ROTATE -> {
+                val phone = Path().apply { addRoundRect(RectF(8.2f, 5f, 15.8f, 19f), 1.8f, 1.8f, Path.Direction.CW) }
+                p.addPath(phone, android.graphics.Matrix().apply { setRotate(45f, 12f, 12f) })
+                p.moveTo(14.5f, 2f); p.quadTo(21f, 3f, 22f, 9.5f); p.moveTo(19.6f, 7.6f); p.lineTo(22f, 9.8f); p.lineTo(23.6f, 7f)
+                p.moveTo(9.5f, 22f); p.quadTo(3f, 21f, 2f, 14.5f); p.moveTo(4.4f, 16.4f); p.lineTo(2f, 14.2f); p.lineTo(0.4f, 17f)
             }
             Kind.DOTS -> {
                 for (c in 0..2) canvas.drawCircle(6f + c * 6f, 12f, 1.6f, fill)

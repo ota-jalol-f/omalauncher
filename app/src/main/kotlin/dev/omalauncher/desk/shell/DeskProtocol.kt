@@ -12,7 +12,6 @@ object DeskProtocol {
     const val EXIT = 9
     const val AUDIO_SET = 10
     const val AUDIO_GET = 11
-    const val PANEL = 12
     const val TASKS = 13
     const val DISPLAY_SIZE = 14
     const val DISPLAY_DENSITY = 15

@@ -204,4 +204,29 @@ class TouchpadTest {
         }
         assertEquals(listOf("OVERVIEW"), out.events)
     }
+
+    private val darkPad = Touchpad(PadTuning(density = 1f, doubleTapWakes = true), out, clock)
+
+    private fun darkTap() {
+        darkPad.touch(Touchpad.DOWN, clock.now, 1, floatArrayOf(100f), floatArrayOf(100f))
+        clock.advance(60)
+        darkPad.touch(Touchpad.UP, clock.now, 1, floatArrayOf(100f), floatArrayOf(100f))
+    }
+
+    @Test
+    fun inTheDarkADoubleTapWakesAndClicksNothing() {
+        darkTap()
+        clock.advance(120)
+        darkTap()
+        clock.advance(1000)
+        assertEquals(listOf("DOUBLE_TAP"), out.events)
+    }
+
+    @Test
+    fun inTheDarkASingleTapStillClicks() {
+        darkTap()
+        assertTrue(out.events.isEmpty())
+        clock.advance(400)
+        assertEquals(listOf("b1down", "b1up"), out.events)
+    }
 }
