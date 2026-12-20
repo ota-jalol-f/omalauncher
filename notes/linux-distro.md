@@ -9,7 +9,8 @@
   Нет blender, obs-studio, wine, handbrake. Chrome, VS Code, Claude Desktop есть в AUR для aarch64.
 - Debian 13: 68 997 пакетов, есть blender, obs-studio, wine; Firefox ESR и Chromium обычными пакетами. Mesa 25.0, glibc 2.41.
 - Ubuntu 26.04: 74 484 пакета, но Firefox, Thunderbird и Chromium — заглушки snap, а snap без systemd не работает.
-- Официальные .deb для arm64: Chrome, VS Code, Cursor, Claude Desktop. Нигде под ARM нет: Steam, Discord, Slack, Spotify, Zoom (по AUR).
+- Официальные .deb для arm64: Chrome, VS Code, Cursor, Claude Desktop. Discord, Slack, Spotify, Zoom под ARM не нашлись (по AUR).
+- Steam: у Valve есть клиент ARM64 (бета), xdesx запускает его с FEX и Proton.
 
 ## Железо
 
