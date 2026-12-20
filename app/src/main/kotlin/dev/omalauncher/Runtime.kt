@@ -30,6 +30,7 @@ import dev.omalauncher.linux.AudioBridge
 import dev.omalauncher.linux.MicBridge
 import dev.omalauncher.linux.Bootstrap
 import dev.omalauncher.linux.ChildProcesses
+import dev.omalauncher.linux.VideoDecoder
 import dev.omalauncher.linux.EDIT_COMMAND
 import dev.omalauncher.linux.FILES_COMMAND
 import dev.omalauncher.linux.OMATERMINAL_COMMAND
@@ -550,6 +551,7 @@ class Runtime(
                 },
             )
             withContext(Dispatchers.IO) {
+                VideoDecoder.start(proot.runtimeDir)
                 server.start()
                 proot.procShim.start()
                 openBridge.start()

@@ -261,8 +261,15 @@ class Proot(
      * fails. glycin and Codex look for bwrap on PATH, where /usr/local/bin precedes the package's /usr/bin.
      */
     fun managed(): List<Managed> =
-        listOf(Managed.asset(context, "bwrap-shim.sh", File(rootfs, "usr/local/bin/bwrap"), Policy.Owned, executable = true)) +
+        listOf(
+            Managed.asset(context, "bwrap-shim.sh", File(rootfs, "usr/local/bin/bwrap"), Policy.Owned, executable = true),
+            Managed.asset(context, VideoDecoder.ASSET, videoDriver, Policy.Owned),
+        ) +
             if (fastLaneSource.isFile) listOf(Managed(fastLane, Policy.Owned) { fastLaneSource.readBytes() }) else emptyList()
+
+    private val videoDriver = File(rootfs, VideoDecoder.DRIVER.removePrefix("/"))
+
+    private fun videoEnv() = if (VideoDecoder.listening && videoDriver.isFile) VideoDecoder.env else emptyList()
 
     private fun sessionEnv(): List<String> =
         (if (SessionBus.hasSecrets(rootfs)) listOf("XDG_CURRENT_DESKTOP=Omalauncher:GNOME") else emptyList()) +
@@ -315,8 +322,9 @@ class Proot(
                 "GDK_BACKEND=wayland",
                 "QT_QPA_PLATFORM=wayland",
                 "MOZ_ENABLE_WAYLAND=1",
+                "MOZ_SHM_NO_SEALS=1",
                 "SDL_VIDEODRIVER=wayland",
-            ) + sessionEnv() + (if (showsGpu) NativeMesa.env else graphicsEnv) +
+            ) + sessionEnv() + (if (showsGpu) NativeMesa.env + videoEnv() else graphicsEnv) +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.
             (if (!burrow && cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
             listOf("/bin/sh", "-c", script)

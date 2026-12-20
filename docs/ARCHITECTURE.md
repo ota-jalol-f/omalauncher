@@ -303,6 +303,11 @@ when the desk closes or the service dies. The launcher runs the desk's shortcuts
 over Wayland with the keyboard's Android layout as a second xkb group (`wayland/KeyLayout.kt`), or, for an Android app,
 through a uinput keyboard, because Android gives injected events a US layout.
 
+**Video for Linux programs.** Firefox, mpv, ffmpeg and Electron reach the phone's decoder through VA-API.
+`assets/video/omalauncher_drv_video.so` (sources and tests in `scripts/video/`, built by `build.sh`) rebuilds the bitstream
+from VA-API's parameters and sends it over `$XDG_RUNTIME_DIR/omalauncher-video` (`wire.h`) to `cpp/videodecode.c`, which
+feeds MediaCodec and copies each picture on the GPU into the dma-buf the program already holds.
+
 **System updates** (`linux/SystemUpdates.kt`) are the user's own: pacman
 packages and the tools mise installed (the coding agents). The launcher
 checks at most every 6 hours while it's on screen: pacman against a private
