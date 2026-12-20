@@ -121,6 +121,10 @@ class ShellLink {
         it.writeInt(dpi)
     }
 
+    fun focusDisplay(display: Int) = send(DeskProtocol.FOCUS_DISPLAY) { it.writeInt(display) }
+
+    fun focusTask(task: Int) = send(DeskProtocol.FOCUS_TASK) { it.writeInt(task) }
+
     fun release(display: Int) = send(DeskProtocol.RELEASE) { it.writeInt(display) }
 
     @WorkerThread

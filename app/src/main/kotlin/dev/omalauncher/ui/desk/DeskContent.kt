@@ -29,6 +29,12 @@ interface DeskContent {
 
     fun back(): Boolean = false
 
+    val typesByItself: Boolean get() = false
+
+    fun takeFocus() = Unit
+
+    fun pressField() = Unit
+
     fun setScale(percent: Int) = Unit
 
     fun snapshot(done: (Bitmap?) -> Unit) {

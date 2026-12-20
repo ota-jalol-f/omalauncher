@@ -16,6 +16,7 @@ import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.WrapLayout
 import kotlin.concurrent.thread
+import kotlin.math.roundToInt
 
 @SuppressLint("ViewConstructor")
 class SettingsContent(
@@ -101,10 +102,9 @@ class SettingsContent(
 
         section(R.string.desk_settings_touchpad)
         row(R.string.desk_settings_speed) {
-            segmented(listOf("0.6", "0.8", "1.0", "1.3", "1.7", "2.2").map { it to it.replace(".0", "") + "×" }, "%.1f".format(java.util.Locale.ROOT, prefs.pointerSpeed)) {
-                prefs.pointerSpeed = it.toFloat()
+            slider(DeskPrefs.POINTER_SPEEDS, (prefs.pointerSpeed * 100).roundToInt()) {
+                prefs.pointerSpeed = it / 100f
                 host.tuningChanged()
-                build()
             }
         }
         row(R.string.desk_settings_natural) {

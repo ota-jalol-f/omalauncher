@@ -134,4 +134,5 @@
     <string name="desk_resolution_countdown">Az előző %1$d mp múlva visszaáll</string>
     <string name="desk_resolution_keep">Megtartás</string>
     <string name="desk_resolution_back">Visszaállítás</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

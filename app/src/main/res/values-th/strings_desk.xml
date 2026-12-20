@@ -133,4 +133,5 @@
     <string name="desk_resolution_countdown">จะกลับเป็นค่าเดิมใน %1$d วินาที</string>
     <string name="desk_resolution_keep">ใช้ต่อ</string>
     <string name="desk_resolution_back">ย้อนกลับ</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

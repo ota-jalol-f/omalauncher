@@ -101,6 +101,7 @@ class DeskPrefs(context: Context) {
         const val WALLPAPER_BACKGROUND = "bg:"
         const val SCALE_STEP = 5
         val DOCK_SIZES = 50..150
+        val POINTER_SPEEDS = 30..300
         val DESK_SIZES = 70..150
         val WINDOW_SIZES = 50..150
         val DEFAULT_PINNED = listOf("b:files", "b:terminal", "a:com.android.chrome", "a:com.google.android.youtube", "a:org.telegram.messenger", "b:settings")

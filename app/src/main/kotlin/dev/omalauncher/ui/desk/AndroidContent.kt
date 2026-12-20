@@ -35,6 +35,7 @@ class AndroidContent(
     override val view: View get() = holder
     override val title get() = taskLabel.ifEmpty { label }
     override val scalable get() = true
+    override val typesByItself get() = display >= 0
     private var surface: SurfaceView? = null
     private var display = -1
     private var width = 0
@@ -104,6 +105,7 @@ class AndroidContent(
                 failed("display")
                 return
             }
+            window.screen.host.activity?.shareFocus()
             val id = display
             worker.post {
                 val out = shell.launch(id, launchArgs)
@@ -218,6 +220,12 @@ class AndroidContent(
         }
     }
 
+    override fun takeFocus() {
+        if (display >= 0) shell.focusDisplay(display)
+    }
+
+    override fun pressField() = tap(KeyEvent.KEYCODE_DPAD_CENTER)
+
     override fun key(event: KeyEvent): Boolean {
         if (display < 0) return false
         shell.event(display, KeyEvent(event))
@@ -232,13 +240,7 @@ class AndroidContent(
                 tap(KeyEvent.KEYCODE_ENTER)
                 continue
             }
-            val events = map.getEvents(charArrayOf(ch))
-            if (events != null) {
-                events.forEach { shell.event(display, it) }
-            } else {
-                @Suppress("DEPRECATION")
-                shell.event(display, KeyEvent(SystemClock.uptimeMillis(), ch.toString(), android.view.KeyCharacterMap.VIRTUAL_KEYBOARD, 0))
-            }
+            map.getEvents(charArrayOf(ch))?.forEach { shell.event(display, it) }
         }
         return true
     }

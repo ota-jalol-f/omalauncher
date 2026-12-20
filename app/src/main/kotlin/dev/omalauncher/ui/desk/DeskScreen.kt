@@ -224,7 +224,7 @@ class DeskScreen(
         b.setBackgroundColor(style.bar)
         b.elevation = style.dp(42).toFloat()
         b.setPadding(style.dp(8), 0, style.dp(8), 0)
-        fullLights = DeskWindow.lights(this, { full?.close() }, { full?.minimize() }, { full?.toggleFullscreen() })
+        fullLights = DeskWindow.lights(this, { full?.close() }, { full?.minimize() }, { full?.toggleFullscreen() }, full = true)
         fullLights.setPadding(style.dp(6), 0, 0, 0)
         fullLights.visibility = if (full == null) View.GONE else View.VISIBLE
         b.addView(fullLights, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
@@ -360,10 +360,13 @@ class DeskScreen(
         layer.removeView(w)
         windows -= w
         top()?.let { focus(it) } ?: titlesChanged()
+        host.activity?.shareFocus()
         dock.rebuild()
     }
 
     fun takeKeyboard() = keys.attach()
+
+    val typing get() = launchpad != null || keepResolution != null
 
     fun typing(on: Boolean) {
         keys.active = on
@@ -386,6 +389,7 @@ class DeskScreen(
         if (previous !== w) previous?.focused(false)
         w.focused(true)
         titlesChanged()
+        host.activity?.shareFocus()
     }
 
     private fun focusNone() {
@@ -399,6 +403,7 @@ class DeskScreen(
         windows.add(0, w)
         top()?.focused(true)
         titlesChanged()
+        host.activity?.shareFocus()
         dock.rebuild()
     }
 
@@ -867,6 +872,7 @@ class DeskScreen(
         closeMenus()
         val l = Launchpad(this)
         launchpad = l
+        host.activity?.shareFocus()
         root.addView(l, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         l.alpha = 0f
         l.animate().alpha(1f).setDuration(140).start()
@@ -878,6 +884,7 @@ class DeskScreen(
     fun closeLaunchpad() {
         val l = launchpad ?: return
         launchpad = null
+        host.activity?.shareFocus()
         l.animate().alpha(0f).setDuration(120).withEndAction { root.removeView(l) }.start()
     }
 

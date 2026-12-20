@@ -13,7 +13,7 @@ class Glyph(
     private val color: Int,
     private val weight: Float = 1.6f,
 ) : Drawable() {
-    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE }
+    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SHRINK, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -23,6 +23,20 @@ class Glyph(
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = this@Glyph.color }
     var level = 1f
+
+    private fun triangle(
+        canvas: Canvas,
+        x: Float,
+        y: Float,
+        leg: Float,
+    ) {
+        val t = Path()
+        t.moveTo(x, y)
+        t.lineTo(x + leg, y)
+        t.lineTo(x, y + leg)
+        t.close()
+        canvas.drawPath(t, fill)
+    }
 
     override fun draw(canvas: Canvas) {
         val b = bounds
@@ -43,7 +57,12 @@ class Glyph(
                 p.moveTo(6f, 12f); p.lineTo(18f, 12f); p.moveTo(12f, 6f); p.lineTo(12f, 18f)
             }
             Kind.EXPAND -> {
-                p.moveTo(14f, 5f); p.lineTo(19f, 5f); p.lineTo(19f, 10f); p.moveTo(10f, 19f); p.lineTo(5f, 19f); p.lineTo(5f, 14f)
+                triangle(canvas, 6.4f, 6.4f, 8.8f)
+                triangle(canvas, 17.6f, 17.6f, -8.8f)
+            }
+            Kind.SHRINK -> {
+                triangle(canvas, 11f, 11f, -7.4f)
+                triangle(canvas, 13f, 13f, 7.4f)
             }
             Kind.SEARCH -> {
                 p.addCircle(10.5f, 10.5f, 6f, Path.Direction.CW); p.moveTo(15f, 15f); p.lineTo(20f, 20f)

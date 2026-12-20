@@ -136,4 +136,5 @@
     <string name="desk_resolution_countdown">Poprzednia wróci za %1$d s</string>
     <string name="desk_resolution_keep">Zachowaj</string>
     <string name="desk_resolution_back">Przywróć</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

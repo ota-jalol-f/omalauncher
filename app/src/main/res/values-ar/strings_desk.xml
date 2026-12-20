@@ -138,4 +138,5 @@
     <string name="desk_resolution_countdown">ستعود الدقة السابقة خلال %1$d ث</string>
     <string name="desk_resolution_keep">إبقاء</string>
     <string name="desk_resolution_back">رجوع</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

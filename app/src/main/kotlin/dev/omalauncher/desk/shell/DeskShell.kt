@@ -205,6 +205,8 @@ object DeskShell {
             }
             DeskProtocol.AUDIO_SET -> reply?.writeInt(if (setAudio(data.readInt())) 1 else 0)
             DeskProtocol.AUDIO_GET -> writeAudio(reply)
+            DeskProtocol.FOCUS_DISPLAY -> focus("focusTopTask", data.readInt())
+            DeskProtocol.FOCUS_TASK -> focus("setFocusedTask", data.readInt())
             DeskProtocol.TASKS -> writeTasks(data.readInt(), reply)
             DeskProtocol.DISPLAY_SIZE -> {
                 val id = data.readInt()
@@ -278,11 +280,21 @@ object DeskShell {
         }.onFailure { log("ime policy $id: $it") }
     }
 
+    private fun focus(
+        method: String,
+        id: Int,
+    ) {
+        runCatching { activityTasks().let { it.javaClass.getMethod(method, Int::class.javaPrimitiveType).invoke(it, id) } }
+            .onFailure { log("$method $id: ${it.cause ?: it}") }
+    }
+
+    private fun activityTasks() = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
+
     private fun writeTasks(
         id: Int,
         reply: Parcel?,
     ) {
-        val atm = Class.forName("android.app.ActivityTaskManager").getMethod("getService").invoke(null)!!
+        val atm = activityTasks()
         val list =
             runCatching { atm.javaClass.getMethod("getAllRootTaskInfosOnDisplay", Int::class.javaPrimitiveType).invoke(atm, id) as List<*> }
                 .getOrDefault(emptyList<Any>())

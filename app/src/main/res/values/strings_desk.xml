@@ -134,4 +134,5 @@
     <string name="desk_resolution_countdown">The previous one comes back in %1$d s</string>
     <string name="desk_resolution_keep">Keep</string>
     <string name="desk_resolution_back">Go back</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

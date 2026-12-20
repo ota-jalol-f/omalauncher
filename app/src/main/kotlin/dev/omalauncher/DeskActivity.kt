@@ -20,7 +20,6 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -30,6 +29,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.omalauncher.ui.ExtraKeys
 import dev.omalauncher.ui.ImagePicker
@@ -38,6 +38,7 @@ import dev.omalauncher.ui.extraKeysWanted
 import dev.omalauncher.ui.desk.DeskHost
 import dev.omalauncher.ui.desk.DeskPrefs
 import dev.omalauncher.ui.desk.DeskScreen
+import dev.omalauncher.desk.input.FocusShare
 import dev.omalauncher.desk.input.PadGesture
 import dev.omalauncher.desk.input.PadOutput
 import dev.omalauncher.desk.input.PadScheduler
@@ -60,6 +61,7 @@ class DeskActivity :
     private lateinit var hint: TextView
     private lateinit var keys: EditText
     private var screen: DeskScreen? = null
+    private val focusShare = FocusShare(this, { e -> hardwareKey(e) }) { screen?.back() }
     private val imagePicker = ImagePicker(this) { host.runtime }
     private var darkened = false
     private lateinit var cover: View
@@ -144,7 +146,7 @@ class DeskActivity :
         row.orientation = if (sideways) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
         if (sideways) row.setPadding(gap, style.dp(3), gap, style.dp(3)) else row.setPadding(style.dp(3), 0, style.dp(3), gap)
         row.addView(button(sideways, Glyph.Kind.BACK, R.string.desk_pad_back) { screen?.back() })
-        row.addView(button(sideways, Glyph.Kind.KEYBOARD, R.string.desk_pad_keyboard) { showKeys() })
+        row.addView(button(sideways, Glyph.Kind.KEYBOARD, R.string.desk_pad_keyboard) { askKeyboard() })
         row.addView(button(sideways, Glyph.Kind.WINDOWS, R.string.desk_pad_windows) { screen?.openOverview() })
         row.addView(button(sideways, Glyph.Kind.GRID, R.string.desk_apps) { screen?.toggleLaunchpad() })
         row.addView(button(sideways, Glyph.Kind.SCREEN, R.string.desk_pad_screen) { dark(true) })
@@ -396,21 +398,36 @@ class DeskActivity :
         }
     }
 
+    fun askKeyboard() {
+        typingContent()?.pressField() ?: showKeys()
+    }
+
+    private fun typingContent() = screen?.takeIf { !it.typing }?.top()?.content?.takeIf { it.typesByItself }
+
     private fun showKeys() {
         keys.requestFocus()
-        getSystemService(InputMethodManager::class.java).showSoftInput(keys, 0)
+        WindowCompat.getInsetsController(window, keys).show(WindowInsetsCompat.Type.ime())
     }
 
     @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val s = screen ?: return super.dispatchKeyEvent(event)
+        return hardwareKey(event) || super.dispatchKeyEvent(event)
+    }
+
+    private fun hardwareKey(event: KeyEvent): Boolean {
+        val s = screen ?: return false
         val code = event.keyCode
-        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(event)
-        val hardware = event.device?.isVirtual == false
-        if (!hardware) return super.dispatchKeyEvent(event)
+        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE) return false
+        if (event.device?.isVirtual != false) return false
         wake()
         s.key(event)
         return true
+    }
+
+    fun shareFocus() {
+        val content = typingContent()?.takeIf { resumed }
+        focusShare.pass(content != null)
+        if (content != null) content.takeFocus() else if (resumed) host.shell.focusTask(taskId)
     }
 
     override fun move(
@@ -448,6 +465,7 @@ class DeskActivity :
         resumed = true
         monitorChanged()
         screen?.typing(true)
+        shareFocus()
         host.runtime.keyboard.imagePicker = imagePicker
         shellChanged()
         if (darkOnResume) dark(true)
@@ -458,6 +476,7 @@ class DeskActivity :
         super.onPause()
         resumed = false
         screen?.typing(false)
+        focusShare.pass(false)
         main.removeCallbacks(idle)
         dark(false)
         touchpad.cancel()

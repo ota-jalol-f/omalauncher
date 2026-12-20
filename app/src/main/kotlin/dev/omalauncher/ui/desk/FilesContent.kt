@@ -423,6 +423,7 @@ class FilesContent(
                 tag = "field"
                 background = style.round(0x22FFFFFF, 7f, style.accent)
                 setPadding(style.dp(10), 0, style.dp(10), 0)
+                setOnClickListener { screen.host.activity?.askKeyboard() }
             }
             box.addView(field, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, style.dp(34)).apply { topMargin = style.dp(12) })
         }

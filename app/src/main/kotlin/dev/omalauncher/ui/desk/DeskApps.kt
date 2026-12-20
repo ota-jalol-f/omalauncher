@@ -25,6 +25,7 @@ class DeskApp(
     enum class Kind { ANDROID, LINUX, BUILT_IN }
 
     val pkg get() = component?.packageName ?: key
+    val fromLinux get() = kind == Kind.LINUX || key == DeskApps.TERMINAL
 }
 
 class DeskApps(

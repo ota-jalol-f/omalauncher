@@ -133,4 +133,5 @@
     <string name="desk_resolution_countdown">%1$d 秒後に元に戻ります</string>
     <string name="desk_resolution_keep">このままにする</string>
     <string name="desk_resolution_back">元に戻す</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

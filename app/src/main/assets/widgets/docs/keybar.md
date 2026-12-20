@@ -10,7 +10,8 @@ so), and comparing the two shows what changed in a newer launcher. The keys only
 hardware keyboard has these keys already.
 
 While you type to the desk on a monitor, the bar is `desk-keybar.owl` instead, with `.stock-desk-keybar.owl` as shipped:
-the same kind of file, whose keys reach the window in front there, an Android app's too.
+the same kind of file, whose keys reach the window in front there, an Android app's too. With ctrl or alt held it shows a row of letters: the
+phone's keyboard types straight into an Android app's field, so its letters never meet the bar's ctrl.
 
 ```owl
 keybar "my keys" {

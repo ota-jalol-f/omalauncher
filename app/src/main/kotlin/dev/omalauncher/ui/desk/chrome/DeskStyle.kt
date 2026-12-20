@@ -32,6 +32,7 @@ class DeskStyle(
     val chrome = 0xFF25262C.toInt()
     val chromeFocused = 0xFF2C2D34.toInt()
     val line = 0x22FFFFFF
+    val edge = 0x48FFFFFF
     val hover = 0x1FFFFFFF
     val selected get() = (accent and 0x00FFFFFF) or 0x55000000
     val red = 0xFFFF5F57.toInt()

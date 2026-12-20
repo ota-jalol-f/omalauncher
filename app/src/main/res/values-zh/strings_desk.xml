@@ -133,4 +133,5 @@
     <string name="desk_resolution_countdown">%1$d 秒后恢复原分辨率</string>
     <string name="desk_resolution_keep">保留</string>
     <string name="desk_resolution_back">恢复</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

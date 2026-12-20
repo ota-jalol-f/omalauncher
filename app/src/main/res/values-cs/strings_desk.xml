@@ -136,4 +136,5 @@
     <string name="desk_resolution_countdown">Předchozí se vrátí za %1$d s</string>
     <string name="desk_resolution_keep">Ponechat</string>
     <string name="desk_resolution_back">Vrátit</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

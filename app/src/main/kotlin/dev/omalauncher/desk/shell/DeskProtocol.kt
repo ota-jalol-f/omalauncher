@@ -23,7 +23,9 @@ object DeskProtocol {
     const val MEDIA_URI = 21
     const val POWER_KEY = 22
     const val SLEEP = 23
-    const val LAST = SLEEP
+    const val FOCUS_DISPLAY = 24
+    const val FOCUS_TASK = 25
+    const val LAST = FOCUS_TASK
 
     const val EVENT_POWER_PRESSED = 1
     const val POWER_SETTING = "power_button_short_press"

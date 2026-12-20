@@ -3,7 +3,7 @@ keybar "desk key bar" {
   // Linux app's, the terminal's or an Android app's. fn turns to F1 to F12 and back. They're yours to change: ask your
   // agent to edit them. .stock-desk-keybar.owl next to it is this file as the launcher ships it, kept up to date. If this
   // file is gone or doesn't compile, the stock keys show instead.
-  meta { description: "The key bar over the keyboard while typing to the desk on a monitor: esc, tab, ctrl, alt, the arrows, copy, paste, and F1 to F12 on a second layer"; version: "1.0"; license: "MIT"; category: "system"; owl: 23 }
+  meta { description: "The key bar over the keyboard while typing to the desk on a monitor: esc, tab, ctrl, alt, the arrows, copy, paste, and F1 to F12 on a second layer"; version: "1.1"; license: "MIT"; category: "system"; owl: 23 }
   // The launcher's chevron; currentColor takes the tint.
   asset chevron = base64"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNNy40MSwxNS40MUwxMiwxMC44M2w0LjU5LDQuNThMMTgsMTRsLTYsLTYgLTYsNnoiLz48L3N2Zz4="
   // Material Design Icons' copy, paste and image, for the clipboard keys and the one that pastes photos.
@@ -158,6 +158,12 @@ keybar "desk key bar" {
     }
   }
 
+  // The letters for ctrl and alt, over the keys while either is held: a phone keyboard types into an Android app's field
+  // itself, so its letters never meet the ctrl held here.
+  let held = get(kb ?? {}, "ctrl", "off") != "off" || get(kb ?? {}, "alt", "off") != "off"
+  let wide = (screenWidth ?? 0) >= 720 && (screenHeight ?? 999) < 500
+  let letters = wide ? ["qwertyuiopasdfghjklzxcvbnm"] : ["qwertyuiopasd", "fghjklzxcvbnm"]
+
   // Framed like the tiles above it, by the terminal key bar's gaps and border width in settings › style: gapsOut to the
   // screen's sides and the keyboard. 6 between the keys and to the frame, half of it around each key.
   Column {
@@ -170,6 +176,22 @@ keybar "desk key bar" {
       border: borderWidth
       borderColor: border
       radius: 12 * corners
+      if held {
+        for line in letters {
+          Row {
+            height: 40
+            gap: 0
+            for letter in split(line, "").filter(c => c != "") {
+              Box {
+                weight: 1
+                fill: height
+                padding: 2
+                Plain { k: {label: letter, key: letter} }
+              }
+            }
+          }
+        }
+      }
       for row in rows {
         Row {
           height: 40

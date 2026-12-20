@@ -135,4 +135,5 @@
     <string name="desk_resolution_countdown">A anterior volta em %1$d s</string>
     <string name="desk_resolution_keep">Manter</string>
     <string name="desk_resolution_back">Voltar</string>
+    <string name="desk_apps_android">Android</string>
 </resources>

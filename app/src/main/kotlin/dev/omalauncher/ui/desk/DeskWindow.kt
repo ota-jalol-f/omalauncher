@@ -2,6 +2,7 @@ package dev.omalauncher.ui.desk
 
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Rect
 import android.view.Gravity
 import android.view.MotionEvent
@@ -13,6 +14,7 @@ import android.widget.TextView
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.SharedIcon
+import dev.omalauncher.ui.desk.chrome.WindowShadow
 
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class DeskWindow(
@@ -22,6 +24,7 @@ class DeskWindow(
     var content = content
         private set
     private val style: DeskStyle = screen.style
+    private val shadow = WindowShadow(style)
     val frame = LinearLayout(context)
     val bar = LinearLayout(context)
     lateinit var title: TextView
@@ -40,6 +43,7 @@ class DeskWindow(
 
     init {
         clipChildren = false
+        setWillNotDraw(false)
         addView(frame, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         bar.setOnTouchListener(TitleDrag())
         build()
@@ -58,15 +62,24 @@ class DeskWindow(
         focused(screen.top() === this)
     }
 
+    private fun outline() {
+        frame.background = style.round(style.chrome, RADIUS)
+        frame.foreground = style.round(0, RADIUS, style.edge)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        if (fullscreen) return
+        shadow.draw(canvas, frame.left.toFloat(), frame.top.toFloat(), frame.right.toFloat(), frame.bottom.toFloat(), style.dp(RADIUS).toFloat())
+    }
+
     private fun build() {
         frame.removeAllViews()
         bar.removeAllViews()
         body.removeAllViews()
         if (!fullscreen) setPadding(border, border, border, border)
         frame.orientation = LinearLayout.VERTICAL
-        if (!fullscreen) frame.background = style.round(style.chrome, 11f, style.line)
+        if (!fullscreen) outline()
         frame.clipToOutline = true
-        frame.elevation = style.dp(10).toFloat()
         bar.gravity = Gravity.CENTER_VERTICAL
         bar.setPadding(style.dp(12), 0, style.dp(10), 0)
         bar.addView(lights(screen, { close() }, { minimize() }, { toggleFullscreen() }))
@@ -90,7 +103,8 @@ class DeskWindow(
     }
 
     fun focused(on: Boolean) {
-        frame.elevation = style.dp(if (on) 22 else 8).toFloat()
+        shadow.strength(on)
+        invalidate()
         bar.setBackgroundColor(if (on) style.chromeFocused else style.chrome)
         title.setTextColor(if (on) style.text else style.textDim)
         if (on) screen.takeKeyboard()
@@ -192,13 +206,14 @@ class DeskWindow(
             fullscreen = true
             bar.visibility = GONE
             frame.background = null
+            frame.foreground = null
             setPadding(0, 0, 0, 0)
             place(Rect(0, 0, screen.root.width, screen.root.height))
             screen.enterFullscreen(this)
         } else {
             fullscreen = false
             bar.visibility = VISIBLE
-            frame.background = style.round(style.chrome, 11f, style.line)
+            outline()
             setPadding(border, border, border, border)
             beforeFullscreen?.let(::place)
             beforeFullscreen = null
@@ -333,12 +348,13 @@ class DeskWindow(
             close: () -> Unit,
             minimize: () -> Unit,
             expand: () -> Unit,
+            full: Boolean = false,
         ): LinearLayout {
             val style = screen.style
             val group = LinearLayout(screen.context)
             group.gravity = Gravity.CENTER_VERTICAL
             val all =
-                listOf(Triple(style.red, Glyph.Kind.CLOSE, close), Triple(style.yellow, Glyph.Kind.MINUS, minimize), Triple(style.green, Glyph.Kind.EXPAND, expand)).map { (color, glyph, action) ->
+                listOf(Triple(style.red, Glyph.Kind.CLOSE, close), Triple(style.yellow, Glyph.Kind.MINUS, minimize), Triple(style.green, if (full) Glyph.Kind.SHRINK else Glyph.Kind.EXPAND, expand)).map { (color, glyph, action) ->
                     ImageView(screen.context).apply {
                         background = style.round(color, 7f)
                         setImageDrawable(Glyph(glyph, 0xB0000000.toInt(), 2.6f))
@@ -359,6 +375,7 @@ class DeskWindow(
             return group
         }
 
+        private const val RADIUS = 11f
         const val LEFT = 1
         const val TOP = 2
         const val RIGHT = 4

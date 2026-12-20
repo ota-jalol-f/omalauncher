@@ -133,4 +133,5 @@
     <string name="desk_resolution_countdown">%1$d초 후 이전 해상도로 돌아갑니다</string>
     <string name="desk_resolution_keep">유지</string>
     <string name="desk_resolution_back">되돌리기</string>
+    <string name="desk_apps_android">Android</string>
 </resources>
