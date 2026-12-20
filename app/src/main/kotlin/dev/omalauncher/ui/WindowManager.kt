@@ -7,10 +7,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import dev.omalauncher.wayland.Client
 import dev.omalauncher.wayland.Keys
 import dev.omalauncher.wayland.Surface
 import dev.omalauncher.wayland.SurfaceHit
 import dev.omalauncher.wayland.WaylandServer
+import dev.omalauncher.wayland.WindowAsk
 import dev.omalauncher.wayland.WindowManagerHooks
 import dev.omalauncher.wayland.XdgToplevel
 import kotlin.math.abs
@@ -35,6 +37,8 @@ class WindowManager : WindowManagerHooks {
     var created: (XdgToplevel) -> Unit = {}
 
     var focusGained: (XdgToplevel) -> Unit = {}
+
+    var asked: (XdgToplevel, WindowAsk) -> Boolean = { _, _ -> false }
 
     private val embedded = HashSet<XdgToplevel>()
 
@@ -78,6 +82,22 @@ class WindowManager : WindowManagerHooks {
             if (focused === toplevel) focus(null)
         }
     }
+
+    override fun toplevelAsked(
+        toplevel: XdgToplevel,
+        what: WindowAsk,
+    ) {
+        main.post {
+            if (!asked(toplevel, what)) {
+                if (what == WindowAsk.Fullscreen) toplevel.fullscreen = true
+                if (what == WindowAsk.LeaveFullscreen) toplevel.fullscreen = false
+                refresh(toplevel)
+            }
+        }
+    }
+
+    @MainThread
+    fun refresh(window: XdgToplevel) = synchronized(server) { configure(window) }
 
     @MainThread
     fun applyAppLayout(
@@ -173,9 +193,47 @@ class WindowManager : WindowManagerHooks {
 
     fun scrollStop() = server.postInput { pointerAxisStop() }
 
-    private fun dismissPopups(window: XdgToplevel) =
+    private var held: Surface? = null
+
+    private val menuOpen get() = synchronized(server) { server.popups.any { it.grabbed } }
+
+    @MainThread
+    fun mousePress(
+        window: XdgToplevel,
+        hit: SurfaceHit?,
+    ): Boolean {
+        if (!onPress(window, hit) || hit == null) return false
+        if (held == null) held = hit.surface
+        pointerMove(hit)
+        return true
+    }
+
+    @MainThread
+    fun mouseMove(
+        window: XdgToplevel,
+        x: Float,
+        y: Float,
+    ) {
+        val renderer = window.renderer ?: return
+        val on = held?.takeUnless { menuOpen }
+        (on?.let { renderer.hitOn(it, x, y) } ?: renderer.hitTest(x, y))?.let(::pointerMove)
+    }
+
+    @MainThread
+    fun mouseReleased() {
+        held = null
+    }
+
+    @MainThread
+    fun mouseTaken() {
+        held = null
+        pointerMove(null)
+    }
+
+    @MainThread
+    fun dismissMenus(except: Client? = null) =
         synchronized(server) {
-            server.popups.filter { server.toplevelOf(it.surface) === window }.asReversed().forEach { it.dismiss() }
+            server.popups.filter { it.grabbed && it.client !== except }.asReversed().forEach { it.dismiss() }
         }
 
     @MainThread
@@ -183,10 +241,7 @@ class WindowManager : WindowManagerHooks {
         window: XdgToplevel,
         hit: SurfaceHit?,
     ): Boolean {
-        if (window.renderer?.hasPopups == true && hit?.inPopup != true) {
-            dismissPopups(window)
-            return false
-        }
+        dismissMenus(except = window.client)
         if (window !== focused) focus(window)
         return hit != null
     }

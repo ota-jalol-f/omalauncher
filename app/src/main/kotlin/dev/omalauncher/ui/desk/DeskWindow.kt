@@ -15,6 +15,7 @@ import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.SharedIcon
 import dev.omalauncher.ui.desk.chrome.WindowShadow
+import dev.omalauncher.wayland.WindowAsk
 
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class DeskWindow(
@@ -34,6 +35,8 @@ class DeskWindow(
         private set
     var fullscreen = false
         private set
+    val maximized get() = restore != null && placed == screen.workArea().withBorder()
+    private var placed = Rect()
     var restore: Rect? = null
     private var beforeFullscreen: Rect? = null
     var snapshot: Bitmap? = null
@@ -118,6 +121,7 @@ class DeskWindow(
     fun bounds() = Rect(x.toInt(), y.toInt(), x.toInt() + width, y.toInt() + height)
 
     fun place(r: Rect) {
+        placed = Rect(r)
         x = r.left.toFloat()
         y = r.top.toFloat()
         val lp = layoutParams as LayoutParams
@@ -208,12 +212,14 @@ class DeskWindow(
             restore = bounds()
             place(screen.workArea().withBorder())
         }
+        content.shaped(this)
     }
 
     fun snapTo(area: Rect) {
         if (fullscreen) toggleFullscreen()
         if (restore == null) restore = bounds()
         place(area.withBorder())
+        content.shaped(this)
     }
 
     private fun Rect.withBorder() = Rect(left - border, top - border, right + border, bottom + border)
@@ -238,6 +244,7 @@ class DeskWindow(
             beforeFullscreen = null
             screen.exitFullscreen(this)
         }
+        content.shaped(this)
     }
 
     fun edgeAt(
@@ -261,6 +268,26 @@ class DeskWindow(
             if (!nearCorner) return 0
         }
         return edge
+    }
+
+    fun dragFrom(press: MotionEvent): (MotionEvent) -> Unit {
+        if (fullscreen) toggleFullscreen()
+        val drag = TitleDrag()
+        val down = MotionEvent.obtain(press).apply { action = MotionEvent.ACTION_DOWN }
+        drag.onTouch(bar, down)
+        down.recycle()
+        return { drag.onTouch(bar, it) }
+    }
+
+    fun resizeFrom(
+        press: MotionEvent,
+        edges: WindowAsk.Resize,
+    ): (MotionEvent) -> Unit {
+        if (fullscreen) return {}
+        resizeEdge = (if (edges.left) LEFT else 0) or (if (edges.top) TOP else 0) or (if (edges.right) RIGHT else 0) or (if (edges.bottom) BOTTOM else 0)
+        startRaw = floatArrayOf(press.rawX, press.rawY)
+        startBounds = bounds()
+        return { onTouchEvent(it) }
     }
 
     private var resizeEdge = 0
@@ -299,6 +326,7 @@ class DeskWindow(
                 if (resizing) {
                     resizing = false
                     content.resizing(false)
+                    content.shaped(this)
                 }
             }
         }
@@ -350,6 +378,7 @@ class DeskWindow(
                         restore = start
                         place(Rect(zone.left - border, zone.top - border, zone.right + border, zone.bottom + border))
                     }
+                    if (moved) content.shaped(this@DeskWindow)
                     if (!moved) {
                         if (e.eventTime - lastTap < DOUBLE_CLICK_MS) toggleMaximize()
                         lastTap = e.eventTime

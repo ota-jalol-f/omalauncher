@@ -17,6 +17,8 @@ interface DeskContent {
 
     fun raised() = Unit
 
+    fun shaped(window: DeskWindow) = Unit
+
     fun resizing(active: Boolean) = Unit
 
     fun hidden(gone: Boolean) = Unit

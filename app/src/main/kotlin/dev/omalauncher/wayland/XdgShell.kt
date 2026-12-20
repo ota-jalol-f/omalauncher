@@ -11,6 +11,120 @@ data class Geometry(
     val height: Int,
 )
 
+sealed interface WindowAsk {
+    data object Fullscreen : WindowAsk
+
+    data object LeaveFullscreen : WindowAsk
+
+    data object Maximize : WindowAsk
+
+    data object Unmaximize : WindowAsk
+
+    data object Minimize : WindowAsk
+
+    data object Move : WindowAsk
+
+    data class Resize(
+        val left: Boolean,
+        val top: Boolean,
+        val right: Boolean,
+        val bottom: Boolean,
+    ) : WindowAsk
+
+    data class Menu(
+        val x: Int,
+        val y: Int,
+    ) : WindowAsk
+}
+
+data class Placement(
+    val anchorRect: Geometry = Geometry(0, 0, 1, 1),
+    val width: Int = 1,
+    val height: Int = 1,
+    val anchor: Int = 0,
+    val gravity: Int = 0,
+    val offsetX: Int = 0,
+    val offsetY: Int = 0,
+    val adjust: Int = 0,
+) {
+    fun within(area: Geometry?): Geometry {
+        if (area == null) return Geometry(x(anchor, gravity, offsetX), y(anchor, gravity, offsetY), width, height)
+        val right = area.x + area.width
+        val bottom = area.y + area.height
+        var x = x(anchor, gravity, offsetX)
+        var y = y(anchor, gravity, offsetY)
+        var w = width
+        var h = height
+        if (adjust and FLIP_X != 0 && (x < area.x || x + w > right)) {
+            val flipped = x(mirrored(anchor, LEFTS, RIGHTS), mirrored(gravity, LEFTS, RIGHTS), -offsetX)
+            if (flipped >= area.x && flipped + w <= right) x = flipped
+        }
+        if (adjust and FLIP_Y != 0 && (y < area.y || y + h > bottom)) {
+            val flipped = y(mirrored(anchor, TOPS, BOTTOMS), mirrored(gravity, TOPS, BOTTOMS), -offsetY)
+            if (flipped >= area.y && flipped + h <= bottom) y = flipped
+        }
+        if (adjust and SLIDE_X != 0) x = slid(x, w, area.x, right)
+        if (adjust and SLIDE_Y != 0) y = slid(y, h, area.y, bottom)
+        if (adjust and RESIZE_X != 0) {
+            val end = minOf(x + w, right)
+            x = maxOf(x, area.x)
+            w = maxOf(1, end - x)
+        }
+        if (adjust and RESIZE_Y != 0) {
+            val end = minOf(y + h, bottom)
+            y = maxOf(y, area.y)
+            h = maxOf(1, end - y)
+        }
+        return Geometry(x, y, w, h)
+    }
+
+    private fun slid(
+        at: Int,
+        size: Int,
+        start: Int,
+        end: Int,
+    ) = maxOf(start, minOf(at, end - size))
+
+    private fun x(
+        anchor: Int,
+        gravity: Int,
+        offset: Int,
+    ): Int {
+        val r = anchorRect
+        val at = if (anchor in LEFTS) r.x else if (anchor in RIGHTS) r.x + r.width else r.x + r.width / 2
+        return offset + if (gravity in LEFTS) at - width else if (gravity in RIGHTS) at else at - width / 2
+    }
+
+    private fun y(
+        anchor: Int,
+        gravity: Int,
+        offset: Int,
+    ): Int {
+        val r = anchorRect
+        val at = if (anchor in TOPS) r.y else if (anchor in BOTTOMS) r.y + r.height else r.y + r.height / 2
+        return offset + if (gravity in TOPS) at - height else if (gravity in BOTTOMS) at else at - height / 2
+    }
+
+    private fun mirrored(
+        edge: Int,
+        one: List<Int>,
+        other: List<Int>,
+    ) = one.indexOf(edge).takeIf { it >= 0 }?.let(other::get) ?: other.indexOf(edge).takeIf { it >= 0 }?.let(one::get) ?: edge
+
+    companion object {
+        private val TOPS = listOf(1, 5, 7)
+        private val BOTTOMS = listOf(2, 6, 8)
+        private val LEFTS = listOf(3, 5, 6)
+        private val RIGHTS = listOf(4, 7, 8)
+        const val SLIDE_X = 1
+        const val SLIDE_Y = 2
+        const val FLIP_X = 4
+        const val FLIP_Y = 8
+        const val RESIZE_X = 16
+        const val RESIZE_Y = 32
+    }
+}
+
 class XdgWmBase(
     client: Client,
     id: Int,
@@ -42,62 +156,24 @@ class XdgPositioner(
 ) : Resource(client, id, version) {
     override val iface = "xdg_positioner"
 
-    var width = 1
-    var height = 1
-    var anchorRect = Geometry(0, 0, 1, 1)
-    var anchor = 0
-    var gravity = 0
-    var offsetX = 0
-    var offsetY = 0
+    var placement = Placement()
+        private set
 
     override fun request(
         opcode: Int,
         args: Args,
     ) {
-        when (opcode) {
-            0 -> destroy()
-            1 -> {
-                width = args.int()
-                height = args.int()
+        placement =
+            when (opcode) {
+                0 -> return destroy()
+                1 -> placement.copy(width = args.int(), height = args.int())
+                2 -> placement.copy(anchorRect = Geometry(args.int(), args.int(), args.int(), args.int()))
+                3 -> placement.copy(anchor = args.uint())
+                4 -> placement.copy(gravity = args.uint())
+                5 -> placement.copy(adjust = args.uint())
+                6 -> placement.copy(offsetX = args.int(), offsetY = args.int())
+                else -> return
             }
-            2 -> anchorRect = Geometry(args.int(), args.int(), args.int(), args.int())
-            3 -> anchor = args.uint()
-            4 -> gravity = args.uint()
-            5 -> Unit // constraint adjustment
-            6 -> {
-                offsetX = args.int()
-                offsetY = args.int()
-            }
-        }
-    }
-
-    fun position(): Geometry {
-        val r = anchorRect
-        val ax =
-            when (anchor) {
-                3, 5, 6 -> r.x
-                4, 7, 8 -> r.x + r.width
-                else -> r.x + r.width / 2
-            }
-        val ay =
-            when (anchor) {
-                1, 5, 7 -> r.y
-                2, 6, 8 -> r.y + r.height
-                else -> r.y + r.height / 2
-            }
-        val x =
-            when (gravity) {
-                3, 5, 6 -> ax - width
-                4, 7, 8 -> ax
-                else -> ax - width / 2
-            }
-        val y =
-            when (gravity) {
-                1, 5, 7 -> ay - height
-                2, 6, 8 -> ay
-                else -> ay - height / 2
-            }
-        return Geometry(x + offsetX, y + offsetY, width, height)
     }
 }
 
@@ -138,7 +214,7 @@ class XdgSurface(
                 val newId = args.newId()
                 val parent = client.get<XdgSurface>(args.obj())
                 val positioner = client.get<XdgPositioner>(args.obj()) ?: return
-                popup = client.register(XdgPopup(client, newId, version, this, parent, positioner.position()))
+                popup = client.register(XdgPopup(client, newId, version, this, parent, positioner.placement))
             }
             3 -> pendingGeometry = Geometry(args.int(), args.int(), args.int(), args.int())
             4 -> Unit // ack_configure
@@ -151,7 +227,10 @@ class XdgSurface(
         pendingGeometry?.let { geometry = it }
         if (!initialCommitDone) {
             initialCommitDone = true
-            toplevel?.let { client.server.windowManager.toplevelCreated(it) }
+            toplevel?.let {
+                client.server.windowManager.toplevelCreated(it)
+                it.created()
+            }
             popup?.configure()
             return
         }
@@ -189,7 +268,12 @@ class XdgToplevel(
 
     private var configuredWidth = -1
     private var configuredHeight = -1
-    private var configuredActive = false
+    private var configuredStates = emptyList<Int>()
+    private var owed = false
+    private val early = ArrayList<WindowAsk>()
+
+    var fullscreen by mutableStateOf(false)
+    var maximized = false
 
     @Volatile
     var renderer: WindowRenderer? = null
@@ -208,11 +292,46 @@ class XdgToplevel(
         when (opcode) {
             0 -> destroy()
             2 -> title = args.string().orEmpty()
+            4 -> {
+                args.obj()
+                args.uint()
+                ask(WindowAsk.Menu(args.int(), args.int()))
+            }
+            5 -> ask(WindowAsk.Move)
+            6 -> {
+                args.obj()
+                args.uint()
+                val edges = args.uint()
+                ask(WindowAsk.Resize(left = edges and 4 != 0, top = edges and 1 != 0, right = edges and 8 != 0, bottom = edges and 2 != 0))
+            }
             3 -> appId = args.string().orEmpty()
             7 -> largest = args.int() to args.int()
             8 -> smallest = args.int() to args.int()
-            else -> Unit // move/resize/maximize/etc.: every window fills its Android task
+            9 -> ask(WindowAsk.Maximize, waitsForConfigure = true)
+            10 -> ask(WindowAsk.Unmaximize, waitsForConfigure = true)
+            11 -> ask(WindowAsk.Fullscreen, waitsForConfigure = true)
+            12 -> ask(WindowAsk.LeaveFullscreen, waitsForConfigure = true)
+            13 -> ask(WindowAsk.Minimize)
         }
+    }
+
+    private fun ask(
+        what: WindowAsk,
+        waitsForConfigure: Boolean = false,
+    ) {
+        owed = owed || waitsForConfigure
+        if (xdg.initialCommitDone) client.server.windowManager.toplevelAsked(this, what) else early += what
+    }
+
+    fun created() {
+        early.forEach { client.server.windowManager.toplevelAsked(this, it) }
+        early.clear()
+    }
+
+    fun popupArea(): Geometry? {
+        if (configuredWidth <= 0 || configuredHeight <= 0) return null
+        val g = xdg.effectiveGeometry
+        return Geometry(0, 0, maxOf(g.width, configuredWidth), maxOf(g.height, configuredHeight))
     }
 
     fun configure(
@@ -221,16 +340,18 @@ class XdgToplevel(
         active: Boolean,
         force: Boolean = false,
     ) {
-        if (!force && width == configuredWidth && height == configuredHeight && active == configuredActive) return
-        configuredWidth = width
-        configuredHeight = height
-        configuredActive = active
         val states =
             buildList {
                 if (active) add(4) // activated
+                if (fullscreen) add(2)
                 if (version >= 2) addAll(listOf(5, 6, 7, 8)) // tiled on all edges
-                else add(1) // maximized: best "don't draw shadows" hint for v1 clients
+                if (maximized || version < 2) add(1) // maximized: best "don't draw shadows" hint for v1 clients
             }
+        if (!force && !owed && width == configuredWidth && height == configuredHeight && states == configuredStates) return
+        owed = false
+        configuredWidth = width
+        configuredHeight = height
+        configuredStates = states
         send(event(0).int(width).int(height).ints(states.toIntArray()))
         xdg.sendConfigure()
     }
@@ -253,11 +374,14 @@ class XdgPopup(
     version: Int,
     val xdg: XdgSurface,
     val parent: XdgSurface?,
-    initial: Geometry,
+    private var placement: Placement,
 ) : Resource(client, id, version) {
     override val iface = "xdg_popup"
 
-    var position = initial
+    var position = placed()
+        private set
+
+    var grabbed = false
         private set
 
     val surface get() = xdg.surface
@@ -268,15 +392,30 @@ class XdgPopup(
     ) {
         when (opcode) {
             0 -> destroy()
-            1 -> Unit // grab
+            1 -> grabbed = true
             2 -> {
                 val positioner = client.get<XdgPositioner>(args.obj()) ?: return
                 val token = args.uint()
-                position = positioner.position()
+                placement = positioner.placement
+                position = placed()
                 send(event(2).uint(token))
                 configure()
             }
         }
+    }
+
+    private fun placed(): Geometry {
+        val area = parent?.let { client.server.toplevelOf(it.surface) }?.popupArea() ?: return placement.within(null)
+        var x = 0
+        var y = 0
+        var above = parent.popup
+        var hops = 0
+        while (above != null && hops++ < MAX_NESTING) {
+            x += above.position.x
+            y += above.position.y
+            above = above.parent?.popup
+        }
+        return placement.within(Geometry(area.x - x, area.y - y, area.width, area.height))
     }
 
     fun configure() {

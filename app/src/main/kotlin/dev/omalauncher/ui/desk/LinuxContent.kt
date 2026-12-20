@@ -10,6 +10,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import dev.omalauncher.Runtime
 import dev.omalauncher.WindowSurfaceView
@@ -17,6 +18,7 @@ import dev.omalauncher.wayland.AXIS_SOURCE_WHEEL
 import dev.omalauncher.wayland.BTN_LEFT
 import dev.omalauncher.wayland.BTN_MIDDLE
 import dev.omalauncher.wayland.BTN_RIGHT
+import dev.omalauncher.wayland.WindowAsk
 import dev.omalauncher.wayland.XdgToplevel
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
@@ -40,9 +42,18 @@ class LinuxContent(
     private val wm get() = runtime.wm
 
     private var watch: kotlinx.coroutines.Job? = null
+    private var window: DeskWindow? = null
+    private var ownFullscreen = false
+    private var madeFullscreen = false
+    private var taken: ((MotionEvent) -> Unit)? = null
+    private var last: MotionEvent? = null
 
     override fun attached(window: DeskWindow) {
         runtime.leavePhone(toplevel)
+        this.window = window
+        ownFullscreen = toplevel.fullscreen
+        madeFullscreen = ownFullscreen
+        holder.post { if (ownFullscreen && !window.fullscreen) window.toggleFullscreen() else shaped(window) }
         watch =
             scope.launch {
                 launch {
@@ -80,21 +91,79 @@ class LinuxContent(
         if (active && view.width > 0) view.holder.setFixedSize(view.width, view.height) else view.holder.setSizeFromLayout()
     }
 
+    fun asked(what: WindowAsk) {
+        val w = window ?: return
+        when (what) {
+            WindowAsk.Fullscreen -> {
+                if (!ownFullscreen) madeFullscreen = !w.fullscreen
+                ownFullscreen = true
+                if (w.minimized) w.screen.focus(w)
+                if (!w.fullscreen) w.toggleFullscreen()
+            }
+            WindowAsk.LeaveFullscreen -> {
+                val leave = ownFullscreen && madeFullscreen && w.fullscreen
+                ownFullscreen = false
+                if (leave) w.toggleFullscreen()
+            }
+            WindowAsk.Maximize -> if (!w.maximized) w.toggleMaximize()
+            WindowAsk.Unmaximize -> if (w.maximized) w.toggleMaximize()
+            WindowAsk.Minimize -> w.minimize()
+            WindowAsk.Move -> take { w.dragFrom(it) }
+            is WindowAsk.Resize -> take { w.resizeFrom(it, what) }
+            is WindowAsk.Menu -> w.screen.linuxMenu(w, what.x * wm.scale, what.y * wm.scale)
+        }
+        shaped(w)
+    }
+
+    override fun shaped(window: DeskWindow) {
+        if (!window.fullscreen) ownFullscreen = false
+        toplevel.fullscreen = ownFullscreen
+        toplevel.maximized = !ownFullscreen && (window.fullscreen || window.maximized)
+        afterLayout { wm.refresh(toplevel) }
+    }
+
+    private fun afterLayout(then: () -> Unit) {
+        val observer = holder.viewTreeObserver
+        observer.addOnPreDrawListener(
+            object : ViewTreeObserver.OnPreDrawListener {
+                override fun onPreDraw(): Boolean {
+                    (if (observer.isAlive) observer else holder.viewTreeObserver).removeOnPreDrawListener(this)
+                    then()
+                    return true
+                }
+            },
+        )
+        holder.invalidate()
+    }
+
+    private fun take(start: (MotionEvent) -> (MotionEvent) -> Unit) {
+        val press = last?.takeIf { buttons != 0 } ?: return
+        wm.mouseTaken()
+        buttons = 0
+        taken = start(press)
+    }
+
     private fun hit(e: MotionEvent) = toplevel.renderer?.hitTest(e.x, e.y)
 
     private fun pointer(e: MotionEvent) {
+        taken?.let { mover ->
+            mover(e)
+            if (e.actionMasked == MotionEvent.ACTION_UP || e.actionMasked == MotionEvent.ACTION_CANCEL) taken = null
+            return
+        }
+        last?.recycle()
+        last = MotionEvent.obtain(e)
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val hit = hit(e)
                 val state = if (e.buttonState == 0) MotionEvent.BUTTON_PRIMARY else e.buttonState
-                if (!wm.onPress(toplevel, hit) || hit == null) return
-                wm.pointerMove(hit)
+                if (!wm.mousePress(toplevel, hit(e))) return
                 for ((bit, code) in BUTTONS) if (state and bit != 0) wm.pointerButton(code, true)
                 buttons = state
             }
-            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER -> hit(e)?.let { wm.pointerMove(it) }
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER -> wm.mouseMove(toplevel, e.x, e.y)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 for ((bit, code) in BUTTONS) if (buttons and bit != 0) wm.pointerButton(code, false)
+                wm.mouseReleased()
                 buttons = 0
             }
             MotionEvent.ACTION_HOVER_EXIT -> wm.pointerMove(null)
@@ -111,6 +180,9 @@ class LinuxContent(
         if (focused) {
             runtime.keyboard.target = null
             wm.focus(toplevel)
+        } else {
+            wm.dismissMenus()
+            if (wm.focused === toplevel) wm.focus(null)
         }
     }
 

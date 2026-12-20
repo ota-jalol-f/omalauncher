@@ -27,6 +27,11 @@ interface WindowManagerHooks {
     fun toplevelCreated(toplevel: XdgToplevel)
 
     fun toplevelDestroyed(toplevel: XdgToplevel)
+
+    fun toplevelAsked(
+        toplevel: XdgToplevel,
+        what: WindowAsk,
+    )
 }
 
 class WaylandServer(

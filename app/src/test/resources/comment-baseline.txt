@@ -154,7 +154,7 @@
 2 app/src/main/kotlin/dev/omalauncher/wayland/TextInput.kt
 1 app/src/main/kotlin/dev/omalauncher/wayland/WaylandServer.kt
 2 app/src/main/kotlin/dev/omalauncher/wayland/WindowRenderer.kt
-15 app/src/main/kotlin/dev/omalauncher/wayland/XdgShell.kt
+12 app/src/main/kotlin/dev/omalauncher/wayland/XdgShell.kt
 6 app/src/main/kotlin/dev/omalauncher/widgets/HomeFile.kt
 1 app/src/main/kotlin/dev/omalauncher/widgets/HomeItems.kt
 4 app/src/main/kotlin/dev/omalauncher/widgets/HomeStore.kt

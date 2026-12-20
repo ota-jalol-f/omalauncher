@@ -15,7 +15,7 @@ import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.MenuItem
 import dev.omalauncher.ui.desk.chrome.SharedIcon
 
-@SuppressLint("ViewConstructor")
+@SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Dock(
     private val screen: DeskScreen,
 ) : LinearLayout(screen.context) {
@@ -48,7 +48,82 @@ class Dock(
         }
     }
 
+    private val pinnedViews = LinkedHashMap<String, View>()
+    private var drag: Drag? = null
+    private var stale = false
+
+    private inner class Drag(
+        private val view: View,
+        private val key: String,
+        private val from: Float,
+    ) {
+        private val others = pinnedViews.filterKeys { it != key }.values.toList()
+        private val start = along(pinnedViews.values.firstOrNull() ?: view)
+        private var index = -1
+
+        init {
+            view.isPressed = false
+            view.elevation = style.dp(8).toFloat()
+            screen.hideTip()
+        }
+
+        fun move(at: Float) {
+            val shift = at - from
+            if (vertical) view.translationY = shift else view.translationX = shift
+            val extent = view.width
+            val centre = along(view) + extent / 2 + shift
+            val last = if (key in pinnedViews) others.size else others.size + 1
+            val over = key in pinnedViews || centre < start + last * extent
+            val next = if (over) ((centre - start) / extent).toInt().coerceIn(0, others.size) else -1
+            if (next == index) return
+            index = next
+            others.forEachIndexed { i, v ->
+                val slot = start + (if (next in 0..i) i + 1 else i) * extent
+                val by = if (next < 0) 0f else slot - along(v)
+                v.animate().setDuration(130).run { if (vertical) translationY(by) else translationX(by) }.start()
+            }
+        }
+
+        fun drop() {
+            if (index >= 0) screen.prefs.pinned = DeskLayout.reordered(screen.prefs.pinned, pinnedViews.keys.filter { it != key }, key, index)
+            stale = true
+        }
+
+        private fun along(v: View) = (if (vertical) v.top else v.left).toFloat()
+    }
+
+    private fun draggable(
+        view: View,
+        key: String,
+    ) {
+        var down = 0f
+        view.setOnTouchListener { v, e ->
+            val at = if (vertical) e.rawY else e.rawX
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> down = at
+                MotionEvent.ACTION_MOVE -> {
+                    if (drag == null && Math.abs(at - down) > style.dp(5)) drag = Drag(v, key, down)
+                    drag?.move(at)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    val done = drag ?: return@setOnTouchListener false
+                    if (e.actionMasked == MotionEvent.ACTION_UP) done.drop() else stale = true
+                    drag = null
+                    post { if (stale) rebuild() }
+                    return@setOnTouchListener true
+                }
+            }
+            drag != null
+        }
+    }
+
     fun rebuild() {
+        if (drag != null) {
+            stale = true
+            return
+        }
+        stale = false
+        pinnedViews.clear()
         removeAllViews()
         val pinnedKeys = screen.prefs.pinned.mapNotNull { screen.apps.find(it)?.key }.toSet()
         iconSize = fittingIcon(1 + pinnedKeys.size + screen.windows.map { it.content.appKey }.filter { it !in pinnedKeys }.distinct().size + screen.windows.count { it.minimized })
@@ -61,7 +136,7 @@ class Dock(
         for (key in pinned) {
             val app = screen.apps.find(key) ?: continue
             shownKeys += app.key
-            addView(appItem(app, pinned = true))
+            addView(appItem(app, pinned = true, place = key).also { pinnedViews[key] = it })
         }
         val running = screen.windows.filter { it.content.appKey !in shownKeys }.map { it.content.appKey }.distinct()
         if (running.isNotEmpty()) addView(separator())
@@ -124,10 +199,12 @@ class Dock(
     private fun appItem(
         app: DeskApp,
         pinned: Boolean,
+        place: String = app.key,
     ): View {
         val running = screen.windows.any { it.content.appKey == app.key }
         val v = item(app.icon, app.label, running) { screen.activate(app) }
         attachMenu(v, app.key, app, pinned)
+        draggable(v, place)
         return v
     }
 
@@ -216,7 +293,7 @@ class Dock(
     }
 
     fun reveal(show: Boolean) {
-        if (shown == show) return
+        if (shown == show || drag != null) return
         shown = show
         val distance = (if (vertical) width else height) + style.dp(16)
         val tx =

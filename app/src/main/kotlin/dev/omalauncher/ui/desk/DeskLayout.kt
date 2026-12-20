@@ -40,6 +40,18 @@ object DeskLayout {
         }
     }
 
+    fun reordered(
+        all: List<String>,
+        shownOthers: List<String>,
+        key: String,
+        index: Int,
+    ): List<String> {
+        val rest = all - key
+        val before = shownOthers.getOrNull(index)
+        val at = if (before != null) rest.indexOf(before) else shownOthers.lastOrNull()?.let { rest.indexOf(it) + 1 } ?: rest.size
+        return rest.take(at) + key + rest.drop(at)
+    }
+
     fun moved(
         at: Int,
         fromStart: Int,

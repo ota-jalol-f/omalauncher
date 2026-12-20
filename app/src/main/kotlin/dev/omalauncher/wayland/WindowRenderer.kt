@@ -392,7 +392,11 @@ class WindowRenderer(
         return SurfaceHit(base.surface, (x - base.x) / base.scale, (y - base.y) / base.scale, scale = base.scale)
     }
 
-    val hasPopups get() = scene.any { it.inPopup }
+    fun hitOn(
+        surface: Surface,
+        x: Float,
+        y: Float,
+    ): SurfaceHit? = scene.firstOrNull { it.surface === surface }?.let { SurfaceHit(surface, (x - it.x) / it.scale, (y - it.y) / it.scale, it.inPopup, it.scale) }
 
     private companion object {
         /** Linux apps draw in software under proot: following a 120 Hz screen took twice the CPU and battery. */

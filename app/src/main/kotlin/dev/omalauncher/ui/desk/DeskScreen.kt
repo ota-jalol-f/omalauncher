@@ -811,6 +811,15 @@ class DeskScreen(
         appMenuFor(w, anchorOf(v))
     }
 
+    fun linuxMenu(
+        w: DeskWindow,
+        x: Int,
+        y: Int,
+    ) {
+        val at = w.contentRect()
+        appMenuFor(w, Rect(at.left + x, at.top + y, at.left + x, at.top + y))
+    }
+
     private fun appMenuFor(
         w: DeskWindow,
         anchor: Rect,

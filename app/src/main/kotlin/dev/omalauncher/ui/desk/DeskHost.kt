@@ -56,6 +56,7 @@ class DeskHost(
     private val settingsWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     init {
+        runtime.wm.asked = { window, what -> contentOf(window)?.asked(what) != null }
         displays.registerDisplayListener(this, main)
         context.getSystemService(InputManager::class.java).registerInputDeviceListener(
             object : InputManager.InputDeviceListener {
@@ -229,7 +230,9 @@ class DeskHost(
 
     private fun dev.omalauncher.linux.LinuxApp.matches(appId: String) = id.equals(appId, true) || wmClass?.equals(appId, true) == true || id.substringAfterLast('.').equals(appId, true)
 
-    fun shows(window: dev.omalauncher.wayland.XdgToplevel) = screen?.windows.orEmpty().any { (it.content as? LinuxContent)?.toplevel === window }
+    private fun contentOf(window: dev.omalauncher.wayland.XdgToplevel) = screen?.windows.orEmpty().firstNotNullOfOrNull { w -> (w.content as? LinuxContent)?.takeIf { it.toplevel === window } }
+
+    fun shows(window: dev.omalauncher.wayland.XdgToplevel) = contentOf(window) != null
 
     fun exitDesk() {
         activity?.finish()
