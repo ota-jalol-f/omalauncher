@@ -1,0 +1,186 @@
+diff --git a/src/freedreno/vulkan/tu_knl_kgsl.cc b/src/freedreno/vulkan/tu_knl_kgsl.cc
+index d341cbe..270c505 100644
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -10,6 +10,7 @@
+ #include <stdint.h>
+ #include <sys/ioctl.h>
+ #include <sys/mman.h>
++#include <sys/stat.h>
+ 
+ #define __user
+ #include "ion/ion.h"
+@@ -18,6 +19,8 @@
+ 
+ #include "util/libsync.h"
+ #include "util/os_file.h"
++#include "util/os_time.h"
++#include "util/simple_mtx.h"
+ #include "util/timespec.h"
+ #include "util/u_debug.h"
+ #include "util/u_vector.h"
+@@ -378,6 +381,74 @@ kgsl_bo_init(struct tu_device *dev,
+    return VK_SUCCESS;
+ }
+ 
++/* Importing a dma-buf makes the kernel map every page of it into the GPU's
++ * address space: 0.3 ms for a 4K video frame, and GL importers do it several
++ * times for each frame they draw out of the same few buffers. So an import
++ * stays for a while after its last user, and a dma-buf that is already
++ * imported is the same BO again, as GEM handles make it on msm.
++ */
++#define KGSL_IMPORTS 64
++#define KGSL_IMPORT_IDLE_NS 500000000ll
++
++static struct kgsl_import {
++   struct tu_device *dev;
++   struct tu_bo *bo;
++   dev_t fs;
++   ino_t inode;
++   int64_t idle_since;
++} kgsl_imports[KGSL_IMPORTS];
++static simple_mtx_t kgsl_imports_lock = SIMPLE_MTX_INITIALIZER;
++static int64_t kgsl_imports_checked;
++
++static void kgsl_bo_release(struct tu_device *dev, struct tu_bo *bo);
++
++static struct tu_bo *
++kgsl_import_find(struct tu_device *dev, const struct stat *st, uint64_t align)
++{
++   for (unsigned i = 0; i < KGSL_IMPORTS; i++) {
++      struct kgsl_import *import = &kgsl_imports[i];
++      if (import->dev != dev || import->inode != st->st_ino || import->fs != st->st_dev)
++         continue;
++      if (align && import->bo->iova % align)
++         return NULL;
++      p_atomic_inc(&import->bo->refcnt);
++      return import->bo;
++   }
++   return NULL;
++}
++
++static void
++kgsl_import_keep(struct tu_device *dev, struct tu_bo *bo, const struct stat *st)
++{
++   for (unsigned i = 0; i < KGSL_IMPORTS; i++) {
++      if (kgsl_imports[i].dev)
++         continue;
++      kgsl_imports[i] = (struct kgsl_import) { dev, bo, st->st_dev, st->st_ino, 0 };
++      return;
++   }
++}
++
++static void
++kgsl_imports_trim(struct tu_device *dev, bool all)
++{
++   int64_t now = os_time_get_nano();
++   if (!all && now - p_atomic_read(&kgsl_imports_checked) < KGSL_IMPORT_IDLE_NS)
++      return;
++   simple_mtx_lock(&kgsl_imports_lock);
++   p_atomic_set(&kgsl_imports_checked, now);
++   for (unsigned i = 0; i < KGSL_IMPORTS; i++) {
++      struct kgsl_import *import = &kgsl_imports[i];
++      if (import->dev != dev || p_atomic_read(&import->bo->refcnt) != 0)
++         continue;
++      if (!all && now - import->idle_since < KGSL_IMPORT_IDLE_NS)
++         continue;
++      struct tu_bo *bo = import->bo;
++      memset(import, 0, sizeof(*import));
++      kgsl_bo_release(dev, bo);
++   }
++   simple_mtx_unlock(&kgsl_imports_lock);
++}
++
+ static VkResult
+ kgsl_bo_init_dmabuf(struct tu_device *dev,
+                     struct tu_bo **out_bo,
+@@ -386,6 +457,17 @@ kgsl_bo_init_dmabuf(struct tu_device *dev,
+                     enum tu_bo_alloc_flags flags,
+                     int fd)
+ {
++   struct stat st;
++   bool known = fstat(fd, &st) == 0;
++
++   simple_mtx_lock(&kgsl_imports_lock);
++   struct tu_bo *imported = known ? kgsl_import_find(dev, &st, align) : NULL;
++   simple_mtx_unlock(&kgsl_imports_lock);
++   if (imported) {
++      *out_bo = imported;
++      return VK_SUCCESS;
++   }
++
+    struct kgsl_gpuobj_import_dma_buf import_dmabuf = {
+       .fd = fd,
+    };
+@@ -434,8 +516,7 @@ kgsl_bo_init_dmabuf(struct tu_device *dev,
+       .shared_fd = os_dupfd_cloexec(fd),
+    };
+ 
+-   struct stat st;
+-   if (fstat(fd, &st) == 0)
++   if (known)
+       /* Use the inode number as the unique ID, but set the MSB to avoid
+        * collisions with 32-bit KGSL handles (which are used for native BOs).
+        */
+@@ -443,6 +524,12 @@ kgsl_bo_init_dmabuf(struct tu_device *dev,
+ 
+    tu_dump_bo_init(dev, bo);
+ 
++   if (known) {
++      simple_mtx_lock(&kgsl_imports_lock);
++      kgsl_import_keep(dev, bo, &st);
++      simple_mtx_unlock(&kgsl_imports_lock);
++   }
++
+    *out_bo = bo;
+ 
+    return VK_SUCCESS;
+@@ -489,9 +576,29 @@ kgsl_bo_finish(struct tu_device *dev, struct tu_bo *bo)
+ {
+    assert(bo->gem_handle);
+ 
+-   if (!p_atomic_dec_zero(&bo->refcnt))
++   if (bo->shared_fd != -1) {
++      simple_mtx_lock(&kgsl_imports_lock);
++      bool last = p_atomic_dec_zero(&bo->refcnt);
++      for (unsigned i = 0; last && i < KGSL_IMPORTS; i++) {
++         if (kgsl_imports[i].dev != dev || kgsl_imports[i].bo != bo)
++            continue;
++         kgsl_imports[i].idle_since = os_time_get_nano();
++         last = false;
++      }
++      simple_mtx_unlock(&kgsl_imports_lock);
++      if (last)
++         kgsl_bo_release(dev, bo);
++      kgsl_imports_trim(dev, false);
+       return;
++   }
+ 
++   if (p_atomic_dec_zero(&bo->refcnt))
++      kgsl_bo_release(dev, bo);
++}
++
++static void
++kgsl_bo_release(struct tu_device *dev, struct tu_bo *bo)
++{
+    tu_debug_bos_del(dev, bo);
+    tu_dump_bo_del(dev, bo);
+ 
+@@ -1504,6 +1611,8 @@ kgsl_queue_submit(struct tu_queue *queue, void *_submit,
+    struct tu_kgsl_queue_submit *submit =
+       static_cast<struct tu_kgsl_queue_submit *>(_submit);
+ 
++   kgsl_imports_trim(queue->device, false);
++
+ #if HAVE_PERFETTO
+    uint64_t start_ts = tu_perfetto_begin_submit();
+ #endif
+@@ -1810,7 +1919,7 @@ kgsl_device_init(struct tu_device *dev)
+ static void
+ kgsl_device_finish(struct tu_device *dev)
+ {
+-   /* No-op */
++   kgsl_imports_trim(dev, true);
+ }
+ 
+ static int

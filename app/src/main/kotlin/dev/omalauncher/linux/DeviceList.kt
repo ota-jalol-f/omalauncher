@@ -18,7 +18,7 @@ internal class DeviceList(
     }
 
     private companion object {
-        val DIRECTORIES = listOf("pts", "shm", "dri", "dma_heap")
+        val DIRECTORIES = listOf("pts", "shm", "dri", "dma_heap", "snd")
         val FILES = listOf("null", "zero", "random", "urandom", "tty", "ptmx", "kgsl-3d0")
         val LINKS = mapOf("fd" to "/proc/self/fd", "stdin" to "/proc/self/fd/0", "stdout" to "/proc/self/fd/1", "stderr" to "/proc/self/fd/2")
     }

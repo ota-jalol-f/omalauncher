@@ -281,6 +281,8 @@ class Proot(
         (if (SessionBus.hasSecrets(rootfs)) listOf("XDG_CURRENT_DESKTOP=Omalauncher:GNOME") else emptyList()) +
             if (SessionBus.hasSsh(rootfs)) listOf("SSH_AUTH_SOCK=${SessionBus.SSH_AGENT}") else emptyList()
 
+    val hasSoundCard get() = burrow && SoundCard.listening
+
     val user get() = account.name.takeIf { burrow }
 
     private fun command(
@@ -304,7 +306,7 @@ class Proot(
                 "-b", "/proc",
                 "-b", "${at(sysDir)}:/sys",
                 "-b", "/sys/devices/system/cpu",
-            ) + (if (showsGpu) renderNode.binds(::at) + VideoDecoder.bindings(runtimeDir).flatMap { (guest, host) -> listOf("-b", "${at(host)}:$guest") } else emptyList()) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
+            ) + (if (showsGpu) renderNode.binds(::at) + VideoDecoder.bindings(runtimeDir).flatMap { (guest, host) -> listOf("-b", "${at(host)}:$guest") } else emptyList()) + (if (burrow) SoundCard.bindings(runtimeDir).flatMap { (guest, host) -> listOf("-b", "${at(host)}:$guest") } else emptyList()) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
             binds.flatMap { (guest, host) -> listOf(if (burrow && host != PhoneStorage.root) "-B" else "-b", "${at(host)}:$guest") } +
             listOf("-w", account.home) +
             (if (burrow) listOf("--") else emptyList()) +

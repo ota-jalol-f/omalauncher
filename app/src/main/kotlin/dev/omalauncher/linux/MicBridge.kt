@@ -21,19 +21,35 @@ class MicBridge(
 
     private val main = Handler(Looper.getMainLooper())
 
-    private var started = false
+    private val watching = HashSet<Boolean>()
 
     private var open: AutoCloseable? = null
 
-    private var stream: Pipe? = null
+    private var stream: Listener? = null
+
+    private interface Listener : AutoCloseable {
+        fun write(
+            bytes: ByteArray,
+            n: Int,
+        ): Boolean
+    }
+
+    private object Card : Listener {
+        override fun write(
+            bytes: ByteArray,
+            n: Int,
+        ) = true.also { SoundCard.push(bytes, n) }
+
+        override fun close() = Unit
+    }
 
     private class Pipe(
         private val fd: FileDescriptor,
-    ) {
+    ) : Listener {
         private var closed = false
 
         @Synchronized
-        fun write(
+        override fun write(
             bytes: ByteArray,
             n: Int,
         ): Boolean {
@@ -47,7 +63,7 @@ class MicBridge(
         }
 
         @Synchronized
-        fun close() {
+        override fun close() {
             if (closed) return
             closed = true
             runCatching { Os.close(fd) }
@@ -61,14 +77,23 @@ class MicBridge(
     fun start() {
         wanted = true
         synchronized(wakes) { wakes.notifyAll() }
-        if (started) return
-        started = true
-        thread(name = "mic-bridge", isDaemon = true) { watch() }
+        val card = proot.hasSoundCard
+        if (watching.add(card)) thread(name = "mic-bridge", isDaemon = true) { if (card) watchCard() else watch() }
     }
 
     fun stop() {
         wanted = false
         main.post { listen(false) }
+    }
+
+    @WorkerThread
+    private fun watchCard() {
+        var on = false
+        while (true) {
+            on = SoundCard.recordingChanged(on)
+            val now = on && wanted
+            main.post { listen(now) }
+        }
     }
 
     @WorkerThread
@@ -111,7 +136,7 @@ class MicBridge(
         }
         val out =
             try {
-                Pipe(Os.open(fifo.path, OsConstants.O_WRONLY or OsConstants.O_NONBLOCK, 0))
+                if (proot.hasSoundCard) Card else Pipe(Os.open(fifo.path, OsConstants.O_WRONLY or OsConstants.O_NONBLOCK, 0))
             } catch (e: ErrnoException) {
                 Log.w(TAG, "no microphone pipe yet", e)
                 return
@@ -141,7 +166,7 @@ class MicBridge(
 
     @WorkerThread
     private fun write(
-        out: Pipe,
+        out: Listener,
         bytes: ByteArray,
         n: Int,
     ) {

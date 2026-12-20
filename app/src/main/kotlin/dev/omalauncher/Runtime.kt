@@ -31,6 +31,7 @@ import dev.omalauncher.linux.BatteryFiles
 import dev.omalauncher.linux.MicBridge
 import dev.omalauncher.linux.Bootstrap
 import dev.omalauncher.linux.ChildProcesses
+import dev.omalauncher.linux.SoundCard
 import dev.omalauncher.linux.VideoDecoder
 import dev.omalauncher.linux.EDIT_COMMAND
 import dev.omalauncher.linux.FILES_COMMAND
@@ -568,6 +569,7 @@ class Runtime(
             )
             withContext(Dispatchers.IO) {
                 VideoDecoder.start(proot.runtimeDir)
+                SoundCard.start(proot.runtimeDir)
                 server.start()
                 proot.procShim.start()
                 openBridge.start()

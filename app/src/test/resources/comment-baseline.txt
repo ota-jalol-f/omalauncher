@@ -252,6 +252,7 @@
 147 patches/proot/fastpath/fastpath.c
 6 scripts/autobahn.sh
 12 scripts/collage-captures.sh
+1 scripts/devices/test/sound.sh
 10 scripts/fetch-ghostty-vt.sh
 25 scripts/fetch-proot.sh
 9 scripts/fetch-theme-colors.sh

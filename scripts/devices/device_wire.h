@@ -7,8 +7,10 @@
 #define DEVICE_ROOM 4096
 #define DEVICE_PLANES 4
 #define DEVICE_MAP_FROM 0xf0000000u
+#define SOUND_MAP_FROM 0x80000000u
+#define SOUND_MARK 60
 
-enum { DEVICE_OPEN = 1, DEVICE_IOCTL, DEVICE_MMAP };
+enum { DEVICE_OPEN = 1, DEVICE_IOCTL, DEVICE_MMAP, DEVICE_FRAME };
 
 struct device_ask {
     uint32_t op, command, key, size;
