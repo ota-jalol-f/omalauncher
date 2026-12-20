@@ -147,7 +147,7 @@
     <string name="linux_measuring">measuring…</string>
     <string name="linux_remove">remove linux</string>
     <string name="linux_remove_ask">remove linux?</string>
-    <string name="linux_remove_body">Deletes Linux apps, coding agents, packages and everything in /root, like Downloads. Themes, wallpapers, widgets and your home screen stay.</string>
+    <string name="linux_remove_body">Deletes Linux apps, coding agents, packages and everything in ~, like Downloads. Themes, wallpapers, widgets and your home screen stay.</string>
     <string name="linux_remove_confirm">remove</string>
     <string name="linux_cancel">cancel</string>
     <string name="linux_gpu_title">gpu acceleration</string>
@@ -304,4 +304,7 @@
     <string name="linux_engine_switch">switch to %1$s</string>
     <string name="linux_step_secrets">Installing the password store</string>
     <string name="linux_step_portal">Passing the light or dark theme to Linux</string>
+    <string name="linux_user_title">user</string>
+    <string name="linux_user_about">%1$s · programs run as this user, sudo makes root</string>
+    <string name="linux_user_rename">rename</string>
 </resources>

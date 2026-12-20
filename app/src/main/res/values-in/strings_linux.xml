@@ -109,7 +109,7 @@
     <string name="linux_measuring">mengukur…</string>
     <string name="linux_remove">hapus linux</string>
     <string name="linux_remove_ask">hapus linux?</string>
-    <string name="linux_remove_body">Menghapus aplikasi Linux, agen coding, paket, dan semua isi /root, seperti Downloads. Tema, wallpaper, widget, dan layar utamamu tetap ada.</string>
+    <string name="linux_remove_body">Menghapus aplikasi Linux, agen coding, paket, dan semua isi ~, seperti Downloads. Tema, wallpaper, widget, dan layar utamamu tetap ada.</string>
     <string name="linux_remove_confirm">hapus</string>
     <string name="linux_cancel">batal</string>
     <string name="linux_gpu_title">akselerasi gpu</string>
@@ -240,4 +240,7 @@
     <string name="linux_engine_switch">ganti ke %1$s</string>
     <string name="linux_step_secrets">Memasang penyimpan kata sandi</string>
     <string name="linux_step_portal">Meneruskan tema terang atau gelap ke Linux</string>
+    <string name="linux_user_title">pengguna</string>
+    <string name="linux_user_about">%1$s · program berjalan sebagai pengguna ini, sudo memberi root</string>
+    <string name="linux_user_rename">ganti nama</string>
 </resources>

@@ -55,7 +55,8 @@ import dev.omalauncher.linux.guestSymbolFont
 import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.bundledIcons
 import dev.omalauncher.linux.defaultApps
-import dev.omalauncher.linux.rootFlags
+import dev.omalauncher.linux.LinuxAccount
+import dev.omalauncher.linux.appFlags
 import dev.omalauncher.linux.matches
 import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
@@ -235,7 +236,7 @@ class Runtime(
             LauncherData.GUEST_MANIFEST,
             listOf(
                 { defaultApps(proot.applications, omaterminal = TerminalLibrary.available) },
-                { rootFlags(proot.home) },
+                { appFlags(proot.home, asRoot = proot.user == null) },
                 { bundledIcons(context, proot.home) },
                 { guestSymbolFont(context, proot.rootfs) },
                 openBridge::managed,
@@ -476,6 +477,19 @@ class Runtime(
                 proot.stopped = false
                 withContext(Dispatchers.IO) { proot.switchEngine(toBurrow) }
                 switchingEngine = false
+                withService { bootstrap.run() }
+            }
+    }
+
+    fun renameLinuxUser(name: String) {
+        if (!linux || switchingEngine || linuxStopped || name == proot.account.name || !LinuxAccount.valid(name)) return
+        val before = linuxJob
+        linuxJob =
+            scope.launch {
+                before?.join()
+                haltLinux()
+                proot.stopped = false
+                withContext(Dispatchers.IO) { runCatching { proot.account.create(name) } }.onFailure { Log.e(TAG, "the user keeps the name", it) }
                 withService { bootstrap.run() }
             }
     }

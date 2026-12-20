@@ -115,7 +115,7 @@
     <string name="linux_measuring">подсчёт…</string>
     <string name="linux_remove">удалить linux</string>
     <string name="linux_remove_ask">удалить linux?</string>
-    <string name="linux_remove_body">Будут удалены Linux-приложения, ИИ-агенты, пакеты и всё в /root, например Downloads. Темы, обои, виджеты и главный экран останутся.</string>
+    <string name="linux_remove_body">Будут удалены Linux-приложения, ИИ-агенты, пакеты и всё в ~, например Downloads. Темы, обои, виджеты и главный экран останутся.</string>
     <string name="linux_remove_confirm">удалить</string>
     <string name="linux_cancel">отмена</string>
     <string name="linux_gpu_title">ускорение gpu</string>
@@ -255,4 +255,7 @@
     <string name="linux_engine_switch">перейти на %1$s</string>
     <string name="linux_step_secrets">Установка хранилища паролей</string>
     <string name="linux_step_portal">Передача светлой и тёмной темы в Linux</string>
+    <string name="linux_user_title">пользователь</string>
+    <string name="linux_user_about">%1$s · программы работают от него, root через sudo</string>
+    <string name="linux_user_rename">переименовать</string>
 </resources>

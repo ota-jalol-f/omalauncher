@@ -113,7 +113,7 @@
     <string name="linux_measuring">medindo…</string>
     <string name="linux_remove">remover linux</string>
     <string name="linux_remove_ask">remover o linux?</string>
-    <string name="linux_remove_body">Exclui os apps Linux, agentes de programação, pacotes e tudo em /root, como Downloads. Temas, papéis de parede, widgets e a tela inicial ficam.</string>
+    <string name="linux_remove_body">Exclui os apps Linux, agentes de programação, pacotes e tudo em ~, como Downloads. Temas, papéis de parede, widgets e a tela inicial ficam.</string>
     <string name="linux_remove_confirm">remover</string>
     <string name="linux_cancel">cancelar</string>
     <string name="linux_gpu_title">aceleração por gpu</string>
@@ -250,4 +250,7 @@
     <string name="linux_engine_switch">mudar para %1$s</string>
     <string name="linux_step_secrets">Instalando o cofre de senhas</string>
     <string name="linux_step_portal">Passando o tema claro ou escuro para o Linux</string>
+    <string name="linux_user_title">usuário</string>
+    <string name="linux_user_about">%1$s · os programas rodam com este usuário, sudo dá root</string>
+    <string name="linux_user_rename">renomear</string>
 </resources>

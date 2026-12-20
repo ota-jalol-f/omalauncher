@@ -28,6 +28,8 @@ class Proot(
     val keymap = File(filesDir, "keymap.xkb")
 
     val home = File(rootfs, "root")
+
+    val account = LinuxAccount(rootfs)
     val applications = File(home, ".local/share/applications")
     val launcherConfig = File(home, ".config/omalauncher")
 
@@ -111,7 +113,7 @@ class Proot(
                 target.setExecutable(true, false)
             }
         }
-        val process = process(PROBE).start()
+        val process = process(PROBE, root = true).start()
         process.outputStream.close()
         val out = StringBuffer()
         val reader = thread(isDaemon = true) { runCatching { process.inputStream.bufferedReader().forEachLine { out.appendLine(it) } } }
@@ -135,15 +137,17 @@ class Proot(
      */
     private val linkStore = File(rootfs, "var/lib/proot/l2s")
 
-    private val dataBinds =
+    private val homeBinds =
         listOf(
-            "$GUEST_HOME/.local/share/omarchy" to LauncherData.omarchyDir(context),
-            "$GUEST_HOME/.config/omalauncher/widgets" to LauncherData.widgetsDir(context),
-            "$GUEST_HOME/.config/omalauncher/style" to LauncherData.styleDir(context),
-            "$GUEST_HOME/.config/omalauncher/home" to LauncherData.homeDir(context),
-            "$GUEST_HOME/.config/omarchy/themes" to LauncherData.userThemesDir(context),
-            "$GUEST_HOME/.config/omarchy/backgrounds" to LauncherData.userBackgroundsDir(context),
+            ".local/share/omarchy" to LauncherData.omarchyDir(context),
+            ".config/omalauncher/widgets" to LauncherData.widgetsDir(context),
+            ".config/omalauncher/style" to LauncherData.styleDir(context),
+            ".config/omalauncher/home" to LauncherData.homeDir(context),
+            ".config/omarchy/themes" to LauncherData.userThemesDir(context),
+            ".config/omarchy/backgrounds" to LauncherData.userBackgroundsDir(context),
         )
+
+    private val dataBinds get() = homeBinds.map { (path, host) -> "${account.home}/$path" to host }
 
     /**
      * Android's Chinese, Japanese and Korean font, which the guest has none of (Arch's is ~300 MB).
@@ -157,11 +161,11 @@ class Proot(
 
     private val renderNode = RenderNode(File(filesDir, "gpu-node"), File(rootfs, NativeMesa.LIBRARY.removePrefix("/")))
 
-    private val fixedBinds = listOf("/tmp" to tmpDir, "/dev/shm" to tmpDir, GUEST_RUNTIME_DIR to runtimeDir) + dataBinds
+    private val fixedBinds get() = listOf("/tmp" to tmpDir, "/dev/shm" to tmpDir, GUEST_RUNTIME_DIR to runtimeDir, ROOT_RUNTIME_DIR to runtimeDir) + dataBinds
 
     private val storageBinds = if (PhoneStorage.supported()) listOf(PhoneStorage.GUEST to PhoneStorage.root) else emptyList()
 
-    private val binds = fixedBinds + storageBinds
+    private val binds get() = fixedBinds + storageBinds
 
     /** Android's CJK font is the one file bound: the rootfs has only its empty stand-in, which the built-in terminal failed to read as a font. */
     fun hostFile(guestPath: String): File {
@@ -219,6 +223,7 @@ class Proot(
             }
         }
         if (rootfs.isDirectory) DeviceList(File(rootfs, "dev")).write(VideoDecoder.DEVICE)
+        File(rootfs, GUEST_RUNTIME_DIR.removePrefix("/")).run { if (rootfs.isDirectory) mkdirs() }
         for (sub in listOf("devices/system/cpu", "class", "block", "bus", "dev", "fs", "kernel")) File(sysDir, sub).mkdirs()
         // The stand-in was bound over /usr/bin/bwrap, which left proot's empty mount point there; no package owned
         // it, so pacman refused to install bubblewrap and everything needing it (glycin, so GTK apps). A real
@@ -276,14 +281,19 @@ class Proot(
         (if (SessionBus.hasSecrets(rootfs)) listOf("XDG_CURRENT_DESKTOP=Omalauncher:GNOME") else emptyList()) +
             if (SessionBus.hasSsh(rootfs)) listOf("SSH_AUTH_SOCK=${SessionBus.SSH_AGENT}") else emptyList()
 
+    val user get() = account.name.takeIf { burrow }
+
     private fun command(
         script: String,
         keepChildren: Boolean,
+        root: Boolean,
     ): List<String> {
+        val user = user.takeIf { !root }
+
         fun at(file: File) = if (burrow) file.canonicalPath else file.path
         val engine =
             if (burrow) {
-                listOf(burrowBinary.path, "-r", at(rootfs)) + (if (keepChildren) listOf("--keep-children") else emptyList())
+                listOf(burrowBinary.path, "-r", at(rootfs)) + (if (user != null) listOf("-u", account.ids.orEmpty()) else emptyList()) + (if (keepChildren) listOf("--keep-children") else emptyList())
             } else {
                 listOf(File(nativeDir, "libproot.so").path) + (if (keepChildren) emptyList() else listOf("--kill-on-exit")) + listOf("--link2symlink", "-0", "-r", rootfs.path)
             }
@@ -296,16 +306,17 @@ class Proot(
                 "-b", "/sys/devices/system/cpu",
             ) + (if (showsGpu) renderNode.binds(::at) + VideoDecoder.bindings(runtimeDir).flatMap { (guest, host) -> listOf("-b", "${at(host)}:$guest") } else emptyList()) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
             binds.flatMap { (guest, host) -> listOf(if (burrow && host != PhoneStorage.root) "-B" else "-b", "${at(host)}:$guest") } +
-            listOf("-w", GUEST_HOME) +
+            listOf("-w", account.home) +
             (if (burrow) listOf("--") else emptyList()) +
             listOf(
                 "/usr/bin/env", "-i",
-                "HOME=$GUEST_HOME",
-                "USER=root",
+                "HOME=${account.home}",
+                "USER=${user ?: "root"}",
+                "LOGNAME=${user ?: "root"}",
                 "LANG=C.UTF-8",
                 "TZ=${java.util.TimeZone.getDefault().id}",
                 "TERM=xterm-256color",
-                "PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/root/.local/bin:/root/.local/share/mise/shims",
+                "PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:${account.home}/.local/bin:${account.home}/.local/share/mise/shims",
                 // mise's default npm installer hardlinks packages out of its store in ~/.cache/mise; under proot
                 // (--link2symlink) those become symlinks into the store, and `mise cache clear` after installs and
                 // updates then breaks them (Grok: "no platform binary installed"). npm copies the files.
@@ -360,9 +371,10 @@ class Proot(
     fun process(
         script: String,
         keepChildren: Boolean = false,
+        root: Boolean = false,
     ): ProcessBuilder {
         if (stopped) throw java.io.IOException("Linux is stopped")
-        return ProcessBuilder(command(script, keepChildren)).apply {
+        return ProcessBuilder(command(script, keepChildren, root)).apply {
             environment().apply {
                 clear()
                 put("PROOT_LOADER", File(nativeDir, "libproot-loader.so").path)
@@ -408,7 +420,9 @@ class Proot(
 
         const val GUEST_DOWNLOADS = "$GUEST_HOME/Downloads"
 
-        const val GUEST_RUNTIME_DIR = "/run/user/0"
+        const val GUEST_RUNTIME_DIR = "/run/user/${LinuxAccount.ID}"
+
+        private const val ROOT_RUNTIME_DIR = "/run/user/0"
 
         private const val FAST_LANE = "/usr/local/lib/libfastpath.so"
 

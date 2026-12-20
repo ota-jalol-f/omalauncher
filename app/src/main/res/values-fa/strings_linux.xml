@@ -147,7 +147,7 @@
     <string name="linux_measuring">در حال اندازه‌گیری…</string>
     <string name="linux_remove">حذف linux</string>
     <string name="linux_remove_ask">\u200flinux حذف شود؟</string>
-    <string name="linux_remove_body">برنامه‌های Linux، عامل‌های برنامه‌نویسی، بسته‌ها و هر چه در ⁨/root⁩ هست، مثل Downloads، حذف می‌شود. پوسته‌ها، پس‌زمینه‌ها، ابزارک‌ها و صفحه اصلی شما می‌مانند.</string>
+    <string name="linux_remove_body">برنامه‌های Linux، عامل‌های برنامه‌نویسی، بسته‌ها و هر چه در ⁨~⁩ هست، مثل Downloads، حذف می‌شود. پوسته‌ها، پس‌زمینه‌ها، ابزارک‌ها و صفحه اصلی شما می‌مانند.</string>
     <string name="linux_remove_confirm">حذف</string>
     <string name="linux_cancel">لغو</string>
     <string name="linux_gpu_title">شتاب‌دهی gpu</string>
@@ -296,4 +296,7 @@
     <string name="linux_engine_switch">تغییر به %1$s</string>
     <string name="linux_step_secrets">در حال نصب مخزن گذرواژه</string>
     <string name="linux_step_portal">در حال انتقال پوستهٔ روشن یا تیره به لینوکس</string>
+    <string name="linux_user_title">کاربر</string>
+    <string name="linux_user_about">%1$s · برنامه‌ها با این کاربر اجرا می‌شوند و sudo دسترسی root می‌دهد</string>
+    <string name="linux_user_rename">تغییر نام</string>
 </resources>

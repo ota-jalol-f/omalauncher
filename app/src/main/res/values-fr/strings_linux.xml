@@ -113,7 +113,7 @@
     <string name="linux_measuring">calcul…</string>
     <string name="linux_remove">supprimer linux</string>
     <string name="linux_remove_ask">supprimer linux ?</string>
-    <string name="linux_remove_body">Supprime les applis Linux, les agents de code, les paquets et tout ce qui est dans /root, comme Downloads. Les thèmes, fonds d’écran, widgets et ton écran d’accueil restent.</string>
+    <string name="linux_remove_body">Supprime les applis Linux, les agents de code, les paquets et tout ce qui est dans ~, comme Downloads. Les thèmes, fonds d’écran, widgets et ton écran d’accueil restent.</string>
     <string name="linux_remove_confirm">supprimer</string>
     <string name="linux_cancel">annuler</string>
     <string name="linux_gpu_title">accélération gpu</string>
@@ -249,4 +249,7 @@
     <string name="linux_engine_switch">passer à %1$s</string>
     <string name="linux_step_secrets">Installation du coffre de mots de passe</string>
     <string name="linux_step_portal">Transmission du thème clair ou sombre à Linux</string>
+    <string name="linux_user_title">utilisateur</string>
+    <string name="linux_user_about">%1$s · les programmes tournent sous ce compte, sudo donne root</string>
+    <string name="linux_user_rename">renommer</string>
 </resources>

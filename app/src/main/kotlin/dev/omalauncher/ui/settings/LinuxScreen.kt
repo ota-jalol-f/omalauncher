@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import dev.omalauncher.Runtime
 import dev.omalauncher.R
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.LinuxAccount
+import dev.omalauncher.ui.home.SearchField
 import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.LinuxState
 import kotlinx.coroutines.Dispatchers
@@ -132,6 +134,10 @@ private fun Installed(runtime: Runtime) {
     }
     Spacer(Modifier.height(8.dp))
     RunningRow(runtime)
+    if (runtime.proot.user != null && !runtime.linuxStopped) {
+        Spacer(Modifier.height(8.dp))
+        AccountRow(runtime)
+    }
     if (runtime.gpu.supported && !runtime.linuxStopped) {
         Spacer(Modifier.height(8.dp))
         GpuRow(runtime)
@@ -206,6 +212,34 @@ private fun RunningRow(runtime: Runtime) {
                     runtime.stopLinux()
                 }
                 BracketAction(stringResource(R.string.linux_cancel), Palette.muted, Modifier.passesKeys()) { asked = false }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountRow(runtime: Runtime) {
+    val name = runtime.proot.user.orEmpty()
+    var editing by remember(name, runtime.linuxRunning) { mutableStateOf(false) }
+    var typed by remember(name, editing) { mutableStateOf(name) }
+    val rename = {
+        editing = false
+        runtime.renameLinuxUser(typed)
+    }
+    Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(stringResource(R.string.linux_user_title), style = Mono.copy(fontSize = TextSize.Item))
+                BasicText(stringResource(R.string.linux_user_about, name), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            }
+            if (runtime.linuxRunning && !editing) BracketAction(stringResource(R.string.linux_user_rename), Palette.accent, Modifier.takesPassedKeys().passesKeys()) { editing = true }
+        }
+        if (editing) {
+            SearchField(typed, onChange = { typed = it.lowercase() }, onGo = { if (LinuxAccount.valid(typed)) rename() }, placeholder = name)
+            BasicText(stringResource(R.string.linux_engine_body), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            Row {
+                if (typed != name && LinuxAccount.valid(typed)) BracketAction(stringResource(R.string.linux_user_rename), Palette.red, Modifier.passesKeys(), rename)
+                BracketAction(stringResource(R.string.linux_cancel), Palette.muted, Modifier.passesKeys()) { editing = false }
             }
         }
     }

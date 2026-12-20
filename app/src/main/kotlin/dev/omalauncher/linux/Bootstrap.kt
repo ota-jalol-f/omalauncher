@@ -1,6 +1,9 @@
 package dev.omalauncher.linux
 
 import android.content.Context
+import android.icu.text.Transliterator
+import android.os.Build
+import android.provider.Settings
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
@@ -31,6 +34,7 @@ import kotlin.concurrent.thread
 
 private const val TAG = "bootstrap"
 private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
+private const val IMAGE_HOSTNAME = "alarm"
 private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
 
 private const val NETWORK_TRIES = 3
@@ -156,6 +160,7 @@ class Bootstrap(
                 checkForks()
             },
             Step("machine-id-1", Stage.Configure, R.string.linux_step_configure, network = false) { writeMachineId() },
+            Step("account-1", Stage.Configure, R.string.linux_step_configure, network = false, isDone = { proot.account.name != null }) { makeAccount() },
             Step("keyring-1", Stage.Configure, R.string.linux_step_keyring, network = false) {
                 guest("pacman-key --init && pacman-key --populate archlinuxarm")
             },
@@ -349,7 +354,7 @@ class Bootstrap(
             checkCancelled()
             try {
                 report(Stage.Agents, text(R.string.linux_step_agent, agent.name))
-                guest(agents.installScript(agent))
+                guest(agents.installScript(agent), root = false)
                 agents.onInstalled(agent)
             } catch (e: IllegalStateException) {
                 log.add(text(R.string.linux_log_agent_failed, agent.name))
@@ -543,6 +548,22 @@ class Bootstrap(
         if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
     }
 
+    private fun makeAccount() {
+        val phone = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
+        val ascii = Transliterator.getInstance("Any-Latin; Latin-ASCII").transliterate(phone)
+        val hostname = File(proot.rootfs, "etc/hostname")
+        if (runCatching { hostname.readText().trim() }.getOrDefault("") in listOf("", IMAGE_HOSTNAME)) {
+            val host = LinuxAccount.hostName(ascii)
+            hostname.writeText("$host\n")
+            unlockBrowserProfiles()
+            File(proot.rootfs, "etc/hosts").run { if (isFile && host !in readText()) appendText("127.0.1.1 $host\n") }
+        }
+        runCatching { proot.account.create(LinuxAccount.userName(ascii)) }.onFailure { Log.e(TAG, "Linux stays root's", it) }
+    }
+
+    private fun unlockBrowserProfiles() =
+        File(proot.home, ".config").listFiles().orEmpty().forEach { Files.deleteIfExists(File(it, "SingletonLock").toPath()) }
+
     private fun dropOpenCodeNpmOptions() {
         val config = File(proot.home, MISE_GLOBAL_CONFIG)
         if (!config.isFile || Files.isSymbolicLink(config.toPath())) return
@@ -587,9 +608,12 @@ class Bootstrap(
         vararg args: Any,
     ) = context.getString(id, *args)
 
-    private fun guest(script: String) {
+    private fun guest(
+        script: String,
+        root: Boolean = true,
+    ) {
         log.add("$ $script")
-        val code = proot.run(script) { line -> if (log.add(line)) report(stage, step) }
+        val code = proot.run(script, root = root) { line -> if (log.add(line)) report(stage, step) }
         check(code == 0) { text(R.string.linux_error_command, script.take(60), code) }
     }
 }

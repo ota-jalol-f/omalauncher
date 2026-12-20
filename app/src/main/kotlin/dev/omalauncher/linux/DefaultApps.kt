@@ -43,18 +43,21 @@ private val OMATERMINAL = OMATERMINAL_COMMAND to entry("omaterminal", OMATERMINA
 private val HIDDEN = listOf("avahi-discover", "bssh", "bvnc", "footclient", "foot-server", "vim", "nvim", "yazi")
 
 /**
- * Chromium and VS Code refuse to start as root without these, and the guest only has root: tapping their
- * icon did nothing. Both read a flags file: Arch's chromium launcher, and the `code` wrapper of the AUR's
+ * Chromium and VS Code refuse to start as root without --no-sandbox, and under proot the guest only has root: tapping
+ * their icon did nothing. Both read a flags file: Arch's chromium launcher, and the `code` wrapper of the AUR's
  * visual-studio-code-bin (Arch Linux ARM packages no VS Code). VS Code also wants its data directory
  * named, so it gets the one it uses anyway.
  */
-private val ROOT_FLAGS =
+private fun flags(asRoot: Boolean) =
     mapOf(
-        "chromium-flags.conf" to "--no-sandbox\n--enable-features=AcceleratedVideoDecoder\n",
-        "code-flags.conf" to "--no-sandbox\n--user-data-dir=${Proot.GUEST_HOME}/.config/Code\n",
+        "chromium-flags.conf" to (if (asRoot) "--no-sandbox\n" else "") + "--enable-features=AcceleratedVideoDecoder\n",
+        "code-flags.conf" to if (asRoot) "--no-sandbox\n--user-data-dir=${Proot.GUEST_HOME}/.config/Code\n" else "",
     )
 
-fun rootFlags(home: File): List<Managed> = ROOT_FLAGS.map { (name, content) -> Managed.text(File(home, ".config/$name"), Policy.Seeded) { content } }
+fun appFlags(
+    home: File,
+    asRoot: Boolean,
+): List<Managed> = flags(asRoot).map { (name, content) -> Managed.text(File(home, ".config/$name"), Policy.Seeded) { content } }
 
 fun defaultApps(
     applications: File,

@@ -112,9 +112,10 @@ class OutputTail(
 fun Proot.run(
     script: String,
     keepChildren: Boolean = false,
+    root: Boolean = false,
     onLine: (String) -> Unit = {},
 ): Int {
-    val process = process(script, keepChildren).start()
+    val process = process(script, keepChildren, root).start()
     process.inputStream.bufferedReader().use { forEachOutputLine(it, onLine) }
     return process.waitFor()
 }
@@ -143,10 +144,11 @@ internal fun forEachOutputLine(
 fun Proot.runJob(
     script: String,
     tail: OutputTail = OutputTail(),
+    root: Boolean = false,
     report: (List<String>) -> Unit = {},
 ): Pair<Boolean, OutputTail> {
     val ok =
-        runCatching { run(script) { if (tail.add(it)) report(tail.toList()) } == 0 }
+        runCatching { run(script, root = root) { if (tail.add(it)) report(tail.toList()) } == 0 }
             .getOrElse {
                 tail.add(it.message ?: it.toString())
                 false
@@ -158,16 +160,17 @@ suspend fun Proot.trackedJob(
     @StringRes action: Int,
     script: String,
     lock: Mutex? = null,
+    root: Boolean = false,
     publish: (JobState) -> Unit,
 ): Pair<Boolean, OutputTail> {
     if (lock != null) publish(JobState.Working(R.string.linux_job_waiting, emptyList()))
     val job: suspend () -> Pair<Boolean, OutputTail> = {
         withContext(Dispatchers.IO) {
             publish(JobState.Working(action, emptyList()))
-            val first = runJob(script) { publish(JobState.Working(action, it)) }
+            val first = runJob(script, root = root) { publish(JobState.Working(action, it)) }
             val result =
                 if (!first.first && Mirrors.downloadFailed(first.second.toList()) && Mirrors.rotate(rootfs, first.second.toList())) {
-                    runJob(script, first.second) { publish(JobState.Working(action, it)) }
+                    runJob(script, first.second, root) { publish(JobState.Working(action, it)) }
                 } else {
                     first
                 }

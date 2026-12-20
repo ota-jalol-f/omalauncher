@@ -1127,7 +1127,7 @@ class WidgetEngine(
         if (packages.isEmpty() || installs[name] == Install.Running) return
         installs[name] = Install.Running
         scope.launch {
-            val (ok, tail) = runtime.pacman.lock.withLock { withContext(Dispatchers.IO) { proot.runJob(pacmanInstall(packages)) } }
+            val (ok, tail) = runtime.pacman.lock.withLock { withContext(Dispatchers.IO) { proot.runJob(pacmanInstall(packages), root = true) } }
             if (ok) installs.remove(name) else installs[name] = Install.Failed(tail.toString())
             checkDependencies(specs.toList())
         }
@@ -1155,8 +1155,8 @@ class WidgetEngine(
 
     /** Agents run in a project of their own read only their own global file, which points at the guide. */
     fun guestManaged(): List<Managed> =
-        listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { agentGuide(limits) }) +
-            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy(limits) } } +
+        listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { agentGuide(limits, asRoot = proot.user == null) }) +
+            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy(limits, asRoot = proot.user == null) } } +
             AGENT_GLOBAL_FILES.map { Managed.text(File(proot.home, it), Policy.Seeded) { AGENT_GLOBAL_POINTER } } +
             listOf("owl-check", "owl-send").map { bin ->
                 Managed.asset(context, "$bin.sh", File(proot.rootfs, "usr/local/bin/$bin"), Policy.Owned, executable = true)
@@ -1217,14 +1217,14 @@ class WidgetEngine(
 
             ## This Linux
 
-            It's Arch Linux ARM under proot, not a booted system: you are root already (no sudo needed), and there is no
+            It's Arch Linux ARM on Android's kernel, not a booted system. {rights} There is no
             systemd (systemctl, services and timers don't work), no cron, no Docker and no kernel modules. A server, bot or
             gateway keeps running in the background, but only as long as the terminal or window it was started in stays
             open, and nothing starts it again: run it in the foreground there. An agent's own scheduler is such a program:
             Hermes's cron jobs and messaging bots only run while a window with Hermes is open.
 
             Install packages with pacman or yay, command-line tools with mise. A Chromium that a tool downloads
-            (Playwright, an agent's browser) needs --no-sandbox, as you are root, and its libraries from pacman: nss
+            (Playwright, an agent's browser) needs {sandbox}its libraries from pacman: nss
             at-spi2-core libcups libxcomposite libxdamage libxrandr mesa cairo pango.
 
             ## Files and apps
@@ -1299,10 +1299,18 @@ class WidgetEngine(
             theme…); `--device=<name>` picks one when there are several.
             """.trimIndent() + "\n"
 
-        internal fun agentGuide(limits: BuildLimits) = AGENT_GUIDE + AgentPrompts.GUIDE + limits.guide
+        internal fun agentGuide(
+            limits: BuildLimits,
+            asRoot: Boolean = false,
+        ) = AGENT_GUIDE
+            .replace("{rights}", if (asRoot) "You are root already (no sudo needed)." else "You are an ordinary user; `sudo` makes you root and asks no password.")
+            .replace("{sandbox}", if (asRoot) "--no-sandbox, as you are root, and " else "") + AgentPrompts.GUIDE + limits.guide
 
-        private fun agentGuideCopy(limits: BuildLimits) =
-            agentGuide(limits).replaceFirst(
+        private fun agentGuideCopy(
+            limits: BuildLimits,
+            asRoot: Boolean,
+        ) =
+            agentGuide(limits, asRoot).replaceFirst(
                 "\n\n## This Linux",
                 "\n\nThe launcher keeps this file up to date until it's edited; ~/$GUEST_GUIDE always matches the installed " +
                     "launcher, so where the two differ, that one is right.\n\n## This Linux",

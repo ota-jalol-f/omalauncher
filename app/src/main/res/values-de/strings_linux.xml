@@ -111,7 +111,7 @@
     <string name="linux_measuring">misst…</string>
     <string name="linux_remove">linux entfernen</string>
     <string name="linux_remove_ask">linux entfernen?</string>
-    <string name="linux_remove_body">Löscht Linux-Apps, Coding-Agenten, Pakete und alles in /root, etwa Downloads. Themes, Hintergründe, Widgets und dein Startbildschirm bleiben.</string>
+    <string name="linux_remove_body">Löscht Linux-Apps, Coding-Agenten, Pakete und alles in ~, etwa Downloads. Themes, Hintergründe, Widgets und dein Startbildschirm bleiben.</string>
     <string name="linux_remove_confirm">entfernen</string>
     <string name="linux_cancel">abbrechen</string>
     <string name="linux_gpu_title">gpu-beschleunigung</string>
@@ -245,4 +245,7 @@
     <string name="linux_engine_switch">zu %1$s wechseln</string>
     <string name="linux_step_secrets">Passwortspeicher wird installiert</string>
     <string name="linux_step_portal">Helles oder dunkles Thema an Linux weitergeben</string>
+    <string name="linux_user_title">benutzer</string>
+    <string name="linux_user_about">%1$s · programme laufen als dieser benutzer, sudo macht root</string>
+    <string name="linux_user_rename">umbenennen</string>
 </resources>

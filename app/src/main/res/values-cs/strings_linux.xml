@@ -105,7 +105,7 @@
     <string name="linux_measuring">měří se…</string>
     <string name="linux_remove">odebrat linux</string>
     <string name="linux_remove_ask">odebrat linux?</string>
-    <string name="linux_remove_body">Smaže linuxové aplikace, programovací agenty, balíčky a vše v /root, třeba Downloads. Motivy, tapety, widgety a plocha zůstanou.</string>
+    <string name="linux_remove_body">Smaže linuxové aplikace, programovací agenty, balíčky a vše v ~, třeba Downloads. Motivy, tapety, widgety a plocha zůstanou.</string>
     <string name="linux_remove_confirm">odebrat</string>
     <string name="linux_cancel">zrušit</string>
     <string name="linux_gpu_title">akcelerace gpu</string>
@@ -239,4 +239,7 @@
     <string name="linux_engine_switch">přepnout na %1$s</string>
     <string name="linux_step_secrets">Instalace úložiště hesel</string>
     <string name="linux_step_portal">Předání světlého nebo tmavého motivu do Linuxu</string>
+    <string name="linux_user_title">uživatel</string>
+    <string name="linux_user_about">%1$s · programy běží pod tímto uživatelem, sudo dá root</string>
+    <string name="linux_user_rename">přejmenovat</string>
 </resources>

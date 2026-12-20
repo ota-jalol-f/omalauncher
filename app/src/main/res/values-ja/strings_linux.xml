@@ -109,7 +109,7 @@
     <string name="linux_measuring">計測中…</string>
     <string name="linux_remove">linux を削除</string>
     <string name="linux_remove_ask">linux を削除しますか？</string>
-    <string name="linux_remove_body">Linux アプリ、コーディングエージェント、パッケージのほか、Downloads など /root 内のすべてが削除されます。テーマ、壁紙、ウィジェット、ホーム画面は残ります。</string>
+    <string name="linux_remove_body">Linux アプリ、コーディングエージェント、パッケージのほか、Downloads など ~ 内のすべてが削除されます。テーマ、壁紙、ウィジェット、ホーム画面は残ります。</string>
     <string name="linux_remove_confirm">削除</string>
     <string name="linux_cancel">キャンセル</string>
     <string name="linux_gpu_title">gpu アクセラレーション</string>
@@ -239,4 +239,7 @@
     <string name="linux_engine_switch">%1$s に切り替え</string>
     <string name="linux_step_secrets">パスワード保管庫をインストール中</string>
     <string name="linux_step_portal">ライト／ダークテーマを Linux に反映中</string>
+    <string name="linux_user_title">ユーザー</string>
+    <string name="linux_user_about">%1$s · プログラムはこのユーザーで動作し、sudo で root になります</string>
+    <string name="linux_user_rename">名前を変更</string>
 </resources>

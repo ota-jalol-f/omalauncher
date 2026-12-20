@@ -99,7 +99,7 @@
     <string name="linux_measuring">กำลังวัดขนาด…</string>
     <string name="linux_remove">นำ linux ออก</string>
     <string name="linux_remove_ask">นำ linux ออกไหม</string>
-    <string name="linux_remove_body">ลบแอป Linux เอเจนต์เขียนโค้ด แพ็กเกจ และทุกอย่างใน /root เช่น Downloads ส่วนธีม วอลเปเปอร์ วิดเจ็ต และหน้าจอหลักของคุณจะยังอยู่</string>
+    <string name="linux_remove_body">ลบแอป Linux เอเจนต์เขียนโค้ด แพ็กเกจ และทุกอย่างใน ~ เช่น Downloads ส่วนธีม วอลเปเปอร์ วิดเจ็ต และหน้าจอหลักของคุณจะยังอยู่</string>
     <string name="linux_remove_confirm">นำออก</string>
     <string name="linux_cancel">ยกเลิก</string>
     <string name="linux_gpu_title">การเร่งความเร็วด้วย gpu</string>
@@ -224,4 +224,7 @@
     <string name="linux_engine_switch">เปลี่ยนเป็น %1$s</string>
     <string name="linux_step_secrets">กำลังติดตั้งที่เก็บรหัสผ่าน</string>
     <string name="linux_step_portal">กำลังส่งธีมสว่างหรือมืดไปยัง Linux</string>
+    <string name="linux_user_title">ผู้ใช้</string>
+    <string name="linux_user_about">%1$s · โปรแกรมทำงานด้วยผู้ใช้นี้ ใช้ sudo เพื่อเป็น root</string>
+    <string name="linux_user_rename">เปลี่ยนชื่อ</string>
 </resources>

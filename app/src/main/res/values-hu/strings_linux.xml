@@ -101,7 +101,7 @@
     <string name="linux_measuring">mérés…</string>
     <string name="linux_remove">a linux eltávolítása</string>
     <string name="linux_remove_ask">eltávolítja a linuxot?</string>
-    <string name="linux_remove_body">Törli a linuxos alkalmazásokat, a kódolóügynököket, a csomagokat és mindent a /root mappából, például a letöltéseket. A témák, a háttérképek, a widgetek és a kezdőképernyő megmaradnak.</string>
+    <string name="linux_remove_body">Törli a linuxos alkalmazásokat, a kódolóügynököket, a csomagokat és mindent a ~ mappából, például a letöltéseket. A témák, a háttérképek, a widgetek és a kezdőképernyő megmaradnak.</string>
     <string name="linux_remove_confirm">eltávolítás</string>
     <string name="linux_cancel">mégse</string>
     <string name="linux_gpu_title">gpu-gyorsítás</string>
@@ -229,4 +229,7 @@
     <string name="linux_engine_switch">váltás erre: %1$s</string>
     <string name="linux_step_secrets">Jelszótároló telepítése</string>
     <string name="linux_step_portal">Világos vagy sötét téma átadása a Linuxnak</string>
+    <string name="linux_user_title">felhasználó</string>
+    <string name="linux_user_about">%1$s · a programok ezzel a felhasználóval futnak, a sudo ad rootot</string>
+    <string name="linux_user_rename">átnevezés</string>
 </resources>

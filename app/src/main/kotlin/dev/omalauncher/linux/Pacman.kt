@@ -137,7 +137,7 @@ class Pacman(
         @StringRes action: Int,
         script: String,
     ): Boolean {
-        val (ok, _) = proot.trackedJob(action, script, lock) { if (it == JobState.Idle) states.remove(name) else states[name] = it }
+        val (ok, _) = proot.trackedJob(action, script, lock, root = true) { if (it == JobState.Idle) states.remove(name) else states[name] = it }
         Log.i(TAG, "${context.getString(action)} $name: ${if (ok) "ok" else "failed"}")
         revision.intValue++
         return ok

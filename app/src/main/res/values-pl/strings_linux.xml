@@ -151,7 +151,7 @@
     <string name="linux_measuring">mierzenie…</string>
     <string name="linux_remove">usuń linux</string>
     <string name="linux_remove_ask">usunąć linux?</string>
-    <string name="linux_remove_body">Usuwa aplikacje Linuksa, agentów kodujących, pakiety i wszystko w /root, np. Downloads. Motywy, tapety, widżety i twój ekran główny zostają.</string>
+    <string name="linux_remove_body">Usuwa aplikacje Linuksa, agentów kodujących, pakiety i wszystko w ~, np. Downloads. Motywy, tapety, widżety i twój ekran główny zostają.</string>
     <string name="linux_remove_confirm">usuń</string>
     <string name="linux_cancel">anuluj</string>
     <string name="linux_gpu_title">akceleracja gpu</string>
@@ -306,4 +306,7 @@
     <string name="linux_engine_switch">przełącz na %1$s</string>
     <string name="linux_step_secrets">Instalowanie magazynu haseł</string>
     <string name="linux_step_portal">Przekazywanie jasnego lub ciemnego motywu do Linuksa</string>
+    <string name="linux_user_title">użytkownik</string>
+    <string name="linux_user_about">%1$s · programy działają jako ten użytkownik, sudo daje roota</string>
+    <string name="linux_user_rename">zmień nazwę</string>
 </resources>

@@ -113,7 +113,7 @@
     <string name="linux_measuring">midiendo…</string>
     <string name="linux_remove">eliminar linux</string>
     <string name="linux_remove_ask">¿eliminar linux?</string>
-    <string name="linux_remove_body">Borra las apps de Linux, los agentes de programación, los paquetes y todo lo que hay en /root, como Downloads. Los temas, fondos, widgets y tu pantalla principal se quedan.</string>
+    <string name="linux_remove_body">Borra las apps de Linux, los agentes de programación, los paquetes y todo lo que hay en ~, como Downloads. Los temas, fondos, widgets y tu pantalla principal se quedan.</string>
     <string name="linux_remove_confirm">eliminar</string>
     <string name="linux_cancel">cancelar</string>
     <string name="linux_gpu_title">aceleración por gpu</string>
@@ -250,4 +250,7 @@
     <string name="linux_engine_switch">cambiar a %1$s</string>
     <string name="linux_step_secrets">Instalando el almacén de contraseñas</string>
     <string name="linux_step_portal">Pasando el tema claro u oscuro a Linux</string>
+    <string name="linux_user_title">usuario</string>
+    <string name="linux_user_about">%1$s · los programas se ejecutan con este usuario, sudo da root</string>
+    <string name="linux_user_rename">renombrar</string>
 </resources>

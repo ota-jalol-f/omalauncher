@@ -109,7 +109,7 @@
     <string name="linux_measuring">正在计算…</string>
     <string name="linux_remove">移除 linux</string>
     <string name="linux_remove_ask">移除 linux？</string>
-    <string name="linux_remove_body">会删除 Linux 应用、编程智能体、软件包，以及 /root 中的所有内容，比如 Downloads。主题、壁纸、小组件和主屏幕都会保留。</string>
+    <string name="linux_remove_body">会删除 Linux 应用、编程智能体、软件包，以及 ~ 中的所有内容，比如 Downloads。主题、壁纸、小组件和主屏幕都会保留。</string>
     <string name="linux_remove_confirm">移除</string>
     <string name="linux_cancel">取消</string>
     <string name="linux_gpu_title">GPU 加速</string>
@@ -240,4 +240,7 @@
     <string name="linux_engine_switch">切换到 %1$s</string>
     <string name="linux_step_secrets">正在安装密码存储</string>
     <string name="linux_step_portal">正在将浅色或深色主题传给 Linux</string>
+    <string name="linux_user_title">用户</string>
+    <string name="linux_user_about">%1$s · 程序以此用户运行，sudo 获得 root</string>
+    <string name="linux_user_rename">重命名</string>
 </resources>

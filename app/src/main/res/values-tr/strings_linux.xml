@@ -111,7 +111,7 @@
     <string name="linux_measuring">ölçülüyor…</string>
     <string name="linux_remove">linux’u kaldır</string>
     <string name="linux_remove_ask">linux kaldırılsın mı?</string>
-    <string name="linux_remove_body">Linux uygulamalarını, kodlama ajanlarını, paketleri ve Downloads gibi /root içindeki her şeyi siler. Temalar, duvar kâğıtları, widget’lar ve ana ekranın kalır.</string>
+    <string name="linux_remove_body">Linux uygulamalarını, kodlama ajanlarını, paketleri ve Downloads gibi ~ içindeki her şeyi siler. Temalar, duvar kâğıtları, widget’lar ve ana ekranın kalır.</string>
     <string name="linux_remove_confirm">kaldır</string>
     <string name="linux_cancel">iptal</string>
     <string name="linux_gpu_title">gpu hızlandırma</string>
@@ -244,4 +244,7 @@
     <string name="linux_engine_switch">%1$s motoruna geç</string>
     <string name="linux_step_secrets">Parola deposu kuruluyor</string>
     <string name="linux_step_portal">Açık veya koyu tema Linux’a aktarılıyor</string>
+    <string name="linux_user_title">kullanıcı</string>
+    <string name="linux_user_about">%1$s · programlar bu kullanıcıyla çalışır, sudo root verir</string>
+    <string name="linux_user_rename">yeniden adlandır</string>
 </resources>

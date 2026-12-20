@@ -325,7 +325,7 @@ class FilesContent(
     private fun open(item: Item) {
         if (item.directory) return go(Place(full(item), item.name, location.linux))
         if (location.linux) {
-            val guest = "/root" + full(item).removePrefix(screen.host.runtime.proot.home.path)
+            val guest = screen.host.runtime.proot.account.home + full(item).removePrefix(screen.host.runtime.proot.home.path)
             screen.host.runtime.launchApp("xdg-open " + shellQuote(guest))
             return
         }
@@ -358,7 +358,7 @@ class FilesContent(
     }
 
     private fun copyPath(item: Item) {
-        val text = if (location.linux) "/root" + full(item).removePrefix(screen.host.runtime.proot.home.path) else full(item)
+        val text = if (location.linux) screen.host.runtime.proot.account.home + full(item).removePrefix(screen.host.runtime.proot.home.path) else full(item)
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(item.name, text))
     }
 

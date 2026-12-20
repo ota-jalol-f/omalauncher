@@ -120,7 +120,7 @@
     <string name="linux_measuring">đang đo…</string>
     <string name="linux_remove">xóa linux</string>
     <string name="linux_remove_ask">xóa linux?</string>
-    <string name="linux_remove_body">Xóa ứng dụng Linux, tác nhân lập trình, gói và mọi thứ trong /root, như Downloads. Chủ đề, hình nền, tiện ích và màn hình chính vẫn giữ nguyên.</string>
+    <string name="linux_remove_body">Xóa ứng dụng Linux, tác nhân lập trình, gói và mọi thứ trong ~, như Downloads. Chủ đề, hình nền, tiện ích và màn hình chính vẫn giữ nguyên.</string>
     <string name="linux_remove_confirm">xóa</string>
     <string name="linux_cancel">hủy</string>
     <string name="linux_gpu_title">tăng tốc gpu</string>
@@ -254,4 +254,7 @@
     <string name="linux_engine_switch">chuyển sang %1$s</string>
     <string name="linux_step_secrets">Đang cài kho mật khẩu</string>
     <string name="linux_step_portal">Đang chuyển giao diện sáng hoặc tối sang Linux</string>
+    <string name="linux_user_title">người dùng</string>
+    <string name="linux_user_about">%1$s · chương trình chạy bằng người dùng này, sudo cho quyền root</string>
+    <string name="linux_user_rename">đổi tên</string>
 </resources>
