@@ -50,7 +50,7 @@ private val HIDDEN = listOf("avahi-discover", "bssh", "bvnc", "footclient", "foo
  */
 private val ROOT_FLAGS =
     mapOf(
-        "chromium-flags.conf" to "--no-sandbox\n",
+        "chromium-flags.conf" to "--no-sandbox\n--enable-features=AcceleratedVideoDecoder\n",
         "code-flags.conf" to "--no-sandbox\n--user-data-dir=${Proot.GUEST_HOME}/.config/Code\n",
     )
 

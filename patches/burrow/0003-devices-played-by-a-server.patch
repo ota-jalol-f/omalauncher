@@ -1,0 +1,509 @@
+diff --git a/src/burrow.h b/src/burrow.h
+index b156894..7d9f870 100644
+--- a/src/burrow.h
++++ b/src/burrow.h
+@@ -224,6 +224,14 @@ int kgsl_device(uint32_t mode, uint64_t rdev);
+ void dri_statx(struct kstatx* st);
+ long do_kcmp(const uint64_t* x);
+ 
++/* device.c: devices played by a server (video decoders). */
++int device_served(long fd);
++long device_open(const char* host, long flags);
++long device_ioctl(const uint64_t* x);
++long device_mmap(const uint64_t* x);
++void device_stat(long fd, struct kstat* st); /* @fd -1 for a path */
++void device_statx(long fd, struct kstatx* st);
++
+ /* -- Functions -------------------------------------------------------------------- */
+ 
+ /* A syscall through Burrow's gadget, which the filter lets through. */
+diff --git a/src/device.c b/src/device.c
+new file mode 100644
+index 0000000..f20ab6b
+--- /dev/null
++++ b/src/device.c
+@@ -0,0 +1,274 @@
++/* Devices a server outside plays: a Unix socket with the sticky bit, bound at the device's path. To the guest
++ * it is a character device, whose number is the socket file's time. open() gives a stream from the server
++ * (a TCP pair: the only socket where poll() tells POLLPRI from POLLIN), marked with TCP_USER_TIMEOUT, its device
++ * number in the keepalive settings, which stay off. Its send queue is kept full, so that POLLOUT tells of a free
++ * input buffer too: the server reads it empty then, and an answer above 0 asks to fill it again. ioctl() and mmap() ask the server over the Unix socket. */
++#include "burrow.h"
++#include "device_wire.h"
++
++#define AF_UNIX 1
++#define O_NONBLOCK 04000
++#define SOCK_SEQPACKET 5
++#define SOL_SOCKET 1
++#define SCM_RIGHTS 1
++#define MSG_OOB 1
++#define MSG_WAITALL 0x100
++#define MSG_NOSIGNAL 0x4000
++#define MSG_CMSG_CLOEXEC 0x40000000
++#define TCP 6
++#define TCP_KEEPIDLE 4
++#define TCP_KEEPINTVL 5
++#define TCP_USER_TIMEOUT 18
++#define S_IFSOCK 0140000
++#define STICKY 01000
++
++enum { QUERYBUF = 9, QBUF = 15, EXPBUF = 16, DQBUF = 17, STREAMOFF = 19, G_EXT_CTRLS = 71, TRY_EXT_CTRLS = 73, DQEVENT = 89, PREPARE_BUF = 93 };
++enum { CAPTURE = 1, CAPTURE_PLANES = 9, OUTPUT_PLANES = 10, MEMORY_DMABUF = 4 };
++
++struct plane {
++    uint32_t used, length;
++    union {
++        uint64_t any;
++        int32_t fd;
++    } m;
++    uint32_t data_offset, reserved[11];
++};
++
++struct buffer {
++    uint32_t index, type, used, flags, field, pad;
++    int64_t seconds, micros;
++    uint32_t timecode[4], sequence, memory;
++    union {
++        uint64_t any;
++        struct plane* planes;
++        int32_t fd;
++    } m;
++    uint32_t length, reserved2, request_fd, pad2;
++};
++
++struct controls {
++    uint32_t which, count, error, request_fd, reserved[2];
++    char* list;
++};
++
++struct message {
++    void* name;
++    uint32_t name_length, pad;
++    struct {
++        void* base;
++        size_t length;
++    }* parts;
++    size_t count;
++    void* control;
++    size_t control_length;
++    uint32_t flags, pad2;
++};
++
++struct carried {
++    size_t length;
++    int32_t level, type, fds[DEVICE_PLANES];
++};
++
++static int option(long fd, int which) {
++    int value = 0;
++    uint32_t size = sizeof value;
++    return sys6(NR_getsockopt, fd, TCP, which, (long) &value, (long) &size, 0) == 0 ? value : 0;
++}
++
++int device_served(long fd) {
++    return option(fd, TCP_USER_TIMEOUT) == DEVICE_MARK;
++}
++
++static uint64_t number(uint32_t major, uint32_t minor) {
++    return (minor & 0xff) | (major & 0xfff) << 8 | (uint64_t) (minor & ~0xffu) << 12;
++}
++
++void device_stat(long fd, struct kstat* st) {
++    if ((st->mode & 0170000) != S_IFSOCK) return;
++    uint32_t major, minor;
++    if (fd >= 0 && device_served(fd)) major = (uint32_t) option(fd, TCP_KEEPINTVL), minor = (uint32_t) option(fd, TCP_KEEPIDLE) - 1;
++    else if (st->mode & STICKY) major = (uint32_t) st->times[2] >> 16, minor = (uint32_t) st->times[2] & 0xffff;
++    else return;
++    st->mode = S_IFCHR | 0660;
++    st->rdev = number(major, minor);
++}
++
++void device_statx(long fd, struct kstatx* st) {
++    if ((st->mode & 0170000) != S_IFSOCK) return;
++    if (fd >= 0 && device_served(fd)) st->rdev_major = (uint32_t) option(fd, TCP_KEEPINTVL), st->rdev_minor = (uint32_t) option(fd, TCP_KEEPIDLE) - 1;
++    else if (st->mode & STICKY) st->rdev_major = (uint32_t) st->times[6] >> 16, st->rdev_minor = (uint32_t) st->times[6] & 0xffff;
++    else return;
++    st->mode = S_IFCHR | 0660;
++}
++
++/* One question to the server at the host path @host; the answer's descriptor, if any, in @fd. */
++static long ask(const char* host, const struct device_ask* question, const int32_t* fds, int fd_count, void* body, uint32_t room,
++                uint32_t* size, long* fd, int cloexec) {
++    struct {
++        uint16_t family;
++        char path[108];
++    } to = {AF_UNIX, {0}};
++    if (copy(to.path, sizeof to.path, host) < 0) return -ENAMETOOLONG;
++    long s = sys(NR_socket, AF_UNIX, SOCK_SEQPACKET | O_CLOEXEC, 0, 0);
++    if (s < 0) return s;
++    long r = sys(NR_connect, s, &to, sizeof to, 0);
++    struct device_answer answer = {0, 0};
++    struct carried out = {sizeof(size_t) + 8 + 4 * (size_t) fd_count, SOL_SOCKET, SCM_RIGHTS, {0}}, in = {0};
++    struct {
++        void* base;
++        size_t length;
++    } asks[2] = {{(void*) question, sizeof *question}, {body, question->size}}, answers[2] = {{&answer, sizeof answer}, {body, room}};
++    for (int i = 0; i < fd_count; i++) out.fds[i] = fds[i];
++    struct message m = {0, 0, 0, (void*) asks, 2, fd_count ? &out : 0, fd_count ? (out.length + 7) & ~7ul : 0, 0, 0};
++    if (r == 0) r = sys(NR_sendmsg, s, &m, MSG_NOSIGNAL, 0);
++    if (r >= 0) {
++        m = (struct message){0, 0, 0, (void*) answers, 2, &in, sizeof in, 0, 0};
++        r = waiting(212 /* recvmsg */, s, (long) &m, cloexec ? MSG_CMSG_CLOEXEC : 0, 0, 0, 0);
++        if (r >= 0 && r < (long) sizeof answer) r = -5 /* EIO */;
++    }
++    sys(NR_close, s, 0, 0, 0);
++    if (r < 0) return r;
++    if (size) *size = answer.size <= room ? answer.size : room;
++    long got = in.length >= sizeof(size_t) + 12 && in.type == SCM_RIGHTS ? in.fds[0] : -1;
++    if (fd) *fd = got;
++    else if (got >= 0) sys(NR_close, got, 0, 0, 0);
++    return answer.result;
++}
++
++long device_open(const char* host, long flags) {
++    struct kstat st;
++    long r = sys(NR_newfstatat, AT_FDCWD, host, &st, 0);
++    if (r < 0) return r;
++    if ((st.mode & 0170000) != S_IFSOCK || !(st.mode & STICKY)) return -6 /* ENXIO */;
++    struct device_ask question = {DEVICE_OPEN, 0, 0, 0, (uint64_t) flags, 0};
++    long fd = -1;
++    r = ask(host, &question, 0, 0, 0, 0, 0, &fd, (flags & O_CLOEXEC) != 0);
++    if (r < 0 || fd < 0) return r < 0 ? r : -5;
++    if (flags & O_NONBLOCK) sys(NR_fcntl, fd, 4 /* F_SETFL */, O_NONBLOCK | 2, 0);
++    return fd;
++}
++
++static long server_of(long fd, char* host) {
++    char guest[32] = "/dev/video";
++    format_unsigned(guest + 10, (unsigned long) option(fd, TCP_KEEPIDLE) - 1);
++    return host_path(AT_FDCWD, guest, 1, host);
++}
++
++static uint32_t key_of(long fd) {
++    uint8_t name[16] = {0};
++    uint32_t size = sizeof name;
++    if (sys(NR_getsockname, fd, name, &size, 0) < 0) return 0;
++    return (uint32_t) name[2] << 8 | name[3];
++}
++
++static int captures(uint32_t type) { return type == CAPTURE || type == CAPTURE_PLANES; }
++
++static long take_frame(long fd, struct buffer* b) {
++    struct device_frame frame;
++    long r = sys6(NR_recvfrom, fd, (long) &frame, sizeof frame, 0x40 /* MSG_DONTWAIT */, 0, 0);
++    if (r == -EAGAIN && !(sys(NR_fcntl, fd, 3 /* F_GETFL */, 0, 0) & O_NONBLOCK))
++        r = waiting(NR_recvfrom, fd, (long) &frame, sizeof frame, MSG_WAITALL, 0, 0);
++    if (r == 0) return -19 /* ENODEV */;
++    if (r < 0) return r;
++    b->index = frame.index;
++    b->flags = frame.flags;
++    b->field = 1;
++    b->seconds = frame.seconds;
++    b->micros = frame.micros;
++    b->sequence = frame.sequence;
++    if (b->type == CAPTURE) {
++        b->used = frame.used[0];
++        return 0;
++    }
++    for (uint32_t i = 0; i < b->length && i < DEVICE_PLANES; i++) {
++        if (i >= frame.planes) continue;
++        b->m.planes[i].used = frame.used[i];
++        b->m.planes[i].data_offset = 0;
++    }
++    b->length = frame.planes;
++    return 0;
++}
++
++long device_ioctl(const uint64_t* x) {
++    long fd = (long) (int) x[0];
++    uint32_t command = (uint32_t) x[1], size = command >> 16 & 0x3fff, which = command & 0xff;
++    if (!device_served(fd)) return sys(NR_ioctl, x[0], x[1], x[2], 0);
++    char* at = (char*) x[2];
++    char body[DEVICE_ROOM], host[PATH_MAX];
++    if (size > 512) return -25 /* ENOTTY */;
++    if (size && at == 0) return -EFAULT;
++    if (which == DQBUF && size == sizeof(struct buffer) && captures(((struct buffer*) at)->type)) {
++        long r = take_frame(fd, (struct buffer*) at);
++        if (r != -EAGAIN) return r;
++    }
++    long r = server_of(fd, host);
++    if (r < 0) return r;
++    memcpy(body, at, size);
++    struct device_ask question = {DEVICE_IOCTL, command, key_of(fd), size, 0, 0};
++    char* more = 0;
++    uint32_t extra = 0;
++    int32_t fds[DEVICE_PLANES];
++    int fd_count = 0;
++    if ((which == QUERYBUF || which == QBUF || which == DQBUF || which == PREPARE_BUF) && size == sizeof(struct buffer)) {
++        struct buffer* b = (struct buffer*) body;
++        if (b->type == CAPTURE_PLANES || b->type == OUTPUT_PLANES) {
++            if (b->length > DEVICE_PLANES * 2 || b->m.planes == 0) return b->length ? -EINVAL : -EINVAL;
++            more = (char*) b->m.planes;
++            extra = b->length * (uint32_t) sizeof(struct plane);
++        }
++        if (which == QBUF && b->memory == MEMORY_DMABUF) {
++            if (!more) fds[fd_count++] = b->m.fd;
++            else for (uint32_t i = 0; i < b->length && i < DEVICE_PLANES; i++) fds[fd_count++] = b->m.planes[i].m.fd;
++        }
++    } else if (which >= G_EXT_CTRLS && which <= TRY_EXT_CTRLS && size == sizeof(struct controls)) {
++        struct controls* c = (struct controls*) body;
++        if (c->count > 64) return -EINVAL;
++        more = c->list;
++        extra = c->count * 20;
++    }
++    if (extra) memcpy(body + size, more, extra);
++    question.size = size + extra;
++    if (which == DQEVENT) {
++        char urgent;
++        sys6(NR_recvfrom, fd, (long) &urgent, 1, MSG_OOB | 0x40, 0, 0);
++    }
++    uint32_t back = 0;
++    long given = -1;
++    r = ask(host, &question, fds, fd_count, body, sizeof body, &back, &given, 1);
++    if (back >= size && size) {
++        if (more) memcpy(body + (which >= G_EXT_CTRLS && which <= TRY_EXT_CTRLS ? 24 : 64), &more, sizeof more);
++        if (which == EXPBUF && given >= 0) {
++            uint32_t flags = *(uint32_t*) (body + 12);
++            if (!(flags & O_CLOEXEC)) sys(NR_fcntl, given, 2 /* F_SETFD */, 0, 0);
++            *(int32_t*) (body + 16) = (int32_t) given;
++            given = -1;
++        }
++        memcpy(at, body, size);
++        if (back > size && more) memcpy(more, body + size, back - size < extra ? back - size : extra);
++    }
++    if (given >= 0) sys(NR_close, given, 0, 0, 0);
++    if (which == STREAMOFF && r == 0 && captures(*(uint32_t*) at)) {
++        struct device_frame stale;
++        while (sys6(NR_recvfrom, fd, (long) &stale, sizeof stale, 0x40, 0, 0) > 0) {}
++    }
++    if (r > 0) {
++        static const char nothing[2048];
++        for (int i = 0; i < 2; i++) sys6(NR_sendto, fd, (long) nothing, sizeof nothing, 0x40 | MSG_NOSIGNAL, 0, 0);
++        r = 0;
++    }
++    return r;
++}
++
++long device_mmap(const uint64_t* x) {
++    long fd = (long) (int) x[4];
++    if (!device_served(fd)) return sys6(NR_mmap, x[0], x[1], x[2], x[3], x[4], x[5]);
++    char host[PATH_MAX];
++    long r = server_of(fd, host), memory = -1;
++    if (r < 0) return r;
++    struct device_ask question = {DEVICE_MMAP, 0, key_of(fd), 0, x[5], x[1]};
++    r = ask(host, &question, 0, 0, 0, 0, 0, &memory, 1);
++    if (r < 0 || memory < 0) return r < 0 ? r : -EINVAL;
++    r = sys6(NR_mmap, x[0], x[1], x[2], x[3], memory, 0);
++    sys(NR_close, memory, 0, 0, 0);
++    return r;
++}
+diff --git a/src/device_wire.h b/src/device_wire.h
+new file mode 100644
+index 0000000..1b14e9b
+--- /dev/null
++++ b/src/device_wire.h
+@@ -0,0 +1,30 @@
++#ifndef OMA_DEVICE_WIRE_H
++#define OMA_DEVICE_WIRE_H
++
++#include <stdint.h>
++
++#define DEVICE_MARK 0x564c3256
++#define DEVICE_ROOM 4096
++#define DEVICE_PLANES 4
++#define DEVICE_MAP_FROM 0xf0000000u
++
++enum { DEVICE_OPEN = 1, DEVICE_IOCTL, DEVICE_MMAP };
++
++struct device_ask {
++    uint32_t op, command, key, size;
++    uint64_t offset, length;
++};
++
++struct device_answer {
++    int32_t result;
++    uint32_t size;
++};
++
++struct device_frame {
++    uint32_t index, flags, sequence, planes;
++    int64_t seconds, micros;
++    uint32_t used[DEVICE_PLANES];
++    uint32_t spare[4];
++};
++
++#endif
+diff --git a/src/trap.c b/src/trap.c
+index e209879..4b6eebf 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -12,6 +12,7 @@
+  */
+ 
+ #include "burrow.h"
++#include "device_wire.h"
+ 
+ extern char burrow_gadget[], burrow_sigreturn[];
+ 
+@@ -56,11 +57,13 @@ struct sock_filter {
+ /* CLONE_NEWTIME, NEWNS, NEWCGROUP, NEWUTS, NEWIPC, NEWUSER, NEWPID, NEWNET */
+ #define CLONE_NAMESPACES 0x7e020080u
+ #define RET 0x06    /* BPF_RET | BPF_K */
++#define AND 0x54    /* BPF_ALU | BPF_AND | BPF_K */
+ #define RET_ALLOW 0x7fff0000u
+ #define RET_TRAP 0x00030000u
+ #define RET_ERRNO 0x00050000u
+ #define AUDIT_ARCH_AARCH64 0xc00000b7u
+ #define DRM_IOCTL_VERSION 0xc0406400u
++#define VIDEO_IOCTLS 0x5600u
+ #define SIOCGIFNAME 0x8910u
+ #define SIOCGIFCOUNT 0x8938u
+ #define EXEC_STACK 0x01000007u /* PROT_READ | PROT_WRITE | PROT_EXEC | PROT_GROWSDOWN */
+@@ -83,16 +86,15 @@ long install_filter(void) {
+      * uncacheable, and every syscall would run the whole filter. Stage 2 is for the others. */
+     static const uint16_t conditional[] = {NR_ioctl, NR_ppoll, NR_epoll_pwait, NR_epoll_pwait2, NR_pselect6,
+                                            NR_lseek, NR_getsockopt, NR_socket, NR_prctl, NR_clone,
+-                                           NR_mprotect, NR_sendto, NR_recvfrom, NR_mmap /* last: only with --robust */};
++                                           NR_mprotect, NR_sendto, NR_recvfrom, NR_mmap};
+     enum { N_COND = sizeof(conditional) / sizeof(*conditional), N_MAX = N_TRAPPED + N_ROBUST };
+     _Static_assert(N_COND + N_MAX < 255, "jt is 8 bit");
+     uint16_t trapping[N_MAX];
+     unsigned n_trap = N_TRAPPED, n_cond = N_COND;
+     memcpy(trapping, trapped, sizeof trapped);
+     if (cfg.robust) memcpy(trapping + n_trap, robust_only, sizeof robust_only), n_trap += N_ROBUST;
+-    else n_cond--;
+     unsigned n_watched = n_cond + n_trap;
+-    struct sock_filter f[12 + N_COND + 2 * N_MAX + 101];
++    struct sock_filter f[12 + N_COND + 2 * N_MAX + 112];
+     int i = 0;
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 4}; /* arch */
+     f[i++] = (struct sock_filter){JEQ, 1, 0, AUDIT_ARCH_AARCH64};
+@@ -146,15 +148,18 @@ long install_filter(void) {
+     /* ioctl(DRM_IOCTL_VERSION): the render node is KGSL, see do_drm_version().
+      * The termios2 ioctls (glibc 2.42+): Android's SELinux refuses them, see do_termios2().
+      * The interface ioctls (SIOCGIFNAME up to SIOCGIFCOUNT), see do_interface(). */
+-    f[i++] = (struct sock_filter){JEQ, 0, 10, NR_ioctl};
++    f[i++] = (struct sock_filter){JEQ, 0, 12, NR_ioctl};
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 24}; /* args[1], low half */
+-    f[i++] = (struct sock_filter){JEQ, 6, 0, DRM_IOCTL_VERSION};
+-    f[i++] = (struct sock_filter){JEQ, 5, 0, TCGETS2};
+-    f[i++] = (struct sock_filter){JEQ, 4, 0, TCSETS2};
+-    f[i++] = (struct sock_filter){JEQ, 3, 0, TCSETSW2};
+-    f[i++] = (struct sock_filter){JEQ, 2, 0, TCSETSF2};
+-    f[i++] = (struct sock_filter){JGE, 0, 2, SIOCGIFNAME};
+-    f[i++] = (struct sock_filter){JGE, 1, 0, SIOCGIFCOUNT + 1};
++    f[i++] = (struct sock_filter){JEQ, 8, 0, DRM_IOCTL_VERSION};
++    f[i++] = (struct sock_filter){JEQ, 7, 0, TCGETS2};
++    f[i++] = (struct sock_filter){JEQ, 6, 0, TCSETS2};
++    f[i++] = (struct sock_filter){JEQ, 5, 0, TCSETSW2};
++    f[i++] = (struct sock_filter){JEQ, 4, 0, TCSETSF2};
++    f[i++] = (struct sock_filter){JGE, 0, 1, SIOCGIFNAME};
++    f[i++] = (struct sock_filter){JGE, 0, 2, SIOCGIFCOUNT + 1};
++    /* 'V', video devices: see device.c. */
++    f[i++] = (struct sock_filter){AND, 0, 0, 0xff00};
++    f[i++] = (struct sock_filter){JEQ, 0, 1, VIDEO_IOCTLS};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
+     /* The waits that swap in a signal mask, only with one (see wait_masked()). */
+@@ -179,9 +184,14 @@ long install_filter(void) {
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
+     /* mmap() that is shared or fixed only (--robust): the ledger tracks shared anonymous views and
+      * forgets one a MAP_FIXED mapping replaces. A private, non-fixed mapping lands in free space. */
+-    f[i++] = (struct sock_filter){JEQ, 0, 4, NR_mmap};
++    /* And what may be a video device's buffer, by its offset, see device_mmap(). */
++    f[i++] = (struct sock_filter){JEQ, 0, 8, NR_mmap};
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 60}; /* args[5], high half */
++    f[i++] = (struct sock_filter){JEQ, 0, 2, 0};
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 56};
++    f[i++] = (struct sock_filter){JGE, 2, 0, DEVICE_MAP_FROM};
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 40}; /* args[3], low half */
+-    f[i++] = (struct sock_filter){JSET, 0, 1, MMAP_TRAPPED};
++    f[i++] = (struct sock_filter){JSET, 0, 1, cfg.robust ? MMAP_TRAPPED : 0};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
+     /* sendto(), with or without a destination: a netlink client addresses the kernel with bind()
+@@ -567,6 +577,7 @@ static long do_stat(long dirfd, const char* path, struct kstat* st, long flags)
+         if (r == 0 && (st->mode & S_IFMT) == S_IFLNK && !l2s_stat(host, st) && !(flags & AT_SYMLINK_NOFOLLOW))
+             r = stat_host(dirfd, path, 1, host, st);
+     }
++    if (r == 0) device_stat(empty(path) ? dirfd : -1, st);
+     fake_stat(r, st);
+     return r;
+ }
+@@ -597,6 +608,7 @@ static long do_statx(long dirfd, const char* path, long flags, long mask, struct
+             !(flags & AT_SYMLINK_NOFOLLOW))
+             r = statx_host(dirfd, path, 1, flags, mask | 1 /* STATX_TYPE */, host, stx);
+     }
++    if (r == 0) device_statx(empty(path) ? dirfd : -1, stx);
+     fake_statx(r, stx);
+     return r;
+ }
+@@ -971,6 +983,20 @@ static long do_drm_version(const uint64_t* x) {
+     return 0;
+ }
+ 
++/* A bound directory the host does not let us list (Android's /dev): the one it covers in the rootfs, where
++ * whoever bound it leaves the names. What is opened below it still comes from the binding. */
++static long covered_directory(const char* guest, long flags) {
++    char host[PATH_MAX];
++    for (int i = 0; i < cfg.bind_count; i++) {
++        if (!same(cfg.binds[i].guest, guest)) continue;
++        memcpy(host, cfg.root, (size_t) cfg.root_length);
++        if (copy(host + cfg.root_length, PATH_MAX - cfg.root_length, guest) < 0) return -EACCES;
++        long r = sys(NR_openat, AT_FDCWD, host, (flags & O_CLOEXEC) | O_DIRECTORY, 0);
++        return r < 0 ? -EACCES : r;
++    }
++    return -EACCES;
++}
++
+ /* -- execve ------------------------------------------------------------------------------ */
+ 
+ static void* map(long size) {
+@@ -1744,7 +1770,10 @@ static long emulate(long nr, const uint64_t* x) {
+          * is lost, and ATTACH's SIGSTOP, still pending, freezes the process with no tracer. */
+         if (x[0] == 0 || x[0] == 16 || x[0] == 0x4206) return -EPERM;
+         return sys6(nr, x[0], x[1], x[2], x[3], 0, 0);
+-    case NR_mmap: case NR_munmap: case 216: case 233: return managed_vm_call(nr,x);
++    case NR_mmap:
++        if (x[5] >= DEVICE_MAP_FROM && x[5] <= 0xffffffff) return device_mmap(x);
++        return managed_vm_call(nr, x);
++    case NR_munmap: case 216: case 233: return managed_vm_call(nr,x);
+     case NR_openat: {
+         long flags = (long) x[2];
+         /* An O_TMPFILE file gets its name from linkat(), which Android
+@@ -1757,6 +1786,10 @@ static long emulate(long nr, const uint64_t* x) {
+         long r = guest_absolute(dirfd, path, guest);
+         if (r < 0) return r;
+         r = open_direct(guest, flags, (long) x[3]);
++        if (r == -6 /* ENXIO: a socket */ && !(flags & O_PATH)) {
++            r = to_host(guest, 1, host, 0);
++            return r < 0 ? r : device_open(host, flags);
++        }
+         if (r != -ELOOP && r != -EINVAL && r != -EACCES) return l2s_path_fd(r, flags);
+         int follow = !(flags & O_NOFOLLOW) && (flags & (O_CREAT | O_EXCL)) != (O_CREAT | O_EXCL);
+         char resolved[PATH_MAX];
+@@ -1767,6 +1800,8 @@ static long emulate(long nr, const uint64_t* x) {
+          * shared memory, base/memory/platform_shared_memory_region_posix.cc) then holds O_RDWR where it requires
+          * O_RDONLY and dies.  Chrome copes with the refusal (POSIX shm in /dev/shm); see README. */
+         if (r >= 0) r = l2s_path_fd(open_as_root(NR_openat, host, flags, flags, (long) x[3]), flags);
++        if (r == -6 && !(flags & O_PATH)) return device_open(host, flags);
++        if (r == -EACCES) return covered_directory(resolved, flags);
+         if (r >= 0 && (flags & O_PATH)) note_opened(r, resolved);
+         if (r == -EACCES && same(guest, "/proc/net/tcp")) return steam_tcp_open(guest, flags);
+         return r;
+@@ -1805,6 +1840,7 @@ static long emulate(long nr, const uint64_t* x) {
+     case NR_newfstatat: return do_stat(dirfd, path, (struct kstat*) x[2], (long) x[3]);
+     case NR_fstat: {
+         long r = sys(NR_fstat, x[0], x[1], 0, 0);
++        if (r == 0) device_stat((long) (int) x[0], (struct kstat*) x[1]);
+         fake_stat(r, (struct kstat*) x[1]);
+         return r;
+     }
+@@ -1958,6 +1994,7 @@ static long emulate(long nr, const uint64_t* x) {
+     case NR_getsockopt: return do_peercred(x);
+     case NR_ioctl:
+         if ((uint32_t) x[1] == DRM_IOCTL_VERSION) return do_drm_version(x);
++        if (((uint32_t) x[1] & 0xff00) == VIDEO_IOCTLS) return device_ioctl(x);
+         return (uint32_t) x[1] >= SIOCGIFNAME && (uint32_t) x[1] <= SIOCGIFCOUNT ? do_interface(x) : do_termios2(x);
+     case NR_shmget:
+     case NR_shmctl:

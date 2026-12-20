@@ -308,6 +308,12 @@ through a uinput keyboard, because Android gives injected events a US layout.
 from VA-API's parameters and sends it over `$XDG_RUNTIME_DIR/omalauncher-video` (`wire.h`) to `cpp/videodecode.c`, which
 feeds MediaCodec and copies each picture on the GPU into the dma-buf the program already holds.
 
+**Devices the launcher plays.** A program that looks for hardware in `/dev` finds it there: a socket file bound at the
+device's path is a character device to the guest. Burrow (`patches/burrow/0003`) turns `open`, `ioctl`, `mmap` and `stat`
+into questions (`scripts/devices/device_wire.h`) to the launcher, and the descriptor is a loopback TCP pair, the one socket
+whose `poll` tells POLLIN, POLLPRI and POLLOUT apart. `cpp/videodevice.c` is the V4L2 decoder on top of `cpp/decoder.c`,
+which the VA-API path shares. `linux/DeviceList.kt` names what `/dev` lists. `notes/hardware-map.md` says what is still missing.
+
 **System updates** (`linux/SystemUpdates.kt`) are the user's own: pacman
 packages and the tools mise installed (the coding agents). The launcher
 checks at most every 6 hours while it's on screen: pacman against a private

@@ -218,6 +218,7 @@ class Proot(
                 stub.delete()
             }
         }
+        if (rootfs.isDirectory) DeviceList(File(rootfs, "dev")).write(VideoDecoder.DEVICE)
         for (sub in listOf("devices/system/cpu", "class", "block", "bus", "dev", "fs", "kernel")) File(sysDir, sub).mkdirs()
         // The stand-in was bound over /usr/bin/bwrap, which left proot's empty mount point there; no package owned
         // it, so pacman refused to install bubblewrap and everything needing it (glycin, so GTK apps). A real
@@ -293,7 +294,7 @@ class Proot(
                 "-b", "/proc",
                 "-b", "${at(sysDir)}:/sys",
                 "-b", "/sys/devices/system/cpu",
-            ) + (if (showsGpu) renderNode.binds(::at) else emptyList()) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
+            ) + (if (showsGpu) renderNode.binds(::at) + VideoDecoder.bindings(runtimeDir).flatMap { (guest, host) -> listOf("-b", "${at(host)}:$guest") } else emptyList()) + (if (cjkFont.isFile) listOf("-b", "${cjkFont.path}:$GUEST_CJK_FONT") else emptyList()) +
             binds.flatMap { (guest, host) -> listOf(if (burrow && host != PhoneStorage.root) "-B" else "-b", "${at(host)}:$guest") } +
             listOf("-w", GUEST_HOME) +
             (if (burrow) listOf("--") else emptyList()) +

@@ -22,7 +22,7 @@ class RenderNodeTest {
 
     @Test fun noBoundGuestPathHasAColon() {
         val specs = binds(temp.newFile("kgsl")).filterNot { it == "-b" || it == "-B" }
-        assertTrue(specs.size == 5 && specs.all { it.count { c -> c == ':' } == 1 })
+        assertTrue(specs.size == 6 && specs.all { it.count { c -> c == ':' } == 1 })
     }
 
     @Test fun everyNameOfTheGpuLeadsToTheSameDevice() {

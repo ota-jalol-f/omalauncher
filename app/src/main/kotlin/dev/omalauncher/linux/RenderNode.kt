@@ -39,6 +39,12 @@ class RenderNode(
         link("$NODE/subsystem", "/sys/class/drm")
         link("sys/class/drm/$NAME", "/$NODE")
         link("sys/dev/char/$NUMBER", "/$NODE")
+        write("$VIDEO/dev", "$VIDEO_NUMBER\n")
+        write("$VIDEO/name", "Phone video decoder\n")
+        write("$VIDEO/index", "0\n")
+        write("$VIDEO/uevent", "MAJOR=${VIDEO_NUMBER.substringBefore(':')}\nMINOR=${VIDEO_NUMBER.substringAfter(':')}\nDEVNAME=${VideoDecoder.DEVICE}\n")
+        link("$VIDEO/subsystem", "/sys/class/video4linux")
+        link("sys/dev/char/$VIDEO_NUMBER", "/$VIDEO")
         done.writeText("")
     }
 
@@ -60,7 +66,7 @@ class RenderNode(
     }
 
     companion object {
-        private const val VERSION = "v1"
+        private const val VERSION = "v2"
         private const val NAME = "renderD128"
         private const val NUMBER = "226:128"
         private const val SLOT = "0000:00:00.0"
@@ -68,6 +74,8 @@ class RenderNode(
         private const val DEVICE = "0001"
         private const val PCI_DEVICE = "sys/bus/pci/devices/$SLOT"
         private const val NODE = "$PCI_DEVICE/drm/$NAME"
-        private val GUEST_ROOTS = listOf("/sys/bus/pci", "/sys/dev/char", "/sys/class/drm")
+        private const val VIDEO = "sys/class/video4linux/${VideoDecoder.DEVICE}"
+        private const val VIDEO_NUMBER = "81:10"
+        private val GUEST_ROOTS = listOf("/sys/bus/pci", "/sys/dev/char", "/sys/class/drm", "/sys/class/video4linux")
     }
 }

@@ -11,12 +11,17 @@ object VideoDecoder {
     const val ASSET = "video/omalauncher_drv_video.so"
     const val DRIVER = "$DRIVERS/omalauncher_drv_video.so"
     private const val SOCKET = "omalauncher-video"
+    const val DEVICE = "video10"
     val env = listOf("LIBVA_DRIVER_NAME=omalauncher", "LIBVA_DRIVERS_PATH=$DRIVERS", "MOZ_DISABLE_RDD_SANDBOX=1")
 
     private val mimes = arrayOf("video/avc", "video/hevc", "video/x-vnd.on2.vp9", "video/av01", "video/x-vnd.on2.vp8")
 
     @Volatile var listening = false
         private set
+
+    @JvmStatic private external fun device(path: String): Boolean
+
+    fun bindings(runtimeDir: File): Map<String, File> = File(runtimeDir, DEVICE).takeIf { listening && it.exists() }?.let { mapOf("/dev/$DEVICE" to it) }.orEmpty()
 
     @JvmStatic private external fun listen(
         path: String,
@@ -33,7 +38,7 @@ object VideoDecoder {
         listening =
             runCatching {
                 System.loadLibrary("videodecode")
-                listen(File(runtimeDir, SOCKET).path, decoders)
+                listen(File(runtimeDir, SOCKET).path, decoders) && device(File(runtimeDir, DEVICE).path)
             }.onFailure { Log.w("video", "Linux decodes video on the CPU", it) }.getOrDefault(false)
     }
 

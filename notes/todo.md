@@ -13,8 +13,10 @@
       в буфер программы видеокартой. Сверено байт в байт с программным декодером: `scripts/video/test/test.sh` на сервере, те же
       ролики через ffmpeg на телефоне. 4K60 AV1: 0,4 с процессора вместо 11 с на 5 секунд видео. YouTube в Firefox идёт через него.
       Образец устройства: Re-s/droidspaces-media-decode (Apache 2.0), код не брали.
-- [ ] Chromium из Arch Linux ARM собран без VA-API, только V4L2: видео в нём декодирует процессор. Нужен мост V4L2 либо Google
-      Chrome для ARM (в нём VA-API есть). У Electron (Claude) VA-API есть, для видео нужен ключ AcceleratedVideoDecodeLinuxGL.
+- [x] Chromium из Arch Linux ARM умеет только V4L2. Сделано настоящее для программ устройство `/dev/video10`
+      (`notes/hardware-map.md`): Chromium, ffmpeg и утилиты v4l работают с ним без правок, YouTube 4K60 AV1 идёт через декодер.
+      В `chromium-flags.conf` добавлен `AcceleratedVideoDecoder`: у Chromium без VA-API декодер выключен по умолчанию.
+      HEVC через V4L2 не умеет сам Chromium.
 - [ ] AV1: VA-API не говорит, какие опорные кадры обновить, поэтому при восьми занятых местах кадр декодируется дважды.
       Superres и смена размера внутри потока не проверены.
 - [x] Firefox не открывал страницы: Android не даёт переоткрыть memfd. Помог его собственный ключ `MOZ_SHM_NO_SEALS=1`.
