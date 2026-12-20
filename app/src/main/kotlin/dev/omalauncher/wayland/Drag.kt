@@ -41,11 +41,19 @@ class Drag(
     }
 
     private fun leave() {
+        leaveTarget()
+        source?.target(null)
+    }
+
+    private fun leaveTarget() {
         target?.takeIf { !it.destroyed }?.let { s -> devices(s).forEach { it.send(it.event(2)) } }
         target = null
         offer = null
-        source?.target(null)
     }
+
+    fun carries(source: DataSource) = this.source === source
+
+    fun sourceGone() = leaveTarget()
 
     fun drop() {
         val to = target?.takeIf { !it.destroyed }
@@ -73,6 +81,7 @@ class Drag(
         if (surface !== target) return
         target = null
         offer = null
+        source?.target(null)
     }
 }
 
@@ -137,6 +146,12 @@ class DragOffer(
     }
 
     override fun onDestroy() {
-        if (dropped) finish()
+        if (!dropped || finished) return
+        if (version >= 3) {
+            finished = true
+            source.cancel()
+        } else {
+            finish()
+        }
     }
 }

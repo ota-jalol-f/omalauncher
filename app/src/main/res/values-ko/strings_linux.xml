@@ -297,4 +297,5 @@
     <string name="linux_step_x11">이전 X11 프로그램 지원 추가</string>
     <string name="linux_apps_channel">Linux 앱</string>
     <string name="linux_media_channel">Linux에서 재생 중</string>
+    <string name="linux_apps_quiet_channel">Linux 앱, 무음</string>
 </resources>

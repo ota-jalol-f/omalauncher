@@ -22,18 +22,26 @@ class Players(
     private val changed: (Playing?) -> Unit,
 ) {
     private val work = Executors.newSingleThreadExecutor { Thread(it, "players").apply { isDaemon = true } }
+
+    private fun later(task: () -> Unit) {
+        if (!work.isShutdown) work.execute { runCatching(task) }
+    }
+
+    fun stop() {
+        work.shutdownNow()
+    }
     private val owners = LinkedHashMap<String, String>()
     private var front: String? = null
 
     fun start() {
         bus.listen("type='signal',sender='${Bus.DBUS}',interface='${Bus.DBUS}',member='NameOwnerChanged',arg0namespace='$PREFIX'") { m ->
             val name = m.body.firstOrNull() as? String ?: return@listen
-            if (m.member == "NameOwnerChanged" && name.startsWith("$PREFIX.")) work.execute { owned(name, m.body[2] as String) }
+            if (m.member == "NameOwnerChanged" && name.startsWith("$PREFIX.")) later { owned(name, m.body[2] as String) }
         }
         bus.listen("type='signal',path='$PATH',interface='${Bus.PROPERTIES}',member='PropertiesChanged'") { m ->
-            if (m.path == PATH && m.member == "PropertiesChanged") work.execute { heard(m.sender, (m.body[1] as Map<*, *>)["PlaybackStatus"] as Variant?) }
+            if (m.path == PATH && m.member == "PropertiesChanged") later { heard(m.sender, (m.body[1] as Map<*, *>)["PlaybackStatus"] as Variant?) }
         }
-        work.execute { bus.names().filter { it.startsWith("$PREFIX.") }.forEach { owned(it, bus.owner(it).orEmpty()) } }
+        later { bus.names().filter { it.startsWith("$PREFIX.") }.forEach { owned(it, bus.owner(it).orEmpty()) } }
     }
 
     private fun owned(
@@ -78,13 +86,13 @@ class Players(
         )
     }
 
-    fun command(what: String) = work.execute { front?.let { runCatching { bus.call(it, PATH, PLAYER, what) } } }
+    fun command(what: String) = later { front?.let { runCatching { bus.call(it, PATH, PLAYER, what) } } }
 
     fun seek(
         playing: Playing,
         toMs: Long,
-    ) = work.execute {
-        val now = (bus.property(playing.player, PATH, PLAYER, "Position") as? Number)?.toLong() ?: return@execute
+    ) = later {
+        val now = (bus.property(playing.player, PATH, PLAYER, "Position") as? Number)?.toLong() ?: return@later
         runCatching { bus.call(playing.player, PATH, PLAYER, "Seek", "x", toMs * 1000 - now) }
         tell()
     }

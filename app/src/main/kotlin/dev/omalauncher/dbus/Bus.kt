@@ -150,6 +150,8 @@ class Bus(
         result
             .onSuccess { r ->
                 if (r == null) return refuse(m, UNKNOWN_METHOD, "no ${m.iface}.${m.member} at ${m.path}")
+                val reply = runCatching { encode(Message(Message.RETURN, replyTo = m.serial, destination = m.sender, signature = r.signature, body = r.values, fds = r.fds.size), 0) }
+                if (reply.isFailure) return refuse(m, FAILED, "can't encode the answer to ${m.member}: ${reply.exceptionOrNull()}")
                 send(Message(Message.RETURN, replyTo = m.serial, destination = m.sender, signature = r.signature, body = r.values, fds = r.fds.size), r.fds)
             }.onFailure { e -> refuse(m, (e as? BusError)?.name ?: FAILED, e.message ?: e.toString()) }
     }
@@ -252,7 +254,15 @@ class Bus(
         signature: String = "",
         vararg values: Any,
     ) {
-        if (open) send(Message(Message.SIGNAL, path, iface, member, signature = signature, body = values.toList()))
+        if (open) quietly { send(Message(Message.SIGNAL, path, iface, member, signature = signature, body = values.toList())) }
+    }
+
+    private fun quietly(write: () -> Unit) {
+        try {
+            write()
+        } catch (e: IOException) {
+            close()
+        }
     }
 
     fun changed(
@@ -270,10 +280,13 @@ class Bus(
         vararg values: Any,
     ): List<Any> {
         val answer = CompletableFuture<Message>()
-        synchronized(wire) {
-            waiting[serial.get()] = answer
-            send(Message(Message.CALL, path, iface, member, destination = destination, signature = signature, body = values.toList()))
-        }
+        val id =
+            synchronized(wire) {
+                val id = serial.get()
+                waiting[id] = answer
+                send(Message(Message.CALL, path, iface, member, destination = destination, signature = signature, body = values.toList()))
+                id
+            }
         val m =
             try {
                 answer.get(ANSWER_SECONDS, TimeUnit.SECONDS)
@@ -281,6 +294,8 @@ class Bus(
                 throw IOException("$destination didn't answer $member", e)
             } catch (e: ExecutionException) {
                 throw IOException(e.cause ?: e)
+            } finally {
+                waiting.remove(id)
             }
         if (m.type == Message.ERROR) throw BusError(m.error ?: FAILED, m.body.firstOrNull()?.toString() ?: m.error.orEmpty())
         return m.body
@@ -294,7 +309,7 @@ class Bus(
         signature: String = "",
         vararg values: Any,
     ) {
-        if (open) send(Message(Message.CALL, path, iface, member, destination = destination, signature = signature, body = values.toList(), flags = Message.NO_REPLY))
+        if (open) quietly { send(Message(Message.CALL, path, iface, member, destination = destination, signature = signature, body = values.toList(), flags = Message.NO_REPLY)) }
     }
 
     fun property(

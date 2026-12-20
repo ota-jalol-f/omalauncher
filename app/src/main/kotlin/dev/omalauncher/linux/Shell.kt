@@ -113,9 +113,10 @@ fun Proot.run(
     script: String,
     keepChildren: Boolean = false,
     root: Boolean = false,
+    localized: Boolean = false,
     onLine: (String) -> Unit = {},
 ): Int {
-    val process = process(script, keepChildren, root).start()
+    val process = process(script, keepChildren, root, localized).start()
     process.inputStream.bufferedReader().use { forEachOutputLine(it, onLine) }
     return process.waitFor()
 }

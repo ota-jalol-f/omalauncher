@@ -97,7 +97,8 @@ class LinuxWindowActivity : InstantActivity() {
                 closeInstantly()
             }
             LaunchedEffect(window.fullscreen) { showSystemBars(!window.fullscreen) }
-            LaunchedEffect(window.awake > 0) { keepAwake(window.awake > 0) }
+            val awake = window.awake > 0 || runtime.services.awake
+            LaunchedEffect(awake) { keepAwake(awake) }
             val label = runtime.displayName(window.appId, window.title)
             val appIcon = runtime.iconNamed(runtime.agentOf(window.appId, label)?.name ?: label)
             LaunchedEffect(label, appIcon, Palette.accent) { describeTask(label, appIcon?.asAndroidBitmap()) }

@@ -35,7 +35,13 @@ class LinuxContent(
     val toplevel: XdgToplevel,
     override val icon: Drawable?,
 ) : DeskContent {
-    private val holder = FrameLayout(context)
+    private val holder =
+        object : FrameLayout(context) {
+            override fun onPointerCaptureChange(hasCapture: Boolean) {
+                super.onPointerCaptureChange(hasCapture)
+                if (!hasCapture && synchronized(wm.server) { wm.server.input.locked } && wm.focused === toplevel) wm.focus(null)
+            }
+        }
     override val view: View get() = holder
     override val appKey get() = "l:" + toplevel.appId
     override val title get() = runtime.displayName(toplevel.appId, toplevel.title)

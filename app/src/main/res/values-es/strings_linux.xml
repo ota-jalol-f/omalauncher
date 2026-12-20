@@ -256,4 +256,5 @@
     <string name="linux_step_x11">Compatibilidad con programas X11 antiguos</string>
     <string name="linux_apps_channel">Aplicaciones de Linux</string>
     <string name="linux_media_channel">Reproducción en Linux</string>
+    <string name="linux_apps_quiet_channel">Apps de Linux, sin sonido</string>
 </resources>

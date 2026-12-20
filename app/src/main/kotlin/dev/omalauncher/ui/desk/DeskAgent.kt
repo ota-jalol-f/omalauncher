@@ -109,6 +109,8 @@ class DeskAgent(
         val id = args.firstOrNull()?.toIntOrNull() ?: fail("window <id> focus|close|minimize|maximize|fullscreen|move <x> <y>|size <width> <height>")
         val w = s.windows.firstOrNull { it.number == id } ?: fail("no window $id")
         val n = args.drop(2).map { it.toIntOrNull() ?: fail("not a number: $it") }
+        val usage = "window <id> focus|close|minimize|maximize|fullscreen|move <x> <y>|size <width> <height>"
+        if (args.getOrNull(1) in listOf("move", "size") && n.size != 2) fail(usage)
         when (args.getOrNull(1)) {
             "focus" -> {
                 if (w.minimized) w.restoreFromDock()
@@ -120,13 +122,19 @@ class DeskAgent(
             "fullscreen" -> w.toggleFullscreen()
             "move" -> {
                 val b = w.placedBounds()
-                w.place(framed(w, Rect(n[0], n[1], n[0] + b.width(), n[1] + b.height())))
+                val work = s.workArea()
+                val x = n[0].coerceIn(work.left - b.width() + MIN_VISIBLE, work.right - MIN_VISIBLE)
+                val y = n[1].coerceIn(work.top, work.bottom - MIN_VISIBLE)
+                w.place(framed(w, Rect(x, y, x + b.width(), y + b.height())))
             }
             "size" -> {
                 val b = w.placedBounds()
-                w.place(framed(w, Rect(b.left, b.top, b.left + n[0], b.top + n[1])))
+                val work = s.workArea()
+                val width = n[0].coerceIn(s.style.dp(MIN_WIDTH_DP), work.width())
+                val height = n[1].coerceIn(s.style.dp(MIN_HEIGHT_DP), work.height())
+                w.place(framed(w, Rect(b.left, b.top, b.left + width, b.top + height)))
             }
-            else -> fail("window <id> focus|close|minimize|maximize|fullscreen|move <x> <y>|size <width> <height>")
+            else -> fail(usage)
         }
     }
 
@@ -157,8 +165,8 @@ class DeskAgent(
             value in DeskWallpapers.GRADIENTS -> prefs.wallpaper = value
             value.matches(Regex("#[0-9a-fA-F]{6}")) -> prefs.wallpaper = value.lowercase()
             value.startsWith("/") || value.startsWith("~") -> {
-                val file = host.runtime.proot.hostFile(value.replaceFirst(Regex("^~"), host.runtime.proot.account.home))
-                if (!file.isFile || !withContext(Dispatchers.IO) { host.wallpapers.keep(file) }) fail("can't use $value as a picture")
+                val file = host.runtime.proot.guestFile(value.replaceFirst(Regex("^~"), host.runtime.proot.account.home))
+                if (file == null || !file.isFile || !withContext(Dispatchers.IO) { host.wallpapers.keep(file) }) fail("can't use $value as a picture")
             }
             else -> fail("wallpaper <picture file>|theme|${DeskWallpapers.GRADIENTS.keys.joinToString("|")}|#rrggbb")
         }
@@ -182,4 +190,10 @@ class DeskAgent(
         }
 
     private fun fail(message: String): Nothing = throw IllegalArgumentException(message)
+
+    private companion object {
+        const val MIN_VISIBLE = 80
+        const val MIN_WIDTH_DP = 360
+        const val MIN_HEIGHT_DP = 240
+    }
 }

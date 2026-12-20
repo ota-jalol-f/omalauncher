@@ -180,6 +180,13 @@ class Input(
         dragChanged(null)
     }
 
+    fun sourceDestroyed(source: DataSource) {
+        val d = drag ?: return
+        if (!d.carries(source)) return
+        d.sourceGone()
+        endDrag()
+    }
+
     val holds = ArrayList<PointerHold>()
 
     var lockChanged: (Boolean) -> Unit = {}

@@ -31,6 +31,14 @@ class Tray(
     private val items = LinkedHashMap<String, TrayItem>()
     private val work = Executors.newSingleThreadExecutor { Thread(it, "tray").apply { isDaemon = true } }
 
+    private fun later(task: () -> Unit) {
+        if (!work.isShutdown) work.execute { runCatching(task) }
+    }
+
+    fun stop() {
+        work.shutdownNow()
+    }
+
     private val xml =
         "<method name=\"RegisterStatusNotifierItem\"><arg type=\"s\" direction=\"in\"/></method><method name=\"RegisterStatusNotifierHost\"><arg type=\"s\" direction=\"in\"/></method>" +
             "<property name=\"RegisteredStatusNotifierItems\" type=\"as\" access=\"read\"/><property name=\"IsStatusNotifierHostRegistered\" type=\"b\" access=\"read\"/>" +
@@ -80,14 +88,25 @@ class Tray(
         read(key, joins = true)
     }
 
+    private val pending = java.util.Collections.synchronizedSet(HashSet<String>())
+
     private fun read(
         key: String,
         joins: Boolean = false,
-    ) = work.execute {
-        runCatching {
+    ) {
+        if (!pending.add(key) && !joins) return
+        later { reread(key, joins) }
+    }
+
+    private fun reread(
+        key: String,
+        joins: Boolean,
+    ) {
+        pending.remove(key)
+        run {
             val at = key.indexOf('/')
             val given = key.substring(0, at)
-            val owner = if (given.startsWith(":")) given else bus.owner(given) ?: return@execute
+            val owner = if (given.startsWith(":")) given else bus.owner(given) ?: return
             val path = key.substring(at)
             val p = bus.properties(owner, path, ITEM)
             val attention = p["Status"] == "NeedsAttention"
@@ -106,7 +125,7 @@ class Tray(
                     hidden = p["Status"] == "Passive",
                 )
             synchronized(items) {
-                if (!joins && key !in items) return@execute
+                if (!joins && key !in items) return
                 items[key] = item
             }
             if (joins) bus.emit(PATH, WATCHER, "StatusNotifierItemRegistered", "s", key)
@@ -149,13 +168,13 @@ class Tray(
         x: Int,
         y: Int,
         second: Boolean = false,
-    ) = work.execute { runCatching { bus.call(item.bus, item.path, ITEM, if (second) "SecondaryActivate" else "Activate", "ii", x, y) } }
+    ) = later { runCatching { bus.call(item.bus, item.path, ITEM, if (second) "SecondaryActivate" else "Activate", "ii", x, y) } }
 
     fun menu(
         item: TrayItem,
         ready: (List<TrayMenuItem>) -> Unit,
-    ) = work.execute {
-        val path = item.menu ?: return@execute ready(emptyList())
+    ) = later {
+        val path = item.menu ?: return@later ready(emptyList())
         runCatching {
             runCatching { bus.call(item.bus, path, MENU, "AboutToShow", "i", 0) }
             val root = bus.call(item.bus, path, MENU, "GetLayout", "iias", 0, -1, emptyList<String>())[1] as List<*>
@@ -166,7 +185,7 @@ class Tray(
     fun choose(
         item: TrayItem,
         entry: TrayMenuItem,
-    ) = work.execute { runCatching { item.menu?.let { bus.tell(item.bus, it, MENU, "Event", "isvu", entry.id, "clicked", Variant("s", ""), 0) } } }
+    ) = later { runCatching { item.menu?.let { bus.tell(item.bus, it, MENU, "Event", "isvu", entry.id, "clicked", Variant("s", ""), 0) } } }
 
     private fun entry(node: List<*>): TrayMenuItem {
         val p = (node[1] as Map<*, *>).entries.associate { (k, v) -> k as String to (v as Variant).value }

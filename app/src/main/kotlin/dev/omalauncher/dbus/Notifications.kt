@@ -22,6 +22,7 @@ class LinuxNotification(
     val stays: Boolean,
     val image: RawImage?,
     val timeoutMs: Int,
+    val replaces: Boolean = false,
 )
 
 interface NotificationHost {
@@ -30,11 +31,12 @@ interface NotificationHost {
     fun hide(id: Int)
 }
 
+private val ids = java.util.concurrent.atomic.AtomicInteger()
+
 class Notifications(
     private val bus: Bus,
     private val host: NotificationHost,
 ) {
-    private var last = 0
     private val shown = HashSet<Int>()
 
     private val xml =
@@ -66,7 +68,8 @@ class Notifications(
     private fun notify(body: List<Any>): Int {
         val hints = (body[6] as Map<*, *>).entries.associate { (k, v) -> k as String to (v as Variant).value }
         val replaced = (body[1] as Long).toInt()
-        val id = synchronized(shown) { (if (replaced in shown) replaced else ++last).also { shown += it } }
+        val replaces = synchronized(shown) { replaced in shown }
+        val id = synchronized(shown) { (if (replaces) replaced else ids.incrementAndGet()).also { shown += it } }
         val actions = (body[5] as List<*>).map { it as String }.chunked(2).filter { it.size == 2 }.map { (key, label) -> key to label }
         val image = (hints["image-data"] ?: hints["image_data"] ?: hints["icon_data"]) as? List<*>
         host.show(
@@ -83,6 +86,7 @@ class Notifications(
                 stays = hints["resident"] == true || (hints["urgency"] as? Int) == CRITICAL,
                 image = image?.let { RawImage(it[0] as Int, it[1] as Int, it[2] as Int, it[3] as Boolean, it[5] as Int, it[6] as ByteArray) },
                 timeoutMs = body[7] as Int,
+                replaces = replaces,
             ),
         )
         return id
@@ -93,6 +97,7 @@ class Notifications(
         action: String,
         stays: Boolean,
     ) {
+        if (!synchronized(shown) { id in shown }) return
         bus.emit(PATH, NAME, "ActionInvoked", "us", id, action)
         if (!stays) close(id, DISMISSED)
     }

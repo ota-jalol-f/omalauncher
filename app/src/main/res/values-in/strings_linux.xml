@@ -246,4 +246,5 @@
     <string name="linux_step_x11">Dukungan untuk program X11 lama</string>
     <string name="linux_apps_channel">Aplikasi Linux</string>
     <string name="linux_media_channel">Diputar di Linux</string>
+    <string name="linux_apps_quiet_channel">Aplikasi Linux, senyap</string>
 </resources>

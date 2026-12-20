@@ -322,4 +322,5 @@
     <string name="linux_step_x11">إضافة دعم برامج X11 القديمة</string>
     <string name="linux_apps_channel">تطبيقات Linux</string>
     <string name="linux_media_channel">التشغيل في Linux</string>
+    <string name="linux_apps_quiet_channel">تطبيقات Linux، بلا صوت</string>
 </resources>

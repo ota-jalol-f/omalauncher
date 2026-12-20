@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.ComposeView
@@ -44,10 +45,14 @@ class DeskWidgets(
     @Composable
     private fun Column() {
         val hidden = screen.prefs.hiddenWidgets
-        val shown =
-            onHome(engine)
-                .filter { it.key !in hidden }
-                .mapNotNull { item -> engine.instance(item.spec)?.let { inst -> inst.tileDp?.let { Triple(item, inst, it) } } }
+        val wanted = onHome(engine).filter { it.key !in hidden }
+        for (item in wanted) {
+            DisposableEffect(item.key) {
+                engine.shownOnDesk(item.key)
+                onDispose { engine.goneFromDesk(item.key) }
+            }
+        }
+        val shown = wanted.mapNotNull { item -> engine.instance(item.spec)?.let { inst -> inst.tileDp?.let { Triple(item, inst, it) } } }
         val density = LocalDensity.current
         CompositionLocalProvider(LocalDensity provides Density(density.density * screen.style.scale, density.fontScale)) {
             FlowColumn(

@@ -260,4 +260,5 @@
     <string name="linux_step_x11">Підтримка старих програм X11</string>
     <string name="linux_apps_channel">Програми Linux</string>
     <string name="linux_media_channel">Відтворення в Linux</string>
+    <string name="linux_apps_quiet_channel">Програми Linux, без звуку</string>
 </resources>

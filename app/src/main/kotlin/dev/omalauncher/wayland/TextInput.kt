@@ -66,6 +66,12 @@ class TextInput(
 
     fun enter(surface: Surface) = send(event(0).obj(surface.id))
 
+    override fun onDestroy() {
+        if (!enabled) return
+        enabled = false
+        client.server.input.textFieldChanged(client, false)
+    }
+
     fun leave(surface: Surface) {
         send(event(1).obj(surface.id))
         cursor = null

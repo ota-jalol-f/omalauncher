@@ -270,6 +270,7 @@ class DataSource(
     override fun onDestroy() {
         cancelled = true
         client.server.selection.sourceDestroyed(this)
+        client.server.input.sourceDestroyed(this)
     }
 
     private companion object {
@@ -291,7 +292,7 @@ class DataDevice(
         when (opcode) {
             0 -> {
                 val source = client.get<DataSource>(args.obj())
-                val origin = client.get<Surface>(args.obj()) ?: return
+                val origin = client.get<Surface>(args.obj()) ?: return source?.cancel() ?: Unit
                 val icon = client.get<Surface>(args.obj())
                 client.server.input.startDrag(source, origin, icon)
             }

@@ -291,6 +291,7 @@ class Proot(
         script: String,
         keepChildren: Boolean,
         root: Boolean,
+        localized: Boolean,
     ): List<String> {
         val user = user.takeIf { !root }
 
@@ -317,7 +318,7 @@ class Proot(
                 "HOME=${account.home}",
                 "USER=${user ?: "root"}",
                 "LOGNAME=${user ?: "root"}",
-                "LANG=${if (root) LinuxLocale.PLAIN else locale.current}",
+                "LANG=${if (localized && !root) locale.current else LinuxLocale.PLAIN}",
                 "TZ=${java.util.TimeZone.getDefault().id}",
                 "TERM=xterm-256color",
                 "PATH=/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:${account.home}/.local/bin:${account.home}/.local/share/mise/shims",
@@ -376,9 +377,10 @@ class Proot(
         script: String,
         keepChildren: Boolean = false,
         root: Boolean = false,
+        localized: Boolean = false,
     ): ProcessBuilder {
         if (stopped) throw java.io.IOException("Linux is stopped")
-        return ProcessBuilder(command(script, keepChildren, root)).apply {
+        return ProcessBuilder(command(script, keepChildren, root, localized)).apply {
             environment().apply {
                 clear()
                 put("PROOT_LOADER", File(nativeDir, "libproot-loader.so").path)
@@ -396,7 +398,7 @@ class Proot(
     }
 
     fun ptyCommand(script: String): Pair<List<String>, List<String>> {
-        val builder = process(script)
+        val builder = process(script, localized = true)
         return builder.command() to builder.environment().map { (name, value) -> "$name=$value" }
     }
 

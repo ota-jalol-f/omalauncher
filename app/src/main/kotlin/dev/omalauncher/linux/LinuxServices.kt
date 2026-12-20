@@ -115,13 +115,7 @@ class LinuxServices(
         thread(name = "linux-services", isDaemon = true) {
             keep(File(proot.runtimeDir, "bus"), ::serveSession) { bus ->
                 session = bus
-                if (bus == null) {
-                    main.post {
-                        trayItems = emptyList()
-                        playing = null
-                        trayChanged()
-                    }
-                }
+                if (bus == null) sessionEnded()
             }
         }
         thread(name = "linux-system", isDaemon = true) { keep(proot.hostFile(SYSTEM_BUS), ::serveSystem) { system = it } }
@@ -144,22 +138,40 @@ class LinuxServices(
                 Thread.sleep(RETRY_MS)
                 continue
             }
+            var wire: LocalWire? = null
+            var bus: Bus? = null
             runCatching {
-                val bus =
-                    Bus(LocalWire(socket)) { e ->
+                val w = LocalWire(socket).also { wire = it }
+                val b =
+                    Bus(w) { e ->
                         Log.w(TAG, socket.name, e)
                         synchronized(ended) { ended.notifyAll() }
-                    }
-                use(bus)
-                serve(bus)
-                synchronized(ended) { while (bus.open) ended.wait(RETRY_MS) }
+                    }.also { bus = it }
+                use(b)
+                serve(b)
+                synchronized(ended) { while (b.open) ended.wait(RETRY_MS) }
             }.onFailure { Log.w(TAG, "no ${socket.name}", it) }
+            bus?.close()
+            runCatching { wire?.close() }
             use(null)
             Thread.sleep(RETRY_MS)
         }
     }
 
     private var notifications: Notifications? = null
+    private val screenSaver = Any()
+
+    private fun sessionEnded() {
+        tray?.stop()
+        players?.stop()
+        hold(screenSaver, false)
+        main.post {
+            tray = null
+            trayItems = emptyList()
+            trayChanged()
+            play(null)
+        }
+    }
 
     private fun serveSession(bus: Bus) {
         notifications = Notifications(bus, AndroidNotifications()).also(Notifications::start)
@@ -175,11 +187,14 @@ class LinuxServices(
         players = Players(bus) { now -> main.post { play(now) } }.also(Players::start)
         Inhibitors(bus) { on ->
             inhibited = on
-            hold(this, on)
+            hold(screenSaver, on)
         }.start()
     }
 
-    private val noteIcons = LinkedHashMap<String, Bitmap?>()
+    private val noteIcons =
+        object : LinkedHashMap<String, Bitmap?>(ICON_CACHE, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Bitmap?>) = size > ICON_CACHE
+        }
 
     fun icon(
         name: String,
@@ -222,10 +237,11 @@ class LinuxServices(
             val app = nameOf(n.desktopEntry, n.app)
             val picture = n.image?.let(::bitmap) ?: n.icon?.let { icon(it) } ?: n.desktopEntry?.let { icon(it) }
             manager.createNotificationChannel(NotificationChannel(CHANNEL, context.getString(R.string.linux_apps_channel), NotificationManager.IMPORTANCE_HIGH))
+            manager.createNotificationChannel(NotificationChannel(QUIET, context.getString(R.string.linux_apps_quiet_channel), NotificationManager.IMPORTANCE_LOW))
             val buttons = n.actions.filter { it.first != DEFAULT }
             val b =
                 Notification
-                    .Builder(context, CHANNEL)
+                    .Builder(context, if (n.silent) QUIET else CHANNEL)
                     .setSmallIcon(R.drawable.ic_notification)
                     .setContentTitle(n.title)
                     .setContentText(n.text)
@@ -235,7 +251,7 @@ class LinuxServices(
                     .setContentIntent(answer(n, DEFAULT))
                     .setDeleteIntent(answer(n, GONE))
                     .setAutoCancel(true)
-                    .setOnlyAlertOnce(n.silent)
+                    .setOnlyAlertOnce(n.replaces)
             for ((key, label) in buttons.take(3)) b.addAction(Notification.Action.Builder(null, label, answer(n, key)).build())
             if (n.timeoutMs > 0) b.setTimeoutAfter(n.timeoutMs.toLong().coerceAtLeast(LEAST_MS))
             if (manager.areNotificationsEnabled()) manager.notify(CHANNEL, n.id, b.build())
@@ -296,7 +312,7 @@ class LinuxServices(
                     intent: Intent,
                 ) {
                     batteryIntent = intent
-                    thread(name = "battery-bus") { machine?.batteryChanged() }
+                    thread(name = "battery-bus") { runCatching { machine?.batteryChanged() } }
                 }
             },
             IntentFilter(Intent.ACTION_BATTERY_CHANGED),
@@ -485,7 +501,9 @@ class LinuxServices(
         private const val HAND_OVER_MS = 5000L
         private const val LEAST_MS = 3000L
         private const val ICON_PX = 128
+        private const val ICON_CACHE = 64
         private const val CHANNEL = "linux-apps"
+        private const val QUIET = "linux-apps-quiet"
         private const val MEDIA = "linux-media"
         private const val DEFAULT = "default"
         private const val GONE = "\u0000gone"

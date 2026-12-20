@@ -3,6 +3,7 @@ package dev.omalauncher.ui.desk.chrome
 import android.annotation.SuppressLint
 import android.graphics.Rect
 import android.view.Gravity
+import android.text.BidiFormatter
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -24,6 +25,7 @@ class DeskMenu(
     private val onDismiss: () -> Unit = {},
 ) : FrameLayout(style.context) {
     private val list = LinearLayout(context)
+    private val bidi = BidiFormatter.getInstance(context.resources.configuration.locales[0])
 
     init {
         elevation = style.dp(60).toFloat()
@@ -56,9 +58,7 @@ class DeskMenu(
             val check = ImageView(context)
             if (item.checked) check.setImageDrawable(Glyph(Glyph.Kind.CHECK, style.text, 2f))
             row.addView(check, LinearLayout.LayoutParams(style.dp(16), style.dp(16)).apply { rightMargin = style.dp(8) })
-            val label = style.text(item.label, 13f, if (item.enabled) style.text else style.textFaint)
-            label.textDirection = View.TEXT_DIRECTION_LOCALE
-            label.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            val label = style.text(bidi.unicodeWrap(item.label), 13f, if (item.enabled) style.text else style.textFaint)
             row.addView(label, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             if (item.enabled) {
                 style.hoverable(row, 6f)

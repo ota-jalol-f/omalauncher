@@ -249,6 +249,10 @@ class WidgetEngine(
         if (n > 0) shownApps[name] = n else shownApps.remove(name)
     }
 
+    fun shownOnDesk(name: String) = appStarted(name)
+
+    fun goneFromDesk(name: String) = appStopped(name)
+
     val appCloses = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
     fun apps(): List<WidgetSpec> = specs.filter { it.kind == OwlKind.App && it.program != null && !waitsForLinux(it) }

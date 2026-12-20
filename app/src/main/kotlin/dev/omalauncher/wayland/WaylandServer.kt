@@ -165,6 +165,8 @@ class WaylandServer(
     }
 
     fun contentChanged(surface: Surface) {
+        val cursor = synchronized(this) { surface.role as? CursorSurface }
+        cursor?.onCommit()
         synchronized(this) { toplevelOf(surface)?.renderer }?.requestFrame()
     }
 

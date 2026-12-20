@@ -18,9 +18,9 @@ class SessionBus(
 
     private val keyring = GuestService(proot, "keyring", "$AFTER_BUS exec $SECRETS --login", { hasSecrets(rootfs) }, input = key::read)
     private val agent = GuestService(proot, "ssh-agent", "rm -f $SSH_AGENT; exec ssh-agent -D -a $SSH_AGENT", { hasSsh(rootfs) })
-    private val bus = GuestService(proot, "session-bus", "exec dbus-daemon --session --address=$ADDRESS --nofork --nopidfile", ended = keyring::restart)
+    private val bus = GuestService(proot, "session-bus", "exec dbus-daemon --session --address=$ADDRESS --nofork --nopidfile", ended = keyring::restart, localized = true)
 
-    private val x11 = GuestService(proot, "x11", X11, { hasX11(rootfs) })
+    private val x11 = GuestService(proot, "x11", X11, { hasX11(rootfs) }, localized = true)
 
     private val system =
         GuestService(proot, "system-bus", "mkdir -p /run/dbus; rm -f ${LinuxServices.SYSTEM_BUS}; exec dbus-daemon --config-file=${LinuxServices.SYSTEM_BUS_CONFIG} --nofork --nopidfile")

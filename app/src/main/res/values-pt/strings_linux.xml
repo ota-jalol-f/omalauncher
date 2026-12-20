@@ -256,4 +256,5 @@
     <string name="linux_step_x11">Suporte a programas X11 antigos</string>
     <string name="linux_apps_channel">Aplicativos Linux</string>
     <string name="linux_media_channel">Reprodução no Linux</string>
+    <string name="linux_apps_quiet_channel">Apps do Linux, sem som</string>
 </resources>

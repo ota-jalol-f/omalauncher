@@ -52,7 +52,7 @@ class DeskScreen(
     lateinit var style: DeskStyle
     lateinit var ui: Context
         private set
-    private val owner = outer as? androidx.activity.ComponentActivity
+    private val lifecycle = DeskLifecycle()
     val prefs get() = host.prefs
     val apps get() = host.apps
     lateinit var root: FrameLayout
@@ -140,11 +140,9 @@ class DeskScreen(
                 }
             }
         root.clipChildren = false
-        owner?.let {
-            root.setViewTreeLifecycleOwner(it)
-            root.setViewTreeSavedStateRegistryOwner(it)
-            root.setViewTreeViewModelStoreOwner(it)
-        }
+        root.setViewTreeLifecycleOwner(lifecycle)
+        root.setViewTreeSavedStateRegistryOwner(lifecycle)
+        root.setViewTreeViewModelStoreOwner(lifecycle)
         wallpaper = ImageView(ui).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         root.addView(wallpaper, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wallpaper.setOnClickListener { focusNone() }
@@ -204,7 +202,7 @@ class DeskScreen(
                 maxLines = 3
             }
         root.addView(notice, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = style.dp(44) })
-        cards = NoteCards(this)
+        if (!::cards.isInitialized) cards = NoteCards(this)
         root.addView(cards, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, barHeight + style.dp(8), style.dp(10), 0) })
         val widgets = if (prefs.widgets) DeskWidgets(this) else null
         if (widgets != null) {
@@ -212,7 +210,6 @@ class DeskScreen(
             root.addView(widgets, root.indexOfChild(layer), FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, side).apply { topMargin = barHeight })
         }
         chromeViews = listOfNotNull(snap, bar, dock, tip, notice, cards, widgets)
-        showTray()
     }
 
     private var chromeViews: List<View> = emptyList()
@@ -223,6 +220,7 @@ class DeskScreen(
         keys.active = false
         runCatching { ui.unregisterReceiver(batteryReceiver) }
         if (host.parked == null) host.parked = park()
+        lifecycle.end()
         super.onStop()
     }
 

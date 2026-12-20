@@ -1038,7 +1038,7 @@ class Runtime(
             var lines = 0
             val code =
                 runCatching {
-                    proot.run("exec $command", keepChildren) {
+                    proot.run("exec $command", keepChildren, localized = true) {
                         lines++
                         if (BuildConfig.DEBUG) Log.i(TAG, "[${command.take(24)}] $it")
                     }

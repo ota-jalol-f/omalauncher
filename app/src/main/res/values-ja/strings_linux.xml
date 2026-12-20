@@ -245,4 +245,5 @@
     <string name="linux_step_x11">古い X11 プログラムへの対応を追加</string>
     <string name="linux_apps_channel">Linux アプリ</string>
     <string name="linux_media_channel">Linux で再生中</string>
+    <string name="linux_apps_quiet_channel">Linux アプリ（サイレント）</string>
 </resources>

@@ -14,6 +14,7 @@ class GuestService(
     private val installed: () -> Boolean = { true },
     private val input: (() -> ByteArray?)? = null,
     private val ended: () -> Unit = {},
+    private val localized: Boolean = false,
 ) {
     private var wanted = false
     private var started = false
@@ -53,7 +54,7 @@ class GuestService(
 
     private fun runOnce(): Int {
         val bytes = input?.let { it() ?: throw IOException("nothing to give it") }
-        val running = proot.process(script).start()
+        val running = proot.process(script, localized = localized).start()
         synchronized(lock) { process = running }
         running.outputStream.use { out -> bytes?.let(out::write) }
         running.inputStream.bufferedReader().forEachLine { Log.i(name, it) }
