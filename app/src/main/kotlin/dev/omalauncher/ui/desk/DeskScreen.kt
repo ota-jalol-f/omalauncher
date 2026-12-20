@@ -1,5 +1,8 @@
 package dev.omalauncher.ui.desk
 
+import androidx.lifecycle.setViewTreeViewModelStoreOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import androidx.lifecycle.setViewTreeLifecycleOwner
 import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.BroadcastReceiver
@@ -49,6 +52,7 @@ class DeskScreen(
     lateinit var style: DeskStyle
     lateinit var ui: Context
         private set
+    private val owner = outer as? androidx.activity.ComponentActivity
     val prefs get() = host.prefs
     val apps get() = host.apps
     lateinit var root: FrameLayout
@@ -135,6 +139,11 @@ class DeskScreen(
                 }
             }
         root.clipChildren = false
+        owner?.let {
+            root.setViewTreeLifecycleOwner(it)
+            root.setViewTreeSavedStateRegistryOwner(it)
+            root.setViewTreeViewModelStoreOwner(it)
+        }
         wallpaper = ImageView(ui).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         root.addView(wallpaper, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wallpaper.setOnClickListener { focusNone() }
@@ -196,7 +205,12 @@ class DeskScreen(
         root.addView(notice, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = style.dp(44) })
         cards = NoteCards(this)
         root.addView(cards, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, barHeight + style.dp(8), style.dp(10), 0) })
-        chromeViews = listOf(snap, bar, dock, tip, notice, cards)
+        val widgets = if (prefs.widgets) DeskWidgets(this) else null
+        if (widgets != null) {
+            val side = if (prefs.dockSide == DeskPrefs.SIDE_LEFT) Gravity.END else Gravity.START
+            root.addView(widgets, root.indexOfChild(layer), FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, side).apply { topMargin = barHeight })
+        }
+        chromeViews = listOfNotNull(snap, bar, dock, tip, notice, cards, widgets)
     }
 
     private var chromeViews: List<View> = emptyList()

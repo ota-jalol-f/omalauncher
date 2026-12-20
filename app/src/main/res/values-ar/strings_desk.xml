@@ -166,4 +166,6 @@
     <string name="desk_settings_language">اللغة</string>
     <string name="desk_language_phone">مثل الهاتف</string>
     <string name="desk_settings_language_note">للمكتب ولبرامج Linux المفتوحة بعد التغيير</string>
+    <string name="desk_settings_widgets">الأدوات على المكتب</string>
+    <string name="desk_settings_widgets_note">أدوات الشاشة الرئيسية بحجمها على الهاتف</string>
 </resources>

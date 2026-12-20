@@ -162,4 +162,6 @@
     <string name="desk_settings_language">زبان</string>
     <string name="desk_language_phone">مانند گوشی</string>
     <string name="desk_settings_language_note">برای میز و برنامه‌های Linux که پس از تغییر باز می‌شوند</string>
+    <string name="desk_settings_widgets">ابزارک‌ها روی میز</string>
+    <string name="desk_settings_widgets_note">ابزارک‌های صفحهٔ اصلی، به همان اندازهٔ گوشی</string>
 </resources>

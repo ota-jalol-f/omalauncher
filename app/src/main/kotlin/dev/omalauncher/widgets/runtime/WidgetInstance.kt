@@ -475,6 +475,12 @@ class WidgetInstance(
         }
     }
 
+    val tileDp: Pair<Double, Double>?
+        get() {
+            val (_, _, w, h) = tileSize.value
+            return if (w != null && h != null && w > 0 && h > 0) w to h else null
+        }
+
     fun setTile(
         cols: Int?,
         rows: Int?,

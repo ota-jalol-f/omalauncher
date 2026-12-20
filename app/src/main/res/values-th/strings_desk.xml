@@ -161,4 +161,6 @@
     <string name="desk_settings_language">ภาษา</string>
     <string name="desk_language_phone">เหมือนโทรศัพท์</string>
     <string name="desk_settings_language_note">สำหรับเดสก์และโปรแกรม Linux ที่เปิดหลังการเปลี่ยน</string>
+    <string name="desk_settings_widgets">วิดเจ็ตบนเดสก์</string>
+    <string name="desk_settings_widgets_note">วิดเจ็ตจากหน้าจอหลัก ขนาดเท่าบนโทรศัพท์</string>
 </resources>

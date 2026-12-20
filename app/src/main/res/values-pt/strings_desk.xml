@@ -163,4 +163,6 @@
     <string name="desk_settings_language">Idioma</string>
     <string name="desk_language_phone">Igual ao telefone</string>
     <string name="desk_settings_language_note">Para a mesa e os programas Linux abertos depois da mudança</string>
+    <string name="desk_settings_widgets">Widgets na mesa</string>
+    <string name="desk_settings_widgets_note">Os widgets da tela inicial, no tamanho do telefone</string>
 </resources>

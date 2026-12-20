@@ -161,4 +161,6 @@
     <string name="desk_settings_language">Bahasa</string>
     <string name="desk_language_phone">Sama seperti ponsel</string>
     <string name="desk_settings_language_note">Untuk meja dan program Linux yang dibuka setelah perubahan</string>
+    <string name="desk_settings_widgets">Widget di meja</string>
+    <string name="desk_settings_widgets_note">Widget layar utama, seukuran di ponsel</string>
 </resources>

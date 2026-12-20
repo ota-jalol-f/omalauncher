@@ -27,6 +27,16 @@ class DeskAgent(
                 "window" -> window(rest)
                 "dock" -> dock(rest)
                 "wallpaper" -> wallpaper(rest.joinToString(" "))
+                "widgets" -> {
+                    prefs.widgets = onOff(rest.firstOrNull())
+                    host.screen?.resizeDesk()
+                }
+                "widget" -> {
+                    val name = rest.dropLast(1).joinToString(" ")
+                    val item = DeskWidgets.onHome(host.runtime.widgets).firstOrNull { it.spec.name.equals(name, ignoreCase = true) || it.key == name } ?: fail("no widget $name on the home screen")
+                    prefs.hiddenWidgets = if (onOff(rest.lastOrNull())) prefs.hiddenWidgets - item.key else prefs.hiddenWidgets + item.key
+                    host.screen?.resizeDesk()
+                }
                 "size" -> {
                     prefs.uiScale = percent(rest, DeskPrefs.DESK_SIZES)
                     host.screen?.resizeDesk()
@@ -56,6 +66,8 @@ class DeskAgent(
                 "size" to Num(prefs.uiScale.toDouble()),
                 "windowSize" to Num(prefs.windowScale.toDouble()),
                 "wallpaper" to Str(prefs.wallpaper),
+                "widgets" to bool(prefs.widgets),
+                "widgetList" to Lst(DeskWidgets.onHome(host.runtime.widgets).map { Obj(mapOf("name" to Str(it.spec.name), "shown" to bool(it.key !in prefs.hiddenWidgets))) }),
                 "dock" to Obj(mapOf("side" to Str(prefs.dockSide), "size" to Num(prefs.dockSize.toDouble()), "autohide" to bool(prefs.dockAutoHide), "pinned" to Lst(prefs.pinned.map(::Str)))),
                 "windows" to Lst(s?.windows.orEmpty().map { w -> windowOf(s!!, w) }),
             ),

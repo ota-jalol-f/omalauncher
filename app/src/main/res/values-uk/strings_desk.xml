@@ -164,4 +164,6 @@
     <string name="desk_settings_language">Мова</string>
     <string name="desk_language_phone">Як на телефоні</string>
     <string name="desk_settings_language_note">Для столу й програм Linux, відкритих після зміни</string>
+    <string name="desk_settings_widgets">Віджети на столі</string>
+    <string name="desk_settings_widgets_note">Віджети головного екрана, такого ж розміру, як на телефоні</string>
 </resources>

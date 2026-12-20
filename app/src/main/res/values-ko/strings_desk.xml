@@ -161,4 +161,6 @@
     <string name="desk_settings_language">언어</string>
     <string name="desk_language_phone">휴대전화와 같음</string>
     <string name="desk_settings_language_note">데스크와 변경 후 여는 Linux 프로그램에 적용</string>
+    <string name="desk_settings_widgets">데스크의 위젯</string>
+    <string name="desk_settings_widgets_note">홈 화면의 위젯을 휴대전화와 같은 크기로</string>
 </resources>

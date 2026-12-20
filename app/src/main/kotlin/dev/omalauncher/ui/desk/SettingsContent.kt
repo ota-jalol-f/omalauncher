@@ -112,6 +112,25 @@ class SettingsContent(
 
         wallpapersAt = section(R.string.desk_wallpaper)
         column.addView(wallpapers(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(6) })
+        row(R.string.desk_settings_widgets, s(R.string.desk_settings_widgets_note)) {
+            toggle(prefs.widgets) {
+                prefs.widgets = it
+                scroll.post {
+                    screen.resizeDesk()
+                    build()
+                }
+            }
+        }
+        if (prefs.widgets) {
+            for (item in DeskWidgets.onHome(host.runtime.widgets)) {
+                row(item.spec.name, null) {
+                    toggle(item.key !in prefs.hiddenWidgets) { on ->
+                        prefs.hiddenWidgets = if (on) prefs.hiddenWidgets - item.key else prefs.hiddenWidgets + item.key
+                        scroll.post { screen.resizeDesk() }
+                    }
+                }
+            }
+        }
 
         section(R.string.desk_settings_touchpad)
         row(R.string.desk_settings_speed) {
@@ -240,6 +259,12 @@ class SettingsContent(
         label: Int,
         hint: String? = null,
         control: () -> View,
+    ) = row(s(label), hint, control)
+
+    private fun row(
+        label: String,
+        hint: String?,
+        control: () -> View,
     ) {
         val r = LinearLayout(context)
         r.gravity = Gravity.CENTER_VERTICAL
@@ -247,7 +272,7 @@ class SettingsContent(
         r.setPadding(style.dp(14), style.dp(10), style.dp(10), style.dp(10))
         val texts = LinearLayout(context)
         texts.orientation = LinearLayout.VERTICAL
-        texts.addView(style.text(s(label), 13.5f, style.text))
+        texts.addView(style.text(label, 13.5f, style.text))
         if (hint != null) texts.addView(style.text(hint, 11.5f, style.textDim).apply { isSingleLine = false }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(3) })
         r.addView(texts, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = style.dp(12) })
         r.addView(control())

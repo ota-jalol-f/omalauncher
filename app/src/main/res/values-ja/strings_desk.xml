@@ -161,4 +161,6 @@
     <string name="desk_settings_language">言語</string>
     <string name="desk_language_phone">スマートフォンと同じ</string>
     <string name="desk_settings_language_note">デスクと、変更後に開く Linux プログラムに適用</string>
+    <string name="desk_settings_widgets">デスクのウィジェット</string>
+    <string name="desk_settings_widgets_note">ホーム画面のウィジェットを、スマートフォンと同じ大きさで</string>
 </resources>

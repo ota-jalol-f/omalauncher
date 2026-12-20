@@ -162,4 +162,6 @@
     <string name="desk_settings_language">Dil</string>
     <string name="desk_language_phone">Telefondakiyle aynı</string>
     <string name="desk_settings_language_note">Masaüstü ve değişiklikten sonra açılan Linux programları için</string>
+    <string name="desk_settings_widgets">Masaüstünde widget\'lar</string>
+    <string name="desk_settings_widgets_note">Ana ekrandaki widget\'lar, telefondaki boyutlarında</string>
 </resources>

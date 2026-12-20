@@ -162,4 +162,6 @@
     <string name="desk_settings_language">Language</string>
     <string name="desk_language_phone">Same as the phone</string>
     <string name="desk_settings_language_note">For the desk and for Linux programs opened after the change</string>
+    <string name="desk_settings_widgets">Widgets on the desk</string>
+    <string name="desk_settings_widgets_note">The home screen\'s widgets, at their size on the phone</string>
 </resources>
