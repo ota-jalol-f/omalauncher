@@ -1,0 +1,15 @@
+diff --git a/src/gallium/drivers/zink/zink_bo.c b/src/gallium/drivers/zink/zink_bo.c
+index d78b7e3..67779e1 100644
+--- a/src/gallium/drivers/zink/zink_bo.c
++++ b/src/gallium/drivers/zink/zink_bo.c
+@@ -1289,7 +1289,9 @@ zink_bo_get_kms_handle(struct zink_screen *screen, struct zink_bo *bo, int fd, u
+       export->gem_handle = *handle;
+       export->drm_fd = fd;
+    } else {
+-      mesa_loge("zink: failed drmPrimeFDToHandle %s", strerror(errno));
++      /* ENOTTY: no DRM driver behind the render node (kgsl), where a dma-buf has no GEM handle. */
++      if (errno != ENOTTY)
++         mesa_loge("zink: failed drmPrimeFDToHandle %s", strerror(errno));
+       FREE(export);
+    }
+    simple_mtx_unlock(&bo->u.real.export_lock);

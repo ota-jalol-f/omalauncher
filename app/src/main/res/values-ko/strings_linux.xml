@@ -294,4 +294,7 @@
     <string name="linux_user_title">사용자</string>
     <string name="linux_user_about">%1$s · 프로그램은 이 사용자로 실행되고 sudo로 root가 됩니다</string>
     <string name="linux_user_rename">이름 변경</string>
+    <string name="linux_step_x11">이전 X11 프로그램 지원 추가</string>
+    <string name="linux_apps_channel">Linux 앱</string>
+    <string name="linux_media_channel">Linux에서 재생 중</string>
 </resources>

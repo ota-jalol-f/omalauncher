@@ -154,4 +154,8 @@
     <string name="desk_mic_listen">請聽…</string>
     <string name="desk_mic_allow">請在手機上允許使用麥克風</string>
     <string name="desk_mic_failed">無法開啟麥克風</string>
+    <string name="desk_notifications">通知</string>
+    <string name="desk_notifications_clear">清除</string>
+    <string name="desk_notifications_none">沒有通知</string>
+    <string name="desk_notifications_now">現在</string>
 </resources>

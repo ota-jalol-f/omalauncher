@@ -156,4 +156,8 @@
     <string name="desk_mic_listen">Escucha…</string>
     <string name="desk_mic_allow">Permite el micrófono en el teléfono</string>
     <string name="desk_mic_failed">No se pudo abrir el micrófono</string>
+    <string name="desk_notifications">Notificaciones</string>
+    <string name="desk_notifications_clear">Borrar</string>
+    <string name="desk_notifications_none">Sin notificaciones</string>
+    <string name="desk_notifications_now">ahora</string>
 </resources>

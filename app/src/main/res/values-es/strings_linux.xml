@@ -253,4 +253,7 @@
     <string name="linux_user_title">usuario</string>
     <string name="linux_user_about">%1$s · los programas se ejecutan con este usuario, sudo da root</string>
     <string name="linux_user_rename">renombrar</string>
+    <string name="linux_step_x11">Compatibilidad con programas X11 antiguos</string>
+    <string name="linux_apps_channel">Aplicaciones de Linux</string>
+    <string name="linux_media_channel">Reproducción en Linux</string>
 </resources>

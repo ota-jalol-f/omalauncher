@@ -155,4 +155,8 @@
     <string name="desk_mic_listen">گوش کن…</string>
     <string name="desk_mic_allow">دسترسی میکروفون را روی گوشی مجاز کن</string>
     <string name="desk_mic_failed">میکروفون باز نشد</string>
+    <string name="desk_notifications">اعلان‌ها</string>
+    <string name="desk_notifications_clear">پاک کردن</string>
+    <string name="desk_notifications_none">اعلانی نیست</string>
+    <string name="desk_notifications_now">اکنون</string>
 </resources>

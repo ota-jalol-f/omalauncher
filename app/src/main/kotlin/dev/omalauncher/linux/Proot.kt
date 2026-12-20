@@ -279,7 +279,8 @@ class Proot(
 
     private fun sessionEnv(): List<String> =
         (if (SessionBus.hasSecrets(rootfs)) listOf("XDG_CURRENT_DESKTOP=Omalauncher:GNOME") else emptyList()) +
-            if (SessionBus.hasSsh(rootfs)) listOf("SSH_AUTH_SOCK=${SessionBus.SSH_AGENT}") else emptyList()
+            (if (SessionBus.hasSsh(rootfs)) listOf("SSH_AUTH_SOCK=${SessionBus.SSH_AGENT}") else emptyList()) +
+            if (SessionBus.hasX11(rootfs)) listOf("DISPLAY=${SessionBus.X11_DISPLAY}") else emptyList()
 
     val hasSoundCard get() = burrow && SoundCard.listening
 
@@ -333,11 +334,11 @@ class Proot(
                 "DBUS_SESSION_BUS_ADDRESS=${SessionBus.ADDRESS}",
                 "WAYLAND_DISPLAY=${waylandSocket.name}",
                 "XDG_SESSION_TYPE=wayland",
-                "GDK_BACKEND=wayland",
-                "QT_QPA_PLATFORM=wayland",
+                "GDK_BACKEND=wayland,x11",
+                "QT_QPA_PLATFORM=wayland;xcb",
                 "MOZ_ENABLE_WAYLAND=1",
                 "MOZ_SHM_NO_SEALS=1",
-                "SDL_VIDEODRIVER=wayland",
+                "SDL_VIDEODRIVER=wayland,x11",
             ) + sessionEnv() + (if (showsGpu) NativeMesa.env + videoEnv() else graphicsEnv) +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.
             (if (!burrow && cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +

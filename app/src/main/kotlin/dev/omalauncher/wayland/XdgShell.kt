@@ -1,6 +1,7 @@
 package dev.omalauncher.wayland
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
@@ -274,6 +275,8 @@ class XdgToplevel(
 
     var fullscreen by mutableStateOf(false)
     var maximized = false
+    var awake by mutableIntStateOf(0)
+    var wantsShortcuts by mutableIntStateOf(0)
 
     @Volatile
     var renderer: WindowRenderer? = null

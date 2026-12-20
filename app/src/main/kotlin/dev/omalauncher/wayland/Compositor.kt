@@ -134,8 +134,48 @@ class Surface(
     var bufferHeight = 0
         private set
 
-    val width get() = bufferWidth / bufferScale
-    val height get() = bufferHeight / bufferScale
+    var viewport: Viewport? = null
+
+    var view = ViewState()
+        private set
+
+    val width get() = if (view.width > 0) view.width else view.source?.width?.toInt() ?: (bufferWidth / bufferScale)
+    val height get() = if (view.height > 0) view.height else view.source?.height?.toInt() ?: (bufferHeight / bufferScale)
+
+    private val pendingFeedback = ArrayList<Int>()
+    private val feedback = ArrayList<Int>()
+
+    fun askPresented(callback: Int) {
+        pendingFeedback += callback
+    }
+
+    private fun answer(
+        callbacks: MutableList<Int>,
+        event: (Int) -> Event,
+    ) {
+        for (cb in callbacks) {
+            client.send(event(cb))
+            client.send(Event(1, 1).uint(cb))
+        }
+        callbacks.clear()
+    }
+
+    private fun discard(callbacks: MutableList<Int>) = answer(callbacks) { Event(it, 2) }
+
+    fun presented(
+        nanos: Long,
+        period: Long,
+    ) = answer(feedback) {
+        val seconds = nanos / 1_000_000_000L
+        Event(it, 1)
+            .uint((seconds ushr 32).toInt())
+            .uint(seconds.toInt())
+            .uint((nanos % 1_000_000_000L).toInt())
+            .uint(period.toInt())
+            .uint(0)
+            .uint(0)
+            .uint(AT_VSYNC)
+    }
 
     val hasContent get() = bufferWidth > 0
 
@@ -182,6 +222,7 @@ class Surface(
     private fun commit() {
         val scaleChanged = pendingScale != bufferScale
         bufferScale = pendingScale
+        view = viewport?.pending ?: ViewState()
         if (pendingInputSet) {
             pendingInputSet = false
             inputRegion = pendingInput
@@ -199,13 +240,16 @@ class Surface(
             } else {
                 bufferWidth = buffer.width
                 bufferHeight = buffer.height
-                if (buffer is ShmBuffer) upload(buffer, full = scaleChanged) else if (buffer is DmabufBuffer) take(buffer) else if (buffer is HardwareWlBuffer) show(buffer)
+                if (buffer is ShmBuffer) upload(buffer, full = scaleChanged) else if (buffer is DmabufBuffer) take(buffer) else if (buffer is HardwareWlBuffer) show(buffer) else if (buffer is SinglePixelBuffer) fill(buffer)
             }
         }
         pendingDamage.clear()
         pendingBufferDamage.clear()
         frames += pendingFrames
         pendingFrames.clear()
+        discard(feedback)
+        feedback += pendingFeedback
+        pendingFeedback.clear()
         children.forEach { it.applyPosition() }
         if (!enteredOutput) {
             enteredOutput = true
@@ -247,6 +291,15 @@ class Surface(
             }
             client.server.contentChanged(this)
         }
+    }
+
+    private fun fill(buffer: SinglePixelBuffer) {
+        val store = PixelStore(1, 1, opaque = buffer.pixel ushr 24 == 0xff)
+        Native.storeFill(store.ptr, buffer.pixel)
+        store.addDamage(0, 0, 1, 1)
+        replaceStore(store)
+        replaceGpu(null)
+        buffer.send(buffer.event(0))
     }
 
     private fun show(buffer: HardwareWlBuffer) {
@@ -323,6 +376,8 @@ class Surface(
         (frames + pendingFrames).forEach { client.send(Event(1, 1).uint(it)) }
         frames.clear()
         pendingFrames.clear()
+        discard(feedback)
+        discard(pendingFeedback)
         children.toList().forEach { it.parentDestroyed() }
         replaceStore(null)
         replaceGpu(null)
@@ -332,6 +387,8 @@ class Surface(
         renderer?.requestFrame()
     }
 }
+
+private const val AT_VSYNC = 1
 
 class ShmResource(
     client: Client,

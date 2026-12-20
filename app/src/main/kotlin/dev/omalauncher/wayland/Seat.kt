@@ -7,6 +7,8 @@ class OutputResource(
 ) : Resource(client, id, version) {
     override val iface = "wl_output"
 
+    private var named = false
+
     init {
         sendState()
     }
@@ -27,8 +29,17 @@ class OutputResource(
         send(event(1).uint(3).int(o.widthPx).int(o.heightPx).int(60000)) // current | preferred
         if (version >= 2) {
             send(event(3).int(o.scale))
-            send(event(2))
+            if (version >= 4 && !named) {
+                named = true
+                send(event(4).string(NAME))
+                send(event(5).string(DESCRIPTION))
+            }
+            done()
         }
+    }
+
+    fun done() {
+        if (version >= 2) send(event(2))
     }
 
     override fun request(
@@ -36,6 +47,11 @@ class OutputResource(
         args: Args,
     ) {
         if (opcode == 0) destroy()
+    }
+
+    companion object {
+        const val NAME = "Android-1"
+        const val DESCRIPTION = "Android display"
     }
 }
 
@@ -75,7 +91,17 @@ class PointerResource(
         opcode: Int,
         args: Args,
     ) {
-        if (opcode == 1) destroy() // set_cursor is ignored: Android draws its own
+        when (opcode) {
+            0 -> {
+                args.uint()
+                val surface = args.obj().takeIf { it != 0 }?.let { client.get<Surface>(it) ?: return }
+                val hotX = args.int()
+                val hotY = args.int()
+                if (surface != null && surface.role == null) surface.role = CursorSurface()
+                client.server.input.setCursor(client, surface?.let { Cursor.Picture(it, hotX, hotY) } ?: Cursor.Hidden)
+            }
+            1 -> destroy()
+        }
     }
 
     fun frame() {

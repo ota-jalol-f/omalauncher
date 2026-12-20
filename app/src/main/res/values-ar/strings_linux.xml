@@ -319,4 +319,7 @@
     <string name="linux_user_title">المستخدم</string>
     <string name="linux_user_about">%1$s · تعمل البرامج بهذا المستخدم، وsudo يمنح root</string>
     <string name="linux_user_rename">إعادة تسمية</string>
+    <string name="linux_step_x11">إضافة دعم برامج X11 القديمة</string>
+    <string name="linux_apps_channel">تطبيقات Linux</string>
+    <string name="linux_media_channel">التشغيل في Linux</string>
 </resources>

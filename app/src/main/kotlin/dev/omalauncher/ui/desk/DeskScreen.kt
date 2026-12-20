@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.BatteryManager
 import android.os.Bundle
@@ -24,14 +25,17 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import dev.omalauncher.R
 import dev.omalauncher.desk.input.Touchpad
+import dev.omalauncher.ui.CursorLook
 import dev.omalauncher.ui.desk.chrome.DeskMenu
 import dev.omalauncher.ui.desk.chrome.DeskSlider
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.MenuItem
 import dev.omalauncher.ui.desk.chrome.PointerView
+import dev.omalauncher.wayland.CursorShape
 import java.text.DateFormat
 import java.util.Date
+import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
 
@@ -186,7 +190,9 @@ class DeskScreen(
                 maxLines = 3
             }
         root.addView(notice, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = style.dp(44) })
-        chromeViews = listOf(snap, bar, dock, tip, notice)
+        cards = NoteCards(this)
+        root.addView(cards, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, barHeight + style.dp(8), style.dp(10), 0) })
+        chromeViews = listOf(snap, bar, dock, tip, notice, cards)
     }
 
     private var chromeViews: List<View> = emptyList()
@@ -244,6 +250,9 @@ class DeskScreen(
         appName.setOnClickListener { appMenu(it) }
         b.addView(appName, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
         b.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
+        trayBox = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+        b.addView(trayBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(22)))
+        showTray()
         val sound = ImageView(context)
         soundGlyph = Glyph(Glyph.Kind.SOUND, style.text)
         sound.setImageDrawable(soundGlyph)
@@ -267,6 +276,8 @@ class DeskScreen(
         b.addView(battery, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
         clock = style.text("", 12.5f, style.text, bold = true)
         clock.setPadding(style.dp(8), 0, style.dp(6), 0)
+        style.hoverable(clock, 6f)
+        clock.setOnClickListener { cards.toggleCenter() }
         b.addView(clock, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
         return b
     }
@@ -284,6 +295,59 @@ class DeskScreen(
         val now = host.language()
         language.visibility = if (now == null) View.GONE else View.VISIBLE
         language.text = now
+    }
+
+    private lateinit var cards: NoteCards
+    private lateinit var trayBox: LinearLayout
+
+    val quiet get() = full != null
+
+    fun showTray() {
+        if (!::trayBox.isInitialized) return
+        trayBox.removeAllViews()
+        val services = host.runtime.services
+        val tray = services.tray ?: return
+        for (item in services.trayItems) {
+            val picture = item.pixmap?.let(services::bitmap) ?: item.iconName?.let { services.icon(it, item.iconDir) }
+            val v = ImageView(context)
+            if (picture != null) v.setImageBitmap(picture) else v.setImageDrawable(Glyph(Glyph.Kind.WINDOWS, style.text))
+            v.setPadding(style.dp(5), style.dp(2), style.dp(5), style.dp(2))
+            v.contentDescription = item.title
+            style.hoverable(v, 6f)
+            val menu = Runnable { trayMenu(item, v) }
+            v.tag = menu
+            v.setOnClickListener {
+                if (item.menuOnly && item.menu != null) menu.run() else tray.activate(item, cx.toInt(), cy.toInt())
+            }
+            v.setOnHoverListener { view, e ->
+                if (e.actionMasked == MotionEvent.ACTION_HOVER_ENTER && item.title.isNotEmpty()) showTip(item.title, view, DeskPrefs.SIDE_BOTTOM)
+                if (e.actionMasked == MotionEvent.ACTION_HOVER_EXIT) hideTip()
+                false
+            }
+            trayBox.addView(v, LinearLayout.LayoutParams(style.dp(28), style.dp(22)))
+        }
+    }
+
+    private fun trayMenu(
+        item: dev.omalauncher.dbus.TrayItem,
+        v: View,
+    ) {
+        val tray = host.runtime.services.tray ?: return
+        tray.menu(item) { entries ->
+            root.post {
+                if (entries.isEmpty()) return@post tray.activate(item, cx.toInt(), cy.toInt(), second = true)
+                var line = false
+                val items =
+                    entries.mapNotNull { e ->
+                        if (e.separator) {
+                            line = true
+                            return@mapNotNull null
+                        }
+                        MenuItem(e.label, checked = e.checked, enabled = e.enabled && e.children.isEmpty(), separatorBefore = line) { tray.choose(item, e) }.also { line = false }
+                    }
+                showMenu(items, anchorOf(v))
+            }
+        }
     }
 
     fun volumeChanged() {
@@ -348,7 +412,7 @@ class DeskScreen(
         height: Int,
     ): Pair<Int, Int> {
         val scale = host.runtime.wm.scale
-        return width * scale to height * scale + DeskWindow.barHeight(style)
+        return (width * scale).roundToInt() to (height * scale).roundToInt() + DeskWindow.barHeight(style)
     }
 
     fun addWindow(
@@ -608,7 +672,41 @@ class DeskScreen(
                     DeskWindow.RIGHT or DeskWindow.TOP, DeskWindow.LEFT or DeskWindow.BOTTOM -> PointerView.Shape.ANTI_DIAGONAL
                     else -> PointerView.Shape.ARROW
                 }
+            pointer.look(if (edge == 0 && linuxAt(cx, cy) != null) linuxCursor else shapes[pointer.shape] ?: CursorLook.ARROW)
         }
+    }
+
+    private val shapes =
+        mapOf(
+            PointerView.Shape.HORIZONTAL to CursorLook(CursorShape.EW_RESIZE),
+            PointerView.Shape.VERTICAL to CursorLook(CursorShape.NS_RESIZE),
+            PointerView.Shape.DIAGONAL to CursorLook(CursorShape.NWSE_RESIZE),
+            PointerView.Shape.ANTI_DIAGONAL to CursorLook(CursorShape.NESW_RESIZE),
+        )
+
+    private var linuxCursor = CursorLook.ARROW
+
+    private fun windowAt(
+        x: Float,
+        y: Float,
+    ) = windows.asReversed().firstOrNull { !it.minimized && it.visibility == View.VISIBLE && it.bounds().contains(x.toInt(), y.toInt()) }
+
+    fun linuxAt(
+        x: Float,
+        y: Float,
+    ): LinuxContent? {
+        if (launchpad != null || overview != null || menu?.showing == true) return null
+        return windowAt(x, y)?.takeIf { it.contentRect().contains(x.toInt(), y.toInt()) }?.content as? LinuxContent
+    }
+
+    fun cursorChanged(look: CursorLook) {
+        linuxCursor = look
+        windows.forEach { (it.content as? LinuxContent)?.cursor(look) }
+        edges()
+    }
+
+    fun carry(picture: Bitmap?) {
+        pointer.carried = picture
     }
 
     private fun realMouse(e: MotionEvent) {
@@ -645,6 +743,11 @@ class DeskScreen(
     ) {
         if (pointer.visibility != View.VISIBLE) pointer.visibility = View.VISIBLE
         val d = style.density
+        if (host.runtime.wm.mouseLocked) {
+            val scale = host.runtime.wm.scale
+            host.runtime.wm.relativeMove(dxDp * d / scale, dyDp * d / scale)
+            return
+        }
         cx = (cx + dxDp * d).coerceIn(0f, root.width - 1f)
         cy = (cy + dyDp * d).coerceIn(0f, root.height - 1f)
         pointer.moveTo(cx, cy)
@@ -742,7 +845,10 @@ class DeskScreen(
             (item?.tag as? Runnable)?.run()
             return true
         }
-        if (hit(bar, x, y)) return true
+        if (hit(bar, x, y)) {
+            if (::trayBox.isInitialized) (0 until trayBox.childCount).map { trayBox.getChildAt(it) }.firstOrNull { hit(it, x, y) }?.let { (it.tag as? Runnable)?.run() }
+            return true
+        }
         val window = windows.asReversed().firstOrNull { !it.minimized && it.visibility == View.VISIBLE && it.bounds().contains(x.toInt(), y.toInt()) }
         if (window == null) {
             desktopMenu(Rect(x.toInt(), y.toInt(), x.toInt(), y.toInt()))
@@ -1078,6 +1184,8 @@ class DeskScreen(
             if (down && code == KeyEvent.KEYCODE_SPACE) p.swap()
             return true
         }
+        val grabbed = (top()?.content as? LinuxContent)?.toplevel?.wantsShortcuts ?: 0
+        if (grabbed > 0 && launchpad == null && !(event.isMetaPressed && code == KeyEvent.KEYCODE_ESCAPE)) return false
         if (languageKey(event)) return true
         launchpad?.let { l ->
             if (!down) return true
@@ -1205,6 +1313,7 @@ class DeskScreen(
     }
 
     fun rescaleWindows() {
+        host.runtime.monitorZoom = prefs.windowScale / 100f
         for (w in windows) {
             val app = w.content.appKey.removePrefix("a:")
             if (!w.content.scalable || prefs.hasOwnScale(app)) continue

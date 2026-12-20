@@ -243,4 +243,7 @@
     <string name="linux_user_title">用户</string>
     <string name="linux_user_about">%1$s · 程序以此用户运行，sudo 获得 root</string>
     <string name="linux_user_rename">重命名</string>
+    <string name="linux_step_x11">添加对旧版 X11 程序的支持</string>
+    <string name="linux_apps_channel">Linux 应用</string>
+    <string name="linux_media_channel">正在 Linux 中播放</string>
 </resources>

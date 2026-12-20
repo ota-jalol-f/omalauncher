@@ -29,7 +29,8 @@ class TextInput(
     private var pendingEnabled: Boolean? = null
     private var pendingCursor: IntArray? = null
 
-    private var enabled = false
+    var enabled = false
+        private set
 
     var cursor: IntArray? = null
         private set
@@ -47,6 +48,7 @@ class TextInput(
             2 -> pendingEnabled = false
             6 -> pendingCursor = intArrayOf(args.int(), args.int(), args.int(), args.int())
             7 -> {
+                val was = enabled
                 pendingEnabled?.let { enabled = it }
                 // text-input-v3: enabling resets the state, the cursor rectangle with it.
                 cursor =
@@ -57,6 +59,7 @@ class TextInput(
                     }
                 pendingEnabled = null
                 pendingCursor = null
+                if (enabled || was) client.server.input.textFieldChanged(client, enabled)
             }
         }
     }
@@ -67,4 +70,61 @@ class TextInput(
         send(event(1).obj(surface.id))
         cursor = null
     }
+}
+
+class TextInputManagerV1(
+    client: Client,
+    id: Int,
+    version: Int,
+) : Resource(client, id, version) {
+    override val iface = "zwp_text_input_manager_v1"
+
+    override fun request(
+        opcode: Int,
+        args: Args,
+    ) {
+        if (opcode == 0) client.register(TextInputV1(client, args.newId(), version))
+    }
+}
+
+class TextInputV1(
+    client: Client,
+    id: Int,
+    version: Int,
+) : Resource(client, id, version) {
+    override val iface = "zwp_text_input_v1"
+
+    private var active: Surface? = null
+
+    override fun request(
+        opcode: Int,
+        args: Args,
+    ) {
+        val input = client.server.input
+        when (opcode) {
+            0 -> {
+                args.obj()
+                val surface = client.get<Surface>(args.obj()) ?: return
+                active = surface
+                send(event(0).obj(surface.id))
+                input.textFieldChanged(client, true)
+            }
+            1 -> deactivate()
+            2 -> input.inputPanelAsked(client)
+        }
+    }
+
+    private fun deactivate() {
+        if (active == null) return
+        send(event(1))
+        forget()
+    }
+
+    private fun forget() {
+        if (active == null) return
+        active = null
+        client.server.input.textFieldChanged(client, false)
+    }
+
+    override fun onDestroy() = forget()
 }

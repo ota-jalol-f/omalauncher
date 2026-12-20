@@ -26,6 +26,8 @@ class Args(
 
     fun uint(): Int = int()
 
+    fun fixed(): Float = int() / 256f
+
     fun obj(): Int = int()
 
     fun newId(): Int = int()

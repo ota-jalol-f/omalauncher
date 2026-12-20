@@ -157,4 +157,8 @@
     <string name="desk_mic_listen">Слушайте…</string>
     <string name="desk_mic_allow">Разрешите микрофон на телефоне</string>
     <string name="desk_mic_failed">Микрофон не открылся</string>
+    <string name="desk_notifications">Уведомления</string>
+    <string name="desk_notifications_clear">Очистить</string>
+    <string name="desk_notifications_none">Уведомлений нет</string>
+    <string name="desk_notifications_now">сейчас</string>
 </resources>

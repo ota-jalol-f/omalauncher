@@ -44,12 +44,14 @@ private suspend fun PointerInputScope.handlePointer(
         val event = awaitPointerEvent()
         val change = event.changes.firstOrNull() ?: continue
         if (change.type == PointerType.Mouse) {
+            wm.moused()
             mouseButtons = handleMouse(wm, window, event, mouseButtons)
             change.consume()
             continue
         }
         if (event.type != PointerEventType.Press || change.isConsumed) continue
 
+        wm.touched()
         val start = change.position
         val hit = window.hitTest(start.x, start.y)
         change.consume()

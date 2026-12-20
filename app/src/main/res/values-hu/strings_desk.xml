@@ -155,4 +155,8 @@
     <string name="desk_mic_listen">Hallgasd…</string>
     <string name="desk_mic_allow">Engedélyezd a mikrofont a telefonon</string>
     <string name="desk_mic_failed">Nem sikerült megnyitni a mikrofont</string>
+    <string name="desk_notifications">Értesítések</string>
+    <string name="desk_notifications_clear">Törlés</string>
+    <string name="desk_notifications_none">Nincsenek értesítések</string>
+    <string name="desk_notifications_now">most</string>
 </resources>

@@ -248,4 +248,7 @@
     <string name="linux_user_title">benutzer</string>
     <string name="linux_user_about">%1$s · programme laufen als dieser benutzer, sudo macht root</string>
     <string name="linux_user_rename">umbenennen</string>
+    <string name="linux_step_x11">unterstützung für ältere X11-programme</string>
+    <string name="linux_apps_channel">Linux-apps</string>
+    <string name="linux_media_channel">Wiedergabe in Linux</string>
 </resources>

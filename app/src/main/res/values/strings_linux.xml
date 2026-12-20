@@ -307,4 +307,7 @@
     <string name="linux_user_title">user</string>
     <string name="linux_user_about">%1$s · programs run as this user, sudo makes root</string>
     <string name="linux_user_rename">rename</string>
+    <string name="linux_step_x11">Adding support for older X11 programs</string>
+    <string name="linux_apps_channel">Linux apps</string>
+    <string name="linux_media_channel">Playing in Linux</string>
 </resources>

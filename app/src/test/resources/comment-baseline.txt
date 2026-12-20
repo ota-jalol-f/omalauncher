@@ -150,7 +150,7 @@
 3 app/src/main/kotlin/dev/omalauncher/wayland/Input.kt
 3 app/src/main/kotlin/dev/omalauncher/wayland/Keymap.kt
 1 app/src/main/kotlin/dev/omalauncher/wayland/Native.kt
-3 app/src/main/kotlin/dev/omalauncher/wayland/Seat.kt
+2 app/src/main/kotlin/dev/omalauncher/wayland/Seat.kt
 2 app/src/main/kotlin/dev/omalauncher/wayland/TextInput.kt
 1 app/src/main/kotlin/dev/omalauncher/wayland/WaylandServer.kt
 2 app/src/main/kotlin/dev/omalauncher/wayland/WindowRenderer.kt
@@ -252,7 +252,6 @@
 147 patches/proot/fastpath/fastpath.c
 6 scripts/autobahn.sh
 12 scripts/collage-captures.sh
-1 scripts/devices/test/sound.sh
 10 scripts/fetch-ghostty-vt.sh
 25 scripts/fetch-proot.sh
 9 scripts/fetch-theme-colors.sh

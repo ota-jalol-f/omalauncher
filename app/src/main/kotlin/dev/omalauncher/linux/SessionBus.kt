@@ -20,14 +20,22 @@ class SessionBus(
     private val agent = GuestService(proot, "ssh-agent", "rm -f $SSH_AGENT; exec ssh-agent -D -a $SSH_AGENT", { hasSsh(rootfs) })
     private val bus = GuestService(proot, "session-bus", "exec dbus-daemon --session --address=$ADDRESS --nofork --nopidfile", ended = keyring::restart)
 
-    private val services = listOf(bus, keyring, agent)
+    private val x11 = GuestService(proot, "x11", X11, { hasX11(rootfs) })
+
+    private val system =
+        GuestService(proot, "system-bus", "mkdir -p /run/dbus; rm -f ${LinuxServices.SYSTEM_BUS}; exec dbus-daemon --config-file=${LinuxServices.SYSTEM_BUS_CONFIG} --nofork --nopidfile")
+
+    private val services = listOf(bus, system, keyring, agent)
 
     fun start() = services.forEach(GuestService::start)
 
-    fun stop() = services.forEach(GuestService::stop)
+    fun startWindows() = x11.start()
+
+    fun stop() = (services + x11).forEach(GuestService::stop)
 
     fun managed(): List<Managed> =
         listOf(
+            Managed.text(File(rootfs, LinuxServices.SYSTEM_BUS_CONFIG.removePrefix("/")), Policy.Owned) { LinuxServices.SYSTEM_BUS_TEXT },
             Managed.text(File(rootfs, "etc/ssh/ssh_config.d/20-omalauncher.conf"), Policy.Seeded) {
                 "# omalauncher: a key's passphrase is asked for once, then ssh-agent holds the key until Linux stops\nAddKeysToAgent yes\n"
             },
@@ -45,6 +53,17 @@ class SessionBus(
         private const val KEYRING = ".local/share/keyrings/v1/login.keyring"
 
         fun hasSecrets(rootfs: File) = File(rootfs, SECRETS.removePrefix("/")).isFile
+
+        private const val X11_SOCKET = "/tmp/.X11-unix/X0"
+
+        const val X11_DISPLAY = ":0"
+
+        private const val X11 =
+            "mkdir -p /tmp/.X11-unix; rm -f $X11_SOCKET /tmp/.X0-lock; " +
+                "for v in \$(env | sed -n 's/^\\([A-Za-z_][A-Za-z_0-9]*\\)=.*/\\1/p'); do set -- \"\$@\" -E \"\$v\"; done; " +
+                "exec systemd-socket-activate \"\$@\" --listen=$X11_SOCKET xwayland-satellite $X11_DISPLAY -listenfd 3"
+
+        fun hasX11(rootfs: File) = File(rootfs, "usr/bin/xwayland-satellite").isFile && File(rootfs, "usr/bin/Xwayland").isFile
 
         fun hasSsh(rootfs: File) = File(rootfs, "usr/bin/ssh-agent").isFile
     }

@@ -32,6 +32,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import dev.omalauncher.desk.shell.DeskProtocol
+import dev.omalauncher.ui.systemKeys
 import dev.omalauncher.ui.ExtraKeys
 import dev.omalauncher.ui.ImagePicker
 import dev.omalauncher.ui.LeftToRight
@@ -438,7 +439,7 @@ class DeskActivity :
     fun hardwareKey(event: KeyEvent): Boolean {
         val s = screen ?: return false
         val code = event.keyCode
-        if (code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN || code == KeyEvent.KEYCODE_VOLUME_MUTE) return false
+        if (code in systemKeys) return false
         if (event.device?.isVirtual != false) return false
         wake()
         if (event.device?.name == DeskProtocol.KEYBOARD_NAME) return s.top()?.content?.key(event) ?: false

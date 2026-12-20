@@ -232,6 +232,9 @@ class DataSource(
     var supersededBySystem = false
         private set
 
+    var actions = COPY
+        private set
+
     override fun request(
         opcode: Int,
         args: Args,
@@ -239,7 +242,22 @@ class DataSource(
         when (opcode) {
             0 -> args.string()?.let { mimes += it }
             1 -> destroy()
+            2 -> actions = args.uint()
         }
+    }
+
+    fun target(mime: String?) = send(event(0).string(mime))
+
+    fun action(chosen: Int) {
+        if (version >= 3) send(event(5).uint(chosen))
+    }
+
+    fun dropped() {
+        if (version >= 3) send(event(3))
+    }
+
+    fun finished() {
+        if (version >= 3) send(event(4))
     }
 
     fun cancel(supersededBySystem: Boolean = false) {
@@ -252,6 +270,10 @@ class DataSource(
     override fun onDestroy() {
         cancelled = true
         client.server.selection.sourceDestroyed(this)
+    }
+
+    private companion object {
+        const val COPY = 1
     }
 }
 
@@ -267,7 +289,12 @@ class DataDevice(
         args: Args,
     ) {
         when (opcode) {
-            0 -> client.get<DataSource>(args.obj())?.cancel()
+            0 -> {
+                val source = client.get<DataSource>(args.obj())
+                val origin = client.get<Surface>(args.obj()) ?: return
+                val icon = client.get<Surface>(args.obj())
+                client.server.input.startDrag(source, origin, icon)
+            }
             1 -> {
                 val source = args.obj().takeIf { it != 0 }?.let { client.get<DataSource>(it) ?: return }
                 client.server.selection.set(source)

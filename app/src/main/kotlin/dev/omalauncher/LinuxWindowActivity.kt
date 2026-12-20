@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,6 +32,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -95,10 +97,16 @@ class LinuxWindowActivity : InstantActivity() {
                 closeInstantly()
             }
             LaunchedEffect(window.fullscreen) { showSystemBars(!window.fullscreen) }
+            LaunchedEffect(window.awake > 0) { keepAwake(window.awake > 0) }
             val label = runtime.displayName(window.appId, window.title)
             val appIcon = runtime.iconNamed(runtime.agentOf(window.appId, label)?.name ?: label)
             LaunchedEffect(label, appIcon, Palette.accent) { describeTask(label, appIcon?.asAndroidBitmap()) }
         }
+    }
+
+    private fun keepAwake(on: Boolean) {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (on) getWindow().addFlags(flag) else getWindow().clearFlags(flag)
     }
 
     private fun showSystemBars(shown: Boolean) {
@@ -349,6 +357,7 @@ private fun AppWindow(
             ) {
                 // Over the SurfaceView, which Compose's pointer input doesn't reach.
                 Box(Modifier.fillMaxSize().linuxWindowInput(runtime.wm, window) { sink?.takeUnless { it.showing }?.show() })
+                FieldKeyboard(runtime, window, sink)
                 if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
             }
             // Only over a docked keyboard: a hardware keyboard's toolbar takes no height.
@@ -435,4 +444,35 @@ internal class WindowSurfaceView(
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) = renderer.detach()
+}
+
+@Composable
+private fun FieldKeyboard(
+    runtime: Runtime,
+    window: XdgToplevel,
+    sink: KeyboardSink?,
+) {
+    val wm = runtime.wm
+    val editing = wm.editing === window
+    var raised by remember { mutableStateOf(false) }
+    var answered by remember { mutableIntStateOf(wm.touches) }
+    fun raise(s: KeyboardSink) {
+        if (!wm.touchedLast || wm.touches == answered) return
+        answered = wm.touches
+        if (!s.showing) s.show()
+        raised = true
+    }
+    LaunchedEffect(editing, wm.fieldUpdates, sink) {
+        val s = sink ?: return@LaunchedEffect
+        if (editing) {
+            raise(s)
+        } else if (raised) {
+            s.hide()
+            raised = false
+        }
+    }
+    LaunchedEffect(wm.panelAsks, sink) {
+        val s = sink ?: return@LaunchedEffect
+        if (wm.panelAsker === window && editing) raise(s)
+    }
 }

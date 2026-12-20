@@ -242,4 +242,7 @@
     <string name="linux_user_title">uživatel</string>
     <string name="linux_user_about">%1$s · programy běží pod tímto uživatelem, sudo dá root</string>
     <string name="linux_user_rename">přejmenovat</string>
+    <string name="linux_step_x11">Podpora starších programů X11</string>
+    <string name="linux_apps_channel">Aplikace Linuxu</string>
+    <string name="linux_media_channel">Přehrávání v Linuxu</string>
 </resources>

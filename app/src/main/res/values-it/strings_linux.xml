@@ -252,4 +252,7 @@
     <string name="linux_user_title">utente</string>
     <string name="linux_user_about">%1$s · i programmi girano con questo utente, sudo dà root</string>
     <string name="linux_user_rename">rinomina</string>
+    <string name="linux_step_x11">Supporto ai vecchi programmi X11</string>
+    <string name="linux_apps_channel">App Linux</string>
+    <string name="linux_media_channel">Riproduzione in Linux</string>
 </resources>

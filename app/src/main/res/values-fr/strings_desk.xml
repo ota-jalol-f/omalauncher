@@ -156,4 +156,8 @@
     <string name="desk_mic_listen">Écoutez…</string>
     <string name="desk_mic_allow">Autorisez le micro sur le téléphone</string>
     <string name="desk_mic_failed">Le micro ne s\'est pas ouvert</string>
+    <string name="desk_notifications">Notifications</string>
+    <string name="desk_notifications_clear">Effacer</string>
+    <string name="desk_notifications_none">Aucune notification</string>
+    <string name="desk_notifications_now">maintenant</string>
 </resources>

@@ -31,6 +31,7 @@ import dev.omalauncher.linux.BatteryFiles
 import dev.omalauncher.linux.MicBridge
 import dev.omalauncher.linux.Bootstrap
 import dev.omalauncher.linux.ChildProcesses
+import dev.omalauncher.linux.LinuxServices
 import dev.omalauncher.linux.SoundCard
 import dev.omalauncher.linux.VideoDecoder
 import dev.omalauncher.linux.EDIT_COMMAND
@@ -165,6 +166,13 @@ class Runtime(
     private val micBridge = MicBridge(proot, mic)
     private val batteryFiles = BatteryFiles(context, proot.sysDir)
     private val sessionBus = SessionBus(proot)
+    val services =
+        LinuxServices(
+            context,
+            proot,
+            nameOf = { entry, app -> linuxApps.apps.firstOrNull { it.matches(entry ?: app) }?.name ?: app.ifEmpty { entry.orEmpty() } },
+            openApp = { entry, app -> focusLinux(entry ?: app) },
+        )
     private val appearance = Appearance(proot)
     private val openBridge =
         OpenBridge(
@@ -459,6 +467,7 @@ class Runtime(
         audio.stop()
         micBridge.stop()
         sessionBus.stop()
+        services.stop()
         computerLink.linuxChanged(false)
         deviceSync.linuxChanged(false)
         withContext(Dispatchers.IO) { proot.stop() }
@@ -517,6 +526,7 @@ class Runtime(
                 audio.stop()
                 micBridge.stop()
                 sessionBus.stop()
+                services.stop()
                 computerLink.linuxChanged(false)
                 deviceSync.linuxChanged(false)
                 withContext(Dispatchers.IO) { proot.killAll() }
@@ -590,6 +600,7 @@ class Runtime(
             micBridge.start()
             batteryFiles.start()
             sessionBus.start()
+            services.start()
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }
             agents.load()
         }
@@ -601,11 +612,19 @@ class Runtime(
         scope.launch {
             bootstrap.runBacklog()
             sessionBus.start()
+            if (gpuKnown) sessionBus.startWindows()
             followAndroidTheme()
             updates.check()
         }
-        scope.launch { gpu.recheck() }
+        scope.launch {
+            gpuKnown = false
+            gpu.recheck()
+            gpuKnown = true
+            sessionBus.startWindows()
+        }
     }
+
+    private var gpuKnown = false
 
     private fun followAndroidTheme() {
         if (!linux) return
@@ -643,12 +662,12 @@ class Runtime(
         val phone = context.resources.displayMetrics
         val metrics = monitor ?: phone
         val mmPerPx = 25.4f / metrics.xdpi
-        val scale = outputScale(metrics)
+        val factor = outputScale(metrics) * (if (monitor == null) 1f else monitorZoom)
         server.updateOutput(
             OutputInfo(
                 metrics.widthPixels,
                 metrics.heightPixels,
-                scale,
+                factor,
                 (metrics.widthPixels * mmPerPx).toInt(),
                 (metrics.heightPixels * mmPerPx).toInt(),
             ),
@@ -656,6 +675,13 @@ class Runtime(
         wm.outputChanged()
         terminalFont.update(phone.density, context.resources.configuration.fontScale, outputScale(phone), phone.widthPixels)
     }
+
+    var monitorZoom = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            if (servicesStarted) updateOutput()
+        }
 
     /** wl_output scales are integers. */
     private fun outputScale(metrics: DisplayMetrics) =
@@ -894,6 +920,11 @@ class Runtime(
 
     fun leavePhone(window: XdgToplevel) {
         taskOf(window)?.let { task -> runCatching { task.finishAndRemoveTask() } }
+    }
+
+    private fun focusLinux(app: String) {
+        val window = wm.appWindows.lastOrNull { linuxApps.apps.firstOrNull { a -> a.matches(app) }?.matches(it.appId) ?: it.appId.equals(app, true) } ?: return
+        if (desk.shows(window)) wm.activated(window) else taskOf(window)?.moveToFront()
     }
 
     fun displayName(

@@ -247,4 +247,7 @@
     <string name="linux_user_title">kullanıcı</string>
     <string name="linux_user_about">%1$s · programlar bu kullanıcıyla çalışır, sudo root verir</string>
     <string name="linux_user_rename">yeniden adlandır</string>
+    <string name="linux_step_x11">Eski X11 programları için destek</string>
+    <string name="linux_apps_channel">Linux uygulamaları</string>
+    <string name="linux_media_channel">Linux\'ta çalan</string>
 </resources>

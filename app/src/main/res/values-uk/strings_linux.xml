@@ -257,4 +257,7 @@
     <string name="linux_user_title">користувач</string>
     <string name="linux_user_about">%1$s · програми працюють від нього, root через sudo</string>
     <string name="linux_user_rename">перейменувати</string>
+    <string name="linux_step_x11">Підтримка старих програм X11</string>
+    <string name="linux_apps_channel">Програми Linux</string>
+    <string name="linux_media_channel">Відтворення в Linux</string>
 </resources>

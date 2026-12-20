@@ -242,4 +242,7 @@
     <string name="linux_user_title">ユーザー</string>
     <string name="linux_user_about">%1$s · プログラムはこのユーザーで動作し、sudo で root になります</string>
     <string name="linux_user_rename">名前を変更</string>
+    <string name="linux_step_x11">古い X11 プログラムへの対応を追加</string>
+    <string name="linux_apps_channel">Linux アプリ</string>
+    <string name="linux_media_channel">Linux で再生中</string>
 </resources>

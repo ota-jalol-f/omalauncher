@@ -227,4 +227,7 @@
     <string name="linux_user_title">ผู้ใช้</string>
     <string name="linux_user_about">%1$s · โปรแกรมทำงานด้วยผู้ใช้นี้ ใช้ sudo เพื่อเป็น root</string>
     <string name="linux_user_rename">เปลี่ยนชื่อ</string>
+    <string name="linux_step_x11">รองรับโปรแกรม X11 รุ่นเก่า</string>
+    <string name="linux_apps_channel">แอป Linux</string>
+    <string name="linux_media_channel">กำลังเล่นใน Linux</string>
 </resources>

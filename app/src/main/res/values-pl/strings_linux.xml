@@ -309,4 +309,7 @@
     <string name="linux_user_title">użytkownik</string>
     <string name="linux_user_about">%1$s · programy działają jako ten użytkownik, sudo daje roota</string>
     <string name="linux_user_rename">zmień nazwę</string>
+    <string name="linux_step_x11">Obsługa starszych programów X11</string>
+    <string name="linux_apps_channel">Aplikacje Linux</string>
+    <string name="linux_media_channel">Odtwarzanie w Linuksie</string>
 </resources>

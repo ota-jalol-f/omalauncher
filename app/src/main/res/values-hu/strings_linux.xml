@@ -232,4 +232,7 @@
     <string name="linux_user_title">felhasználó</string>
     <string name="linux_user_about">%1$s · a programok ezzel a felhasználóval futnak, a sudo ad rootot</string>
     <string name="linux_user_rename">átnevezés</string>
+    <string name="linux_step_x11">Régebbi X11-programok támogatása</string>
+    <string name="linux_apps_channel">Linux-alkalmazások</string>
+    <string name="linux_media_channel">Lejátszás Linuxban</string>
 </resources>

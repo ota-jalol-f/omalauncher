@@ -18,6 +18,7 @@ import dev.omalauncher.desk.input.HardwareKeyboard
 import dev.omalauncher.desk.shell.DeskProtocol
 import dev.omalauncher.desk.shell.ShellLink
 import dev.omalauncher.linux.ChildProcesses
+import dev.omalauncher.ui.CursorLook
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.terminal.TerminalWindows
 import kotlinx.coroutines.CoroutineScope
@@ -45,6 +46,7 @@ class DeskHost(
     @Volatile var screen: DeskScreen? = null
         set(value) {
             field = value
+            runtime.monitorZoom = prefs.windowScale / 100f
             runtime.monitor = value?.context?.resources?.displayMetrics
             applyPowerKey()
             applyKeyboards()
@@ -57,6 +59,19 @@ class DeskHost(
 
     init {
         runtime.wm.asked = { window, what -> contentOf(window)?.asked(what) != null }
+        runtime.services.trayChanged = { screen?.showTray() }
+        runtime.wm.activated = { window -> screen?.run { windows.firstOrNull { (it.content as? LinuxContent)?.toplevel === window }?.let(::focus) } }
+        runtime.server.input.run {
+            cursorChanged = { cursor ->
+                val look = CursorLook.of(cursor, runtime.server.output.factor)
+                main.post { screen?.cursorChanged(look) }
+            }
+            dragChanged = { icon ->
+                val picture = icon?.let { CursorLook.picture(it, runtime.server.output.factor) }
+                main.post { screen?.carry(picture) }
+            }
+            lockChanged = { on -> main.post { screen?.windows?.forEach { (it.content as? LinuxContent)?.locked(on) } } }
+        }
         displays.registerDisplayListener(this, main)
         context.getSystemService(InputManager::class.java).registerInputDeviceListener(
             object : InputManager.InputDeviceListener {

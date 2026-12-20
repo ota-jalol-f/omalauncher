@@ -1,5 +1,4 @@
 #!/bin/sh
-# Plays and records through the launcher's sound card with ALSA's and PulseAudio's own tools. Needs Docker.
 set -eu
 cd "$(dirname "$0")"
 docker build -q -t oma-sound . > /dev/null

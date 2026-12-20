@@ -6,7 +6,7 @@ internal object NativeMesa {
     const val STAMP = "$HOME/archive.sha256"
     const val ASSET = "mesa-native/mesa.tar.xz"
     const val BUNDLE = "/usr/local/share/omalauncher/mesa-native.tar.xz"
-    const val SHA256 = "f6d7519bc528c4b1fdf17328814c1a3473e7868c219dbde2cb8abe6d38ca9f94"
+    const val SHA256 = "410689bdbd356181c145366cfc69565f3b000bd8fc7c5fa68a00aa987fdce6fb"
     private const val ICD = "$HOME/icd.json"
     private const val EGL = "$HOME/egl.json"
 

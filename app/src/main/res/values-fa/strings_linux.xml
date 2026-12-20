@@ -299,4 +299,7 @@
     <string name="linux_user_title">کاربر</string>
     <string name="linux_user_about">%1$s · برنامه‌ها با این کاربر اجرا می‌شوند و sudo دسترسی root می‌دهد</string>
     <string name="linux_user_rename">تغییر نام</string>
+    <string name="linux_step_x11">افزودن پشتیبانی برنامه‌های قدیمی X11</string>
+    <string name="linux_apps_channel">برنامه‌های Linux</string>
+    <string name="linux_media_channel">پخش در Linux</string>
 </resources>

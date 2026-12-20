@@ -154,4 +154,8 @@
     <string name="desk_mic_listen">聞いてください…</string>
     <string name="desk_mic_allow">スマートフォンでマイクを許可してください</string>
     <string name="desk_mic_failed">マイクを開けませんでした</string>
+    <string name="desk_notifications">通知</string>
+    <string name="desk_notifications_clear">すべて消去</string>
+    <string name="desk_notifications_none">通知はありません</string>
+    <string name="desk_notifications_now">今</string>
 </resources>

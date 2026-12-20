@@ -15,15 +15,15 @@
 | Видеодекодер | VA-API и `/dev/video10` | настоящий | | `v4l2-compliance` 46/48, `vainfo` |
 | Вывод звука | с .42: карта `/dev/snd`, общая память, задержка динамика известна программам | настоящий | регулятор громкости карты | `aplay`, PulseAudio, `scripts/devices/test/sound.sh` |
 | Микрофон | с .42: та же карта, микрофон включается, когда программа начала запись | настоящий | | `arecord` |
-| Окна | Wayland, 12 протоколов; с .29 полный экран, развернуть, свернуть, двигать, размер, меню | настоящий, но неполный | см. ниже | WLCS, `wayland-info` |
-| Старые программы X11 | нет | нет | Xwayland | `xeyes`, `glxgears` |
-| Системная шина D-Bus | нет | нет | `/run/dbus/system_bus_socket` | `busctl --system` |
-| Питание и батарея | `/sys/class/power_supply` | настоящий | служба UPower | `upower -d` |
-| Сеть, Bluetooth | сеть работает, служб нет | нет | NetworkManager и BlueZ поверх Android | `nmcli`, `bluetoothctl` |
-| Сеанс (logind) | нет | нет | `org.freedesktop.login1`: не засыпать, блокировка | `loginctl` |
-| Уведомления | нет | нет | `org.freedesktop.Notifications` | `notify-send` |
-| Значки в панели | нет | нет | `StatusNotifierWatcher` | Telegram, Claude |
-| Плеер | нет | нет | MPRIS в MediaSession | `playerctl` |
+| Окна | Wayland; с .29 просьбы окон; с .44 курсоры, перетаскивание, дробный масштаб, захват мыши, idle-inhibit, primary selection, xdg-activation, presentation-time | настоящий, но неполный | части стола (layer-shell и др.) | WLCS, `wayland-info` |
+| Старые программы X11 | с .45 `xwayland-satellite` на `:0`, запуск по первому подключению | настоящий | | `xeyes`, `glxinfo -B` (zink, Adreno) |
+| Системная шина D-Bus | с .47 `/run/dbus/system_bus_socket`; с .48 лаунчер входит в шины как пользователь Linux (Burrow) | настоящий | | `busctl --system list` |
+| Питание и батарея | `/sys/class/power_supply` и служба UPower от лаунчера (.48) | настоящий | | `upower -d` |
+| Сеть, Bluetooth | NetworkManager от лаунчера (состояние, тип, лимит), с .49 ObjectManager для libnm; BlueZ нет | сеть настоящий, Bluetooth нет | BlueZ поверх Android | `nmcli general` (.49 проверено), `bluetoothctl` |
+| Сеанс (logind) | `org.freedesktop.login1` на шине (Inhibit держит экран), hostname1, timedate1, PolicyKit | подмена: `loginctl`, `hostnamectl` пишут «не systemd», потому что нет `/run/systemd/system`; программы через D-Bus работают | | D-Bus вызовы; `loginctl` честно не работает |
+| Уведомления | с .48 карточка на столе и уведомление Android с действиями | настоящий | | `notify-send` (проверено) |
+| Значки в панели | `StatusNotifierWatcher` и меню dbusmenu в панели стола | настоящий, на телефоне не досмотрено | | Telegram, Claude |
+| Плеер | MPRIS → MediaSession и общая лента виджетов | настоящий, на телефоне не досмотрено | | `playerctl` |
 | Порталы | файлы, тема, пароли | настоящий, но неполный | экран, камера, ярлыки, «не засыпать» | `ashpd-demo` |
 | Камера | нет | нет | `/dev/video0` | `v4l2-ctl`, `cam` |
 | Кодировщик видео | нет | нет | `/dev/video11`, VA-API | `ffmpeg *_v4l2m2m`, OBS |
@@ -110,6 +110,16 @@ Chromium 159 от обычного пользователя, без `--no-sandbo
 - агенты в Linux управляют столом: обои, док, окна, размер, тема;
 - чего ещё не хватает рабочей станции: придумать и сделать;
 - в конце полное ревью: ошибки, лишнее, медленные места.
+
+## Клавиатура телефона для полей Linux-программ (с .54)
+
+Как в GNOME и Weston: клавиатура поднимается, когда поле ввода включилось или попросило её после касания в этом окне, и прячется,
+когда поле потеряло фокус. GTK и Qt говорят через text-input v3 (включение поля). Chromium 159 по v3 не просит клавиатуру при
+повторном касании, поэтому ему в `chromium-flags.conf` стоит `--enable-wayland-ime --wayland-text-input-version=1`: в v1 есть
+`show_input_panel`. Его `hide_input_panel` не слушаем: Chromium шлёт его из деструктора любого временного окошка (меню «Вставить»),
+см. `WaylandInputMethodContext::~WaylandInputMethodContext`. Текст из клавиатуры Android идёт клавишами с раскладкой, которая
+дополняется на лету (как `wtype`), поэтому любые буквы и эмодзи проходят. Остаток: набираемое слово (preedit) видно в строке
+подсказок клавиатуры, а не в самом поле; для этого нужен `preedit_string` протокола поля.
 
 ## Звуковая карта: как устроена
 

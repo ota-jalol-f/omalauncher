@@ -154,4 +154,8 @@
     <string name="desk_mic_listen">Dengarkan…</string>
     <string name="desk_mic_allow">Izinkan mikrofon di ponsel</string>
     <string name="desk_mic_failed">Mikrofon tidak bisa dibuka</string>
+    <string name="desk_notifications">Notifikasi</string>
+    <string name="desk_notifications_clear">Hapus</string>
+    <string name="desk_notifications_none">Tidak ada notifikasi</string>
+    <string name="desk_notifications_now">sekarang</string>
 </resources>

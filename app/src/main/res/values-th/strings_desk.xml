@@ -154,4 +154,8 @@
     <string name="desk_mic_listen">ฟัง…</string>
     <string name="desk_mic_allow">อนุญาตไมโครโฟนบนโทรศัพท์</string>
     <string name="desk_mic_failed">เปิดไมโครโฟนไม่ได้</string>
+    <string name="desk_notifications">การแจ้งเตือน</string>
+    <string name="desk_notifications_clear">ล้าง</string>
+    <string name="desk_notifications_none">ไม่มีการแจ้งเตือน</string>
+    <string name="desk_notifications_now">ตอนนี้</string>
 </resources>

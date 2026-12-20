@@ -157,4 +157,8 @@
     <string name="desk_mic_listen">Poslouchej…</string>
     <string name="desk_mic_allow">Povol mikrofon na telefonu</string>
     <string name="desk_mic_failed">Mikrofon se nepodařilo otevřít</string>
+    <string name="desk_notifications">Oznámení</string>
+    <string name="desk_notifications_clear">Vymazat</string>
+    <string name="desk_notifications_none">Žádná oznámení</string>
+    <string name="desk_notifications_now">teď</string>
 </resources>

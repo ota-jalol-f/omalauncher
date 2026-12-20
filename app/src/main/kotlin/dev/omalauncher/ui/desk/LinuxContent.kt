@@ -14,10 +14,12 @@ import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import dev.omalauncher.Runtime
 import dev.omalauncher.WindowSurfaceView
+import dev.omalauncher.ui.CursorLook
 import dev.omalauncher.wayland.AXIS_SOURCE_WHEEL
 import dev.omalauncher.wayland.BTN_LEFT
 import dev.omalauncher.wayland.BTN_MIDDLE
 import dev.omalauncher.wayland.BTN_RIGHT
+import dev.omalauncher.wayland.SurfaceHit
 import dev.omalauncher.wayland.WindowAsk
 import dev.omalauncher.wayland.XdgToplevel
 import androidx.compose.runtime.snapshotFlow
@@ -74,6 +76,8 @@ class LinuxContent(
             pointer(e)
             true
         }
+        holder.defaultFocusHighlightEnabled = false
+        holder.setOnCapturedPointerListener { _, e -> captured(e) }
         attachSurface()
     }
 
@@ -110,7 +114,7 @@ class LinuxContent(
             WindowAsk.Minimize -> w.minimize()
             WindowAsk.Move -> take { w.dragFrom(it) }
             is WindowAsk.Resize -> take { w.resizeFrom(it, what) }
-            is WindowAsk.Menu -> w.screen.linuxMenu(w, what.x * wm.scale, what.y * wm.scale)
+            is WindowAsk.Menu -> w.screen.linuxMenu(w, (what.x * wm.scale).roundToInt(), (what.y * wm.scale).roundToInt())
         }
         shaped(w)
     }
@@ -143,6 +147,54 @@ class LinuxContent(
         taken = start(press)
     }
 
+    fun cursor(look: CursorLook) {
+        holder.pointerIcon = look.icon(context)
+    }
+
+    fun locked(on: Boolean) {
+        if (on && wm.focused !== toplevel) return
+        holder.isFocusable = on
+        holder.isFocusableInTouchMode = on
+        if (on) {
+            holder.requestFocus()
+            holder.requestPointerCapture()
+        } else {
+            holder.releasePointerCapture()
+            window?.screen?.takeKeyboard()
+        }
+    }
+
+    private fun captured(e: MotionEvent): Boolean {
+        for (i in 0 until e.historySize) wm.relativeMove(e.getHistoricalAxisValue(MotionEvent.AXIS_X, i) / wm.scale, e.getHistoricalAxisValue(MotionEvent.AXIS_Y, i) / wm.scale)
+        wm.relativeMove(e.x / wm.scale, e.y / wm.scale)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_BUTTON_PRESS -> BUTTONS.firstOrNull { it.first == e.actionButton }?.let { wm.pointerButton(it.second, true) }
+            MotionEvent.ACTION_BUTTON_RELEASE -> BUTTONS.firstOrNull { it.first == e.actionButton }?.let { wm.pointerButton(it.second, false) }
+            MotionEvent.ACTION_SCROLL -> scrolled(e)
+        }
+        return true
+    }
+
+    private fun scrolled(e: MotionEvent) {
+        val v = e.getAxisValue(MotionEvent.AXIS_VSCROLL)
+        val h = e.getAxisValue(MotionEvent.AXIS_HSCROLL)
+        wm.scroll(-h * WHEEL_STEP, -v * WHEEL_STEP, AXIS_SOURCE_WHEEL, (-v).roundToInt())
+    }
+
+    private fun dragOver(e: MotionEvent) {
+        val over = window?.screen?.linuxAt(e.rawX, e.rawY)
+        wm.dragOver(over?.hitFromScreen(e.rawX, e.rawY))
+    }
+
+    private fun hitFromScreen(
+        x: Float,
+        y: Float,
+    ): SurfaceHit? {
+        val at = IntArray(2)
+        holder.getLocationInWindow(at)
+        return toplevel.renderer?.hitTest(x - at[0], y - at[1])
+    }
+
     private fun hit(e: MotionEvent) = toplevel.renderer?.hitTest(e.x, e.y)
 
     private fun pointer(e: MotionEvent) {
@@ -160,7 +212,7 @@ class LinuxContent(
                 for ((bit, code) in BUTTONS) if (state and bit != 0) wm.pointerButton(code, true)
                 buttons = state
             }
-            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER -> wm.mouseMove(toplevel, e.x, e.y)
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_HOVER_MOVE, MotionEvent.ACTION_HOVER_ENTER -> if (wm.dragging) dragOver(e) else wm.mouseMove(toplevel, e.x, e.y)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 for ((bit, code) in BUTTONS) if (buttons and bit != 0) wm.pointerButton(code, false)
                 wm.mouseReleased()
@@ -169,9 +221,7 @@ class LinuxContent(
             MotionEvent.ACTION_HOVER_EXIT -> wm.pointerMove(null)
             MotionEvent.ACTION_SCROLL -> {
                 hit(e)?.let { wm.pointerMove(it) }
-                val v = e.getAxisValue(MotionEvent.AXIS_VSCROLL)
-                val h = e.getAxisValue(MotionEvent.AXIS_HSCROLL)
-                wm.scroll(-h * WHEEL_STEP, -v * WHEEL_STEP, AXIS_SOURCE_WHEEL, (-v).roundToInt())
+                scrolled(e)
             }
         }
     }

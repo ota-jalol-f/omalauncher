@@ -155,4 +155,8 @@
     <string name="desk_mic_listen">Dinle…</string>
     <string name="desk_mic_allow">Telefonda mikrofona izin ver</string>
     <string name="desk_mic_failed">Mikrofon açılamadı</string>
+    <string name="desk_notifications">Bildirimler</string>
+    <string name="desk_notifications_clear">Temizle</string>
+    <string name="desk_notifications_none">Bildirim yok</string>
+    <string name="desk_notifications_now">şimdi</string>
 </resources>

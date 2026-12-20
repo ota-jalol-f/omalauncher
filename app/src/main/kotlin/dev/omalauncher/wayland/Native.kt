@@ -50,7 +50,11 @@ object Native {
 
     @JvmStatic external fun storeOpaque(store: Long): Boolean
 
-    @JvmStatic external fun windowBlit(window: Long, store: Long, x: Int, y: Int, width: Int, height: Int, opaque: Boolean)
+    @JvmStatic external fun windowBlit(window: Long, store: Long, x: Int, y: Int, width: Int, height: Int, source: IntArray, opaque: Boolean)
+
+    @JvmStatic external fun storeFill(store: Long, pixel: Int)
+
+    @JvmStatic external fun storeRead(store: Long, into: ByteBuffer)
 
     @JvmStatic external fun windowEnd(window: Long)
 }

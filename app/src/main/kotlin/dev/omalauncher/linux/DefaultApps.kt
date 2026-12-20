@@ -50,7 +50,7 @@ private val HIDDEN = listOf("avahi-discover", "bssh", "bvnc", "footclient", "foo
  */
 private fun flags(asRoot: Boolean) =
     mapOf(
-        "chromium-flags.conf" to (if (asRoot) "--no-sandbox\n" else "") + "--enable-features=AcceleratedVideoDecoder\n",
+        "chromium-flags.conf" to (if (asRoot) "--no-sandbox\n" else "") + "--enable-features=AcceleratedVideoDecoder\n--enable-wayland-ime\n--wayland-text-input-version=1\n",
         "code-flags.conf" to if (asRoot) "--no-sandbox\n--user-data-dir=${Proot.GUEST_HOME}/.config/Code\n" else "",
     )
 

@@ -22,6 +22,7 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import dev.omalauncher.system.NotificationFeed
 import dev.omalauncher.apps.AppLabels
 import dev.omalauncher.widgets.lang.Lst
 import dev.omalauncher.widgets.lang.Null
@@ -51,6 +52,7 @@ class MediaListener : NotificationListenerService() {
     override fun onListenerConnected() {
         connected = this
         NotificationDots.connected(this)
+        NotificationFeed.connected(this)
         VoipCalls.connected(this)
         changes.update { it + 1 }
     }
@@ -66,6 +68,7 @@ class MediaListener : NotificationListenerService() {
         rankingMap: RankingMap?,
     ) {
         if (sbn != null && rankingMap != null) NotificationDots.posted(this, sbn, rankingMap)
+        if (sbn != null && rankingMap != null) NotificationFeed.posted(this, sbn, rankingMap)
         if (sbn != null) VoipCalls.posted(this, sbn)
         changes.update { it + 1 }
     }
@@ -75,6 +78,7 @@ class MediaListener : NotificationListenerService() {
         rankingMap: RankingMap?,
     ) {
         if (sbn != null) NotificationDots.removed(sbn.key)
+        if (sbn != null) NotificationFeed.remove(sbn.key)
         if (sbn != null) VoipCalls.removed(this, sbn)
         changes.update { it + 1 }
     }

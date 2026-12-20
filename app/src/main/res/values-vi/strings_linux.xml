@@ -257,4 +257,7 @@
     <string name="linux_user_title">người dùng</string>
     <string name="linux_user_about">%1$s · chương trình chạy bằng người dùng này, sudo cho quyền root</string>
     <string name="linux_user_rename">đổi tên</string>
+    <string name="linux_step_x11">Hỗ trợ chương trình X11 cũ</string>
+    <string name="linux_apps_channel">Ứng dụng Linux</string>
+    <string name="linux_media_channel">Đang phát trong Linux</string>
 </resources>

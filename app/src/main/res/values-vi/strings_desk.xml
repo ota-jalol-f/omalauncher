@@ -154,4 +154,8 @@
     <string name="desk_mic_listen">Nghe nhé…</string>
     <string name="desk_mic_allow">Cho phép micrô trên điện thoại</string>
     <string name="desk_mic_failed">Không mở được micrô</string>
+    <string name="desk_notifications">Thông báo</string>
+    <string name="desk_notifications_clear">Xóa</string>
+    <string name="desk_notifications_none">Không có thông báo</string>
+    <string name="desk_notifications_now">bây giờ</string>
 </resources>

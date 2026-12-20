@@ -243,4 +243,7 @@
     <string name="linux_user_title">pengguna</string>
     <string name="linux_user_about">%1$s · program berjalan sebagai pengguna ini, sudo memberi root</string>
     <string name="linux_user_rename">ganti nama</string>
+    <string name="linux_step_x11">Dukungan untuk program X11 lama</string>
+    <string name="linux_apps_channel">Aplikasi Linux</string>
+    <string name="linux_media_channel">Diputar di Linux</string>
 </resources>

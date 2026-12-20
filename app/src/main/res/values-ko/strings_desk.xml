@@ -154,4 +154,8 @@
     <string name="desk_mic_listen">들어보세요…</string>
     <string name="desk_mic_allow">휴대전화에서 마이크를 허용하세요</string>
     <string name="desk_mic_failed">마이크를 열지 못했습니다</string>
+    <string name="desk_notifications">알림</string>
+    <string name="desk_notifications_clear">지우기</string>
+    <string name="desk_notifications_none">알림 없음</string>
+    <string name="desk_notifications_now">지금</string>
 </resources>

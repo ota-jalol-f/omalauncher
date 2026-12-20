@@ -155,4 +155,8 @@
     <string name="desk_mic_listen">hör zu…</string>
     <string name="desk_mic_allow">erlaube das mikrofon auf dem handy</string>
     <string name="desk_mic_failed">das mikrofon ließ sich nicht öffnen</string>
+    <string name="desk_notifications">mitteilungen</string>
+    <string name="desk_notifications_clear">leeren</string>
+    <string name="desk_notifications_none">keine mitteilungen</string>
+    <string name="desk_notifications_now">jetzt</string>
 </resources>
