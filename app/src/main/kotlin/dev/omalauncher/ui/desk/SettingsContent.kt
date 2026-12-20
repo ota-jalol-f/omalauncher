@@ -166,7 +166,6 @@ class SettingsContent(
                                 thread(name = "desk-sound") {
                                     host.shell.audio(id)
                                     box.post {
-                                        screen.refreshSound()
                                         build()
                                     }
                                 }

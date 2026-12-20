@@ -33,7 +33,7 @@ class DeskHost(
     val monitorMode = MonitorMode(this)
     val shell = ShellLink()
     val apps = DeskApps(context, runtime)
-    val sound = DeskSound(context, shell, prefs) { soundChanged() }
+    val sound = DeskSound(context, shell, prefs, { monitor()?.name }, { soundChanged() }, { screen?.volumeChanged() })
     val wallpapers = DeskWallpapers(context, runtime, prefs)
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val screenshots = Screenshots(this)
@@ -71,7 +71,6 @@ class DeskHost(
             main,
         )
         shell.listen {
-            screen?.refreshSound()
             activity?.shellChanged()
             if (shell.up && screen != null) applyScreensaver(true)
             monitorMode.apply()
@@ -136,7 +135,6 @@ class DeskHost(
     fun nextLanguage() = shell.nextLanguage()
 
     private fun soundChanged() {
-        screen?.refreshSound()
         screen?.windows?.forEach { (it.content as? SettingsContent)?.build() }
     }
 

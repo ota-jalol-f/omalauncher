@@ -25,6 +25,7 @@ import android.widget.TextView
 import dev.omalauncher.R
 import dev.omalauncher.desk.input.Touchpad
 import dev.omalauncher.ui.desk.chrome.DeskMenu
+import dev.omalauncher.ui.desk.chrome.DeskSlider
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.MenuItem
@@ -52,7 +53,8 @@ class DeskScreen(
     private lateinit var clock: TextView
     private lateinit var battery: TextView
     private lateinit var batteryGlyph: Glyph
-    private lateinit var sound: TextView
+    private lateinit var soundGlyph: Glyph
+    private var volumeSlider: DeskSlider? = null
     private lateinit var language: TextView
     lateinit var dock: Dock
     private lateinit var pointer: PointerView
@@ -79,7 +81,6 @@ class DeskScreen(
     private var hiddenForDesktop: List<DeskWindow> = emptyList()
     private var batteryLevel = -1
     private var charging = false
-    private var soundLabel = ""
     private val batteryReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(
@@ -150,7 +151,7 @@ class DeskScreen(
                 androidx.compose.runtime.snapshotFlow { host.runtime.themes.backdrop?.path }.collect { loadWallpaper() }
             }
         tick()
-        refreshSound()
+        updateStatus()
         refreshApps { dock.rebuild() }
     }
 
@@ -243,14 +244,15 @@ class DeskScreen(
         appName.setOnClickListener { appMenu(it) }
         b.addView(appName, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
         b.addView(View(context), LinearLayout.LayoutParams(0, 1, 1f))
-        sound = style.text("", 12.5f, style.text)
-        sound.compoundDrawablePadding = style.dp(6)
-        val soundGlyph = Glyph(Glyph.Kind.SOUND, style.text).apply { setBounds(0, 0, style.dp(16), style.dp(16)) }
-        sound.setCompoundDrawables(soundGlyph, null, null, null)
-        sound.setPadding(style.dp(8), 0, style.dp(8), 0)
+        val sound = ImageView(context)
+        soundGlyph = Glyph(Glyph.Kind.SOUND, style.text)
+        sound.setImageDrawable(soundGlyph)
+        volumeChanged()
+        sound.contentDescription = context.getString(R.string.desk_settings_sound)
+        sound.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(2))
         style.hoverable(sound, 6f)
         sound.setOnClickListener { soundMenu(it) }
-        b.addView(sound, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
+        b.addView(sound, LinearLayout.LayoutParams(style.dp(32), style.dp(20)))
         language = style.text("", 12f, style.text, bold = true)
         language.setPadding(style.dp(8), 0, style.dp(8), 0)
         style.hoverable(language, 6f)
@@ -275,8 +277,6 @@ class DeskScreen(
         battery.text = if (charging) "$batteryLevel% ⚡" else "$batteryLevel%"
         batteryGlyph.level = batteryLevel / 100f
         battery.invalidate()
-        sound.visibility = if (host.shell.up) View.VISIBLE else View.GONE
-        sound.text = soundLabel
     }
 
     fun languageChanged() {
@@ -286,15 +286,10 @@ class DeskScreen(
         language.text = now
     }
 
-    fun refreshSound() {
-        if (!host.shell.up) return updateStatus()
-        thread(name = "desk-sound") {
-            val label = host.sound.name(host.sound.current())
-            root.post {
-                soundLabel = label
-                updateStatus()
-            }
-        }
+    fun volumeChanged() {
+        val now = host.sound.volume
+        soundGlyph.level = now.toFloat() / host.sound.loudest
+        volumeSlider?.show(now)
     }
 
     fun titlesChanged() {
@@ -784,6 +779,7 @@ class DeskScreen(
     }
 
     fun closeMenus() {
+        volumeSlider = null
         menu?.dismiss()
         menu = null
     }
@@ -876,23 +872,20 @@ class DeskScreen(
 
     private fun soundMenu(v: View) {
         thread(name = "desk-sound") {
-            val current = host.sound.current()
-            val outputs = host.sound.outputs()
+            val playing = host.sound.playing()
+            val outputs = host.sound.outputs().filter { it.id != 0 }
             root.post {
-                val sounds =
-                    outputs.map { o ->
-                        MenuItem(o.label, checked = o.id == current) {
-                            thread(name = "desk-sound") {
-                                host.shell.audio(o.id)
-                                root.post { refreshSound() }
-                            }
-                        }
-                    }
-                val microphone = host.sound.microphone()
-                val microphones = host.sound.microphones().map { m -> MenuItem(m.label, checked = m.id == microphone) { host.sound.chooseMicrophone(m.id) } }
+                val volume = DeskSlider(style, 0..host.sound.loudest, 1, host.sound.volume, { host.sound.volume = it }, { })
+                volumeSlider = volume
                 showMenu(
-                    listOf(MenuItem(context.getString(R.string.desk_settings_output), enabled = false)) + sounds +
-                        MenuItem(context.getString(R.string.desk_settings_microphone), enabled = false, separatorBefore = true) + microphones,
+                    listOf(
+                        MenuItem(context.getString(R.string.desk_settings_sound), enabled = false),
+                        MenuItem("", own = volume),
+                        MenuItem(context.getString(R.string.desk_settings_output), enabled = false, separatorBefore = true),
+                    ) +
+                        outputs.map { o ->
+                            MenuItem(o.name, checked = o.id == playing, enabled = host.shell.up) { thread(name = "desk-sound") { host.shell.audio(o.id) } }
+                        },
                     anchorOf(v),
                 )
             }

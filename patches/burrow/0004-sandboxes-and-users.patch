@@ -1,0 +1,347 @@
+diff --git a/src/burrow.h b/src/burrow.h
+index 7d9f870..0cc7924 100644
+--- a/src/burrow.h
++++ b/src/burrow.h
+@@ -50,7 +50,7 @@ enum {
+     NR_statfs = 43, NR_fstatfs = 44, NR_truncate = 45, NR_faccessat = 48, NR_chdir = 49, NR_chroot = 51, NR_fchmodat = 53, NR_fchownat = 54,
+     NR_fchown = 55, NR_openat = 56, NR_close = 57, NR_getdents64 = 61, NR_lseek = 62, NR_read = 63, NR_write = 64, NR_pread64 = 67,
+     NR_readlinkat = 78, NR_newfstatat = 79, NR_fstat = 80, NR_utimensat = 88, NR_exit_group = 94,
+-    NR_tgkill = 131, NR_sigaltstack = 132, NR_rt_sigaction = 134, NR_rt_sigprocmask = 135, NR_rt_sigreturn = 139,NR_setregid = 143, NR_setgid = 144,
++    NR_capget = 90, NR_capset = 91, NR_tgkill = 131, NR_sigaltstack = 132, NR_rt_sigaction = 134, NR_rt_sigprocmask = 135, NR_rt_sigreturn = 139,NR_setregid = 143, NR_setgid = 144,
+     NR_setreuid = 145, NR_setuid = 146, NR_setresuid = 147, NR_getresuid = 148, NR_setresgid = 149,
+     NR_getresgid = 150, NR_uname = 160, NR_setfsuid = 151, NR_setfsgid = 152, NR_getgroups = 158, NR_setgroups = 159, NR_umask = 166, NR_prctl = 167,
+     NR_getpid = 172, NR_getuid = 174, NR_geteuid = 175, NR_getgid = 176, NR_getegid = 177, NR_gettid = 178,
+@@ -204,6 +204,7 @@ struct config {
+     uint32_t ids[ID_COUNT]; /* the guest's, emulated; atomic */
+     uint32_t groups[MAX_GROUPS]; /* its supplementary groups, emulated */
+     int group_count;
++    uint32_t init_pid;       /* process 1 of the guest's pid namespace, as the kernel numbers it; 0 without one */
+     char exe[PATH_MAX];      /* the guest program, as a guest path */
+     char execfn[PATH_MAX];   /* the file as execve() was given it, AT_EXECFN: a symlink's own path, as the kernel's */
+     char host_exe[PATH_MAX]; /* and as a host path */
+@@ -279,6 +280,7 @@ int decode_config(const char* s);
+ /* path.c */
+ long guest_absolute(long dirfd, const char* path, char* out);
+ long to_host(const char* guest, int follow, char* host, char* resolved);
++const char* absent_namespace(const char* guest, long* name_at);
+ long host_path(long dirfd, const char* path, int follow, char* host);
+ long host_to_guest(const char* host, char* out, long size);
+ void note_path(const char* host, const char* guest);
+diff --git a/src/config.c b/src/config.c
+index 67e52e5..42bddd7 100644
+--- a/src/config.c
++++ b/src/config.c
+@@ -43,7 +43,7 @@ static char* put_number(char* at, char* end, unsigned long value) {
+ 
+ long encode_config(char* to, long size, const char* exe, const char* host_exe, const char* name, const char* execfn) {
+     char* end = to + size;
+-    char* at = put(to, end, "12");
++    char* at = put(to, end, "13");
+     at = put_number(at, end, cfg.kgsl_rdev);
+     at = put(at, end, cfg.root);
+     at = put(at, end, cfg.self);
+@@ -63,6 +63,7 @@ long encode_config(char* to, long size, const char* exe, const char* host_exe, c
+     at = put_number(at, end, (unsigned long) cfg.allow_app_ports);
+     at = put_number(at, end, (unsigned long) cfg.group_count);
+     for (int i = 0; i < cfg.group_count; i++) at = put_number(at, end, cfg.groups[i]);
++    at = put_number(at, end, cfg.init_pid);
+     at = put_number(at, end, (unsigned long) cfg.bind_count);
+     for (int i = 0; i < cfg.bind_count; i++) {
+         at = put(at, end, cfg.binds[i].guest);
+@@ -107,7 +108,7 @@ static int take_number(const char** s, unsigned long* value) {
+ int decode_config(const char* s) {
+     char version[8];
+     unsigned long v;
+-    if (!take(&s, version, sizeof(version)) || !same(version, "12")) return 0;
++    if (!take(&s, version, sizeof(version)) || !same(version, "13")) return 0;
+     if (!take_number(&s, &v)) return 0;
+     cfg.kgsl_rdev = v;
+     if (!take(&s, cfg.root, sizeof(cfg.root)) || !take(&s, cfg.self, sizeof(cfg.self))) return 0;
+@@ -137,6 +138,8 @@ int decode_config(const char* s) {
+         if (!take_number(&s, &v)) return 0;
+         cfg.groups[i] = (uint32_t) v;
+     }
++    if (!take_number(&s, &v)) return 0;
++    cfg.init_pid = (uint32_t) v;
+     if (!take_number(&s, &v) || v > MAX_BINDS) return 0;
+     cfg.bind_count = (int) v;
+     for (int i = 0; i < cfg.bind_count; i++) {
+diff --git a/src/main.c b/src/main.c
+index e68fc78..a1bf10b 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -211,6 +211,17 @@ static void launch(long argc, char** argv, char** envp) {
+             if (keep_count == MAX_KEEPS) die("too many kept paths", 0);
+             keep[keep_count++] = argv[++i];
+         }
++        else if (same(a, "-u")) {
++            const char* p = argv[++i];
++            unsigned long user = parse_unsigned(&p), group = *p == ':' ? (p++, parse_unsigned(&p)) : user;
++            if (user > 0xfffffffe || group > 0xfffffffe) die("bad user ", argv[i]);
++            for (int k = RUID; k <= FSUID; k++) cfg.ids[k] = (uint32_t) user;
++            for (int k = RGID; k <= FSGID; k++) cfg.ids[k] = (uint32_t) group;
++            cfg.groups[0] = (uint32_t) group;
++            cfg.group_count = 1;
++            while (*p == ',' && cfg.group_count < MAX_GROUPS) p++, cfg.groups[cfg.group_count++] = (uint32_t) parse_unsigned(&p);
++            if (*p) die("bad user ", argv[i]);
++        }
+         else if (same(a, "-d")) {
+             const char* p = argv[++i];
+             unsigned long port = parse_unsigned(&p);
+@@ -228,7 +239,7 @@ static void launch(long argc, char** argv, char** envp) {
+         else die("unknown option ", a);
+     }
+     if (root == 0 || i >= argc)
+-        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--keep-children] [--allow-app-ports] PROGRAM [ARG]...", 0);
++        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-u UID[:GID[,GROUP]...]] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--keep-children] [--allow-app-ports] PROGRAM [ARG]...", 0);
+     cfg.exec_fd = -1;
+ 
+     long fd = sys(NR_openat, AT_FDCWD, root, O_PATH | O_DIRECTORY | O_CLOEXEC, 0);
+@@ -242,8 +253,8 @@ static void launch(long argc, char** argv, char** envp) {
+         die("cannot find Burrow's own binary", 0);
+     cfg.real_uid = (uint32_t) sys(NR_getuid, 0, 0, 0, 0);
+     cfg.real_gid = (uint32_t) sys(NR_getgid, 0, 0, 0, 0);
+-    /* ids[] start at 0: the guest is root, in group root only. */
+-    cfg.group_count = 1;
++    /* Without -u, ids[] start at 0: the guest is root, in group root only. */
++    if (cfg.group_count == 0) cfg.group_count = 1;
+ 
+     /* Before any path: Android may trap a syscall of ours (openat2), and the
+      * handler turns that into ENOSYS instead of a death by SIGSYS. */
+diff --git a/src/path.c b/src/path.c
+index a665187..7d74c37 100644
+--- a/src/path.c
++++ b/src/path.c
+@@ -1075,8 +1075,39 @@ static int unwind(const char* guest, char* out) {
+     return 0;
+ }
+ 
++/* /proc/<pid>/ns/<name> of a namespace this kernel was built without, or 0. Linux 3.8+ has them all, and programs
++ * (Chromium, Flatpak) look there for what they may unshare; unshare() and clone() pretend. The initial
++ * namespaces' inode numbers are the kernel's (PROC_*_INIT_INO). */
++const char* absent_namespace(const char* guest, long* name_at) {
++    static const struct {
++        const char *name, *link;
++    } known[] = {{"user", "user:[4026531837]"}, {"pid", "pid:[4026531836]"}, {"pid_for_children", "pid:[4026531836]"}, {"ipc", "ipc:[4026531839]"}};
++    if (!starts_with(guest, "/proc/")) return 0;
++    long at = 6;
++    while (guest[at] && guest[at] != '/') at++;
++    if (!starts_with(guest + at, "/ns/")) return 0;
++    at += 4;
++    for (unsigned i = 0; i < sizeof known / sizeof *known; i++) {
++        if (!same(guest + at, known[i].name)) continue;
++        char own[40] = "/proc/self/ns/";
++        struct kstat st;
++        copy(own + 14, sizeof own - 14, known[i].name);
++        if (sys(NR_newfstatat, AT_FDCWD, own, &st, AT_SYMLINK_NOFOLLOW) != -ENOENT) return 0;
++        *name_at = at;
++        return known[i].link;
++    }
++    return 0;
++}
++
+ long to_host(const char* guest, int follow, char* host, char* resolved) {
+     char scratch[PATH_MAX];
++    long name_at;
++    if (absent_namespace(guest, &name_at)) {
++        char present[PATH_MAX];
++        memcpy(present, guest, name_at);
++        memcpy(present + name_at, "uts", 4);
++        return to_host(present, follow, host, resolved);
++    }
+     int served = resolved == 0 && no_openat2; /* by the memo */
+     if (resolved == 0) resolved = scratch;
+     /* A guest process's root is the rootfs, not Android's "/", or the directory
+diff --git a/src/trap.c b/src/trap.c
+index 4b6eebf..5b3aa6a 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -19,6 +19,7 @@ extern char burrow_gadget[], burrow_sigreturn[];
+ /* -- The filter --------------------------------------------------------------------- */
+ 
+ static const uint16_t trapped[] = {
++    NR_capget, NR_capset,
+     NR_setxattr, NR_lsetxattr, NR_getxattr, NR_lgetxattr, NR_listxattr, NR_llistxattr, NR_removexattr,
+     NR_lremovexattr, NR_getcwd, NR_inotify_add_watch, NR_mknodat, NR_mkdirat, NR_unlinkat, NR_symlinkat,
+     NR_linkat, NR_renameat, NR_statfs, NR_fstatfs, NR_truncate, NR_faccessat, NR_chdir, NR_fchmodat, NR_fchownat, NR_fchown,
+@@ -225,6 +226,65 @@ long install_filter(void) {
+     return sys(NR_seccomp, 1 /* SECCOMP_SET_MODE_FILTER */, 0, &prog, 0);
+ }
+ 
++/* -- A pid namespace ------------------------------------------------------------------- */
++
++#define NR_rt_sigqueueinfo 138
++#define NR_tkill 130
++#define NR_kill 129
++#define NR_setpriority 140
++#define NR_getpriority 141
++#define NR_getppid 173
++#define NR_rt_tgsigqueueinfo 240
++#define NR_prlimit64 261
++#define FIRST_SCHED 118 /* sched_setparam ... sched_getaffinity */
++#define LAST_SCHED 123
++
++static const uint16_t pid_calls[] = {NR_getpid, NR_gettid, NR_getppid, NR_kill, NR_tkill, NR_tgkill, NR_rt_sigqueueinfo, NR_rt_tgsigqueueinfo,
++                                     NR_setpriority, NR_getpriority, NR_prlimit64, 118, 119, 120, 121, 122, 123};
++
++/* Its process 1 is the child clone() made with CLONE_NEWPID, the others keep the kernel's numbers: Chromium's zygote
++ * wants to be process 1. The kernel keeps this filter for the children, so nobody else pays for these calls. */
++static void enter_pid_namespace(void) {
++    int known = cfg.init_pid != 0;
++    cfg.init_pid = (uint32_t) sys(NR_getpid, 0, 0, 0, 0);
++    if (known) return;
++    enum { N = sizeof(pid_calls) / sizeof(*pid_calls) };
++    uint64_t gadget = (uint64_t) burrow_gadget;
++    struct sock_filter f[N + 12];
++    int i = 0;
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 12}; /* instruction pointer, high half */
++    f[i++] = (struct sock_filter){JEQ, 0, 4, (uint32_t) (gadget >> 32)};
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 8};
++    f[i++] = (struct sock_filter){JEQ, 1, 0, (uint32_t) gadget + 4};
++    f[i++] = (struct sock_filter){JEQ, 0, 1, (uint32_t) gadget};
++    f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 0}; /* nr */
++    for (int k = 0; k < N; k++) f[i++] = (struct sock_filter){JEQ, (uint8_t) (N - k), 0, pid_calls[k]};
++    f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
++    f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
++    struct {
++        unsigned short len;
++        struct sock_filter* filter;
++    } prog = {(unsigned short) i, f};
++    sys(NR_seccomp, 1 /* SECCOMP_SET_MODE_FILTER */, 0, &prog, 0);
++}
++
++static long kernel_pid(uint64_t pid) { return (int) pid == 1 && cfg.init_pid ? (long) cfg.init_pid : (long) (int) pid; }
++static long guest_pid(long pid) { return pid > 0 && (uint32_t) pid == cfg.init_pid ? 1 : pid; }
++
++static long pid_call(long nr, const uint64_t* x) {
++    switch (nr) {
++    case NR_getpid: case NR_gettid: return guest_pid(sys(nr, 0, 0, 0, 0));
++    case NR_getppid: return sys(NR_getpid, 0, 0, 0, 0) == (long) cfg.init_pid ? 0 : guest_pid(sys(nr, 0, 0, 0, 0));
++    case NR_kill:
++        if ((int) x[0] == -1) return -ESRCH;
++        break;
++    case NR_tgkill: case NR_rt_tgsigqueueinfo: return sys6(nr, kernel_pid(x[0]), kernel_pid(x[1]), (long) x[2], (long) x[3], 0, 0);
++    case NR_setpriority: case NR_getpriority: return sys(nr, (long) x[0], x[0] == 0 ? kernel_pid(x[1]) : (long) x[1], (long) x[2], 0);
++    }
++    return sys(nr, kernel_pid(x[0]), (long) x[1], (long) x[2], (long) x[3]);
++}
++
+ /* -- Ids (proot's fake_id0) ------------------------------------------------------------ */
+ 
+ static uint32_t id(int which) { return __atomic_load_n(&cfg.ids[which], __ATOMIC_RELAXED); }
+@@ -356,7 +416,13 @@ static long wait_masked(long nr, const uint64_t* x) {
+ /* A SIGSYS that is not ours: the guest's own filters (Firefox's sandbox),
+  * Android's, or a kill(). */
+ static void foreign(int sig, struct ksiginfo* info, struct kucontext* uc) {
+-    uintptr_t h = guest_sigsys.handler;
++    uintptr_t h = guest_sigsys.handler, at = uc->mcontext.pc - (uintptr_t) burrow_gadget;
++    if (info->code == SYS_SECCOMP && info->errno_ != 0 && at <= 4) {
++        /* A call of ours, for one of the guest's, that its filter does not know (Chromium's crashes the program at
++         * openat2). The older call we make instead meets what the filter says of the guest's own. */
++        uc->mcontext.regs[0] = (uint64_t) (info->syscall >= 400 ? -ENOSYS : -EPERM);
++        return;
++    }
+     if (info->code == SYS_SECCOMP && info->errno_ == 0) {
+         /* Android's app policy traps with a bare SECCOMP_RET_TRAP. */
+         uint64_t* x = uc->mcontext.regs;
+@@ -488,7 +554,11 @@ static long do_readlink(long dirfd, const char* path, char* buf, long size) {
+     if (path == 0) return -EFAULT;
+     long r = guest_absolute(dirfd, path, guest);
+     if (r < 0) return r;
+-    if (same(guest, "/proc/self/exe") || same(guest, "/proc/thread-self/exe")) {
++    long name_at;
++    const char* link = absent_namespace(guest, &name_at);
++    if (link) {
++        r = copy(target, PATH_MAX, link);
++    } else if (same(guest, "/proc/self/exe") || same(guest, "/proc/thread-self/exe")) {
+         r = copy(target, PATH_MAX, cfg.exe);
+     } else {
+         long fd;
+@@ -748,6 +818,7 @@ static long do_sendmsg(long fd, const struct kmsghdr* m, long flags) {
+                     changed = 1;
+                 }
+                 uint32_t* cred = (uint32_t*) (control + at + 16); /* pid, uid, gid */
++                cred[0] = (uint32_t) kernel_pid(cred[0]);
+                 cred[1] = cfg.real_uid;
+                 cred[2] = cfg.real_gid;
+             }
+@@ -1368,8 +1439,41 @@ static int own_mountinfo(const char* host) {
+  * own_mountinfo(), which knows the mounts it made and cfg.binds cannot. */
+ static int guest_mounts_file(const char* host) { return !own_namespace && proc_mounts(host); }
+ 
++/* What capget() and capset() say in a user namespace, whose maker has every capability there; elsewhere they are
++ * the kernel's, which an app has none of. */
++static struct {
++    uint64_t effective, permitted, inheritable;
++} caps;
++
++static void own_user_namespace(void) {
++    own_namespace = 1;
++    caps.effective = caps.permitted = (1ull << 41) - 1;
++    caps.inheritable = 0;
++}
++
++static long do_caps(long nr, uint32_t* header, uint32_t* data) {
++    if (!own_namespace || header == 0 || header[0] != 0x20080522 /* _LINUX_CAPABILITY_VERSION_3 */ || data == 0 ||
++        (header[1] != 0 && kernel_pid(header[1]) != sys(NR_gettid, 0, 0, 0, 0)))
++        return sys(nr, header, data, 0, 0);
++    if (nr == NR_capget) {
++        for (int i = 0; i < 2; i++) {
++            data[3 * i] = (uint32_t) (caps.effective >> 32 * i);
++            data[3 * i + 1] = (uint32_t) (caps.permitted >> 32 * i);
++            data[3 * i + 2] = (uint32_t) (caps.inheritable >> 32 * i);
++        }
++        return 0;
++    }
++    uint64_t effective = data[0] | (uint64_t) data[3] << 32, permitted = data[1] | (uint64_t) data[4] << 32;
++    if (permitted & ~caps.permitted || effective & ~permitted) return -EPERM;
++    caps.effective = effective;
++    caps.permitted = permitted;
++    caps.inheritable = data[2] | (uint64_t) data[5] << 32;
++    return 0;
++}
++
+ static long do_unshare(long flags) {
+-    if (flags & (0x00020000 /* CLONE_NEWNS */ | 0x10000000 /* CLONE_NEWUSER */)) own_namespace = 1;
++    if (flags & 0x00020000 /* CLONE_NEWNS */) own_namespace = 1;
++    if (flags & 0x10000000 /* CLONE_NEWUSER */) own_user_namespace();
+     if (flags & 0x40000000 /* CLONE_NEWNET */) own_network = 1;
+     return 0;
+ }
+@@ -1377,14 +1481,19 @@ static long do_unshare(long flags) {
+ /* clone() into new namespaces, as bwrap starts its sandbox: the kernel
+  * refuses an app (and this phone's has no user namespaces at all). The child
+  * is made without them and may mount and chroot as after unshare(). Only a
+- * fork: a child on a stack of its own would return from our handler there. */
++ * fork: a child that shares our memory would return from our handler on its
++ * own stack. One with a copy of it (Chromium's sandbox) gets the stack it
++ * asked for with the rest of its registers, when the handler returns. */
+ static long do_clone(const uint64_t* x) {
+-    if ((x[0] & 0x100 /* CLONE_VM */) || x[1] != 0) return -EPERM;
++    if (x[0] & 0x100 /* CLONE_VM */) return -EPERM;
+     int own = own_namespace, network = own_network;
+-    if (x[0] & (0x00020000 /* CLONE_NEWNS */ | 0x10000000 /* CLONE_NEWUSER */)) own_namespace = 1;
++    if (x[0] & 0x00020000 /* CLONE_NEWNS */) own_namespace = 1;
+     if (x[0] & 0x40000000 /* CLONE_NEWNET */) own_network = 1;
+     long r = sys6(NR_clone, (long) (x[0] & ~(uint64_t) CLONE_NAMESPACES), 0, (long) x[2], (long) x[3], (long) x[4], 0);
+     if (r != 0) own_namespace = own, own_network = network; /* the parent, or no child */
++    if (r == 0 && x[0] & 0x20000000 /* CLONE_NEWPID */) enter_pid_namespace();
++    if (r == 0 && x[0] & 0x10000000 /* CLONE_NEWUSER */) own_user_namespace();
++    if (r == 0 && x[1] != 0) __atomic_store_n(&((struct kucontext*) ((char*) x - __builtin_offsetof(struct kucontext, mcontext.regs)))->mcontext.sp, x[1], __ATOMIC_RELAXED);
+     return r;
+ }
+ 
+@@ -1860,8 +1969,12 @@ static long emulate(long nr, const uint64_t* x) {
+     case NR_mount: return do_mount((const char*) x[0], (const char*) x[1], (const char*) x[2], (long) x[3]);
+     case 41 /* pivot_root */: return do_pivot_root((const char*) x[0], (const char*) x[1]);
+     case NR_umount2: return do_umount((const char*) x[0]);
++    case NR_capget: case NR_capset: return do_caps(nr, (uint32_t*) x[0], (uint32_t*) x[1]);
+     case NR_unshare: return do_unshare((long) x[0]);
+     case NR_clone: return do_clone(x);
++    case NR_getpid: case NR_gettid: case NR_getppid: case NR_kill: case NR_tkill: case NR_tgkill: case NR_rt_sigqueueinfo:
++    case NR_rt_tgsigqueueinfo: case NR_setpriority: case NR_getpriority: case NR_prlimit64:
++    case FIRST_SCHED ... LAST_SCHED: return pid_call(nr, x);
+     case NR_mprotect:
+         if (x[2]==EXEC_STACK) return managed_forget_all() ? do_mprotect(x) : -EAGAIN;
+         {

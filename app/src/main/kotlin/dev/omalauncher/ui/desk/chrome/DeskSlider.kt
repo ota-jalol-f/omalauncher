@@ -19,6 +19,12 @@ class DeskSlider(
     var value = snap(value.toFloat())
         private set
 
+    fun show(now: Int) {
+        if (isPressed || now == value) return
+        value = snap(now.toFloat())
+        invalidate()
+    }
+
     private fun snap(v: Float) = (range.first + Math.round((v - range.first) / step) * step).coerceIn(range)
 
     private val knob get() = style.dp(9).toFloat()
@@ -48,9 +54,13 @@ class DeskSlider(
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 parent.requestDisallowInterceptTouchEvent(true)
+                isPressed = true
                 set(e.x)
             }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> done(value)
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                isPressed = false
+                done(value)
+            }
         }
         return true
     }

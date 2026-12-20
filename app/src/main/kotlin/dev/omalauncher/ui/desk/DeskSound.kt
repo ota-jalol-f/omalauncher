@@ -1,12 +1,18 @@
 package dev.omalauncher.ui.desk
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.WorkerThread
+import androidx.core.content.ContextCompat
 import dev.omalauncher.R
 import dev.omalauncher.desk.shell.DeskProtocol
 import dev.omalauncher.desk.shell.ShellLink
@@ -15,11 +21,14 @@ class DeskSound(
     private val context: Context,
     private val shell: ShellLink,
     private val prefs: DeskPrefs,
+    private val monitorName: () -> String?,
     private val changed: () -> Unit,
+    private val volumeChanged: () -> Unit,
 ) {
     class Device(
         val id: Int,
         val label: String,
+        val name: String = label,
     )
 
     private val audio = context.getSystemService(AudioManager::class.java)
@@ -36,6 +45,14 @@ class DeskSound(
             },
             Handler(Looper.getMainLooper()),
         )
+        val volumes =
+            object : BroadcastReceiver() {
+                override fun onReceive(
+                    context: Context,
+                    intent: Intent,
+                ) = volumeChanged()
+            }
+        ContextCompat.registerReceiver(context, volumes, IntentFilter(VOLUME_CHANGED), ContextCompat.RECEIVER_EXPORTED)
     }
 
     private fun kind(d: AudioDeviceInfo): Int? =
@@ -54,8 +71,9 @@ class DeskSound(
         val seen = HashSet<String>()
         for (d in audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
             val kind = kind(d) ?: continue
-            val name = if (d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER) context.getString(kind) else context.getString(kind) + ": " + d.productName
-            if (seen.add("${d.type}/${d.address}/$name")) list += Device(d.id, name)
+            val phone = d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+            val name = if (phone) context.getString(kind) else monitorName().takeIf { kind == R.string.desk_sound_monitor } ?: d.productName.toString()
+            if (seen.add("${d.type}/${d.address}/$name")) list += Device(d.id, if (phone) name else context.getString(kind) + ": " + name, name)
         }
         return list
     }
@@ -64,6 +82,20 @@ class DeskSound(
     fun current(): Int {
         val preferred = shell.preferredAudio() ?: return 0
         return audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).firstOrNull { it.type == preferred.type && it.address == preferred.address && kind(it) != null }?.id ?: 0
+    }
+
+    val loudest get() = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+
+    var volume: Int
+        get() = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        set(value) = audio.setStreamVolume(AudioManager.STREAM_MUSIC, value, 0)
+
+    @WorkerThread
+    fun playing(): Int {
+        val chosen = current()
+        if (chosen != 0 || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return chosen
+        val music = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()
+        return audio.getAudioDevicesForAttributes(music).firstOrNull { kind(it) != null }?.id ?: 0
     }
 
     private fun input(d: AudioDeviceInfo): String? {
@@ -94,9 +126,9 @@ class DeskSound(
 
     fun heardFrom(): String? = audio.activeRecordingConfigurations.firstNotNullOfOrNull { it.audioDevice }?.let(::input)
 
-    fun name(id: Int) = outputs().firstOrNull { it.id == id }?.label ?: context.getString(R.string.desk_sound_auto)
-
     private companion object {
         const val PHONE = "phone"
+
+        const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
     }
 }

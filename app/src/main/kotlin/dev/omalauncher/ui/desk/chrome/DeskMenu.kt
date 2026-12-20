@@ -13,6 +13,7 @@ class MenuItem(
     val checked: Boolean = false,
     val enabled: Boolean = true,
     val separatorBefore: Boolean = false,
+    val own: View? = null,
     val action: () -> Unit = {},
 )
 
@@ -44,6 +45,10 @@ class DeskMenu(
         for (item in items) {
             if (item.separatorBefore && list.childCount > 0) {
                 list.addView(View(context).apply { setBackgroundColor(style.line) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, maxOf(1, style.dp(1) / 2)).apply { setMargins(style.dp(8), style.dp(4), style.dp(8), style.dp(4)) })
+            }
+            if (item.own != null) {
+                list.addView(item.own, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, style.dp(34)).apply { setMargins(style.dp(6), 0, style.dp(6), 0) })
+                continue
             }
             val row = LinearLayout(context)
             row.gravity = Gravity.CENTER_VERTICAL

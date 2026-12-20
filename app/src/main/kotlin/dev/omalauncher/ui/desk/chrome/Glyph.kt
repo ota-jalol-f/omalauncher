@@ -23,6 +23,10 @@ class Glyph(
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = this@Glyph.color }
     var level = 1f
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
 
     private fun triangle(
         canvas: Canvas,
@@ -86,7 +90,17 @@ class Glyph(
             }
             Kind.SOUND -> {
                 p.moveTo(4f, 9.5f); p.lineTo(7.5f, 9.5f); p.lineTo(12f, 5.5f); p.lineTo(12f, 18.5f); p.lineTo(7.5f, 14.5f); p.lineTo(4f, 14.5f); p.close()
-                p.moveTo(15.5f, 9f); p.quadTo(17.5f, 12f, 15.5f, 15f); p.moveTo(18f, 6.5f); p.quadTo(22f, 12f, 18f, 17.5f)
+                if (level <= 0f) {
+                    p.moveTo(4f, 4f); p.lineTo(20f, 20f)
+                } else {
+                    p.moveTo(14.4f, 9.8f); p.quadTo(15.8f, 12f, 14.4f, 14.2f)
+                }
+                if (level > 1 / 3f) {
+                    p.moveTo(16.8f, 7.8f); p.quadTo(19.4f, 12f, 16.8f, 16.2f)
+                }
+                if (level > 2 / 3f) {
+                    p.moveTo(19.2f, 5.8f); p.quadTo(23f, 12f, 19.2f, 18.2f)
+                }
             }
             Kind.GRID -> {
                 for (r in 0..2) for (c in 0..2) canvas.drawCircle(6f + c * 6f, 6f + r * 6f, 1.7f, fill)
