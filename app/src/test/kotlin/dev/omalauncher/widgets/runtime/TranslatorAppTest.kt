@@ -95,36 +95,11 @@ class TranslatorAppTest {
     private fun run(
         languages: List<String>,
         steps: suspend (WidgetInstance) -> Unit,
-    ) {
-        repeat(ATTEMPTS - 1) {
-            try {
-                return attempt(languages, steps)
-            } catch (e: AssertionError) {
-                fresh()
-            } catch (e: NoSuchElementException) {
-                fresh()
-            } catch (e: IndexOutOfBoundsException) {
-                fresh()
-            }
-        }
-        attempt(languages, steps)
-    }
-
-    private fun fresh() {
-        synchronized(log) { log.clear() }
-        while (gate.tryReceive().isSuccess) Unit
-        said.value = speech(emptyList())
-        tl.value = Obj((tl.value as Obj).fields + ("last" to Null))
-    }
-
-    private fun attempt(
-        languages: List<String>,
-        steps: suspend (WidgetInstance) -> Unit,
     ) = runBlocking {
         tl.value = Obj((tl.value as Obj).fields + ("languages" to Lst(languages.map(::Str))))
         val src = java.io.File("../fork/samples/translator.owl").readText()
         val w = WidgetInstance(Compiler.compile(src), services, { log += "REPORT $it" })
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
         scope.launch { while (isActive) { Snapshot.sendApplyNotifications(); delay(5) } }
         w.start(scope) { true }
         try {
@@ -351,9 +326,5 @@ class TranslatorAppTest {
             assertTrue(sent[0], sent[0].contains("speaker=\"A\"") && sent[0].contains(">Сколько это стоит?</say>"))
             assertTrue(sent[1], sent[1].contains("speaker=\"B\"") && sent[1].contains(">Тысяча рублей.</say>"))
         }
-    }
-
-    private companion object {
-        const val ATTEMPTS = 3
     }
 }
