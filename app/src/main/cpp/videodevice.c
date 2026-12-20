@@ -858,6 +858,7 @@ static int open_device(uint64_t flags, int minor_number, int *give) {
     setsockopt(ends[0], IPPROTO_TCP, TCP_USER_TIMEOUT, &mark, sizeof mark);
     setsockopt(ends[0], IPPROTO_TCP, TCP_KEEPIDLE, &minor, sizeof minor);
     setsockopt(ends[0], IPPROTO_TCP, TCP_KEEPINTVL, &number, sizeof number);
+    setsockopt(ends[0], IPPROTO_TCP, TCP_KEEPCNT, &one, sizeof one);
     struct device *d = calloc(1, sizeof *d);
     if (!d) {
         close(ends[0]);

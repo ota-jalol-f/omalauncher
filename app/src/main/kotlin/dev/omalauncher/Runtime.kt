@@ -27,6 +27,7 @@ import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
 import dev.omalauncher.linux.AppRemoval
 import dev.omalauncher.linux.AudioBridge
+import dev.omalauncher.linux.BatteryFiles
 import dev.omalauncher.linux.MicBridge
 import dev.omalauncher.linux.Bootstrap
 import dev.omalauncher.linux.ChildProcesses
@@ -160,6 +161,7 @@ class Runtime(
     val mic = AudioBus(context)
 
     private val micBridge = MicBridge(proot, mic)
+    private val batteryFiles = BatteryFiles(context, proot.sysDir)
     private val sessionBus = SessionBus(proot)
     private val appearance = Appearance(proot)
     private val openBridge =
@@ -570,6 +572,7 @@ class Runtime(
             provisioner.sync()
             audio.start()
             micBridge.start()
+            batteryFiles.start()
             sessionBus.start()
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }
             agents.load()

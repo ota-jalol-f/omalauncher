@@ -35,7 +35,7 @@ class Proot(
      * A listable stand-in for /sys: apps may only read /sys/devices/system/cpu,
      * and tools like btop abort when they can't walk the directories above it.
      */
-    private val sysDir = File(filesDir, "sys")
+    val sysDir = File(filesDir, "sys")
 
     /** Stand-ins for /proc files Android hides from apps. */
     val procShim = ProcShim(File(filesDir, "proc"))

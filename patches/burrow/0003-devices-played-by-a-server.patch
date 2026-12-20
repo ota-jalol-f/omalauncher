@@ -19,10 +19,10 @@ index b156894..7d9f870 100644
  /* A syscall through Burrow's gadget, which the filter lets through. */
 diff --git a/src/device.c b/src/device.c
 new file mode 100644
-index 0000000..f20ab6b
+index 0000000..4474edb
 --- /dev/null
 +++ b/src/device.c
-@@ -0,0 +1,274 @@
+@@ -0,0 +1,295 @@
 +/* Devices a server outside plays: a Unix socket with the sticky bit, bound at the device's path. To the guest
 + * it is a character device, whose number is the socket file's time. open() gives a stream from the server
 + * (a TCP pair: the only socket where poll() tells POLLPRI from POLLIN), marked with TCP_USER_TIMEOUT, its device
@@ -43,11 +43,12 @@ index 0000000..f20ab6b
 +#define TCP 6
 +#define TCP_KEEPIDLE 4
 +#define TCP_KEEPINTVL 5
++#define TCP_KEEPCNT 6 /* the capture queue: 1 off, 2 running, 3 past its last frame */
 +#define TCP_USER_TIMEOUT 18
 +#define S_IFSOCK 0140000
 +#define STICKY 01000
 +
-+enum { QUERYBUF = 9, QBUF = 15, EXPBUF = 16, DQBUF = 17, STREAMOFF = 19, G_EXT_CTRLS = 71, TRY_EXT_CTRLS = 73, DQEVENT = 89, PREPARE_BUF = 93 };
++enum { QUERYBUF = 9, QBUF = 15, EXPBUF = 16, DQBUF = 17, STREAMON = 18, STREAMOFF = 19, DECODER_CMD = 96, G_EXT_CTRLS = 71, TRY_EXT_CTRLS = 73, DQEVENT = 89, PREPARE_BUF = 93 };
 +enum { CAPTURE = 1, CAPTURE_PLANES = 9, OUTPUT_PLANES = 10, MEMORY_DMABUF = 4 };
 +
 +struct plane {
@@ -186,6 +187,20 @@ index 0000000..f20ab6b
 +    return (uint32_t) name[2] << 8 | name[3];
 +}
 +
++static int captures(uint32_t type);
++static void remember(long fd, int state) { sys6(208 /* setsockopt */, fd, TCP, TCP_KEEPCNT, (long) &state, sizeof state, 0); }
++
++/* What a dequeue that finds nothing says, when that takes no question to the server. */
++static int nothing_yet(long fd, uint32_t type) {
++    if (captures(type)) return option(fd, TCP_KEEPCNT) == 2;
++    struct {
++        int32_t fd;
++        int16_t events, revents;
++    } p = {(int32_t) fd, 4 /* POLLOUT */, 0};
++    int64_t now[2] = {0, 0};
++    return sys6(NR_ppoll, (long) &p, 1, (long) now, 0, 0, 0) == 0;
++}
++
 +static int captures(uint32_t type) { return type == CAPTURE || type == CAPTURE_PLANES; }
 +
 +static long take_frame(long fd, struct buffer* b) {
@@ -195,6 +210,7 @@ index 0000000..f20ab6b
 +        r = waiting(NR_recvfrom, fd, (long) &frame, sizeof frame, MSG_WAITALL, 0, 0);
 +    if (r == 0) return -19 /* ENODEV */;
 +    if (r < 0) return r;
++    if (frame.flags & 0x100000 /* LAST */) remember(fd, 3);
 +    b->index = frame.index;
 +    b->flags = frame.flags;
 +    b->field = 1;
@@ -226,6 +242,9 @@ index 0000000..f20ab6b
 +        long r = take_frame(fd, (struct buffer*) at);
 +        if (r != -EAGAIN) return r;
 +    }
++    if (which == DQBUF && size == sizeof(struct buffer) && sys(NR_fcntl, fd, 3 /* F_GETFL */, 0, 0) & O_NONBLOCK &&
++        nothing_yet(fd, ((struct buffer*) at)->type))
++        return -EAGAIN;
 +    long r = server_of(fd, host);
 +    if (r < 0) return r;
 +    memcpy(body, at, size);
@@ -272,6 +291,8 @@ index 0000000..f20ab6b
 +        if (back > size && more) memcpy(more, body + size, back - size < extra ? back - size : extra);
 +    }
 +    if (given >= 0) sys(NR_close, given, 0, 0, 0);
++    if ((which == STREAMON || which == STREAMOFF) && r == 0 && captures(*(uint32_t*) at)) remember(fd, which == STREAMON ? 2 : 1);
++    if (which == DECODER_CMD && r == 0 && *(uint32_t*) at == 0 /* START */ && option(fd, TCP_KEEPCNT) == 3) remember(fd, 2);
 +    if (which == STREAMOFF && r == 0 && captures(*(uint32_t*) at)) {
 +        struct device_frame stale;
 +        while (sys6(NR_recvfrom, fd, (long) &stale, sizeof stale, 0x40, 0, 0) > 0) {}
