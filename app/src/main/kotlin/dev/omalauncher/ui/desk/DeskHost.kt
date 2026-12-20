@@ -24,6 +24,7 @@ class DeskHost(
     val runtime: Runtime,
 ) : DisplayManager.DisplayListener {
     val prefs = DeskPrefs(context)
+    val monitorMode = MonitorMode(this)
     val shell = ShellLink()
     val apps = DeskApps(context, runtime)
     val sound = DeskSound(context, shell)
@@ -37,6 +38,7 @@ class DeskHost(
             field = value
             runtime.monitor = value?.context?.resources?.displayMetrics
             applyPowerKey()
+            monitorMode.apply()
         }
     var activity: DeskActivity? = null
     private var screensaverChanged = false
@@ -48,6 +50,7 @@ class DeskHost(
             screen?.refreshSound()
             activity?.shellChanged()
             if (shell.up && screen != null) applyScreensaver(true)
+            monitorMode.apply()
             applyPowerKey()
         }
         shell.onPower = { powerPressed() }
@@ -267,6 +270,8 @@ class DeskHost(
                 prefs.dockSize = n[0].toInt()
                 s.resizeDock()
             }
+            "mode" -> monitorMode.tryOut(rest)
+            "keep" -> monitorMode.keep()
             "size" -> {
                 prefs.uiScale = n[0].toInt()
                 s.resizeDesk()

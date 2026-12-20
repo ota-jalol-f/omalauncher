@@ -121,6 +121,16 @@ class DeskWindow(
         return Rect(at[0], at[1], at[0] + body.width, at[1] + body.height)
     }
 
+    fun screenResized(
+        from: Rect,
+        to: Rect,
+    ) {
+        fun refit(r: Rect) = DeskLayout.moved(Rect(r.left + border, r.top + border, r.right - border, r.bottom - border), from, to).withBorder()
+        restore = restore?.let(::refit)
+        beforeFullscreen = beforeFullscreen?.let(::refit)
+        if (fullscreen) place(Rect(0, 0, screen.root.width, screen.root.height)) else place(refit(Rect(x.toInt(), y.toInt(), x.toInt() + layoutParams.width, y.toInt() + layoutParams.height)))
+    }
+
     fun raise() {
         bringToFront()
         content.raised()

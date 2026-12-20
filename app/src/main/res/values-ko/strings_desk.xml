@@ -129,4 +129,8 @@
     <plurals name="desk_files_items">
         <item quantity="other">항목 %1$d개</item>
     </plurals>
+    <string name="desk_resolution_ask">이 해상도를 유지할까요?</string>
+    <string name="desk_resolution_countdown">%1$d초 후 이전 해상도로 돌아갑니다</string>
+    <string name="desk_resolution_keep">유지</string>
+    <string name="desk_resolution_back">되돌리기</string>
 </resources>

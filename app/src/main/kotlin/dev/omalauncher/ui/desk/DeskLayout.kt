@@ -40,6 +40,25 @@ object DeskLayout {
         }
     }
 
+    fun moved(
+        at: Int,
+        fromStart: Int,
+        fromEnd: Int,
+        toStart: Int,
+        toEnd: Int,
+    ) = toStart + Math.round((at - fromStart).toFloat() * (toEnd - toStart) / maxOf(1, fromEnd - fromStart))
+
+    fun moved(
+        r: Rect,
+        from: Rect,
+        to: Rect,
+    ) = Rect(
+        moved(r.left, from.left, from.right, to.left, to.right),
+        moved(r.top, from.top, from.bottom, to.top, to.bottom),
+        moved(r.right, from.left, from.right, to.left, to.right),
+        moved(r.bottom, from.top, from.bottom, to.top, to.bottom),
+    )
+
     fun resize(
         start: Rect,
         edge: Int,

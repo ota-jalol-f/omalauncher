@@ -130,4 +130,8 @@
         <item quantity="one">%1$d elem</item>
         <item quantity="other">%1$d elem</item>
     </plurals>
+    <string name="desk_resolution_ask">Megtartod ezt a felbontást?</string>
+    <string name="desk_resolution_countdown">Az előző %1$d mp múlva visszaáll</string>
+    <string name="desk_resolution_keep">Megtartás</string>
+    <string name="desk_resolution_back">Visszaállítás</string>
 </resources>

@@ -129,4 +129,8 @@
     <plurals name="desk_files_items">
         <item quantity="other">%1$d 個項目</item>
     </plurals>
+    <string name="desk_resolution_ask">保留此解析度？</string>
+    <string name="desk_resolution_countdown">%1$d 秒後恢復原解析度</string>
+    <string name="desk_resolution_keep">保留</string>
+    <string name="desk_resolution_back">恢復</string>
 </resources>

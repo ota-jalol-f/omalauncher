@@ -130,4 +130,8 @@
         <item quantity="one">%1$d مورد</item>
         <item quantity="other">%1$d مورد</item>
     </plurals>
+    <string name="desk_resolution_ask">این وضوح حفظ شود؟</string>
+    <string name="desk_resolution_countdown">وضوح قبلی تا %1$d ثانیهٔ دیگر برمی‌گردد</string>
+    <string name="desk_resolution_keep">حفظ</string>
+    <string name="desk_resolution_back">بازگشت</string>
 </resources>

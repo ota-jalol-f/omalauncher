@@ -130,4 +130,8 @@
         <item quantity="one">%1$d öğe</item>
         <item quantity="other">%1$d öğe</item>
     </plurals>
+    <string name="desk_resolution_ask">Bu çözünürlük kalsın mı?</string>
+    <string name="desk_resolution_countdown">Önceki %1$d sn içinde geri gelir</string>
+    <string name="desk_resolution_keep">Kalsın</string>
+    <string name="desk_resolution_back">Geri al</string>
 </resources>

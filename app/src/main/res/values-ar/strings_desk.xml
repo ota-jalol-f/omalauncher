@@ -134,4 +134,8 @@
         <item quantity="many">%1$d عنصرًا</item>
         <item quantity="other">%1$d عنصر</item>
     </plurals>
+    <string name="desk_resolution_ask">هل تريد الإبقاء على هذه الدقة؟</string>
+    <string name="desk_resolution_countdown">ستعود الدقة السابقة خلال %1$d ث</string>
+    <string name="desk_resolution_keep">إبقاء</string>
+    <string name="desk_resolution_back">رجوع</string>
 </resources>

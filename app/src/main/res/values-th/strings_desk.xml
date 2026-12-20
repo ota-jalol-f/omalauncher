@@ -129,4 +129,8 @@
     <plurals name="desk_files_items">
         <item quantity="other">%1$d รายการ</item>
     </plurals>
+    <string name="desk_resolution_ask">ใช้ความละเอียดนี้ต่อไหม</string>
+    <string name="desk_resolution_countdown">จะกลับเป็นค่าเดิมใน %1$d วินาที</string>
+    <string name="desk_resolution_keep">ใช้ต่อ</string>
+    <string name="desk_resolution_back">ย้อนกลับ</string>
 </resources>

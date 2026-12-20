@@ -130,4 +130,8 @@
         <item quantity="one">%1$d Element</item>
         <item quantity="other">%1$d Elemente</item>
     </plurals>
+    <string name="desk_resolution_ask">Diese Auflösung behalten?</string>
+    <string name="desk_resolution_countdown">Die vorherige kommt in %1$d s zurück</string>
+    <string name="desk_resolution_keep">Behalten</string>
+    <string name="desk_resolution_back">Zurück</string>
 </resources>

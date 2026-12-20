@@ -129,4 +129,8 @@
     <plurals name="desk_files_items">
         <item quantity="other">%1$d 项</item>
     </plurals>
+    <string name="desk_resolution_ask">保留此分辨率？</string>
+    <string name="desk_resolution_countdown">%1$d 秒后恢复原分辨率</string>
+    <string name="desk_resolution_keep">保留</string>
+    <string name="desk_resolution_back">恢复</string>
 </resources>

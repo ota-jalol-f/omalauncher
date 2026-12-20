@@ -278,6 +278,7 @@ class DeskActivity :
         if (monitor == null) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             val wasDark = darkened
+            host.monitorMode.goBack()
             screen?.dismiss()
             screen = null
             host.screen = null
@@ -432,6 +433,7 @@ class DeskActivity :
         main.removeCallbacks(idle)
         dark(false)
         host.applyScreensaver(false)
+        host.monitorMode.goBack()
         screen?.dismiss()
         screen = null
         host.screen = null

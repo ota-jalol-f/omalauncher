@@ -131,4 +131,8 @@
         <item quantity="many">%1$d itens</item>
         <item quantity="other">%1$d itens</item>
     </plurals>
+    <string name="desk_resolution_ask">Manter esta resolução?</string>
+    <string name="desk_resolution_countdown">A anterior volta em %1$d s</string>
+    <string name="desk_resolution_keep">Manter</string>
+    <string name="desk_resolution_back">Voltar</string>
 </resources>

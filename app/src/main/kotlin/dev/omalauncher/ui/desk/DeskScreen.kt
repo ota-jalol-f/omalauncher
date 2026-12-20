@@ -100,6 +100,15 @@ class DeskScreen(
         apps.refresh()
         root =
             object : FrameLayout(context) {
+                override fun onSizeChanged(
+                    w: Int,
+                    h: Int,
+                    oldw: Int,
+                    oldh: Int,
+                ) {
+                    if (oldw > 0 && oldh > 0) post { screenResized(oldw, oldh) }
+                }
+
                 override fun dispatchGenericMotionEvent(e: MotionEvent): Boolean {
                     if (e.deviceId != DESK_DEVICE && e.isFromSource(InputDevice.SOURCE_MOUSE)) realMouse(e)
                     return super.dispatchGenericMotionEvent(e)
@@ -273,9 +282,42 @@ class DeskScreen(
 
     fun top(): DeskWindow? = windows.lastOrNull { !it.minimized }
 
-    fun workArea(): Rect {
-        val w = root.width
-        val h = root.height
+    private fun screenResized(
+        oldWidth: Int,
+        oldHeight: Int,
+    ) {
+        host.runtime.monitor = context.resources.displayMetrics
+        closeMenus()
+        val from = workArea(oldWidth, oldHeight)
+        rebuildChrome()
+        val to = workArea()
+        windows.forEach { it.screenResized(from, to) }
+        moveTo(cx * root.width / oldWidth, cy * root.height / oldHeight)
+        loadWallpaper()
+    }
+
+    private var keepResolution: KeepResolution? = null
+
+    fun askKeepResolution(seconds: Int) {
+        val ask =
+            keepResolution ?: KeepResolution(this).also {
+                closeMenus()
+                keepResolution = it
+                root.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            }
+        ask.countdown(seconds)
+    }
+
+    fun resolutionAnswered() {
+        keepResolution?.let(root::removeView)
+        keepResolution = null
+        windows.forEach { (it.content as? SettingsContent)?.build() }
+    }
+
+    fun workArea(
+        w: Int = root.width,
+        h: Int = root.height,
+    ): Rect {
         val reserve = if (prefs.dockAutoHide) 0 else dock.extent()
         return when (prefs.dockSide) {
             DeskPrefs.SIDE_LEFT -> Rect(reserve, barHeight, w, h)
@@ -887,6 +929,11 @@ class DeskScreen(
     fun key(event: KeyEvent): Boolean {
         val down = event.action == KeyEvent.ACTION_DOWN
         val code = event.keyCode
+        if (keepResolution != null) {
+            if (down && code == KeyEvent.KEYCODE_ESCAPE) host.monitorMode.goBack()
+            if (down && (code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER)) host.monitorMode.keep()
+            return true
+        }
         launchpad?.let { l ->
             if (!down) return true
             when (code) {

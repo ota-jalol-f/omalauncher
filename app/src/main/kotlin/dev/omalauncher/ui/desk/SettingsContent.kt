@@ -50,22 +50,13 @@ class SettingsContent(
         column.removeAllViews()
         column.setPadding(style.dp(28), style.dp(18), style.dp(28), style.dp(28))
         section(R.string.desk_settings_monitor)
-        val display = screen.display
-        val modes = display.supportedModes.map { it.physicalWidth to it.physicalHeight }.distinct().sortedByDescending { it.first * it.second }
-        val current = prefs.monitorMode ?: ""
+        val modes = host.monitorMode.options(screen.display)
         row(R.string.desk_settings_resolution, if (host.shell.up) null else s(R.string.desk_need_shell_short)) {
             segmented(
-                listOf("" to s(R.string.desk_settings_native)) + modes.take(4).drop(1).map { "${it.first}x${it.second}" to "${it.first}×${it.second}" },
-                current,
+                listOf("" to s(R.string.desk_settings_native)) + modes.map { it to it.replace('x', '×') },
+                host.monitorMode.current,
                 enabled = host.shell.up,
-            ) { value ->
-                prefs.monitorMode = value.ifEmpty { null }
-                val id = display.displayId
-                thread(name = "desk-mode") {
-                    val (w, h) = value.split('x').let { if (it.size == 2) it[0].toInt() to it[1].toInt() else 0 to 0 }
-                    host.shell.displaySize(id, w, h)
-                }
-            }
+            ) { host.monitorMode.tryOut(it) }
         }
         row(R.string.desk_settings_ui_scale) {
             slider(DeskPrefs.DESK_SIZES, prefs.uiScale) {

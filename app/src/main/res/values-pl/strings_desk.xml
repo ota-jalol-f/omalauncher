@@ -132,4 +132,8 @@
         <item quantity="many">%1$d elementów</item>
         <item quantity="other">%1$d elementu</item>
     </plurals>
+    <string name="desk_resolution_ask">Zachować tę rozdzielczość?</string>
+    <string name="desk_resolution_countdown">Poprzednia wróci za %1$d s</string>
+    <string name="desk_resolution_keep">Zachowaj</string>
+    <string name="desk_resolution_back">Przywróć</string>
 </resources>

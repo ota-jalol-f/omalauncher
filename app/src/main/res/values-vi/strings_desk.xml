@@ -129,4 +129,8 @@
     <plurals name="desk_files_items">
         <item quantity="other">%1$d mục</item>
     </plurals>
+    <string name="desk_resolution_ask">Giữ độ phân giải này?</string>
+    <string name="desk_resolution_countdown">Độ phân giải trước sẽ trở lại sau %1$d giây</string>
+    <string name="desk_resolution_keep">Giữ</string>
+    <string name="desk_resolution_back">Quay lại</string>
 </resources>

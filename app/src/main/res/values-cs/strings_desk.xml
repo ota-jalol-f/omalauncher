@@ -132,4 +132,8 @@
         <item quantity="many">%1$d položky</item>
         <item quantity="other">%1$d položek</item>
     </plurals>
+    <string name="desk_resolution_ask">Ponechat toto rozlišení?</string>
+    <string name="desk_resolution_countdown">Předchozí se vrátí za %1$d s</string>
+    <string name="desk_resolution_keep">Ponechat</string>
+    <string name="desk_resolution_back">Vrátit</string>
 </resources>

@@ -132,4 +132,8 @@
         <item quantity="many">%1$d об’єктів</item>
         <item quantity="other">%1$d об’єкта</item>
     </plurals>
+    <string name="desk_resolution_ask">Залишити цю роздільність?</string>
+    <string name="desk_resolution_countdown">Попередня повернеться через %1$d с</string>
+    <string name="desk_resolution_keep">Залишити</string>
+    <string name="desk_resolution_back">Повернути</string>
 </resources>

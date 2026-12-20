@@ -129,4 +129,8 @@
     <plurals name="desk_files_items">
         <item quantity="other">%1$d item</item>
     </plurals>
+    <string name="desk_resolution_ask">Pertahankan resolusi ini?</string>
+    <string name="desk_resolution_countdown">Yang sebelumnya kembali dalam %1$d dtk</string>
+    <string name="desk_resolution_keep">Pertahankan</string>
+    <string name="desk_resolution_back">Kembalikan</string>
 </resources>
