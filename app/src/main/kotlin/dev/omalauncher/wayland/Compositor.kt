@@ -199,7 +199,7 @@ class Surface(
             } else {
                 bufferWidth = buffer.width
                 bufferHeight = buffer.height
-                if (buffer is ShmBuffer) upload(buffer, full = scaleChanged) else if (buffer is DmabufBuffer) take(buffer)
+                if (buffer is ShmBuffer) upload(buffer, full = scaleChanged) else if (buffer is DmabufBuffer) take(buffer) else if (buffer is HardwareWlBuffer) show(buffer)
             }
         }
         pendingDamage.clear()
@@ -247,6 +247,16 @@ class Surface(
             }
             client.server.contentChanged(this)
         }
+    }
+
+    private fun show(buffer: HardwareWlBuffer) {
+        if (buffer.frame == 0L) return
+        val current = gpu
+        if (current == null || current.width != buffer.width || current.height != buffer.height || current.opaque != buffer.opaque) {
+            replaceGpu(GpuStore(buffer.width, buffer.height, buffer.opaque, mapped = true))
+            replaceStore(null)
+        }
+        gpu?.let { GpuFrames.show(it, buffer) }
     }
 
     private fun take(buffer: DmabufBuffer) {

@@ -3,6 +3,7 @@
 #include <android/log.h>
 #include <android/native_window_jni.h>
 #include <android/surface_control.h>
+#include <dlfcn.h>
 #include <errno.h>
 #include <jni.h>
 #include <linux/ioctl.h>
@@ -25,6 +26,8 @@
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, TAG, __VA_ARGS__)
 #define FN(name) Java_dev_omalauncher_wayland_GpuFrames_##name
 #define SLOTS 4
+#define NO_SLOT (-1)
+#define TAKEN_DOWN (-2)
 #define MAX_LAYERS 64
 #define FENCE_WAIT_MS 500
 #define SLOT_WAIT_MS 200
@@ -35,7 +38,11 @@ struct sync_file_request {
     int32_t fd;
 };
 #define DMABUF_EXPORT_SYNC_FILE _IOWR('b', 2, struct sync_file_request)
+#define DMABUF_IMPORT_SYNC_FILE _IOW('b', 3, struct sync_file_request)
 #define DMABUF_SYNC_READ 1u
+#define QCOM_MAGIC 0x6d736d67
+#define QCOM_COMPRESSED_FLAG 0x08000000
+#define QCOM_COMPRESSED_MODIFIER 0x0500000000000001ull
 
 static struct {
     VkPhysicalDevice phys;
@@ -61,6 +68,20 @@ typedef struct {
 } Import;
 
 typedef struct {
+    int version, numFds, numInts;
+    int data[];
+} Handle;
+
+typedef struct {
+    atomic_int refs;
+    AHardwareBuffer *ahb;
+    int fd;
+    uint32_t stride;
+    uint64_t modifier;
+    int uses, retired;
+} Frame;
+
+typedef struct {
     AHardwareBuffer *ahb;
     VkImage image;
     VkDeviceMemory memory;
@@ -73,6 +94,8 @@ typedef struct {
     pthread_mutex_t lock;
     pthread_cond_t freed;
     int width, height, opaque, mapped;
+    Frame *frame;
+    int frameNew;
     Slot slots[SLOTS];
     int latest, shown;
     VkCommandPool pool;
@@ -92,6 +115,7 @@ typedef struct {
     Control *control;
     int seen;
     int slot;
+    Frame *frame;
 } Shown;
 
 typedef struct {
@@ -104,11 +128,12 @@ typedef struct {
     Control *control;
     Store *store;
     int previous;
+    Frame *frame;
 } Swap;
 
 typedef struct {
     int count;
-    Swap swaps[MAX_LAYERS];
+    Swap swaps[MAX_LAYERS * 2];
 } Swaps;
 
 static int has(const VkExtensionProperties *list, uint32_t n, const char *name) {
@@ -225,8 +250,124 @@ JNIEXPORT void JNICALL FN(bufferFree)(JNIEnv *env, jclass cls, jlong ptr) {
     import_free((Import *) (intptr_t) ptr);
 }
 
+static void wait_fd(int fd) {
+    struct pollfd p = {.fd = fd, .events = POLLIN};
+    int r;
+    do r = poll(&p, 1, FENCE_WAIT_MS); while (r < 0 && errno == EINTR);
+}
+
+static JavaVM *vm;
+static jclass framesClass;
+static jmethodID releasedMethod;
+static pthread_mutex_t frameLock = PTHREAD_MUTEX_INITIALIZER;
+
+JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *loaded, void *reserved) {
+    vm = loaded;
+    JNIEnv *env;
+    if ((*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
+    jclass found = (*env)->FindClass(env, "dev/omalauncher/wayland/GpuFrames");
+    if (!found) return JNI_ERR;
+    framesClass = (*env)->NewGlobalRef(env, found);
+    releasedMethod = (*env)->GetStaticMethodID(env, framesClass, "released", "(J)V");
+    return releasedMethod ? JNI_VERSION_1_6 : JNI_ERR;
+}
+
+static void frame_unref(Frame *f) {
+    if (!f || atomic_fetch_sub(&f->refs, 1) != 1) return;
+    AHardwareBuffer_release(f->ahb);
+    close(f->fd);
+    free(f);
+}
+
+static void frame_released(Frame *f) {
+    JNIEnv *env;
+    if ((*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_6) != JNI_OK && (*vm)->AttachCurrentThreadAsDaemon(vm, &env, NULL) != JNI_OK) return;
+    (*env)->CallStaticVoidMethod(env, framesClass, releasedMethod, (jlong) (intptr_t) f);
+    if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
+}
+
+static void frame_change(Frame *f, int uses, int retired) {
+    pthread_mutex_lock(&frameLock);
+    f->uses += uses;
+    if (retired >= 0) f->retired = retired;
+    int done = f->retired && f->uses == 0;
+    if (done) f->retired = 0;
+    pthread_mutex_unlock(&frameLock);
+    if (done) frame_released(f);
+}
+
+static const Handle *handle_of(AHardwareBuffer *ahb) {
+    static const Handle *(*get)(const AHardwareBuffer *);
+    if (!get) get = (const Handle *(*)(const AHardwareBuffer *)) dlsym(RTLD_DEFAULT, "AHardwareBuffer_getNativeHandle");
+    return get ? get(ahb) : NULL;
+}
+
+JNIEXPORT jlong JNICALL FN(frameCreate)(JNIEnv *env, jclass cls, jint width, jint height, jint format) {
+    AHardwareBuffer_Desc desc = {
+        .width = (uint32_t) width,
+        .height = (uint32_t) height,
+        .layers = 1,
+        .format = (uint32_t) format,
+        .usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_GPU_COLOR_OUTPUT | AHARDWAREBUFFER_USAGE_COMPOSER_OVERLAY,
+    };
+    AHardwareBuffer *ahb;
+    if (AHardwareBuffer_allocate(&desc, &ahb) != 0) return 0;
+    const Handle *h = handle_of(ahb);
+    if (h && !(h->numInts > 1 && h->data[h->numFds] == QCOM_MAGIC)) {
+        AHardwareBuffer_release(ahb);
+        desc.usage |= AHARDWAREBUFFER_USAGE_CPU_READ_RARELY;
+        if (AHardwareBuffer_allocate(&desc, &ahb) != 0) return 0;
+        h = handle_of(ahb);
+    }
+    Frame *f = h && h->numFds > 0 ? calloc(1, sizeof(Frame)) : NULL;
+    if (!f) {
+        AHardwareBuffer_release(ahb);
+        return 0;
+    }
+    AHardwareBuffer_describe(ahb, &desc);
+    int qcom = h->numInts > 1 && h->data[h->numFds] == QCOM_MAGIC;
+    int compressed = qcom && (h->data[h->numFds + 1] & QCOM_COMPRESSED_FLAG);
+    atomic_init(&f->refs, 1);
+    f->ahb = ahb;
+    f->fd = dup(h->data[0]);
+    f->stride = desc.stride * 4;
+    f->modifier = compressed ? QCOM_COMPRESSED_MODIFIER : 0;
+    LOGI("frame %dx%d format %d stride %u %s", width, height, format, f->stride, compressed ? "compressed" : qcom ? "linear" : "unknown gralloc");
+    return (jlong) (intptr_t) f;
+}
+
+JNIEXPORT jint JNICALL FN(frameShare)(JNIEnv *env, jclass cls, jlong ptr, jlongArray jlayout) {
+    Frame *f = (Frame *) (intptr_t) ptr;
+    jlong layout[2] = {f->stride, (jlong) f->modifier};
+    (*env)->SetLongArrayRegion(env, jlayout, 0, 2, layout);
+    return dup(f->fd);
+}
+
+JNIEXPORT void JNICALL FN(frameFree)(JNIEnv *env, jclass cls, jlong ptr) {
+    frame_unref((Frame *) (intptr_t) ptr);
+}
+
+JNIEXPORT void JNICALL FN(storeFrame)(JNIEnv *env, jclass cls, jlong ptr, jlong jframe) {
+    Store *s = (Store *) (intptr_t) ptr;
+    Frame *f = (Frame *) (intptr_t) jframe;
+    atomic_fetch_add(&f->refs, 1);
+    frame_change(f, 0, 0);
+    pthread_mutex_lock(&s->lock);
+    Frame *old = s->frame;
+    s->frame = f;
+    s->frameNew = 1;
+    pthread_mutex_unlock(&s->lock);
+    if (!old) return;
+    if (old != f) frame_change(old, 0, 1);
+    frame_unref(old);
+}
+
 static void store_unref(Store *s) {
     if (atomic_fetch_sub(&s->refs, 1) != 1) return;
+    if (s->frame) {
+        frame_change(s->frame, 0, 1);
+        frame_unref(s->frame);
+    }
     for (int i = 0; i < SLOTS; i++) {
         Slot *slot = &s->slots[i];
         if (slot->image) vkDestroyImage(gpu.dev, slot->image, NULL);
@@ -345,12 +486,6 @@ static int mid_ready(Store *s) {
     vkDestroyImage(gpu.dev, s->mid, NULL);
     s->mid = VK_NULL_HANDLE;
     return 0;
-}
-
-static void wait_fd(int fd) {
-    struct pollfd p = {.fd = fd, .events = POLLIN};
-    int r;
-    do r = poll(&p, 1, FENCE_WAIT_MS); while (r < 0 && errno == EINTR);
 }
 
 static int take_slot(Store *s) {
@@ -501,7 +636,8 @@ JNIEXPORT jobject JNICALL FN(storeBuffer)(JNIEnv *env, jclass cls, jlong ptr) {
     Store *s = (Store *) (intptr_t) ptr;
     pthread_mutex_lock(&s->lock);
     int n = s->shown >= 0 ? s->shown : s->latest;
-    jobject out = n >= 0 ? AHardwareBuffer_toHardwareBuffer(env, s->slots[n].ahb) : NULL;
+    AHardwareBuffer *ahb = s->frame ? s->frame->ahb : n >= 0 ? s->slots[n].ahb : NULL;
+    jobject out = ahb ? AHardwareBuffer_toHardwareBuffer(env, ahb) : NULL;
     pthread_mutex_unlock(&s->lock);
     return out;
 }
@@ -538,8 +674,16 @@ static void swapped(void *context, ASurfaceTransactionStats *stats) {
     for (int i = 0; i < all->count; i++) {
         Swap *swap = &all->swaps[i];
         Store *s = swap->store;
-        if (swap->previous >= 0) {
-            int fence = ASurfaceTransactionStats_getPreviousReleaseFenceFd(stats, swap->control->surface);
+        int fence = swap->previous != TAKEN_DOWN && (swap->frame || swap->previous >= 0) ? ASurfaceTransactionStats_getPreviousReleaseFenceFd(stats, swap->control->surface) : -1;
+        if (swap->frame) {
+            if (fence >= 0) {
+                struct sync_file_request give = {.flags = DMABUF_SYNC_READ, .fd = fence};
+                if (ioctl(swap->frame->fd, DMABUF_IMPORT_SYNC_FILE, &give) != 0) wait_fd(fence);
+                close(fence);
+            }
+            frame_change(swap->frame, -1, -1);
+            frame_unref(swap->frame);
+        } else if (swap->previous >= 0) {
             pthread_mutex_lock(&s->lock);
             Slot *slot = &s->slots[swap->previous];
             if (slot->releaseFd >= 0) close(slot->releaseFd);
@@ -554,15 +698,12 @@ static void swapped(void *context, ASurfaceTransactionStats *stats) {
     free(all);
 }
 
-static void drop(ASurfaceTransaction *t, Shown *shown) {
+static void drop(ASurfaceTransaction *t, Swaps *swaps, Shown *shown) {
     ASurfaceTransaction_setVisibility(t, shown->control->surface, ASURFACE_TRANSACTION_VISIBILITY_HIDE);
     ASurfaceTransaction_reparent(t, shown->control->surface, NULL);
+    swaps->swaps[swaps->count++] = (Swap) {.control = shown->control, .store = shown->store, .previous = TAKEN_DOWN, .frame = shown->frame};
 }
 
-static void forget(Shown *shown) {
-    control_unref(shown->control);
-    store_unref(shown->store);
-}
 
 JNIEXPORT jboolean JNICALL FN(layersShow)(JNIEnv *env, jclass cls, jlong ptr, jlongArray jstores, jintArray jplaces, jint count) {
     Layers *l = (Layers *) (intptr_t) ptr;
@@ -580,8 +721,6 @@ JNIEXPORT jboolean JNICALL FN(layersShow)(JNIEnv *env, jclass cls, jlong ptr, jl
     }
     for (int i = 0; i < l->count; i++) l->shown[i].seen = 0;
     int ok = 1;
-    Shown gone[MAX_LAYERS];
-    int nGone = 0;
     for (int i = 0; i < count; i++) {
         Store *s = (Store *) (intptr_t) stores[i];
         Shown *at = NULL;
@@ -593,8 +732,7 @@ JNIEXPORT jboolean JNICALL FN(layersShow)(JNIEnv *env, jclass cls, jlong ptr, jl
         if (l->shown[i].seen) {
             l->shown[kept++] = l->shown[i];
         } else {
-            drop(t, &l->shown[i]);
-            gone[nGone++] = l->shown[i];
+            drop(t, swaps, &l->shown[i]);
         }
     }
     l->count = kept;
@@ -613,7 +751,13 @@ JNIEXPORT jboolean JNICALL FN(layersShow)(JNIEnv *env, jclass cls, jlong ptr, jl
             *at = (Shown) {.store = s, .control = control, .seen = 1, .slot = -1};
         }
         pthread_mutex_lock(&s->lock);
-        int next = s->latest;
+        Frame *frame = s->frame && (s->frameNew || !at->frame) ? s->frame : NULL;
+        if (frame) {
+            s->frameNew = 0;
+            atomic_fetch_add(&frame->refs, 2);
+        }
+        int visible = s->frame || s->latest >= 0;
+        int next = s->frame ? -1 : s->latest;
         int previous = at->slot;
         int swap = next >= 0 && next != previous;
         if (swap) {
@@ -628,17 +772,28 @@ JNIEXPORT jboolean JNICALL FN(layersShow)(JNIEnv *env, jclass cls, jlong ptr, jl
             atomic_fetch_add(&s->refs, 1);
             swaps->swaps[swaps->count++] = (Swap) {.control = at->control, .store = s, .previous = previous};
         }
+        if (frame) {
+            struct sync_file_request ask = {.flags = DMABUF_SYNC_READ, .fd = -1};
+            if (ioctl(frame->fd, DMABUF_EXPORT_SYNC_FILE, &ask) != 0) ask.fd = -1;
+            frame_change(frame, 1, -1);
+            ASurfaceTransaction_setBuffer(t, at->control->surface, frame->ahb, ask.fd);
+            ASurfaceTransaction_setBufferTransparency(t, at->control->surface, s->opaque ? ASURFACE_TRANSACTION_TRANSPARENCY_OPAQUE : ASURFACE_TRANSACTION_TRANSPARENCY_TRANSLUCENT);
+            atomic_fetch_add(&at->control->refs, 1);
+            atomic_fetch_add(&s->refs, 1);
+            swaps->swaps[swaps->count++] = (Swap) {.control = at->control, .store = s, .previous = NO_SLOT, .frame = at->frame};
+            at->frame = frame;
+            frame_unref(frame);
+        }
         ARect source = {0, 0, s->width, s->height};
         ARect target = {places[i * 4], places[i * 4 + 1], places[i * 4] + places[i * 4 + 2], places[i * 4 + 1] + places[i * 4 + 3]};
         ASurfaceTransaction_setGeometry(t, at->control->surface, &source, &target, ANATIVEWINDOW_TRANSFORM_IDENTITY);
         ASurfaceTransaction_setZOrder(t, at->control->surface, i + 1);
-        ASurfaceTransaction_setVisibility(t, at->control->surface, (next >= 0) ? ASURFACE_TRANSACTION_VISIBILITY_SHOW : ASURFACE_TRANSACTION_VISIBILITY_HIDE);
+        ASurfaceTransaction_setVisibility(t, at->control->surface, visible ? ASURFACE_TRANSACTION_VISIBILITY_SHOW : ASURFACE_TRANSACTION_VISIBILITY_HIDE);
     }
     if (swaps->count > 0) ASurfaceTransaction_setOnComplete(t, swaps, swapped);
     else free(swaps);
     ASurfaceTransaction_apply(t);
     ASurfaceTransaction_delete(t);
-    for (int i = 0; i < nGone; i++) forget(&gone[i]);
     return ok != 0;
 }
 
@@ -646,15 +801,17 @@ JNIEXPORT void JNICALL FN(layersFree)(JNIEnv *env, jclass cls, jlong ptr) {
     Layers *l = (Layers *) (intptr_t) ptr;
     if (!l) return;
     ASurfaceTransaction *t = ASurfaceTransaction_create();
-    for (int i = 0; i < l->count; i++) {
+    Swaps *swaps = calloc(1, sizeof(Swaps));
+    for (int i = 0; i < l->count && swaps; i++) {
         pthread_mutex_lock(&l->shown[i].store->lock);
-        l->shown[i].store->shown = -1;
+        l->shown[i].store->shown = NO_SLOT;
         pthread_mutex_unlock(&l->shown[i].store->lock);
-        drop(t, &l->shown[i]);
+        drop(t, swaps, &l->shown[i]);
     }
+    if (swaps && swaps->count > 0) ASurfaceTransaction_setOnComplete(t, swaps, swapped);
+    else free(swaps);
     ASurfaceTransaction_apply(t);
     ASurfaceTransaction_delete(t);
-    for (int i = 0; i < l->count; i++) forget(&l->shown[i]);
     ANativeWindow_release(l->window);
     free(l);
 }

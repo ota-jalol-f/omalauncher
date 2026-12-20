@@ -3,6 +3,8 @@ package dev.omalauncher.wayland
 import android.graphics.Bitmap
 import android.hardware.HardwareBuffer
 import android.view.Surface
+import androidx.annotation.Keep
+import java.util.concurrent.ConcurrentHashMap
 
 object GpuFrames {
     val ready: Boolean by lazy {
@@ -35,6 +37,33 @@ object GpuFrames {
     @JvmStatic external fun layersFree(layers: Long)
 
     @JvmStatic external fun tableFile(data: ByteArray): Int
+
+    @JvmStatic external fun frameCreate(width: Int, height: Int, format: Int): Long
+
+    @JvmStatic external fun frameShare(frame: Long, layout: LongArray): Int
+
+    @JvmStatic external fun frameFree(frame: Long)
+
+    @JvmStatic external fun storeFrame(store: Long, frame: Long)
+
+    private val onScreen = ConcurrentHashMap<Long, HardwareWlBuffer>()
+
+    fun show(
+        store: GpuStore,
+        buffer: HardwareWlBuffer,
+    ) {
+        synchronized(store) {
+            if (store.ptr == 0L) return
+            onScreen[buffer.frame] = buffer
+            storeFrame(store.ptr, buffer.frame)
+        }
+    }
+
+    @Keep
+    @JvmStatic
+    fun released(frame: Long) {
+        onScreen.remove(frame)?.release()
+    }
 }
 
 class GpuStore(

@@ -6,6 +6,7 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Binder
 import android.os.Bundle
+import android.os.ParcelFileDescriptor
 import android.util.Log
 import dev.omalauncher.App
 import dev.omalauncher.assistant.Permission
@@ -46,6 +47,17 @@ class AdbBridge : ContentProvider() {
             putString("out", result.out)
             putString("err", result.err)
         }
+    }
+
+    override fun openFile(
+        uri: Uri,
+        mode: String,
+    ): ParcelFileDescriptor {
+        val caller = Binder.getCallingUid()
+        if (caller != ADB_SHELL_UID) throw SecurityException("only adb may open files here, not uid $caller")
+        val file = runtime.proot.hostFile(requireNotNull(uri.path) { "the path in Linux goes after the authority" })
+        if ('w' in mode) file.parentFile?.mkdirs()
+        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.parseMode(mode))
     }
 
     private fun deskShell(extras: Bundle?): Bundle {

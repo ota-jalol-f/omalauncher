@@ -1,0 +1,299 @@
+diff --git a/src/freedreno/vulkan/tu_knl_kgsl.cc b/src/freedreno/vulkan/tu_knl_kgsl.cc
+index 5ff28b1a2bc..d341cbebaa6 100644
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -1899,11 +1899,6 @@ tu_kgsl_get_raytracing(int fd)
+ VkResult
+ tu_knl_kgsl_load(struct tu_instance *instance, int fd)
+ {
+-   if (instance->vk.enabled_extensions.KHR_display) {
+-      return vk_errorf(instance, VK_ERROR_INITIALIZATION_FAILED,
+-                       "I can't KHR_display");
+-   }
+-
+    struct tu_physical_device *device = static_cast<struct tu_physical_device *>(
+       vk_zalloc(&instance->vk.alloc, sizeof(*device), 8,
+                 VK_SYSTEM_ALLOCATION_SCOPE_INSTANCE));
+diff --git a/src/loader/meson.build b/src/loader/meson.build
+index 876ad9fd229..024ae861858 100644
+--- a/src/loader/meson.build
++++ b/src/loader/meson.build
+@@ -17,6 +17,7 @@ if with_platform_wayland
+   foreach name, xml : wp_protos
+     wp_files += {name : mod_wl.scan_xml(xml, include_core_only : false)}
+   endforeach
++  wp_files += {'oma-hardware-buffers-v1': mod_wl.scan_xml(files('oma-hardware-buffers-v1.xml'), include_core_only : false)}
+ 
+   libloader_wayland_helper = static_library(
+     'loader_wayland_helper',
+diff --git a/src/loader/oma-hardware-buffers-v1.xml b/src/loader/oma-hardware-buffers-v1.xml
+new file mode 100644
+index 00000000000..b1056209854
+--- /dev/null
++++ b/src/loader/oma-hardware-buffers-v1.xml
+@@ -0,0 +1,46 @@
++<?xml version="1.0" encoding="UTF-8"?>
++<protocol name="oma_hardware_buffers_v1">
++  <copyright>
++    SPDX-License-Identifier: MIT
++  </copyright>
++  <interface name="oma_hardware_buffers_v1" version="1">
++    <description summary="buffers the compositor can put on screen as they are">
++      Lets a client draw into memory that the compositor allocated with the
++      display hardware in mind, so a frame is shown without any copy.
++    </description>
++    <request name="destroy" type="destructor">
++      <description summary="unbind"/>
++    </request>
++    <request name="create_buffer">
++      <description summary="allocate a buffer">
++        The answer is either ready or failed. Rendering and release are
++        synchronized through the fences of the dma-buf.
++      </description>
++      <arg name="answer" type="new_id" interface="oma_hardware_buffer_v1"/>
++      <arg name="width" type="int"/>
++      <arg name="height" type="int"/>
++      <arg name="format" type="uint" summary="DRM fourcc"/>
++    </request>
++  </interface>
++  <interface name="oma_hardware_buffer_v1" version="1">
++    <description summary="the memory behind a buffer"/>
++    <request name="destroy" type="destructor">
++      <description summary="the wl_buffer stays"/>
++    </request>
++    <request name="get_buffer">
++      <description summary="the buffer to attach, once the memory is ready"/>
++      <arg name="buffer" type="new_id" interface="wl_buffer"/>
++    </request>
++    <event name="ready">
++      <description summary="the buffer's memory"/>
++      <arg name="fd" type="fd" summary="dma-buf"/>
++      <arg name="offset" type="uint"/>
++      <arg name="stride" type="uint" summary="bytes"/>
++      <arg name="modifier_hi" type="uint"/>
++      <arg name="modifier_lo" type="uint"/>
++    </event>
++    <event name="failed">
++      <description summary="no such buffer"/>
++    </event>
++  </interface>
++</protocol>
+diff --git a/src/vulkan/wsi/meson.build b/src/vulkan/wsi/meson.build
+index bc23ebe8693..4eb68d41e76 100644
+--- a/src/vulkan/wsi/meson.build
++++ b/src/vulkan/wsi/meson.build
+@@ -20,6 +20,7 @@ if with_platform_wayland
+   files_vulkan_wsi += wp_files['fifo-v1']
+   files_vulkan_wsi += wp_files['commit-timing-v1']
+   files_vulkan_wsi += wp_files['linux-dmabuf-v1']
++  files_vulkan_wsi += wp_files['oma-hardware-buffers-v1']
+   files_vulkan_wsi += wp_files['presentation-time']
+   files_vulkan_wsi += wp_files['tearing-control-v1']
+   links_vulkan_wsi += libloader_wayland_helper
+diff --git a/src/vulkan/wsi/wsi_common_wayland.c b/src/vulkan/wsi/wsi_common_wayland.c
+index 8a1e86f432e..e8fa7317c5d 100644
+--- a/src/vulkan/wsi/wsi_common_wayland.c
++++ b/src/vulkan/wsi/wsi_common_wayland.c
+@@ -49,6 +49,7 @@
+ #include "linux-drm-syncobj-v1-client-protocol.h"
+ #include "tearing-control-v1-client-protocol.h"
+ #include "color-management-v1-client-protocol.h"
++#include "oma-hardware-buffers-v1-client-protocol.h"
+ 
+ #include <util/cnd_monotonic.h>
+ #include <util/compiler.h>
+@@ -58,6 +59,7 @@
+ #include <util/u_vector.h>
+ #include <util/u_dynarray.h>
+ #include <util/anon_file.h>
++#include <util/os_file.h>
+ #include <util/os_time.h>
+ 
+ #include <loader/loader_wayland_helper.h>
+@@ -109,6 +111,7 @@ struct wsi_wl_display {
+ 
+    struct wl_shm *wl_shm;
+    struct zwp_linux_dmabuf_v1 *wl_dmabuf;
++   struct oma_hardware_buffers_v1 *hardware_buffers;
+    struct zwp_linux_dmabuf_feedback_v1 *wl_dmabuf_feedback;
+    struct wp_tearing_control_manager_v1 *tearing_control_manager;
+    struct wp_linux_drm_syncobj_manager_v1 *wl_syncobj;
+@@ -1515,6 +1518,9 @@ registry_handle_global(void *data, struct wl_registry *registry,
+                              MIN2(version, ZWP_LINUX_BUFFER_PARAMS_V1_SET_SAMPLING_DEVICE_SINCE_VERSION));
+          zwp_linux_dmabuf_v1_add_listener(display->wl_dmabuf,
+                                           &dmabuf_listener, display);
++      } else if (strcmp(interface, oma_hardware_buffers_v1_interface.name) == 0) {
++         display->hardware_buffers =
++            wl_registry_bind(registry, name, &oma_hardware_buffers_v1_interface, 1);
+       } else if (strcmp(interface, wp_linux_drm_syncobj_manager_v1_interface.name) == 0) {
+          display->wl_syncobj =
+             wl_registry_bind(registry, name, &wp_linux_drm_syncobj_manager_v1_interface, 1);
+@@ -1597,6 +1603,8 @@ wsi_wl_display_finish(struct wsi_wl_display *display)
+       wl_shm_destroy(display->wl_shm);
+    if (display->wl_syncobj)
+       wp_linux_drm_syncobj_manager_v1_destroy(display->wl_syncobj);
++   if (display->hardware_buffers)
++      oma_hardware_buffers_v1_destroy(display->hardware_buffers);
+    if (display->wl_dmabuf)
+       zwp_linux_dmabuf_v1_destroy(display->wl_dmabuf);
+    if (display->wp_presentation_notwrapped)
+@@ -3620,6 +3628,149 @@ wsi_wl_alloc_image_shm(struct wsi_image *imagew, unsigned size)
+    return ptr;
+ }
+ 
++struct hardware_buffer_answer {
++   bool ready;
++   int fd;
++   uint32_t offset;
++   uint32_t stride;
++   uint64_t modifier;
++};
++
++static void
++hardware_buffer_ready(void *data, struct oma_hardware_buffer_v1 *buffer, int32_t fd,
++                      uint32_t offset, uint32_t stride, uint32_t modifier_hi, uint32_t modifier_lo)
++{
++   struct hardware_buffer_answer *answer = data;
++
++   answer->ready = true;
++   answer->fd = fd;
++   answer->offset = offset;
++   answer->stride = stride;
++   answer->modifier = ((uint64_t)modifier_hi << 32) | modifier_lo;
++}
++
++static void
++hardware_buffer_failed(void *data, struct oma_hardware_buffer_v1 *buffer)
++{
++}
++
++static const struct oma_hardware_buffer_v1_listener hardware_buffer_listener = {
++   hardware_buffer_ready,
++   hardware_buffer_failed,
++};
++
++static VkResult
++wsi_wl_import_hardware_image(struct wsi_wl_swapchain *chain,
++                             struct wsi_image *image,
++                             const struct hardware_buffer_answer *answer)
++{
++   const struct wsi_device *wsi = chain->base.wsi;
++   struct wsi_image_info *info = &chain->base.image_info;
++   VkBaseOutStructure *before = (VkBaseOutStructure *)&info->create;
++   VkResult result;
++
++   while (before->pNext && before->pNext != (VkBaseOutStructure *)&info->drm_mod_list)
++      before = before->pNext;
++   if (!before->pNext)
++      return VK_ERROR_FORMAT_NOT_SUPPORTED;
++
++   const VkSubresourceLayout plane = {
++      .offset = answer->offset,
++      .rowPitch = answer->stride,
++   };
++   VkImageDrmFormatModifierExplicitCreateInfoEXT exact = {
++      .sType = VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT,
++      .pNext = info->drm_mod_list.pNext,
++      .drmFormatModifier = answer->modifier,
++      .drmFormatModifierPlaneCount = 1,
++      .pPlaneLayouts = &plane,
++   };
++
++   before->pNext = (VkBaseOutStructure *)&exact;
++   result = wsi->CreateImage(chain->base.device, &info->create, &chain->base.alloc, &image->image);
++   before->pNext = (VkBaseOutStructure *)&info->drm_mod_list;
++   if (result != VK_SUCCESS)
++      return result;
++
++   VkMemoryRequirements reqs;
++   wsi->GetImageMemoryRequirements(chain->base.device, image->image, &reqs);
++   const off_t size = lseek(answer->fd, 0, SEEK_END);
++   if (size < 0 || (VkDeviceSize)size < reqs.size)
++      return VK_ERROR_INVALID_EXTERNAL_HANDLE;
++
++   const int memory_fd = os_dupfd_cloexec(answer->fd);
++   const VkImportMemoryFdInfoKHR import = {
++      .sType = VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR,
++      .handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT,
++      .fd = memory_fd,
++   };
++   const VkMemoryDedicatedAllocateInfo dedicated = {
++      .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
++      .pNext = &import,
++      .image = image->image,
++   };
++   const VkMemoryAllocateInfo allocate = {
++      .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
++      .pNext = &dedicated,
++      .allocationSize = size,
++      .memoryTypeIndex = wsi_select_device_memory_type(wsi, reqs.memoryTypeBits),
++   };
++   result = wsi->AllocateMemory(chain->base.device, &allocate, &chain->base.alloc, &image->memory);
++   if (result != VK_SUCCESS) {
++      close(memory_fd);
++      return result;
++   }
++
++   image->drm_modifier = answer->modifier;
++   image->num_planes = 1;
++   image->sizes[0] = size;
++   image->row_pitches[0] = answer->stride;
++   image->offsets[0] = answer->offset;
++   return wsi->BindImageMemory(chain->base.device, image->image, image->memory, 0);
++}
++
++static VkResult
++wsi_wl_hardware_image_init(struct wsi_wl_swapchain *chain, struct wsi_wl_image *image)
++{
++   struct wsi_wl_display *display = chain->wsi_wl_surface->display;
++   struct hardware_buffer_answer answer = { .fd = -1 };
++
++   if (!display->hardware_buffers || chain->buffer_type != WSI_WL_BUFFER_NATIVE ||
++       chain->base.image_info.explicit_sync || chain->base.image_info.finish_create ||
++       chain->base.image_info.drm_mod_list.drmFormatModifierCount == 0)
++      return VK_ERROR_FEATURE_NOT_PRESENT;
++
++   struct oma_hardware_buffer_v1 *asked =
++      oma_hardware_buffers_v1_create_buffer(display->hardware_buffers, chain->extent.width,
++                                            chain->extent.height, chain->drm_format);
++   if (!asked)
++      return VK_ERROR_OUT_OF_HOST_MEMORY;
++   oma_hardware_buffer_v1_add_listener(asked, &hardware_buffer_listener, &answer);
++   wl_display_roundtrip_queue(display->wl_display, display->queue);
++
++   memset(&image->base, 0, sizeof(image->base));
++   image->base.dma_buf_fd = -1;
++   for (uint32_t i = 0; i < WSI_ES_COUNT; i++)
++      image->base.explicit_sync[i].fd = -1;
++
++   VkResult result = answer.ready ? wsi_wl_import_hardware_image(chain, &image->base, &answer)
++                                  : VK_ERROR_FEATURE_NOT_PRESENT;
++   if (result != VK_SUCCESS) {
++      wsi_destroy_image(&chain->base, &image->base);
++      if (answer.fd >= 0)
++         close(answer.fd);
++      oma_hardware_buffer_v1_destroy(asked);
++      mesa_logd("no hardware buffer for this window: %d", result);
++      return result;
++   }
++
++   image->base.dma_buf_fd = answer.fd;
++   loader_wayland_wrap_buffer(&image->wayland_buffer, oma_hardware_buffer_v1_get_buffer(asked));
++   oma_hardware_buffer_v1_destroy(asked);
++   wl_buffer_add_listener(image->wayland_buffer.buffer, &buffer_listener, image);
++   return VK_SUCCESS;
++}
++
+ static VkResult
+ wsi_wl_image_init(struct wsi_wl_swapchain *chain,
+                   struct wsi_wl_image *image,
+@@ -3629,6 +3780,9 @@ wsi_wl_image_init(struct wsi_wl_swapchain *chain,
+    struct wsi_wl_display *display = chain->wsi_wl_surface->display;
+    VkResult result;
+ 
++   if (wsi_wl_hardware_image_init(chain, image) == VK_SUCCESS)
++      return VK_SUCCESS;
++
+    result = wsi_create_image(&chain->base, &chain->base.image_info,
+                              &image->base);
+    if (result != VK_SUCCESS)
