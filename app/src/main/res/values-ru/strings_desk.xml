@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Разрешение</string>
     <string name="desk_settings_native">Как у монитора</string>
     <string name="desk_settings_ui_scale">Размер стола</string>
-    <string name="desk_settings_window_scale">Размер Android-окон</string>
+    <string name="desk_settings_window_scale">Размер окон</string>
     <string name="desk_settings_window_scale_note">У окна может быть свой размер, в его меню ⋯</string>
     <string name="desk_settings_open_on_connect">Открывать стол при подключении монитора</string>
     <string name="desk_settings_dock">Док</string>

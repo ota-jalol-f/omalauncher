@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">分辨率</string>
     <string name="desk_settings_native">显示器默认</string>
     <string name="desk_settings_ui_scale">桌面大小</string>
-    <string name="desk_settings_window_scale">Android 窗口大小</string>
+    <string name="desk_settings_window_scale">窗口大小</string>
     <string name="desk_settings_window_scale_note">每个窗口可在其 ⋯ 菜单中单独设置大小</string>
     <string name="desk_settings_open_on_connect">连接显示器时打开桌面</string>
     <string name="desk_settings_dock">程序坞</string>

@@ -702,7 +702,7 @@ class DeskScreen(
             listOf(
                 MenuItem(context.getString(R.string.desk_overview)) { openOverview() },
                 MenuItem(context.getString(R.string.desk_show_desktop)) { showDesktop() },
-                MenuItem(context.getString(R.string.desk_settings), separatorBefore = true) { apps.find(DeskApps.SETTINGS, style)?.let(::activate) },
+                MenuItem(context.getString(R.string.desk_settings), separatorBefore = true) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
                 MenuItem(context.getString(R.string.desk_exit), separatorBefore = true) { host.exitDesk() },
             ),
             anchorOf(v),
@@ -757,13 +757,13 @@ class DeskScreen(
                 MenuItem(context.getString(R.string.desk_apps)) { toggleLaunchpad() },
                 MenuItem(context.getString(R.string.desk_overview)) { openOverview() },
                 MenuItem(context.getString(R.string.desk_wallpaper), separatorBefore = true) { showWallpapers() },
-                MenuItem(context.getString(R.string.desk_settings)) { apps.find(DeskApps.SETTINGS, style)?.let(::activate) },
+                MenuItem(context.getString(R.string.desk_settings)) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
             ),
             anchor,
         )
 
     private fun showWallpapers() {
-        apps.find(DeskApps.SETTINGS, style)?.let(::activate)
+        apps.find(DeskApps.SETTINGS)?.let(::activate)
         windows.firstNotNullOfOrNull { it.content as? SettingsContent }?.showWallpapers()
     }
 
@@ -947,7 +947,7 @@ class DeskScreen(
             e.isMetaPressed && code == KeyEvent.KEYCODE_DPAD_DOWN -> w?.minimize()
             e.isMetaPressed && code == KeyEvent.KEYCODE_DPAD_LEFT -> w?.snapTo(Rect(workArea().left, workArea().top, workArea().centerX(), workArea().bottom))
             e.isMetaPressed && code == KeyEvent.KEYCODE_DPAD_RIGHT -> w?.snapTo(Rect(workArea().centerX(), workArea().top, workArea().right, workArea().bottom))
-            e.isMetaPressed && code == KeyEvent.KEYCODE_E -> apps.find(DeskApps.FILES, style)?.let(::launch)
+            e.isMetaPressed && code == KeyEvent.KEYCODE_E -> apps.find(DeskApps.FILES)?.let(::launch)
             code == KeyEvent.KEYCODE_ESCAPE && closeOverlays() -> Unit
             code == KeyEvent.KEYCODE_ESCAPE && full != null && e.isShiftPressed -> full?.toggleFullscreen()
             else -> return false
@@ -1006,7 +1006,7 @@ class DeskScreen(
     fun rescaleWindows() {
         for (w in windows) {
             val app = w.content.appKey.removePrefix("a:")
-            if (w.content !is AndroidContent || prefs.hasOwnScale(app)) continue
+            if (!w.content.scalable || prefs.hasOwnScale(app)) continue
             w.scalePercent = prefs.windowScale
             w.content.setScale(prefs.windowScale)
         }

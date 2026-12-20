@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">解像度</string>
     <string name="desk_settings_native">モニター本来</string>
     <string name="desk_settings_ui_scale">デスクのサイズ</string>
-    <string name="desk_settings_window_scale">Android ウィンドウのサイズ</string>
+    <string name="desk_settings_window_scale">ウィンドウのサイズ</string>
     <string name="desk_settings_window_scale_note">ウィンドウごとのサイズは ⋯ メニューで設定できます</string>
     <string name="desk_settings_open_on_connect">モニター接続時にデスクを開く</string>
     <string name="desk_settings_dock">Dock</string>

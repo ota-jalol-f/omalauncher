@@ -35,6 +35,7 @@ class DeskHost(
     @Volatile var screen: DeskScreen? = null
         set(value) {
             field = value
+            runtime.monitor = value?.context?.resources?.displayMetrics
             applyPowerKey()
         }
     var activity: DeskActivity? = null
@@ -135,12 +136,14 @@ class DeskHost(
         when (parsed.host) {
             TerminalWindows.HOST -> {
                 val terminal = runtime.terminalWindows[id] ?: return false
-                s.addWindow(TerminalContent(s.context, runtime, scope, terminal, apps.find(DeskApps.TERMINAL, s.style)?.icon ?: Glyph(Glyph.Kind.TERMINAL, s.style.text)))
+                val icon = apps.find(DeskApps.TERMINAL)?.icon ?: Glyph(Glyph.Kind.TERMINAL, s.style.text)
+                val percent = prefs.scaleOf("t:" + terminal.name)
+                s.addWindow(TerminalContent(s.context, runtime, scope, terminal, icon, percent)).scalePercent = percent
             }
             else -> {
                 val window = runtime.wm.windowByHandle(id) ?: return false
                 val icon =
-                    runtime.linuxApps.apps.firstOrNull { app -> app.matches(window.appId) }?.let { app -> apps.find("l:${app.id}", s.style)?.icon }
+                    runtime.linuxApps.apps.firstOrNull { app -> app.matches(window.appId) }?.let { app -> apps.find("l:${app.id}")?.icon }
                         ?: Glyph(Glyph.Kind.WINDOWS, s.style.text)
                 s.addWindow(LinuxContent(s.context, runtime, scope, window, icon))
             }
@@ -210,7 +213,7 @@ class DeskHost(
         fun win() = s.windows.getOrNull(n.firstOrNull()?.toInt() ?: -1)
         when (parts[0]) {
             "", "state" -> Unit
-            "open" -> s.apps.find(rest, s.style)?.let { s.launch(it) } ?: return "no app $rest"
+            "open" -> s.apps.find(rest)?.let { s.launch(it) } ?: return "no app $rest"
             "at" -> s.moveTo(n[0], n[1])
             "move" -> s.move(n[0], n[1])
             "click" -> {

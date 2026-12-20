@@ -6,6 +6,7 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
 import android.content.Intent
+import android.util.DisplayMetrics
 import android.util.Log
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
@@ -583,10 +584,18 @@ class Runtime(
         }
     }
 
+    var monitor: DisplayMetrics? = null
+        @MainThread
+        set(value) {
+            field = value
+            if (servicesStarted) updateOutput()
+        }
+
     private fun updateOutput() {
-        val metrics = context.resources.displayMetrics
+        val phone = context.resources.displayMetrics
+        val metrics = monitor ?: phone
         val mmPerPx = 25.4f / metrics.xdpi
-        val scale = outputScale()
+        val scale = outputScale(metrics)
         server.updateOutput(
             OutputInfo(
                 metrics.widthPixels,
@@ -596,12 +605,13 @@ class Runtime(
                 (metrics.heightPixels * mmPerPx).toInt(),
             ),
         )
-        terminalFont.update(metrics.density, context.resources.configuration.fontScale, scale, metrics.widthPixels)
+        wm.outputChanged()
+        terminalFont.update(phone.density, context.resources.configuration.fontScale, outputScale(phone), phone.widthPixels)
     }
 
     /** wl_output scales are integers. */
-    private fun outputScale() =
-        context.resources.displayMetrics.density
+    private fun outputScale(metrics: DisplayMetrics) =
+        metrics.density
             .toInt()
             .coerceIn(1, 4)
 

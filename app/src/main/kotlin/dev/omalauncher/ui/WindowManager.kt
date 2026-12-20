@@ -120,6 +120,8 @@ class WindowManager : WindowManagerHooks {
         }
     }
 
+    fun outputChanged() = sizes.keys.forEach(::configure)
+
     private fun configure(window: XdgToplevel) {
         val (w, h) = sizes[window] ?: return
         window.configure(w / scale, h / scale, window === focused)

@@ -17,19 +17,22 @@ class TerminalContent(
     private val scope: CoroutineScope,
     private val terminal: TerminalWindows.Window,
     override val icon: Drawable?,
+    private var scalePercent: Int,
 ) : DeskContent {
     private val terminalView = NativeTerminalView(context)
     override val view: View get() = terminalView
     override val appKey get() = "t:" + terminal.name
     override val title get() = terminal.name
+    override val scalable get() = true
+    private val density = context.resources.displayMetrics.density
     private var facesLoaded = false
     private var window: DeskWindow? = null
 
     override fun attached(window: DeskWindow) {
         this.window = window
         val font = runtime.terminalFont
-        terminalView.emPx = font.emPx(terminal.ownSize ?: font.size)
-        terminalView.padPx = font.padPx
+        terminalView.padPx = font.padPxOn(density)
+        fitText()
         terminalView.colors = TerminalColors.from(runtime.themes.current?.colors.orEmpty())
         terminal.session?.let { terminalView.session = it }
         terminalView.onGrid = { _, _, _, _ -> start() }
@@ -39,6 +42,15 @@ class TerminalContent(
             facesLoaded = true
             start()
         }
+    }
+
+    private fun fitText() {
+        terminalView.emPx = runtime.terminalFont.emPxOn(density, scalePercent)
+    }
+
+    override fun setScale(percent: Int) {
+        scalePercent = percent
+        fitText()
     }
 
     private fun start() {

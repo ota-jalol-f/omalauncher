@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
+import dev.omalauncher.ui.desk.chrome.SharedIcon
 
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class DeskWindow(
@@ -69,7 +70,7 @@ class DeskWindow(
         bar.gravity = Gravity.CENTER_VERTICAL
         bar.setPadding(style.dp(12), 0, style.dp(10), 0)
         bar.addView(lights(screen, { close() }, { minimize() }, { toggleFullscreen() }))
-        val icon = ImageView(context).apply { setImageDrawable(content.icon) }
+        val icon = ImageView(context).apply { setImageDrawable(content.icon?.let(::SharedIcon)) }
         bar.addView(icon, LinearLayout.LayoutParams(style.dp(15), style.dp(15)).apply { leftMargin = style.dp(6) })
         title = style.text(content.title, 12.5f, style.textDim, bold = true)
         title.setPadding(style.dp(8), 0, style.dp(8), 0)

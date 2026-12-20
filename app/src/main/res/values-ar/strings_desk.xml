@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">الدقة</string>
     <string name="desk_settings_native">دقة الشاشة نفسها</string>
     <string name="desk_settings_ui_scale">حجم سطح المكتب</string>
-    <string name="desk_settings_window_scale">حجم نوافذ Android</string>
+    <string name="desk_settings_window_scale">حجم النوافذ</string>
     <string name="desk_settings_window_scale_note">يمكن أن يكون للنافذة حجمها الخاص، في قائمة ⋯</string>
     <string name="desk_settings_open_on_connect">فتح سطح المكتب عند توصيل شاشة</string>
     <string name="desk_settings_dock">الشريط</string>

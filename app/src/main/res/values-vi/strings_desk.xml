@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Độ phân giải</string>
     <string name="desk_settings_native">Theo màn hình</string>
     <string name="desk_settings_ui_scale">Kích thước màn hình nền</string>
-    <string name="desk_settings_window_scale">Kích thước cửa sổ Android</string>
+    <string name="desk_settings_window_scale">Kích thước cửa sổ</string>
     <string name="desk_settings_window_scale_note">Một cửa sổ có thể có kích thước riêng, trong menu ⋯</string>
     <string name="desk_settings_open_on_connect">Mở màn hình nền khi cắm màn hình</string>
     <string name="desk_settings_dock">Dock</string>

@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Çözünürlük</string>
     <string name="desk_settings_native">Monitörünki</string>
     <string name="desk_settings_ui_scale">Masaüstü boyutu</string>
-    <string name="desk_settings_window_scale">Android pencere boyutu</string>
+    <string name="desk_settings_window_scale">Pencere boyutu</string>
     <string name="desk_settings_window_scale_note">Bir pencerenin kendi boyutu olabilir, ⋯ menüsünde</string>
     <string name="desk_settings_open_on_connect">Monitör bağlanınca masaüstünü aç</string>
     <string name="desk_settings_dock">Dock</string>

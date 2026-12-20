@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">وضوح</string>
     <string name="desk_settings_native">مطابق مانیتور</string>
     <string name="desk_settings_ui_scale">اندازهٔ میز کار</string>
-    <string name="desk_settings_window_scale">اندازهٔ پنجره‌های Android</string>
+    <string name="desk_settings_window_scale">اندازهٔ پنجره‌ها</string>
     <string name="desk_settings_window_scale_note">هر پنجره می‌تواند اندازهٔ خودش را داشته باشد، در منوی ⋯</string>
     <string name="desk_settings_open_on_connect">باز کردن میز کار هنگام اتصال مانیتور</string>
     <string name="desk_settings_dock">داک</string>

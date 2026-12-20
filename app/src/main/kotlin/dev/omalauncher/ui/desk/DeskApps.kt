@@ -6,11 +6,10 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
-import android.graphics.drawable.LayerDrawable
 import androidx.compose.ui.graphics.asAndroidBitmap
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
-import dev.omalauncher.ui.desk.chrome.DeskStyle
+import dev.omalauncher.ui.desk.chrome.AppTile
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.linux.LinuxApp
 
@@ -55,21 +54,11 @@ class DeskApps(
                 }
     }
 
-    fun builtIns(style: DeskStyle): List<DeskApp> =
+    fun builtIns(): List<DeskApp> =
         buildList {
-            add(DeskApp(FILES, context.getString(R.string.desk_files), tile(Glyph.Kind.FOLDER, 0xFF3D8BFD.toInt(), style), DeskApp.Kind.BUILT_IN))
-            if (runtime.linuxReady) add(DeskApp(TERMINAL, context.getString(R.string.desk_terminal), tile(Glyph.Kind.TERMINAL, 0xFF2B2D35.toInt(), style), DeskApp.Kind.BUILT_IN))
-            add(DeskApp(SETTINGS, context.getString(R.string.desk_settings), tile(Glyph.Kind.GEAR, 0xFF6E6E78.toInt(), style), DeskApp.Kind.BUILT_IN))
-        }
-
-    private fun tile(
-        kind: Glyph.Kind,
-        color: Int,
-        style: DeskStyle,
-    ): Drawable =
-        LayerDrawable(arrayOf(style.round(color, 12f), Glyph(kind, 0xFFFFFFFF.toInt(), 1.8f))).apply {
-            val inset = style.dp(9)
-            setLayerInset(1, inset, inset, inset, inset)
+            add(DeskApp(FILES, context.getString(R.string.desk_files), AppTile(Glyph(Glyph.Kind.FOLDER, 0xFFFFFFFF.toInt(), 1.8f), 0xFF3D8BFD.toInt()), DeskApp.Kind.BUILT_IN))
+            if (runtime.linuxReady) add(DeskApp(TERMINAL, context.getString(R.string.desk_terminal), AppTile(Glyph(Glyph.Kind.TERMINAL, 0xFFFFFFFF.toInt(), 1.8f), 0xFF2B2D35.toInt()), DeskApp.Kind.BUILT_IN))
+            add(DeskApp(SETTINGS, context.getString(R.string.desk_settings), AppTile(Glyph(Glyph.Kind.GEAR, 0xFFFFFFFF.toInt(), 1.8f), 0xFF6E6E78.toInt()), DeskApp.Kind.BUILT_IN))
         }
 
     fun linux(): List<DeskApp> =
@@ -88,12 +77,9 @@ class DeskApps(
             }
         }
 
-    fun all(style: DeskStyle): List<DeskApp> = (builtIns(style) + android + linux()).sortedBy { it.label.lowercase() }
+    fun all(): List<DeskApp> = (builtIns() + android + linux()).sortedBy { it.label.lowercase() }
 
-    fun find(
-        key: String,
-        style: DeskStyle,
-    ): DeskApp? = builtIns(style).firstOrNull { it.key == key } ?: android.firstOrNull { it.key == key || it.component?.flattenToString() == key.removePrefix("a:") } ?: linux().firstOrNull { it.key == key }
+    fun find(key: String): DeskApp? = builtIns().firstOrNull { it.key == key } ?: android.firstOrNull { it.key == key || it.component?.flattenToString() == key.removePrefix("a:") } ?: linux().firstOrNull { it.key == key }
 
     fun androidIcon(pkg: String): Drawable? = android.firstOrNull { it.pkg == pkg }?.icon
 

@@ -12,6 +12,7 @@ import android.widget.TextView
 import dev.omalauncher.R
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
+import dev.omalauncher.ui.desk.chrome.SharedIcon
 
 @SuppressLint("ViewConstructor")
 class Launchpad(
@@ -52,7 +53,7 @@ class Launchpad(
     }
 
     fun open() {
-        all = screen.apps.all(style)
+        all = screen.apps.all()
         query.clear()
         filter()
     }
@@ -104,7 +105,7 @@ class Launchpad(
             v.orientation = LinearLayout.VERTICAL
             v.gravity = Gravity.CENTER_HORIZONTAL
             v.setPadding(style.dp(6), style.dp(10), style.dp(6), style.dp(8))
-            v.addView(ImageView(context).apply { setImageDrawable(app.icon) }, LinearLayout.LayoutParams(style.dp(58), style.dp(58)))
+            v.addView(ImageView(context).apply { setImageDrawable(SharedIcon(app.icon)) }, LinearLayout.LayoutParams(style.dp(58), style.dp(58)))
             val name = style.text(app.label, 12f, style.text)
             name.gravity = Gravity.CENTER
             v.addView(name, LinearLayout.LayoutParams(cell - style.dp(16), LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(8) })

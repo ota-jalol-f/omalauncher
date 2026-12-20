@@ -13,6 +13,7 @@ import dev.omalauncher.R
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.MenuItem
+import dev.omalauncher.ui.desk.chrome.SharedIcon
 
 @SuppressLint("ViewConstructor")
 class Dock(
@@ -49,7 +50,7 @@ class Dock(
 
     fun rebuild() {
         removeAllViews()
-        val pinnedKeys = screen.prefs.pinned.mapNotNull { screen.apps.find(it, style)?.key }.toSet()
+        val pinnedKeys = screen.prefs.pinned.mapNotNull { screen.apps.find(it)?.key }.toSet()
         iconSize = fittingIcon(1 + pinnedKeys.size + screen.windows.map { it.content.appKey }.filter { it !in pinnedKeys }.distinct().size + screen.windows.count { it.minimized })
         orientation = if (vertical) VERTICAL else HORIZONTAL
         val pad = style.dp(7)
@@ -58,7 +59,7 @@ class Dock(
         val pinned = screen.prefs.pinned
         val shownKeys = LinkedHashSet<String>()
         for (key in pinned) {
-            val app = screen.apps.find(key, style) ?: continue
+            val app = screen.apps.find(key) ?: continue
             shownKeys += app.key
             addView(appItem(app, pinned = true))
         }
@@ -66,7 +67,7 @@ class Dock(
         if (running.isNotEmpty()) addView(separator())
         for (key in running) {
             val window = screen.windows.first { it.content.appKey == key }
-            val app = screen.apps.find(key, style)
+            val app = screen.apps.find(key)
             if (app != null) {
                 addView(appItem(app, pinned = false))
             } else {
@@ -81,13 +82,13 @@ class Dock(
                 val thumb = w.snapshot
                 val image =
                     ImageView(context).apply {
-                        if (thumb != null) setImageBitmap(thumb) else setImageDrawable(w.content.icon)
+                        if (thumb != null) setImageBitmap(thumb) else setImageDrawable(w.content.icon?.let(::SharedIcon))
                         scaleType = ImageView.ScaleType.CENTER_CROP
                         background = style.round(0xFF000000.toInt(), 6f, style.line)
                         clipToOutline = true
                     }
                 box.addView(image, FrameLayout.LayoutParams(iconSize, (iconSize * 0.72f).toInt(), Gravity.CENTER))
-                val badge = ImageView(context).apply { setImageDrawable(w.content.icon) }
+                val badge = ImageView(context).apply { setImageDrawable(w.content.icon?.let(::SharedIcon)) }
                 box.addView(badge, FrameLayout.LayoutParams(style.dp(20), style.dp(20), Gravity.BOTTOM or Gravity.END))
                 box.contentDescription = w.title.text
                 box.setOnClickListener { screen.focus(w) }
@@ -181,7 +182,7 @@ class Dock(
         click: () -> Unit,
     ): View {
         val box = FrameLayout(context)
-        val image = ImageView(context).apply { setImageDrawable(icon) }
+        val image = ImageView(context).apply { setImageDrawable(SharedIcon(icon)) }
         box.addView(image, FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER))
         if (running) {
             val dot = View(context).apply { background = style.round(style.text, 3f) }

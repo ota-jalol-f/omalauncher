@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Felbontás</string>
     <string name="desk_settings_native">A monitoré</string>
     <string name="desk_settings_ui_scale">Asztal mérete</string>
-    <string name="desk_settings_window_scale">Android-ablakok mérete</string>
+    <string name="desk_settings_window_scale">Ablakok mérete</string>
     <string name="desk_settings_window_scale_note">Egy ablaknak lehet saját mérete, a ⋯ menüjében</string>
     <string name="desk_settings_open_on_connect">Asztal megnyitása monitor csatlakoztatásakor</string>
     <string name="desk_settings_dock">Dokk</string>

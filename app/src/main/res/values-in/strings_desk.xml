@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Resolusi</string>
     <string name="desk_settings_native">Bawaan monitor</string>
     <string name="desk_settings_ui_scale">Ukuran desktop</string>
-    <string name="desk_settings_window_scale">Ukuran jendela Android</string>
+    <string name="desk_settings_window_scale">Ukuran jendela</string>
     <string name="desk_settings_window_scale_note">Sebuah jendela bisa punya ukuran sendiri, di menu ⋯</string>
     <string name="desk_settings_open_on_connect">Buka desktop saat monitor terhubung</string>
     <string name="desk_settings_dock">Dock</string>

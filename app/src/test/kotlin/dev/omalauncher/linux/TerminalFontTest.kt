@@ -30,6 +30,11 @@ class TerminalFontTest {
         assertEquals(12.0, TerminalFont.fitting(80, 2400, 2, 12.0), 0.0)
     }
 
+    @Test fun pointSizeKeepsTheSameTextOnAMonitor() {
+        val points = TerminalFont.pointSize(3.25f, 1f, 3)
+        assertEquals(TerminalText.Default.em.toDouble(), points * 96 / 72, 2.0)
+    }
+
     /** Measured with tput on a 1080 px phone: 65 columns at 10pt, 55 at 12. */
     @Test fun countsColumnsLikeFoot() {
         assertEquals(65, TerminalFont.columns(1080, 2, 10.0))

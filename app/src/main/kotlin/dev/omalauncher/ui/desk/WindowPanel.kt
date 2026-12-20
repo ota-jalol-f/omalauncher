@@ -9,6 +9,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import dev.omalauncher.R
 import dev.omalauncher.ui.desk.chrome.DeskStyle
+import dev.omalauncher.ui.desk.chrome.SharedIcon
 
 @SuppressLint("ViewConstructor")
 class WindowPanel(
@@ -100,7 +101,7 @@ class WindowPanel(
         card.setPadding(inset, inset, inset, inset)
         val head = LinearLayout(context)
         head.gravity = Gravity.CENTER_VERTICAL
-        head.addView(ImageView(context).apply { setImageDrawable(w.content.icon) }, LinearLayout.LayoutParams(style.dp(16), style.dp(16)).apply { rightMargin = style.dp(6) })
+        head.addView(ImageView(context).apply { setImageDrawable(w.content.icon?.let(::SharedIcon)) }, LinearLayout.LayoutParams(style.dp(16), style.dp(16)).apply { rightMargin = style.dp(6) })
         head.addView(style.text(w.title.text, 12f, style.text), LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         card.addView(head, LinearLayout.LayoutParams(width, label))
         val thumb = ImageView(context)
@@ -109,7 +110,7 @@ class WindowPanel(
             thumb.setImageBitmap(snap)
             thumb.scaleType = ImageView.ScaleType.FIT_XY
         } else {
-            thumb.setImageDrawable(w.content.icon)
+            thumb.setImageDrawable(w.content.icon?.let(::SharedIcon))
             thumb.scaleType = ImageView.ScaleType.CENTER_INSIDE
         }
         thumb.background = style.round(0xFF0E0E11.toInt(), 8f)

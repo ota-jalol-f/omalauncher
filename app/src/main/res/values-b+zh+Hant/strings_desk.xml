@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">解析度</string>
     <string name="desk_settings_native">螢幕預設</string>
     <string name="desk_settings_ui_scale">桌面大小</string>
-    <string name="desk_settings_window_scale">Android 視窗大小</string>
+    <string name="desk_settings_window_scale">視窗大小</string>
     <string name="desk_settings_window_scale_note">每個視窗可在其 ⋯ 選單中個別設定大小</string>
     <string name="desk_settings_open_on_connect">連接螢幕時開啟桌面</string>
     <string name="desk_settings_dock">Dock</string>

@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Auflösung</string>
     <string name="desk_settings_native">Wie der Monitor</string>
     <string name="desk_settings_ui_scale">Schreibtischgröße</string>
-    <string name="desk_settings_window_scale">Größe der Android-Fenster</string>
+    <string name="desk_settings_window_scale">Größe der Fenster</string>
     <string name="desk_settings_window_scale_note">Ein Fenster kann seine eigene Größe haben, im ⋯-Menü</string>
     <string name="desk_settings_open_on_connect">Schreibtisch öffnen, wenn ein Monitor angeschlossen wird</string>
     <string name="desk_settings_dock">Dock</string>

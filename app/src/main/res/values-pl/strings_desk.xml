@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Rozdzielczość</string>
     <string name="desk_settings_native">Jak monitor</string>
     <string name="desk_settings_ui_scale">Rozmiar pulpitu</string>
-    <string name="desk_settings_window_scale">Rozmiar okien Androida</string>
+    <string name="desk_settings_window_scale">Rozmiar okien</string>
     <string name="desk_settings_window_scale_note">Okno może mieć własny rozmiar, w swoim menu ⋯</string>
     <string name="desk_settings_open_on_connect">Otwieraj pulpit po podłączeniu monitora</string>
     <string name="desk_settings_dock">Dock</string>

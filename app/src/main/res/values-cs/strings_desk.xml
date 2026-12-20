@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Rozlišení</string>
     <string name="desk_settings_native">Podle monitoru</string>
     <string name="desk_settings_ui_scale">Velikost plochy</string>
-    <string name="desk_settings_window_scale">Velikost oken Android</string>
+    <string name="desk_settings_window_scale">Velikost oken</string>
     <string name="desk_settings_window_scale_note">Okno může mít vlastní velikost, v nabídce ⋯</string>
     <string name="desk_settings_open_on_connect">Otevřít plochu po připojení monitoru</string>
     <string name="desk_settings_dock">Dok</string>

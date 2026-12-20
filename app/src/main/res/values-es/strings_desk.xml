@@ -64,7 +64,7 @@
     <string name="desk_settings_resolution">Resolución</string>
     <string name="desk_settings_native">La del monitor</string>
     <string name="desk_settings_ui_scale">Tamaño del escritorio</string>
-    <string name="desk_settings_window_scale">Tamaño de las ventanas Android</string>
+    <string name="desk_settings_window_scale">Tamaño de las ventanas</string>
     <string name="desk_settings_window_scale_note">Una ventana puede tener su propio tamaño, en su menú ⋯</string>
     <string name="desk_settings_open_on_connect">Abrir el escritorio al conectar un monitor</string>
     <string name="desk_settings_dock">Dock</string>
