@@ -2,12 +2,11 @@ package dev.omalauncher.linux
 
 internal object NativeMesa {
     const val HOME = "/usr/local/omalauncher-gpu"
-    const val LIBRARY = "$HOME/lib/dri/kgsl_dri.so"
+    const val LIBRARY = "$HOME/lib/dri/zink_dri.so"
     const val STAMP = "$HOME/archive.sha256"
-    const val SHA256 = "30e9725fcb2ba353c359182716a8e0a3f468e0f99b099a74a09e4360f0bcd8d3"
-    private const val URL =
-        "https://github.com/lfdevs/mesa-for-android-container/releases/download/mesa-27.0.0-devel-20261129-r1/" +
-            "mesa-for-android-container_27.0.0-devel-20261129-r1_archlinux_arm64.tar"
+    const val ASSET = "mesa-native/mesa.tar.xz"
+    const val BUNDLE = "/usr/local/share/omalauncher/mesa-native.tar.xz"
+    const val SHA256 = "5bcb1a91e0cef55d444476a12620af16d853fb9625d287a52c6418bb6ba7a3ee"
     private const val ICD = "$HOME/icd.json"
     private const val EGL = "$HOME/egl.json"
 
@@ -23,14 +22,10 @@ internal object NativeMesa {
         )
 
     fun installScript(): String {
-        val tmp = "/tmp/omalauncher-gpu-native"
-        val icd = """{"file_format_version":"1.0.1","ICD":{"library_path":"$HOME/lib/libvulkan_freedreno.so","api_version":"1.4.368"}}"""
+        val icd = """{"file_format_version":"1.0.1","ICD":{"library_path":"$HOME/lib/libvulkan_freedreno.so","api_version":"1.4.350"}}"""
         val egl = """{"file_format_version":"1.0.0","ICD":{"library_path":"$HOME/lib/libEGL_mesa.so.0"}}"""
-        return "{ trap 'rm -rf $tmp $HOME.new' EXIT; rm -rf $tmp $HOME.new && mkdir -p $tmp/out $HOME.new && cd $tmp && " +
-            pacmanInstall(listOf("libdisplay-info")) + " && " +
-            "curl -fL --retry 3 -o mesa.tar $URL && echo '$SHA256  mesa.tar' | sha256sum -c - && bsdtar -xf mesa.tar && " +
-            "for p in mesa-1*.pkg.tar.xz vulkan-freedreno-1*.pkg.tar.xz; do bsdtar -xf \"\$p\" -C out usr/lib || exit 1; done && " +
-            "cp -a out/usr/lib $HOME.new/lib && " +
+        return "{ trap 'rm -rf $HOME.new $BUNDLE' EXIT; rm -rf $HOME.new && mkdir -p $HOME.new && " +
+            "echo '$SHA256  $BUNDLE' | sha256sum -c - && tar -xJf $BUNDLE -C $HOME.new && " +
             "printf '%s\\n' ${shellQuote(icd)} > $HOME.new/icd.json && printf '%s\\n' ${shellQuote(egl)} > $HOME.new/egl.json && " +
             "echo $SHA256 > $HOME.new/archive.sha256 && rm -rf $HOME && mv $HOME.new $HOME; }"
     }

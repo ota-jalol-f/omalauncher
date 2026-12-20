@@ -27,10 +27,10 @@ class HardwareBuffers(
                 val answerId = args.newId()
                 val width = args.int()
                 val height = args.int()
-                val code = args.uint()
-                val format = androidFormat(code)
-                val frame = if (format == null || width !in 1..MAX_SIZE || height !in 1..MAX_SIZE) 0L else GpuFrames.frameCreate(width, height, format)
-                client.register(HardwareBufferAnswer(client, answerId, width, height, DmabufFormat.of(code)?.opaque == true, frame)).tell()
+                val format = androidFormat(args.uint())
+                val compressed = args.uint() != 0
+                val frame = if (format == null || width !in 1..MAX_SIZE || height !in 1..MAX_SIZE) 0L else GpuFrames.frameCreate(width, height, format, compressed)
+                client.register(HardwareBufferAnswer(client, answerId, frame)).tell()
             }
         }
     }
@@ -44,10 +44,7 @@ class HardwareBuffers(
 class HardwareBufferAnswer(
     client: Client,
     id: Int,
-    private val width: Int,
-    private val height: Int,
-    private val opaque: Boolean,
-    private var frame: Long,
+    private val frame: Long,
 ) : Resource(client, id, 1) {
     override val iface = "oma_hardware_buffer_v1"
 
@@ -63,18 +60,11 @@ class HardwareBufferAnswer(
         opcode: Int,
         args: Args,
     ) {
-        when (opcode) {
-            0 -> destroy()
-            1 -> {
-                client.register(HardwareWlBuffer(client, args.newId(), width, height, opaque, frame))
-                frame = 0L
-            }
-        }
+        if (opcode == 0) destroy()
     }
 
     override fun onDestroy() {
         if (frame != 0L) GpuFrames.frameFree(frame)
-        frame = 0L
     }
 }
 

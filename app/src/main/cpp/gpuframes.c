@@ -5,6 +5,7 @@
 #include <android/surface_control.h>
 #include <dlfcn.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <jni.h>
 #include <linux/ioctl.h>
 #include <poll.h>
@@ -15,6 +16,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <sys/mman.h>
+#include <sys/stat.h>
 #include <sys/syscall.h>
 #include <time.h>
 #include <unistd.h>
@@ -40,8 +42,7 @@ struct sync_file_request {
 #define DMABUF_EXPORT_SYNC_FILE _IOWR('b', 2, struct sync_file_request)
 #define DMABUF_IMPORT_SYNC_FILE _IOW('b', 3, struct sync_file_request)
 #define DMABUF_SYNC_READ 1u
-#define QCOM_MAGIC 0x6d736d67
-#define QCOM_COMPRESSED_FLAG 0x08000000
+#define ALIGNED(n, to) (((n) + (to) - 1) & ~((uint64_t) (to) - 1))
 #define QCOM_COMPRESSED_MODIFIER 0x0500000000000001ull
 
 static struct {
@@ -72,13 +73,16 @@ typedef struct {
     int data[];
 } Handle;
 
-typedef struct {
+typedef struct Frame {
     atomic_int refs;
     AHardwareBuffer *ahb;
     int fd;
+    int width, height;
     uint32_t stride;
     uint64_t modifier;
     int uses, retired;
+    ino_t inode;
+    struct Frame *next;
 } Frame;
 
 typedef struct {
@@ -272,8 +276,19 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *loaded, void *reserved) {
     return releasedMethod ? JNI_VERSION_1_6 : JNI_ERR;
 }
 
+static Frame *frames;
+static pthread_mutex_t framesLock = PTHREAD_MUTEX_INITIALIZER;
+
 static void frame_unref(Frame *f) {
-    if (!f || atomic_fetch_sub(&f->refs, 1) != 1) return;
+    if (!f) return;
+    pthread_mutex_lock(&framesLock);
+    int last = atomic_fetch_sub(&f->refs, 1) == 1;
+    for (Frame **at = &frames; last && *at; at = &(*at)->next) if (*at == f) {
+        *at = f->next;
+        break;
+    }
+    pthread_mutex_unlock(&framesLock);
+    if (!last) return;
     AHardwareBuffer_release(f->ahb);
     close(f->fd);
     free(f);
@@ -302,7 +317,53 @@ static const Handle *handle_of(AHardwareBuffer *ahb) {
     return get ? get(ahb) : NULL;
 }
 
-JNIEXPORT jlong JNICALL FN(frameCreate)(JNIEnv *env, jclass cls, jint width, jint height, jint format) {
+#define QCOM_ALLOC_UBWC AHARDWAREBUFFER_USAGE_VENDOR_0
+
+static uint64_t compressed_size(uint32_t width, uint32_t height) {
+    uint64_t tiles = ALIGNED(ALIGNED((uint64_t) (width + 15) / 16, 64) * ALIGNED((uint64_t) (height + 3) / 4, 16), 4096);
+    return tiles + ALIGNED(ALIGNED((uint64_t) width, 64) * 4 * ALIGNED((uint64_t) height, 16), 4096);
+}
+
+static Frame *frame_with(AHardwareBuffer_Desc desc, uint64_t usage, int compressed) {
+    desc.usage |= usage;
+    AHardwareBuffer *ahb;
+    if (AHardwareBuffer_allocate(&desc, &ahb) != 0) return NULL;
+    const Handle *h = handle_of(ahb);
+    int fits = h && h->numFds > 0 && (!compressed || (uint64_t) lseek(h->data[0], 0, SEEK_END) == compressed_size(desc.width, desc.height));
+    Frame *f = fits ? calloc(1, sizeof(Frame)) : NULL;
+    if (!f) {
+        AHardwareBuffer_release(ahb);
+        return NULL;
+    }
+    AHardwareBuffer_describe(ahb, &desc);
+    atomic_init(&f->refs, 1);
+    f->ahb = ahb;
+    f->fd = fcntl(h->data[0], F_DUPFD_CLOEXEC, 0);
+    f->width = (int) desc.width;
+    f->height = (int) desc.height;
+    f->stride = desc.stride * 4;
+    f->modifier = compressed ? QCOM_COMPRESSED_MODIFIER : 0;
+    struct stat st;
+    if (fstat(f->fd, &st) == 0) f->inode = st.st_ino;
+    pthread_mutex_lock(&framesLock);
+    f->next = frames;
+    frames = f;
+    pthread_mutex_unlock(&framesLock);
+    return f;
+}
+
+JNIEXPORT jlong JNICALL FN(frameOf)(JNIEnv *env, jclass cls, jint fd, jint width, jint height) {
+    struct stat st;
+    if (fstat(fd, &st) != 0) return 0;
+    pthread_mutex_lock(&framesLock);
+    Frame *f = frames;
+    while (f && !(f->inode == st.st_ino && f->width == width && f->height == height)) f = f->next;
+    if (f) atomic_fetch_add(&f->refs, 1);
+    pthread_mutex_unlock(&framesLock);
+    return (jlong) (intptr_t) f;
+}
+
+JNIEXPORT jlong JNICALL FN(frameCreate)(JNIEnv *env, jclass cls, jint width, jint height, jint format, jboolean compressed) {
     AHardwareBuffer_Desc desc = {
         .width = (uint32_t) width,
         .height = (uint32_t) height,
@@ -310,29 +371,10 @@ JNIEXPORT jlong JNICALL FN(frameCreate)(JNIEnv *env, jclass cls, jint width, jin
         .format = (uint32_t) format,
         .usage = AHARDWAREBUFFER_USAGE_GPU_SAMPLED_IMAGE | AHARDWAREBUFFER_USAGE_GPU_COLOR_OUTPUT | AHARDWAREBUFFER_USAGE_COMPOSER_OVERLAY,
     };
-    AHardwareBuffer *ahb;
-    if (AHardwareBuffer_allocate(&desc, &ahb) != 0) return 0;
-    const Handle *h = handle_of(ahb);
-    if (h && !(h->numInts > 1 && h->data[h->numFds] == QCOM_MAGIC)) {
-        AHardwareBuffer_release(ahb);
-        desc.usage |= AHARDWAREBUFFER_USAGE_CPU_READ_RARELY;
-        if (AHardwareBuffer_allocate(&desc, &ahb) != 0) return 0;
-        h = handle_of(ahb);
-    }
-    Frame *f = h && h->numFds > 0 ? calloc(1, sizeof(Frame)) : NULL;
-    if (!f) {
-        AHardwareBuffer_release(ahb);
-        return 0;
-    }
-    AHardwareBuffer_describe(ahb, &desc);
-    int qcom = h->numInts > 1 && h->data[h->numFds] == QCOM_MAGIC;
-    int compressed = qcom && (h->data[h->numFds + 1] & QCOM_COMPRESSED_FLAG);
-    atomic_init(&f->refs, 1);
-    f->ahb = ahb;
-    f->fd = dup(h->data[0]);
-    f->stride = desc.stride * 4;
-    f->modifier = compressed ? QCOM_COMPRESSED_MODIFIER : 0;
-    LOGI("frame %dx%d format %d stride %u %s", width, height, format, f->stride, compressed ? "compressed" : qcom ? "linear" : "unknown gralloc");
+    int rgba = format == AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM || format == AHARDWAREBUFFER_FORMAT_R8G8B8X8_UNORM;
+    Frame *f = rgba && compressed ? frame_with(desc, QCOM_ALLOC_UBWC, 1) : NULL;
+    if (!f) f = frame_with(desc, AHARDWAREBUFFER_USAGE_CPU_READ_RARELY, 0);
+    if (f) LOGI("frame %dx%d format %d stride %u %s", width, height, format, f->stride, f->modifier ? "compressed" : "linear");
     return (jlong) (intptr_t) f;
 }
 

@@ -14,11 +14,144 @@ index 5ff28b1a2bc..d341cbebaa6 100644
     struct tu_physical_device *device = static_cast<struct tu_physical_device *>(
        vk_zalloc(&instance->vk.alloc, sizeof(*device), 8,
                  VK_SYSTEM_ALLOCATION_SCOPE_INSTANCE));
+diff --git a/src/gbm/backends/dri/gbm_dri.c b/src/gbm/backends/dri/gbm_dri.c
+index 205ea0b5a9d..f9d8aeb8780 100644
+--- a/src/gbm/backends/dri/gbm_dri.c
++++ b/src/gbm/backends/dri/gbm_dri.c
+@@ -55,6 +55,10 @@
+ 
+ #include "gbm_backend_abi.h"
+ 
++#ifdef HAVE_WAYLAND_PLATFORM
++#include "oma_hardware_buffers.h"
++#endif
++
+ /* For importing wl_buffer */
+ #if HAVE_BIND_WL_DISPLAY
+ #include "wayland-drm.h"
+@@ -663,6 +667,9 @@ gbm_dri_bo_destroy(struct gbm_bo *_bo)
+ 
+    if (bo->image != NULL) {
+       dri2_destroy_image(bo->image);
++#ifdef HAVE_WAYLAND_PLATFORM
++      oma_memory_forget_anywhere(bo->hardware_memory);
++#endif
+    } else {
+       gbm_dri_bo_unmap_dumb(bo);
+       memset(&arg, 0, sizeof(arg));
+@@ -891,6 +898,54 @@ free_bo:
+    return NULL;
+ }
+ 
++#ifdef HAVE_WAYLAND_PLATFORM
++static bool
++takes_modifier(const uint64_t *modifiers, unsigned int count, uint64_t modifier)
++{
++   for (unsigned int i = 0; i < count; i++) {
++      if (modifiers[i] == modifier)
++         return true;
++   }
++   return count == 0;
++}
++
++static struct gbm_bo *
++gbm_dri_bo_create_hardware(struct gbm_device *gbm, uint32_t width, uint32_t height, uint32_t format,
++                           uint32_t usage, const uint64_t *modifiers, unsigned int count)
++{
++   const uint32_t unsuited = GBM_BO_USE_WRITE | GBM_BO_USE_CURSOR | GBM_BO_USE_PROTECTED |
++                             GBM_BO_USE_FRONT_RENDERING;
++   const bool compressed = !(usage & GBM_BO_USE_LINEAR) &&
++                           takes_modifier(modifiers, count, DRM_FORMAT_MOD_QCOM_COMPRESSED);
++   struct oma_memory memory;
++
++   if (!(usage & GBM_BO_USE_SCANOUT) || (usage & unsuited) ||
++       (!compressed && !takes_modifier(modifiers, count, DRM_FORMAT_MOD_LINEAR)) ||
++       !oma_memory_create_anywhere(width, height, format, compressed, &memory))
++      return NULL;
++
++   struct gbm_import_fd_modifier_data data = {
++      .width = width,
++      .height = height,
++      .format = format,
++      .num_fds = 1,
++      .fds = { memory.fd },
++      .strides = { memory.stride },
++      .offsets = { memory.offset },
++      .modifier = memory.modifier,
++   };
++   struct gbm_bo *bo = takes_modifier(modifiers, count, memory.modifier) ?
++                       gbm_dri_bo_import(gbm, GBM_BO_IMPORT_FD_MODIFIER, &data, usage) : NULL;
++   close(memory.fd);
++   if (!bo) {
++      oma_memory_forget_anywhere(memory.owner);
++      return NULL;
++   }
++   gbm_dri_bo(bo)->hardware_memory = memory.owner;
++   return bo;
++}
++#endif
++
+ static struct gbm_bo *
+ gbm_dri_bo_create(struct gbm_device *gbm,
+                   uint32_t width, uint32_t height,
+@@ -911,6 +966,13 @@ gbm_dri_bo_create(struct gbm_device *gbm,
+    if (usage & GBM_BO_USE_WRITE || !dri->has_dmabuf_export)
+       return create_dumb(gbm, width, height, format, usage);
+ 
++#ifdef HAVE_WAYLAND_PLATFORM
++   struct gbm_bo *hardware =
++      gbm_dri_bo_create_hardware(gbm, width, height, format, usage, modifiers, count);
++   if (hardware)
++      return hardware;
++#endif
++
+    bo = calloc(1, sizeof *bo);
+    if (bo == NULL)
+       return NULL;
+diff --git a/src/gbm/backends/dri/gbm_driint.h b/src/gbm/backends/dri/gbm_driint.h
+index 54d7f5e156c..5d79c4d06cb 100644
+--- a/src/gbm/backends/dri/gbm_driint.h
++++ b/src/gbm/backends/dri/gbm_driint.h
+@@ -100,6 +100,7 @@ struct gbm_dri_bo {
+    struct gbm_bo base;
+ 
+    struct dri_image *image;
++   struct oma_hardware_buffer_v1 *hardware_memory;
+ 
+    /* Used for cursors and the swrast front BO */
+    uint32_t handle, size;
+diff --git a/src/gbm/backends/dri/meson.build b/src/gbm/backends/dri/meson.build
+index 5c33a3a907e..d8b3c0bce5b 100644
+--- a/src/gbm/backends/dri/meson.build
++++ b/src/gbm/backends/dri/meson.build
+@@ -3,9 +3,12 @@ flags_gbm_dri = []
+ 
+ # TODO: fix includes to delete this
+ incs_gbm_dri = [inc_mesa]
++links_gbm_dri = []
+ 
+ if with_platform_wayland
+-  deps_gbm_dri += dep_wayland_server
++  deps_gbm_dri += [dep_wayland_server, dep_wayland_client]
++  links_gbm_dri += libloader_wayland_helper
++  flags_gbm_dri += ['-DHAVE_WAYLAND_PLATFORM']
+   if with_wayland_bind_display
+     flags_gbm_dri += ['-DHAVE_BIND_WL_DISPLAY']
+     incs_gbm_dri += inc_wayland_drm
+@@ -18,7 +21,7 @@ shared_library(
+   include_directories : [inc_gallium, incs_gbm_dri, inc_loader, inc_st_dri, inc_gallium_aux],
+   c_args : [flags_gbm_dri],
+   link_args : [ld_args_gc_sections],
+-  link_with : [libloader, libgallium_dri],
++  link_with : [libloader, libgallium_dri, links_gbm_dri],
+   dependencies : [deps_gbm_dri, dep_dl, dep_gbm, dep_libdrm, idep_mesautil, idep_xmlconfig],
+   gnu_symbol_visibility : 'hidden',
+   install : true,
 diff --git a/src/loader/meson.build b/src/loader/meson.build
-index 876ad9fd229..024ae861858 100644
+index 876ad9fd229..b5c9812a279 100644
 --- a/src/loader/meson.build
 +++ b/src/loader/meson.build
-@@ -17,6 +17,7 @@ if with_platform_wayland
+@@ -17,11 +17,14 @@ if with_platform_wayland
    foreach name, xml : wp_protos
      wp_files += {name : mod_wl.scan_xml(xml, include_core_only : false)}
    endforeach
@@ -26,47 +159,53 @@ index 876ad9fd229..024ae861858 100644
  
    libloader_wayland_helper = static_library(
      'loader_wayland_helper',
+     'loader_wayland_helper.c',
++    'oma_hardware_buffers.c',
+     wp_files['presentation-time'],
++    wp_files['oma-hardware-buffers-v1'],
+     gnu_symbol_visibility : 'hidden',
+     include_directories : [inc_include, inc_src, inc_gallium],
+     dependencies : [
 diff --git a/src/loader/oma-hardware-buffers-v1.xml b/src/loader/oma-hardware-buffers-v1.xml
 new file mode 100644
-index 00000000000..b1056209854
+index 00000000000..e230cdbfc65
 --- /dev/null
 +++ b/src/loader/oma-hardware-buffers-v1.xml
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,45 @@
 +<?xml version="1.0" encoding="UTF-8"?>
 +<protocol name="oma_hardware_buffers_v1">
 +  <copyright>
 +    SPDX-License-Identifier: MIT
 +  </copyright>
 +  <interface name="oma_hardware_buffers_v1" version="1">
-+    <description summary="buffers the compositor can put on screen as they are">
++    <description summary="memory the compositor can put on screen as it is">
 +      Lets a client draw into memory that the compositor allocated with the
-+      display hardware in mind, so a frame is shown without any copy.
++      display hardware in mind. The dma-buf goes back through linux-dmabuf,
++      on any connection, and is shown without a copy. Rendering and release
++      are synchronized through its fences.
 +    </description>
 +    <request name="destroy" type="destructor">
 +      <description summary="unbind"/>
 +    </request>
 +    <request name="create_buffer">
-+      <description summary="allocate a buffer">
-+        The answer is either ready or failed. Rendering and release are
-+        synchronized through the fences of the dma-buf.
-+      </description>
++      <description summary="allocate memory; the answer is either ready or failed"/>
 +      <arg name="answer" type="new_id" interface="oma_hardware_buffer_v1"/>
 +      <arg name="width" type="int"/>
 +      <arg name="height" type="int"/>
 +      <arg name="format" type="uint" summary="DRM fourcc"/>
++      <arg name="compressed" type="uint" summary="1 if the client takes a compressed layout"/>
 +    </request>
 +  </interface>
 +  <interface name="oma_hardware_buffer_v1" version="1">
-+    <description summary="the memory behind a buffer"/>
++    <description summary="allocated memory">
++      The compositor knows the dma-buf for as long as this object or a
++      wl_buffer made from it exists.
++    </description>
 +    <request name="destroy" type="destructor">
-+      <description summary="the wl_buffer stays"/>
-+    </request>
-+    <request name="get_buffer">
-+      <description summary="the buffer to attach, once the memory is ready"/>
-+      <arg name="buffer" type="new_id" interface="wl_buffer"/>
++      <description summary="the client makes no more wl_buffers from it"/>
 +    </request>
 +    <event name="ready">
-+      <description summary="the buffer's memory"/>
++      <description summary="the memory"/>
 +      <arg name="fd" type="fd" summary="dma-buf"/>
 +      <arg name="offset" type="uint"/>
 +      <arg name="stride" type="uint" summary="bytes"/>
@@ -74,10 +213,194 @@ index 00000000000..b1056209854
 +      <arg name="modifier_lo" type="uint"/>
 +    </event>
 +    <event name="failed">
-+      <description summary="no such buffer"/>
++      <description summary="no such memory"/>
 +    </event>
 +  </interface>
 +</protocol>
+diff --git a/src/loader/oma_hardware_buffers.c b/src/loader/oma_hardware_buffers.c
+new file mode 100644
+index 00000000000..7f8b6cb7c1c
+--- /dev/null
++++ b/src/loader/oma_hardware_buffers.c
+@@ -0,0 +1,131 @@
++/* SPDX-License-Identifier: MIT */
++
++#include "oma_hardware_buffers.h"
++
++#include <string.h>
++#include <unistd.h>
++#include <wayland-client.h>
++
++#include "c11/threads.h"
++#include "util/simple_mtx.h"
++
++#include "oma-hardware-buffers-v1-client-protocol.h"
++
++struct answer {
++   bool ready;
++   struct oma_memory *memory;
++};
++
++static void
++memory_ready(void *data, struct oma_hardware_buffer_v1 *buffer, int32_t fd, uint32_t offset,
++             uint32_t stride, uint32_t modifier_hi, uint32_t modifier_lo)
++{
++   struct answer *answer = data;
++
++   answer->ready = true;
++   answer->memory->fd = fd;
++   answer->memory->offset = offset;
++   answer->memory->stride = stride;
++   answer->memory->modifier = ((uint64_t)modifier_hi << 32) | modifier_lo;
++}
++
++static void
++memory_failed(void *data, struct oma_hardware_buffer_v1 *buffer)
++{
++}
++
++static const struct oma_hardware_buffer_v1_listener memory_listener = {
++   memory_ready,
++   memory_failed,
++};
++
++bool
++oma_memory_create(struct wl_display *display, struct wl_event_queue *queue,
++                  struct oma_hardware_buffers_v1 *buffers,
++                  uint32_t width, uint32_t height, uint32_t format, bool compressed,
++                  struct oma_memory *memory)
++{
++   struct answer answer = { .memory = memory };
++
++   memory->fd = -1;
++   memory->owner = oma_hardware_buffers_v1_create_buffer(buffers, width, height, format, compressed);
++   if (!memory->owner)
++      return false;
++   oma_hardware_buffer_v1_add_listener(memory->owner, &memory_listener, &answer);
++   int result = queue ? wl_display_roundtrip_queue(display, queue) : wl_display_roundtrip(display);
++   if (result >= 0 && answer.ready) {
++      oma_hardware_buffer_v1_set_user_data(memory->owner, NULL);
++      return true;
++   }
++   oma_hardware_buffer_v1_destroy(memory->owner);
++   memory->owner = NULL;
++   return false;
++}
++
++static struct {
++   struct wl_display *display;
++   struct oma_hardware_buffers_v1 *buffers;
++} own;
++
++static simple_mtx_t own_lock = SIMPLE_MTX_INITIALIZER;
++
++static void
++own_global(void *data, struct wl_registry *registry, uint32_t name, const char *interface, uint32_t version)
++{
++   if (strcmp(interface, oma_hardware_buffers_v1_interface.name) == 0)
++      own.buffers = wl_registry_bind(registry, name, &oma_hardware_buffers_v1_interface, 1);
++}
++
++static void
++own_global_remove(void *data, struct wl_registry *registry, uint32_t name)
++{
++}
++
++static const struct wl_registry_listener own_registry_listener = {
++   own_global,
++   own_global_remove,
++};
++
++static once_flag own_once = ONCE_FLAG_INIT;
++
++static void
++own_connect(void)
++{
++   own.display = wl_display_connect(NULL);
++   if (!own.display)
++      return;
++   struct wl_registry *registry = wl_display_get_registry(own.display);
++   wl_registry_add_listener(registry, &own_registry_listener, NULL);
++   wl_display_roundtrip(own.display);
++   wl_registry_destroy(registry);
++}
++
++bool
++oma_memory_create_anywhere(uint32_t width, uint32_t height, uint32_t format, bool compressed,
++                           struct oma_memory *memory)
++{
++   call_once(&own_once, own_connect);
++   simple_mtx_lock(&own_lock);
++   bool done = own.buffers && oma_memory_create(own.display, NULL, own.buffers, width, height, format,
++                                                compressed, memory);
++   simple_mtx_unlock(&own_lock);
++   return done;
++}
++
++void
++oma_memory_forget(struct oma_hardware_buffer_v1 *owner)
++{
++   if (owner)
++      oma_hardware_buffer_v1_destroy(owner);
++}
++
++void
++oma_memory_forget_anywhere(struct oma_hardware_buffer_v1 *owner)
++{
++   if (!owner)
++      return;
++   simple_mtx_lock(&own_lock);
++   oma_hardware_buffer_v1_destroy(owner);
++   wl_display_flush(own.display);
++   simple_mtx_unlock(&own_lock);
++}
+diff --git a/src/loader/oma_hardware_buffers.h b/src/loader/oma_hardware_buffers.h
+new file mode 100644
+index 00000000000..b41bd167422
+--- /dev/null
++++ b/src/loader/oma_hardware_buffers.h
+@@ -0,0 +1,41 @@
++/* SPDX-License-Identifier: MIT */
++
++#ifndef OMA_HARDWARE_BUFFERS_H
++#define OMA_HARDWARE_BUFFERS_H
++
++#include <stdbool.h>
++#include <stdint.h>
++
++struct wl_display;
++struct wl_event_queue;
++struct oma_hardware_buffers_v1;
++struct oma_hardware_buffer_v1;
++
++struct oma_memory {
++   struct oma_hardware_buffer_v1 *owner;
++   int fd;
++   uint32_t offset;
++   uint32_t stride;
++   uint64_t modifier;
++};
++
++/* Asks the compositor on an existing connection. */
++bool
++oma_memory_create(struct wl_display *display, struct wl_event_queue *queue,
++                  struct oma_hardware_buffers_v1 *buffers,
++                  uint32_t width, uint32_t height, uint32_t format, bool compressed,
++                  struct oma_memory *memory);
++
++/* Asks it on a connection of this process's own. */
++bool
++oma_memory_create_anywhere(uint32_t width, uint32_t height, uint32_t format, bool compressed,
++                           struct oma_memory *memory);
++
++/* The fd stays the caller's. */
++void
++oma_memory_forget(struct oma_hardware_buffer_v1 *owner);
++
++void
++oma_memory_forget_anywhere(struct oma_hardware_buffer_v1 *owner);
++
++#endif
 diff --git a/src/vulkan/wsi/meson.build b/src/vulkan/wsi/meson.build
 index bc23ebe8693..4eb68d41e76 100644
 --- a/src/vulkan/wsi/meson.build
@@ -91,7 +414,7 @@ index bc23ebe8693..4eb68d41e76 100644
    files_vulkan_wsi += wp_files['tearing-control-v1']
    links_vulkan_wsi += libloader_wayland_helper
 diff --git a/src/vulkan/wsi/wsi_common_wayland.c b/src/vulkan/wsi/wsi_common_wayland.c
-index 8a1e86f432e..e8fa7317c5d 100644
+index 8a1e86f432e..b2d69761b84 100644
 --- a/src/vulkan/wsi/wsi_common_wayland.c
 +++ b/src/vulkan/wsi/wsi_common_wayland.c
 @@ -49,6 +49,7 @@
@@ -102,7 +425,7 @@ index 8a1e86f432e..e8fa7317c5d 100644
  
  #include <util/cnd_monotonic.h>
  #include <util/compiler.h>
-@@ -58,6 +59,7 @@
+@@ -58,9 +59,11 @@
  #include <util/u_vector.h>
  #include <util/u_dynarray.h>
  #include <util/anon_file.h>
@@ -110,7 +433,11 @@ index 8a1e86f432e..e8fa7317c5d 100644
  #include <util/os_time.h>
  
  #include <loader/loader_wayland_helper.h>
-@@ -109,6 +111,7 @@ struct wsi_wl_display {
++#include <loader/oma_hardware_buffers.h>
+ 
+ #ifdef MAJOR_IN_MKDEV
+ #include <sys/mkdev.h>
+@@ -109,6 +112,7 @@ struct wsi_wl_display {
  
     struct wl_shm *wl_shm;
     struct zwp_linux_dmabuf_v1 *wl_dmabuf;
@@ -118,7 +445,7 @@ index 8a1e86f432e..e8fa7317c5d 100644
     struct zwp_linux_dmabuf_feedback_v1 *wl_dmabuf_feedback;
     struct wp_tearing_control_manager_v1 *tearing_control_manager;
     struct wp_linux_drm_syncobj_manager_v1 *wl_syncobj;
-@@ -1515,6 +1518,9 @@ registry_handle_global(void *data, struct wl_registry *registry,
+@@ -1515,6 +1519,9 @@ registry_handle_global(void *data, struct wl_registry *registry,
                               MIN2(version, ZWP_LINUX_BUFFER_PARAMS_V1_SET_SAMPLING_DEVICE_SINCE_VERSION));
           zwp_linux_dmabuf_v1_add_listener(display->wl_dmabuf,
                                            &dmabuf_listener, display);
@@ -128,7 +455,7 @@ index 8a1e86f432e..e8fa7317c5d 100644
        } else if (strcmp(interface, wp_linux_drm_syncobj_manager_v1_interface.name) == 0) {
           display->wl_syncobj =
              wl_registry_bind(registry, name, &wp_linux_drm_syncobj_manager_v1_interface, 1);
-@@ -1597,6 +1603,8 @@ wsi_wl_display_finish(struct wsi_wl_display *display)
+@@ -1597,6 +1604,8 @@ wsi_wl_display_finish(struct wsi_wl_display *display)
        wl_shm_destroy(display->wl_shm);
     if (display->wl_syncobj)
        wp_linux_drm_syncobj_manager_v1_destroy(display->wl_syncobj);
@@ -137,45 +464,13 @@ index 8a1e86f432e..e8fa7317c5d 100644
     if (display->wl_dmabuf)
        zwp_linux_dmabuf_v1_destroy(display->wl_dmabuf);
     if (display->wp_presentation_notwrapped)
-@@ -3620,6 +3628,149 @@ wsi_wl_alloc_image_shm(struct wsi_image *imagew, unsigned size)
+@@ -3620,6 +3629,107 @@ wsi_wl_alloc_image_shm(struct wsi_image *imagew, unsigned size)
     return ptr;
  }
  
-+struct hardware_buffer_answer {
-+   bool ready;
-+   int fd;
-+   uint32_t offset;
-+   uint32_t stride;
-+   uint64_t modifier;
-+};
-+
-+static void
-+hardware_buffer_ready(void *data, struct oma_hardware_buffer_v1 *buffer, int32_t fd,
-+                      uint32_t offset, uint32_t stride, uint32_t modifier_hi, uint32_t modifier_lo)
-+{
-+   struct hardware_buffer_answer *answer = data;
-+
-+   answer->ready = true;
-+   answer->fd = fd;
-+   answer->offset = offset;
-+   answer->stride = stride;
-+   answer->modifier = ((uint64_t)modifier_hi << 32) | modifier_lo;
-+}
-+
-+static void
-+hardware_buffer_failed(void *data, struct oma_hardware_buffer_v1 *buffer)
-+{
-+}
-+
-+static const struct oma_hardware_buffer_v1_listener hardware_buffer_listener = {
-+   hardware_buffer_ready,
-+   hardware_buffer_failed,
-+};
-+
 +static VkResult
-+wsi_wl_import_hardware_image(struct wsi_wl_swapchain *chain,
-+                             struct wsi_image *image,
-+                             const struct hardware_buffer_answer *answer)
++wsi_wl_import_memory(struct wsi_wl_swapchain *chain, struct wsi_image *image,
++                     const struct oma_memory *memory)
 +{
 +   const struct wsi_device *wsi = chain->base.wsi;
 +   struct wsi_image_info *info = &chain->base.image_info;
@@ -188,13 +483,13 @@ index 8a1e86f432e..e8fa7317c5d 100644
 +      return VK_ERROR_FORMAT_NOT_SUPPORTED;
 +
 +   const VkSubresourceLayout plane = {
-+      .offset = answer->offset,
-+      .rowPitch = answer->stride,
++      .offset = memory->offset,
++      .rowPitch = memory->stride,
 +   };
 +   VkImageDrmFormatModifierExplicitCreateInfoEXT exact = {
 +      .sType = VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT,
 +      .pNext = info->drm_mod_list.pNext,
-+      .drmFormatModifier = answer->modifier,
++      .drmFormatModifier = memory->modifier,
 +      .drmFormatModifierPlaneCount = 1,
 +      .pPlaneLayouts = &plane,
 +   };
@@ -207,15 +502,14 @@ index 8a1e86f432e..e8fa7317c5d 100644
 +
 +   VkMemoryRequirements reqs;
 +   wsi->GetImageMemoryRequirements(chain->base.device, image->image, &reqs);
-+   const off_t size = lseek(answer->fd, 0, SEEK_END);
++   const off_t size = lseek(memory->fd, 0, SEEK_END);
 +   if (size < 0 || (VkDeviceSize)size < reqs.size)
 +      return VK_ERROR_INVALID_EXTERNAL_HANDLE;
 +
-+   const int memory_fd = os_dupfd_cloexec(answer->fd);
 +   const VkImportMemoryFdInfoKHR import = {
 +      .sType = VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR,
 +      .handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT,
-+      .fd = memory_fd,
++      .fd = os_dupfd_cloexec(memory->fd),
 +   };
 +   const VkMemoryDedicatedAllocateInfo dedicated = {
 +      .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
@@ -230,70 +524,90 @@ index 8a1e86f432e..e8fa7317c5d 100644
 +   };
 +   result = wsi->AllocateMemory(chain->base.device, &allocate, &chain->base.alloc, &image->memory);
 +   if (result != VK_SUCCESS) {
-+      close(memory_fd);
++      close(import.fd);
 +      return result;
 +   }
 +
-+   image->drm_modifier = answer->modifier;
++   image->drm_modifier = memory->modifier;
 +   image->num_planes = 1;
 +   image->sizes[0] = size;
-+   image->row_pitches[0] = answer->stride;
-+   image->offsets[0] = answer->offset;
++   image->row_pitches[0] = memory->stride;
++   image->offsets[0] = memory->offset;
 +   return wsi->BindImageMemory(chain->base.device, image->image, image->memory, 0);
 +}
 +
 +static VkResult
-+wsi_wl_hardware_image_init(struct wsi_wl_swapchain *chain, struct wsi_wl_image *image)
++wsi_wl_create_hardware_image(struct wsi_wl_swapchain *chain, struct wsi_image *image,
++                             struct oma_memory *memory)
 +{
 +   struct wsi_wl_display *display = chain->wsi_wl_surface->display;
-+   struct hardware_buffer_answer answer = { .fd = -1 };
++   const struct wsi_image_info *info = &chain->base.image_info;
++   bool compressed = false;
 +
 +   if (!display->hardware_buffers || chain->buffer_type != WSI_WL_BUFFER_NATIVE ||
-+       chain->base.image_info.explicit_sync || chain->base.image_info.finish_create ||
-+       chain->base.image_info.drm_mod_list.drmFormatModifierCount == 0)
++       info->explicit_sync || info->finish_create || info->drm_mod_list.drmFormatModifierCount == 0)
++      return VK_ERROR_FEATURE_NOT_PRESENT;
++   for (uint32_t i = 0; i < info->drm_mod_list.drmFormatModifierCount; i++)
++      compressed |= info->drm_mod_list.pDrmFormatModifiers[i] == DRM_FORMAT_MOD_QCOM_COMPRESSED;
++
++   if (!oma_memory_create(display->wl_display, display->queue, display->hardware_buffers,
++                          chain->extent.width, chain->extent.height, chain->drm_format, compressed,
++                          memory))
 +      return VK_ERROR_FEATURE_NOT_PRESENT;
 +
-+   struct oma_hardware_buffer_v1 *asked =
-+      oma_hardware_buffers_v1_create_buffer(display->hardware_buffers, chain->extent.width,
-+                                            chain->extent.height, chain->drm_format);
-+   if (!asked)
-+      return VK_ERROR_OUT_OF_HOST_MEMORY;
-+   oma_hardware_buffer_v1_add_listener(asked, &hardware_buffer_listener, &answer);
-+   wl_display_roundtrip_queue(display->wl_display, display->queue);
-+
-+   memset(&image->base, 0, sizeof(image->base));
-+   image->base.dma_buf_fd = -1;
++   memset(image, 0, sizeof(*image));
 +   for (uint32_t i = 0; i < WSI_ES_COUNT; i++)
-+      image->base.explicit_sync[i].fd = -1;
++      image->explicit_sync[i].fd = -1;
++   image->dma_buf_fd = memory->fd;
 +
-+   VkResult result = answer.ready ? wsi_wl_import_hardware_image(chain, &image->base, &answer)
-+                                  : VK_ERROR_FEATURE_NOT_PRESENT;
++   VkResult result = wsi_wl_import_memory(chain, image, memory);
 +   if (result != VK_SUCCESS) {
-+      wsi_destroy_image(&chain->base, &image->base);
-+      if (answer.fd >= 0)
-+         close(answer.fd);
-+      oma_hardware_buffer_v1_destroy(asked);
-+      mesa_logd("no hardware buffer for this window: %d", result);
-+      return result;
++      wsi_destroy_image(&chain->base, image);
++      oma_memory_forget(memory->owner);
++      memory->owner = NULL;
 +   }
-+
-+   image->base.dma_buf_fd = answer.fd;
-+   loader_wayland_wrap_buffer(&image->wayland_buffer, oma_hardware_buffer_v1_get_buffer(asked));
-+   oma_hardware_buffer_v1_destroy(asked);
-+   wl_buffer_add_listener(image->wayland_buffer.buffer, &buffer_listener, image);
-+   return VK_SUCCESS;
++   return result;
 +}
 +
  static VkResult
  wsi_wl_image_init(struct wsi_wl_swapchain *chain,
                    struct wsi_wl_image *image,
-@@ -3629,6 +3780,9 @@ wsi_wl_image_init(struct wsi_wl_swapchain *chain,
+@@ -3627,10 +3737,19 @@ wsi_wl_image_init(struct wsi_wl_swapchain *chain,
+                   const VkAllocationCallbacks* pAllocator)
+ {
     struct wsi_wl_display *display = chain->wsi_wl_surface->display;
++   struct oma_memory memory = { .owner = NULL };
     VkResult result;
  
-+   if (wsi_wl_hardware_image_init(chain, image) == VK_SUCCESS)
-+      return VK_SUCCESS;
-+
-    result = wsi_create_image(&chain->base, &chain->base.image_info,
-                              &image->base);
+-   result = wsi_create_image(&chain->base, &chain->base.image_info,
+-                             &image->base);
++   result = wsi_wl_create_hardware_image(chain, &image->base, &memory);
++   if (result != VK_SUCCESS) {
++      VkImageDrmFormatModifierListCreateInfoEXT *list = &chain->base.image_info.drm_mod_list;
++      if (display->hardware_buffers && list->drmFormatModifierCount > 0) {
++         *(uint64_t *)list->pDrmFormatModifiers = DRM_FORMAT_MOD_LINEAR;
++         list->drmFormatModifierCount = 1;
++      }
++      result = wsi_create_image(&chain->base, &chain->base.image_info,
++                                &image->base);
++   }
     if (result != VK_SUCCESS)
+       return result;
+ 
+@@ -3694,6 +3813,8 @@ wsi_wl_image_init(struct wsi_wl_swapchain *chain,
+                                                  chain->drm_format,
+                                                  0);
+       zwp_linux_buffer_params_v1_destroy(params);
++      oma_memory_forget(memory.owner);
++      memory.owner = NULL;
+       loader_wayland_wrap_buffer(&image->wayland_buffer, buffer);
+ 
+       if (chain->base.image_info.explicit_sync) {
+@@ -3723,6 +3844,7 @@ wsi_wl_image_init(struct wsi_wl_swapchain *chain,
+    return VK_SUCCESS;
+ 
+ fail_image:
++   oma_memory_forget(memory.owner);
+    for (uint32_t i = 0; i < WSI_ES_COUNT; i++) {
+       if (image->wl_syncobj_timeline[i])
+          wp_linux_drm_syncobj_timeline_v1_destroy(image->wl_syncobj_timeline[i]);

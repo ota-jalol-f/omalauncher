@@ -67,7 +67,8 @@ class Gpu(
             return
         }
         if (known == failed) return
-        if (!installed && !run(R.string.linux_job_installing, NativeMesa.installScript(), pacman.lock)) {
+        if (!installed) stage(NativeMesa.ASSET, NativeMesa.BUNDLE)
+        if (!installed && !run(R.string.linux_job_installing, NativeMesa.installScript())) {
             state = JobState.Idle
             return
         }
@@ -156,16 +157,21 @@ class Gpu(
 
     private fun retireLegacyManifest(driver: GpuDriver) = GpuDrivers.retireLegacyManifest(driver, proot.hostFile(GpuDrivers.LEGACY_MALI_ICD))
 
-    private fun stageMesaBundle() {
-        val dest = proot.hostFile(GpuDrivers.MESA_ZINK_BUNDLE)
+    private fun stage(
+        asset: String,
+        guestPath: String,
+    ) {
+        val dest = proot.hostFile(guestPath)
         val input = try {
-            context.assets.open("mesa-zink/mesa-zink.tar.xz")
+            context.assets.open(asset)
         } catch (_: FileNotFoundException) {
             return
         }
         dest.parentFile?.mkdirs()
         input.use { src -> dest.outputStream().use { src.copyTo(it) } }
     }
+
+    private fun stageMesaBundle() = stage("mesa-zink/mesa-zink.tar.xz", GpuDrivers.MESA_ZINK_BUNDLE)
 
     private suspend fun run(
         @StringRes action: Int,

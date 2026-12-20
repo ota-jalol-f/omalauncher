@@ -38,7 +38,9 @@ object GpuFrames {
 
     @JvmStatic external fun tableFile(data: ByteArray): Int
 
-    @JvmStatic external fun frameCreate(width: Int, height: Int, format: Int): Long
+    @JvmStatic external fun frameCreate(width: Int, height: Int, format: Int, compressed: Boolean): Long
+
+    @JvmStatic external fun frameOf(fd: Int, width: Int, height: Int): Long
 
     @JvmStatic external fun frameShare(frame: Long, layout: LongArray): Int
 

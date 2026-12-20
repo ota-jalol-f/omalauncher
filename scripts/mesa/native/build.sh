@@ -13,5 +13,7 @@ docker build -q -t oma-mesa "$recipe"
 mkdir -p "$work/build-$MESA" "$work/ccache" "$work/out"
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$work/$MESA:/src" -v "$work/build-$MESA:/build" -v "$work/ccache:/ccache" \
   -v "$work/out:/out" -v "$recipe:/recipe:ro" oma-mesa bash /recipe/compile.sh
-tar -C "$work/out/usr/local/omalauncher-gpu" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cJf "$work/$MESA-oma.tar.xz" lib share
-sha256sum "$work/$MESA-oma.tar.xz"
+asset="$recipe/../../../app/src/main/assets/mesa-native/mesa.tar.xz"
+mkdir -p "$(dirname "$asset")"
+tar -C "$work/out/usr/local/omalauncher-gpu" --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - lib share | xz -9e -T1 > "$asset"
+echo "NativeMesa.SHA256 = $(sha256sum "$asset" | cut -d' ' -f1)"
