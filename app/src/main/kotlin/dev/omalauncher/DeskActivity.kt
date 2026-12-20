@@ -273,11 +273,14 @@ class DeskActivity :
         touchpad.touch(e.actionMasked, e.eventTime, n, xs, ys, e.actionIndex)
     }
 
+    private val leave = Runnable { finishAndRemoveTask() }
+
     fun monitorChanged() {
         val monitor = host.monitor()
         if (monitor == null) {
             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
             val wasDark = darkened
+            if (screen != null) main.postDelayed(leave, LEAVE_AFTER_MS)
             host.monitorMode.goBack()
             screen?.dismiss()
             screen = null
@@ -289,6 +292,7 @@ class DeskActivity :
             host.applyScreensaver(false)
             return
         }
+        main.removeCallbacks(leave)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         status.text = monitor.name
         hint.text = getString(R.string.desk_pad_hint)
@@ -431,6 +435,7 @@ class DeskActivity :
 
     override fun onDestroy() {
         main.removeCallbacks(idle)
+        main.removeCallbacks(leave)
         dark(false)
         host.applyScreensaver(false)
         host.monitorMode.goBack()
@@ -442,6 +447,7 @@ class DeskActivity :
     }
 
     companion object {
+        private const val LEAVE_AFTER_MS = 1000L
         const val BACKGROUND = 0xFF0E0E11.toInt()
         const val IDLE_MS = 30_000L
         const val PICK_WALLPAPER = 2
