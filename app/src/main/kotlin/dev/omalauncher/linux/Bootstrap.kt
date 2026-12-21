@@ -96,9 +96,9 @@ private const val OMARCHY_ENV = "export OMARCHY_PATH=/usr/share/omarchy &&"
 
 private const val OMARCHY_DEFAULTS = "$OMARCHY_ENV pacman -S --noconfirm --needed --ask 4 \$(omarchy-pkg-defaults) && $CLEAN_PACMAN_CACHE"
 
-private const val OMARCHY_SYSTEM = "$OMARCHY_ENV omarchy-apply-system --install-user \"\$(id -nu 1000)\" --first-install"
+private const val OMARCHY_SYSTEM = "/usr/local/libexec/omalauncher/omarchy-system"
 
-private const val OMARCHY_USER = "$OMARCHY_ENV omarchy-provision-user --first-install"
+private const val OMARCHY_USER = "$OMARCHY_ENV SYSTEMD_OFFLINE=1 omarchy-provision-user --first-install"
 
 internal fun intact(
     step: String,
@@ -235,7 +235,7 @@ class Bootstrap(
             omarchyStep("omarchy-repo-2", OMARCHY_REPO),
             omarchyStep("omarchy-1", OMARCHY_PACKAGES),
             omarchyStep("omarchy-defaults-1", OMARCHY_DEFAULTS),
-            omarchyStep("omarchy-system-1", OMARCHY_SYSTEM),
+            omarchyStep("omarchy-system-1", OMARCHY_SYSTEM, asset = "omarchy-system.sh"),
             omarchyStep("omarchy-user-1", OMARCHY_USER, root = false),
         )
 
@@ -243,7 +243,15 @@ class Bootstrap(
         id: String,
         script: String,
         root: Boolean = true,
+        asset: String? = null,
     ) = Step(id, Stage.Packages, R.string.linux_step_omarchy, network = true, isDone = { proot.system != LinuxSystems.OMARCHY || id in journal }) {
+        if (asset != null) {
+            File(proot.rootfs, script.removePrefix("/")).apply {
+                parentFile?.mkdirs()
+                context.assets.open(asset).use { input -> outputStream().use(input::copyTo) }
+                setExecutable(true, false)
+            }
+        }
         guest(intact(id, script), root = root)
     }
 

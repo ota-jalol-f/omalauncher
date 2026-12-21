@@ -123,6 +123,18 @@
 - [ ] При переключении на другую систему Linux пропадают обои главного экрана (тема берётся из системы). Обои и тема
       должны жить в данных лаунчера и не зависеть от выбранной системы.
 - [x] Мышь: настройка ускорения как в macOS (сейчас только скорость).
+- [x] Omarchy ставится стоковым путём своего ISO для ARM (2026-12-21, .115): снимок Arch ARM от Omarchy
+      (`arm-stable-mirror.omarchy.org`, иначе пакеты Hyprland не сходятся со свежим ALARM), набор `omarchy-pkg-defaults`
+      (432 пакета, 1,7 ГБ, с Docker и LibreOffice), `omarchy-apply-system`, `omarchy-provision-user`. Установочные шаги идут
+      с `SYSTEMD_OFFLINE=1`, как в chroot их ISO. Пропущены два шага, которым нужно ядро с root: `snapper.sh` (btrfs) и
+      `firewall.sh` (netfilter). Стоковый pacman.conf Omarchy (песочница, DownloadUser) под Burrow работает.
+- [ ] На странице Linux установленная Omarchy подписана «arch linux».
+- [ ] Сетевой слой в прослойке (большая задача, «в идеальном мире»): USB-Ethernet и другие USB-сетевые карты через
+      Android USB Host API (без root) с драйвером в нашем слое, в Linux видны как `eth1`, `eth2`; Burrow эмулирует netlink
+      (`ip link`, `ip addr`), сырые сокеты (`tcpdump`), пересылку между интерфейсами. Туда же nftables для ufw (сейчас шаг
+      firewall Omarchy пропущен) и запуск Docker-образов без namespaces (как udocker поверх proot).
+- [ ] Burrow для запущенной системы Omarchy: `systemctl` системного уровня (bluetooth, NetworkManager, ufw) отвечает «not
+      booted»; решить, нужен ли менеджер systemd уровня системы или эмуляция этих служб через Android.
 
 ## Потом
 
