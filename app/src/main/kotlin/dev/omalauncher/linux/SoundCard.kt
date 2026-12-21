@@ -4,6 +4,7 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTimestamp
 import android.media.AudioTrack
+import dev.omalauncher.audio.SoundStation
 import android.os.Build
 import android.os.Process
 import android.util.Log
@@ -91,8 +92,14 @@ object SoundCard {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) track.startThresholdInFrames = pace.target
         track.play()
         var written = track.playbackHeadPosition
+        val clock = SoundStation.Clock(track, rate)
+        val copy = FloatArray(frames * 2)
         while (pull(stream, chunk, frames, heard.behind(written)) > 0) {
             chunk.clear()
+            if (SoundStation.wanted) {
+                chunk.asFloatBuffer().get(copy)
+                SoundStation.add(clock.heardAt(written.toLong() and 0xffffffffL), copy, 0, frames, 2, rate)
+            }
             track.write(chunk, chunk.capacity(), AudioTrack.WRITE_BLOCKING)
             chunk.clear()
             written += frames
