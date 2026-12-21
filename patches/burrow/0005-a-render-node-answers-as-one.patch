@@ -1,0 +1,102 @@
+diff --git a/src/trap.c b/src/trap.c
+index 123898d..a09bf3c 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -64,6 +64,8 @@ struct sock_filter {
+ #define RET_ERRNO 0x00050000u
+ #define AUDIT_ARCH_AARCH64 0xc00000b7u
+ #define DRM_IOCTL_VERSION 0xc0406400u
++#define DRM_IOCTL_GET_CAP 0xc010640cu
++#define DRM_IOCTLS 0x6400u
+ #define VIDEO_IOCTLS 0x5600u
+ #define PCM_IOCTLS 0x4100u
+ #define CONTROL_IOCTLS 0x5500u
+@@ -148,20 +150,20 @@ long install_filter(void) {
+     f[i++] = (struct sock_filter){JEQ, 0, 1, PR_SET_KEEPCAPS};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ERRNO | 0};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
+-    /* ioctl(DRM_IOCTL_VERSION): the render node is KGSL, see do_drm_version().
++    /* ioctl() of DRM: the render node is KGSL, see do_drm().
+      * The termios2 ioctls (glibc 2.42+): Android's SELinux refuses them, see do_termios2().
+      * The interface ioctls (SIOCGIFNAME up to SIOCGIFCOUNT), see do_interface(). */
+     f[i++] = (struct sock_filter){JEQ, 0, 15, NR_ioctl};
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 24}; /* args[1], low half */
+-    f[i++] = (struct sock_filter){JEQ, 8, 0, DRM_IOCTL_VERSION};
+-    f[i++] = (struct sock_filter){JEQ, 7, 0, TCGETS2};
+-    f[i++] = (struct sock_filter){JEQ, 6, 0, TCSETS2};
+-    f[i++] = (struct sock_filter){JEQ, 5, 0, TCSETSW2};
+-    f[i++] = (struct sock_filter){JEQ, 4, 0, TCSETSF2};
++    f[i++] = (struct sock_filter){JEQ, 8, 0, TCGETS2};
++    f[i++] = (struct sock_filter){JEQ, 7, 0, TCSETS2};
++    f[i++] = (struct sock_filter){JEQ, 6, 0, TCSETSW2};
++    f[i++] = (struct sock_filter){JEQ, 5, 0, TCSETSF2};
+     f[i++] = (struct sock_filter){JGE, 0, 1, SIOCGIFNAME};
+-    f[i++] = (struct sock_filter){JGE, 0, 2, SIOCGIFCOUNT + 1};
+-    /* 'V', video devices: see device.c. */
++    f[i++] = (struct sock_filter){JGE, 0, 3, SIOCGIFCOUNT + 1};
++    /* 'd', DRM, see do_drm(); 'V', video devices: see device.c. */
+     f[i++] = (struct sock_filter){AND, 0, 0, 0xff00};
++    f[i++] = (struct sock_filter){JEQ, 1, 0, DRM_IOCTLS};
+     f[i++] = (struct sock_filter){JEQ, 0, 1, VIDEO_IOCTLS};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
+     /* 'A' and 'U', the sound card: see sound.c. */
+@@ -1034,11 +1036,7 @@ static long do_interface(const uint64_t* x) {
+     return again;
+ }
+ 
+-static long do_drm_version(const uint64_t* x) {
+-    long r = sys(NR_ioctl, x[0], x[1], x[2], 0);
+-    if (r != -25 /* ENOTTY */ && r != -EINVAL) return r;
+-    struct kstat st;
+-    if (sys(NR_fstat, x[0], &st, 0, 0) < 0 || !kgsl_device(st.mode, st.rdev)) return r;
++static long drm_version(const uint64_t* x) {
+     struct drm_version {
+         int major, minor, patchlevel;
+         size_t name_length;
+@@ -1061,6 +1059,37 @@ static long do_drm_version(const uint64_t* x) {
+     return 0;
+ }
+ 
++/* DRM_IOCTL_GET_CAP as a render-only driver answers it: PRIME import and
++ * export, monotonic timestamps, no dumb buffers or sync objects, and
++ * EOPNOTSUPP for the modesetting ones (the kernel's drm_getcap()). */
++static long drm_get_cap(const uint64_t* x) {
++    uint64_t* cap = (uint64_t*) x[2];
++    if (cap == 0) return -EFAULT;
++    switch (cap[0]) {
++    case 1 /* DUMB_BUFFER */: case 0x13 /* SYNCOBJ */: case 0x14 /* SYNCOBJ_TIMELINE */: cap[1] = 0; return 0;
++    case 5 /* PRIME */: cap[1] = 3 /* IMPORT | EXPORT */; return 0;
++    case 6 /* TIMESTAMP_MONOTONIC */: cap[1] = 1; return 0;
++    }
++    return -95 /* EOPNOTSUPP */;
++}
++
++/* The DRM ioctls KGSL knows nothing of, answered as on a render node: the
++ * kernel refuses a render client every ioctl without DRM_RENDER_ALLOW with
++ * EACCES (drm_ioctl_permit()), so libdrm's drmIsMaster() sees no master and
++ * compositors such as aquamarine don't ask for a lease. The render ioctls
++ * (GEM close, PRIME, sync objects) and the driver's own keep KGSL's answer. */
++static long do_drm(const uint64_t* x) {
++    long r = sys(NR_ioctl, x[0], x[1], x[2], 0);
++    if (r != -25 /* ENOTTY */ && r != -EINVAL) return r;
++    struct kstat st;
++    if (sys(NR_fstat, x[0], &st, 0, 0) < 0 || !kgsl_device(st.mode, st.rdev)) return r;
++    uint32_t cmd = (uint32_t) x[1], nr = cmd & 0xff;
++    if (cmd == DRM_IOCTL_VERSION) return drm_version(x);
++    if (cmd == DRM_IOCTL_GET_CAP) return drm_get_cap(x);
++    if (nr == 0x09 || nr == 0x2d || nr == 0x2e || (nr >= 0x40 && nr < 0xa0) || (nr >= 0xbf && nr <= 0xcf)) return r;
++    return -EACCES;
++}
++
+ /* A bound directory the host does not let us list (Android's /dev): the one it covers in the rootfs, where
+  * whoever bound it leaves the names. What is opened below it still comes from the binding. */
+ static long covered_directory(const char* guest, long flags) {
+@@ -2115,7 +2144,7 @@ static long emulate(long nr, const uint64_t* x) {
+     case NR_getpeername: return do_sockname(nr, (long) x[0], (char*) x[1], (uint32_t*) x[2]);
+     case NR_getsockopt: return do_peercred(x);
+     case NR_ioctl:
+-        if ((uint32_t) x[1] == DRM_IOCTL_VERSION) return do_drm_version(x);
++        if (((uint32_t) x[1] & 0xff00) == DRM_IOCTLS) return do_drm(x);
+         if (((uint32_t) x[1] & 0xff00) == VIDEO_IOCTLS) return device_ioctl(x);
+         if (((uint32_t) x[1] & 0xff00) == PCM_IOCTLS || ((uint32_t) x[1] & 0xff00) == CONTROL_IOCTLS) return sound_ioctl(x);
+         return (uint32_t) x[1] >= SIOCGIFNAME && (uint32_t) x[1] <= SIOCGIFCOUNT ? do_interface(x) : do_termios2(x);

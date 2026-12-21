@@ -116,6 +116,8 @@
 - [x] (.92, ставим gnome-themes-extra: тема Adwaita-dark, которую мы прописываем, была не установлена) Тёмная тема: стол тёмный, а Chromium и окно выбора файла GTK (сохранение в Chromium и Firefox) светлые.
       Проверить портал Settings (org.freedesktop.appearance color-scheme), gtk-application-prefer-dark-theme/gsettings
       color-scheme, тему GTK3 (adw-gtk3?) и как Chromium выбирает режим «Как в системе».
+- [ ] Тестовая страница браузера показывает платформу «Linux x86_64». Вероятно, это сокращение User-Agent в Chromium
+      (на любом Linux так), uname -m в нашем Linux — aarch64. Сверить с Firefox (он пишет настоящую архитектуру).
 - [x] Мышь: настройка ускорения как в macOS (сейчас только скорость).
 
 ## Потом

@@ -32,3 +32,18 @@ systemd 262 `--user` под Burrow: после создания /run/systemd/sys
 показывает группы Android (/apps/uid_10567/...). Путь без костылей: Burrow даёт программам cgroup v2 —
 делегированное поддерево /sys/fs/cgroup/user.slice/... (mkdir, cgroup.procs, cgroup.events, subtree_control),
 и /proc/<pid>/cgroup по своему учёту процессов. Тогда работает настоящий systemd --user, а не подделка.
+
+## Hyprland на нашем слое (2026-12-21) — работает
+Hyprland 0.57.2 из Arch Linux ARM запущен окном на мониторе, рисует видеокартой (EGL/GLES через GBM на KGSL),
+внутри живой foot. Что понадобилось (всё по официальному коду, не догадки):
+1. Burrow: наш render node отвечает на DRM как настоящий (patches/burrow/0005): AUTH_MAGIC и прочие без
+   DRM_RENDER_ALLOW → EACCES (drm_ioctl_permit), GET_CAP: PRIME=импорт|экспорт, TIMESTAMP_MONOTONIC=1, syncobj=0.
+   Иначе libdrm drmIsMaster() считает узел главным и aquamarine просит lease.
+2. Mesa: аппаратные буферы берутся у лаунчера по OMA_HARDWARE_BUFFERS, а не у ближайшего композитора
+   (иначе вложенный композитор ждёт сам себя).
+3. Формат кадра: aquamarine CWaylandOutput::test() — заглушка `return true; // TODO`, поэтому Hyprland не
+   переходит на XBGR8888 и требует XRGB8888. Объявлять BGRA всем нельзя: программы берут ARGB первым и теряют
+   UBWC (Firefox ушёл на format 5 linear). Правильно: доделать test() в aquamarine (сверять формат с таблицей
+   dmabuf хозяина) — отдать авторам; до тех пор — пакет aquamarine в нашем репозитории.
+Проверено с временным объявлением BGRA: foot в Hyprland на мониторе.
+Дальше: оболочка Omarchy (Quickshell) и systemd --user через cgroup v2 в Burrow.
