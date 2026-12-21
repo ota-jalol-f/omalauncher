@@ -41,6 +41,7 @@ import dev.omalauncher.linux.OMATERMINAL_COMMAND
 import dev.omalauncher.linux.TERMINAL_COMMAND
 import dev.omalauncher.linux.ASSISTANT_COMMAND
 import dev.omalauncher.linux.VOICE_COMMAND
+import dev.omalauncher.linux.Gamepads
 import dev.omalauncher.linux.Gpu
 import dev.omalauncher.linux.LinuxApp
 import dev.omalauncher.linux.LinuxAppList
@@ -61,6 +62,7 @@ import dev.omalauncher.linux.SystemUpdates
 import dev.omalauncher.linux.LauncherFont
 import dev.omalauncher.linux.guestSymbolFont
 import dev.omalauncher.linux.TerminalFont
+import dev.omalauncher.linux.UdevRecords
 import dev.omalauncher.linux.bundledIcons
 import dev.omalauncher.linux.defaultApps
 import dev.omalauncher.linux.LinuxAccount
@@ -198,6 +200,7 @@ class Runtime(
             onOpenTerminal = { scope.launch { openOmaterminal() } },
             onEdit = ::edit,
         )
+    val gamepads = Gamepads(context, proot.inputDir, UdevRecords(proot.sysDir, File(proot.udevDir, "data")))
     val agents = AgentStore(proot, text = { id, arg -> context.getString(id, arg) }, onChanged = ::syncGuest)
     val pacman = Pacman(context, proot)
     val widgets = WidgetEngine(context, proot, this)
@@ -630,6 +633,7 @@ class Runtime(
                 proot.procShim.start()
                 openBridge.start()
                 phoneBridge.start()
+                gamepads.start()
                 dns.start()
             }
         } else {

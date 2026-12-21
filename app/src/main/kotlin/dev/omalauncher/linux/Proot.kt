@@ -43,6 +43,8 @@ class Proot(
      */
     val sysDir = File(filesDir, "sys")
 
+    val udevDir = File(filesDir, "udev")
+
     /** Stand-ins for /proc files Android hides from apps. */
     val procShim = ProcShim(File(filesDir, "proc"))
 
@@ -133,6 +135,10 @@ class Proot(
     private val fastLaneSource = File(nativeDir, "libfastpath.so")
     private val fastLane = File(rootfs, FAST_LANE.removePrefix("/"))
 
+    val inputDir = File(filesDir, "input")
+    private val gamepadsSource = File(nativeDir, "libgamepads.so")
+    private val gamepads = File(rootfs, GAMEPADS.removePrefix("/"))
+
     /**
      * Where proot keeps the files behind hard links, which Android denies apps: each link is a symlink into here
      * (--link2symlink, PROOT_L2S_DIR). Without it they sit next to the link, and a program that links a directory
@@ -165,7 +171,7 @@ class Proot(
 
     private val renderNode = RenderNode(File(filesDir, "gpu-node"), File(rootfs, NativeMesa.LIBRARY.removePrefix("/")))
 
-    private val fixedBinds get() = listOf("/tmp" to tmpDir, "/dev/shm" to tmpDir, GUEST_RUNTIME_DIR to runtimeDir, ROOT_RUNTIME_DIR to runtimeDir) + dataBinds
+    private val fixedBinds get() = listOf("/tmp" to tmpDir, "/dev/shm" to tmpDir, "/dev/input" to inputDir, GUEST_RUNTIME_DIR to runtimeDir, ROOT_RUNTIME_DIR to runtimeDir, "/run/udev" to udevDir) + dataBinds
 
     private val storageBinds = if (PhoneStorage.supported()) listOf(PhoneStorage.GUEST to PhoneStorage.root) else emptyList()
 
@@ -213,6 +219,9 @@ class Proot(
         runtimeDir.mkdirs()
         // proot skips a bind whose host directory is missing, and the guest would then write into the rootfs.
         // The empty mount points make the bound directories show up in listings of their parents.
+        inputDir.mkdirs()
+        File(udevDir, "data").mkdirs()
+        if (rootfs.isDirectory) File(rootfs, "run/udev").mkdirs()
         for ((guest, host) in dataBinds) {
             host.mkdirs()
             if (rootfs.isDirectory) File(rootfs, guest.removePrefix("/")).mkdirs()
@@ -279,7 +288,8 @@ class Proot(
             Managed.asset(context, "bwrap-shim.sh", File(rootfs, "usr/local/bin/bwrap"), Policy.Owned, executable = true),
             Managed.asset(context, VideoDecoder.ASSET, videoDriver, Policy.Owned),
         ) +
-            if (fastLaneSource.isFile) listOf(Managed(fastLane, Policy.Owned) { fastLaneSource.readBytes() }) else emptyList()
+            (if (fastLaneSource.isFile) listOf(Managed(fastLane, Policy.Owned) { fastLaneSource.readBytes() }) else emptyList()) +
+            if (gamepadsSource.isFile) listOf(Managed(gamepads, Policy.Owned) { gamepadsSource.readBytes() }) else emptyList()
 
     private val videoDriver = File(rootfs, VideoDecoder.DRIVER.removePrefix("/"))
 
@@ -350,9 +360,15 @@ class Proot(
                 "MOZ_ENABLE_WAYLAND=1",
                 "MOZ_SHM_NO_SEALS=1",
                 "SDL_VIDEODRIVER=wayland,x11",
+                "SDL_JOYSTICK_DISABLE_UDEV=1",
+                "GILRS_DISABLE_UDEV=1",
+                "SYSTEMD_DEVICE_VERIFY_SYSFS=0",
             ) + sessionEnv() + (if (showsGpu) NativeMesa.env + videoEnv() else graphicsEnv) +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.
-            (if (!burrow && cpuPinning && fastLane.isFile) listOf("LD_PRELOAD=$FAST_LANE") else emptyList()) +
+            listOfNotNull(GAMEPADS.takeIf { gamepads.isFile }, FAST_LANE.takeIf { !burrow && cpuPinning && fastLane.isFile })
+                .takeIf { it.isNotEmpty() }
+                ?.let { listOf("LD_PRELOAD=${it.joinToString(":")}") }
+                .orEmpty() +
             listOf("/bin/sh", "-c", script)
     }
 
@@ -440,6 +456,7 @@ class Proot(
         private const val ROOT_RUNTIME_DIR = "/run/user/0"
 
         private const val FAST_LANE = "/usr/local/lib/libfastpath.so"
+        private const val GAMEPADS = "/usr/local/lib/libgamepads.so"
 
         private const val GUEST_CJK_FONT = "/usr/share/fonts/android/NotoSansCJK-Regular.ttc"
     }
