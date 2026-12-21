@@ -1,0 +1,41 @@
+diff --git a/src/trap.c b/src/trap.c
+index 5546a82..a7cca40 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -144,10 +144,15 @@ long install_filter(void) {
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ERRNO | 93 /* EPROTONOSUPPORT */};
+     /* prctl(PR_SET_KEEPCAPS) succeeds: Android locks the bit (ping keeps
+-     * capabilities across setuid()), and the guest's capabilities are fake. */
+-    f[i++] = (struct sock_filter){JEQ, 0, 4, NR_prctl};
++     * capabilities across setuid()), and the guest's capabilities are fake.
++     * So do PR_GET_SECUREBITS (none) and PR_SET_SECUREBITS: adbd's locked
++     * noroot bits are not the guest's, and systemd's executor sets the unit's
++     * (exec-invoke.c, EXIT_SECUREBITS). */
++    f[i++] = (struct sock_filter){JEQ, 0, 6, NR_prctl};
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 16}; /* args[0], low half */
+-    f[i++] = (struct sock_filter){JEQ, 0, 1, PR_SET_KEEPCAPS};
++    f[i++] = (struct sock_filter){JEQ, 2, 0, PR_SET_KEEPCAPS};
++    f[i++] = (struct sock_filter){JEQ, 1, 0, 27 /* PR_GET_SECUREBITS */};
++    f[i++] = (struct sock_filter){JEQ, 0, 1, 28 /* PR_SET_SECUREBITS */};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ERRNO | 0};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
+     /* ioctl() of DRM: the render node is KGSL, see do_drm().
+@@ -1170,6 +1175,17 @@ long emulate_execve(long dirfd, const char* path, char* const* argv, char* const
+     for (int depth = 0;; depth++) {
+         struct kstat st;
+         r = to_host(guest, !(flags & AT_SYMLINK_NOFOLLOW), host, resolved);
++        /* /proc/self/fd/N (fexecve(), systemd's executor): the loader opens the program after the
++         * real execve(), which has closed an O_CLOEXEC N; it gets the file N names. */
++        if (r >= 0 && starts_with(host, "/proc/")) {
++            char target[PATH_MAX], target_guest[PATH_MAX];
++            long t = sys(NR_readlinkat, AT_FDCWD, host, target, PATH_MAX - 1);
++            if (t > 0 && target[0] == '/') {
++                target[t] = 0;
++                if (host_to_guest(target, target_guest, PATH_MAX) >= 0)
++                    copy(host, PATH_MAX, target), copy(resolved, PATH_MAX, target_guest);
++            }
++        }
+         if (r >= 0) r = sys(NR_newfstatat, AT_FDCWD, host, &st, 0);
+         /* -x names an interpreter that is not installed (yet): as with none. */
+         if (r < 0) return x86_host[0] && r == -ENOENT ? -ENOEXEC : r;

@@ -306,7 +306,8 @@ class Proot(
         fun at(file: File) = if (burrow) file.canonicalPath else file.path
         val engine =
             if (burrow) {
-                listOf(burrowBinary.path, "-r", at(rootfs)) + (if (user != null) listOf("-u", account.ids.orEmpty()) else emptyList()) + (if (keepChildren) listOf("--keep-children") else emptyList())
+                listOf(burrowBinary.path, "-r", at(rootfs)) + (if (user != null) listOf("-u", account.ids.orEmpty()) else emptyList()) + (if (keepChildren) listOf("--keep-children") else emptyList()) +
+                    (if (system == LinuxSystems.OMARCHY) listOf("--cgroup") else emptyList())
             } else {
                 listOf(File(nativeDir, "libproot.so").path) + (if (keepChildren) emptyList() else listOf("--kill-on-exit")) + listOf("--link2symlink", "-0", "-r", rootfs.path)
             }
