@@ -104,6 +104,8 @@ object LauncherStyle {
     val layoutLock get() = style[Style.LAYOUT_LOCK]
 
     val recentApps get() = style[Style.RECENT_APPS]
+	
+	val hidePrivateAppsWhenLocked get() = style[Style.HIDE_PRIVATE_APPS]
 
     val promptBar get() = style[Style.PROMPT_BAR]
 

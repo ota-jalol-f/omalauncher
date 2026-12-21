@@ -1294,6 +1294,12 @@ class LangTest {
         assertTrue(compileError(pin.replace("owl: 32", "owl: 31")).contains("owl 32"))
     }
 
+    @Test fun lockingPrivateSpaceNeedsOwl34Point1() {
+        val lock = "widget {\n meta { owl: 34.1 }\n Text { text: 1; onTap: privateApps(\"lock\") } }"
+        Compiler.compile(lock)
+        assertTrue(compileError(lock.replace("owl: 34.1", "owl: 34")).contains("owl 34.1"))
+    }
+
     @Test fun lockingTheScreenNeedsOwl30() {
         val lock = "widget {\n meta { owl: 30 }\n Text { text: 1; onTap: launcher(\"lock\") } }"
         Compiler.compile(lock)
@@ -2766,9 +2772,9 @@ class LangTest {
         assertEquals(30.1, Compiler.compile(src).owl, 1e-9)
         assertEquals(30, Compiler.compile(src).level)
         assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1: add meta { owl: 30.1 }"))
-        assertEquals(33.1, Compiler.compile(src.replace("owl: 30.1", "owl: 33.1")).owl, 1e-9)
-        assertTrue(compileError(src.replace("owl: 30.1", "owl: 33.2")).contains("supports up to 33.1"))
-        assertTrue(compileError(src.replace("owl: 30.1", "owl: 34")).contains("update the launcher"))
+        assertEquals(34.1, Compiler.compile(src.replace("owl: 30.1", "owl: 34.1")).owl, 1e-9)
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 34.2")).contains("supports up to 34.1"))
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 35")).contains("update the launcher"))
     }
 
     @Test fun aWidgetTakesAPhotoAndSendsItToTheAgent() {
