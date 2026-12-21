@@ -83,11 +83,22 @@ private const val OMARCHY_KEYS =
     "pacman -S --noconfirm --needed archlinuxarm-keyring && " +
         "pacman-key --recv-keys $OMARCHY_KEY --keyserver hkps://keys.openpgp.org && pacman-key --lsign-key $OMARCHY_KEY"
 
+private const val OMARCHY_ARM_MIRROR = "https://arm-stable-mirror.omarchy.org/\$arch/\$repo"
+
 private const val OMARCHY_REPO =
     "{ grep -q '^\\[omarchy\\]' /etc/pacman.conf || sed -i 's|^\\[core\\]|[omarchy]\\nServer = https://pkgs.omarchy.org/stable/\$arch\\n\\n[core]|' /etc/pacman.conf; } && " +
-        "pacman -Syy --noconfirm omarchy-keyring"
+        "printf 'Server = $OMARCHY_ARM_MIRROR\\n' > /etc/pacman.d/mirrorlist && " +
+        "pacman -Syyuu --noconfirm --needed omarchy-keyring"
 
 private const val OMARCHY_PACKAGES = "pacman -S --noconfirm --needed omarchy && $CLEAN_PACMAN_CACHE"
+
+private const val OMARCHY_ENV = "export OMARCHY_PATH=/usr/share/omarchy &&"
+
+private const val OMARCHY_DEFAULTS = "$OMARCHY_ENV pacman -S --noconfirm --needed --ask 4 \$(omarchy-pkg-defaults) && $CLEAN_PACMAN_CACHE"
+
+private const val OMARCHY_SYSTEM = "$OMARCHY_ENV omarchy-apply-system --install-user \"\$(id -nu 1000)\" --first-install"
+
+private const val OMARCHY_USER = "$OMARCHY_ENV omarchy-provision-user --first-install"
 
 internal fun intact(
     step: String,
@@ -221,9 +232,11 @@ class Bootstrap(
             },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
             omarchyStep("omarchy-keys-1", OMARCHY_KEYS),
-            omarchyStep("omarchy-repo-1", OMARCHY_REPO),
+            omarchyStep("omarchy-repo-2", OMARCHY_REPO),
             omarchyStep("omarchy-1", OMARCHY_PACKAGES),
-            omarchyStep("omarchy-user-1", "omarchy-provision-user --first-install", root = false),
+            omarchyStep("omarchy-defaults-1", OMARCHY_DEFAULTS),
+            omarchyStep("omarchy-system-1", OMARCHY_SYSTEM),
+            omarchyStep("omarchy-user-1", OMARCHY_USER, root = false),
         )
 
     private fun omarchyStep(
