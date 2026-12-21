@@ -52,6 +52,11 @@ class FilesContent(
     private val sidebar = LinearLayout(context)
     private var entries: List<Item> = emptyList()
     private var selected = -1
+    private val chosen = sortedSetOf<Int>()
+    private var anchor = -1
+    private var downMeta = 0
+    private var pressedAt = -1
+    private var dragging = false
     private var location = Place(phoneRoot, context.getString(R.string.desk_files_phone), linux = false)
     private val backStack = ArrayList<Place>()
     private val forwardStack = ArrayList<Place>()
@@ -103,21 +108,15 @@ class FilesContent(
                 name.text = item.name
                 size.text = if (item.directory) context.resources.getQuantityString(R.plurals.desk_files_items, item.size.toInt(), item.size.toInt()) else Formatter.formatShortFileSize(context, item.size)
                 date.text = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(item.modified))
-                row.background = style.round(if (position == selected) style.selected else if (position % 2 == 1) 0x08FFFFFF else 0, 6f)
-                row.setOnTouchListener { _, e ->
-                    if (e.actionMasked == MotionEvent.ACTION_DOWN && e.buttonState and MotionEvent.BUTTON_SECONDARY != 0) {
-                        contextMenu(position, e.rawX.toInt(), e.rawY.toInt())
-                        true
-                    } else {
-                        false
-                    }
-                }
+                row.background = style.round(if (position in chosen) style.selected else if (position % 2 == 1) 0x08FFFFFF else 0, 6f)
+                row.setOnTouchListener { _, e -> touched(position, e) }
                 row.setOnClickListener {
                     val now = android.os.SystemClock.uptimeMillis()
-                    if (lastClicked == position && now - lastClick < DeskWindow.DOUBLE_CLICK_MS) {
-                        open(item)
+                    val plain = downMeta and (KeyEvent.META_CTRL_ON or KeyEvent.META_META_ON or KeyEvent.META_SHIFT_ON) == 0
+                    if (plain && lastClicked == position && now - lastClick < DeskWindow.DOUBLE_CLICK_MS) {
+                        chosen.map { entries[it] }.ifEmpty { listOf(item) }.forEach(::open)
                     } else {
-                        select(position)
+                        click(position, downMeta)
                     }
                     lastClick = now
                     lastClicked = position
@@ -190,13 +189,9 @@ class FilesContent(
             }
         }
         list.setOnTouchListener { _, e ->
-            if (e.actionMasked == MotionEvent.ACTION_DOWN && e.buttonState and MotionEvent.BUTTON_SECONDARY != 0) {
-                val i = list.pointToPosition(e.x.toInt(), e.y.toInt())
-                contextMenu(i, e.rawX.toInt(), e.rawY.toInt())
-                true
-            } else {
-                false
-            }
+            val i = list.pointToPosition(e.x.toInt(), e.y.toInt())
+            if (e.actionMasked == MotionEvent.ACTION_DOWN && i < 0 && e.buttonState and MotionEvent.BUTTON_SECONDARY == 0) select(-1)
+            touched(i, e)
         }
         buildSidebar()
     }
@@ -370,16 +365,16 @@ class FilesContent(
 
     private fun openWith(
         item: Item,
-        at: Rect,
         always: Boolean,
+        done: (List<MenuItem>) -> Unit,
     ) {
-        val guest = guest(item) ?: return openOnPhone(item)
+        val guest = guest(item) ?: return done(listOf(MenuItem(context.getString(R.string.desk_files_android_app)) { openOnPhone(item) }))
         val defaults = screen.host.defaults
         screen.host.scope.launch {
             val type = defaults.type(guest)
             val current = defaults.handler(type)?.entry
             val apps = defaults.openers(type)
-            val items =
+            done(
                 apps.map { app ->
                     MenuItem(app.name, checked = always && app.entry == current) {
                         screen.host.scope.launch {
@@ -393,8 +388,8 @@ class FilesContent(
                             if (always) defaults.choose(type, dev.omalauncher.linux.LinuxDefaults.ANDROID)
                             openOnPhone(item)
                         }
-                    }
-            screen.showMenu(items, at)
+                    },
+            )
         }
     }
 
@@ -404,14 +399,18 @@ class FilesContent(
         y: Int,
     ) {
         val item = entries.getOrNull(index)
-        if (item != null) select(index)
+        val many = picked().takeIf { it.size > 1 && item != null && index in chosen }
         val items =
             buildList {
-                if (item != null) {
+                if (many != null) {
+                    add(MenuItem(context.getString(R.string.desk_files_open)) { many.forEach(::open) })
+                    add(MenuItem(context.getString(R.string.desk_files_delete_many, many.size), separatorBefore = true) { delete(many) })
+                    add(MenuItem(context.getString(R.string.desk_files_copy_path), separatorBefore = true) { copyPaths(many) })
+                } else if (item != null) {
                     add(MenuItem(context.getString(R.string.desk_files_open)) { open(item) })
                     if (!item.directory && screen.host.runtime.linuxReady) {
-                        add(MenuItem(context.getString(R.string.desk_files_open_with)) { openWith(item, Rect(x, y, x, y), always = false) })
-                        add(MenuItem(context.getString(R.string.desk_files_always_with)) { openWith(item, Rect(x, y, x, y), always = true) })
+                        add(MenuItem(context.getString(R.string.desk_files_open_with), more = { done -> openWith(item, always = false, done) }))
+                        add(MenuItem(context.getString(R.string.desk_files_always_with), more = { done -> openWith(item, always = true, done) }))
                     }
                     add(MenuItem(context.getString(R.string.desk_files_rename), separatorBefore = true) { rename(item) })
                     add(MenuItem(context.getString(R.string.desk_files_delete)) { delete(item) })
@@ -422,9 +421,11 @@ class FilesContent(
         screen.showMenu(items, Rect(x, y, x, y))
     }
 
-    private fun copyPath(item: Item) {
-        val text = if (location.linux) screen.host.runtime.proot.account.home + full(item).removePrefix(screen.host.runtime.proot.home.path) else full(item)
-        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(item.name, text))
+    private fun copyPath(item: Item) = copyPaths(listOf(item))
+
+    private fun copyPaths(items: List<Item>) {
+        val text = items.joinToString("\n") { if (location.linux) screen.host.runtime.proot.account.home + full(it).removePrefix(screen.host.runtime.proot.home.path) else full(it) }
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(items.first().name, text))
     }
 
     private fun op(
@@ -452,9 +453,13 @@ class FilesContent(
 
     private fun newFolder() = ask(context.getString(R.string.desk_files_new_folder), context.getString(R.string.desk_files_untitled)) { name -> if (name.isNotBlank() && '/' !in name) op(DeskProtocol.OP_MKDIR, location.path.trimEnd('/') + "/" + name) }
 
-    private fun delete(item: Item) {
-        val box = dialog(context.getString(R.string.desk_files_delete_ask, item.name), null) { op(DeskProtocol.OP_DELETE, full(item)) }
-        prompt = Prompt(box, TextView(context), StringBuilder()) { op(DeskProtocol.OP_DELETE, full(item)) }
+    private fun delete(item: Item) = delete(listOf(item))
+
+    private fun delete(items: List<Item>) {
+        val question = if (items.size == 1) context.getString(R.string.desk_files_delete_ask, items[0].name) else context.getString(R.string.desk_files_delete_many_ask, items.size)
+        val gone = { items.forEach { op(DeskProtocol.OP_DELETE, full(it)) } }
+        val box = dialog(question, null) { gone() }
+        prompt = Prompt(box, TextView(context), StringBuilder()) { gone() }
     }
 
     private fun ask(
@@ -529,8 +534,79 @@ class FilesContent(
 
     private fun select(index: Int) {
         selected = index
+        chosen.clear()
+        if (index >= 0) chosen += index
+        anchor = index
         adapter.notifyDataSetChanged()
     }
+
+    private fun click(
+        index: Int,
+        meta: Int,
+    ) {
+        when {
+            meta and KeyEvent.META_SHIFT_ON != 0 && anchor >= 0 -> {
+                if (meta and (KeyEvent.META_CTRL_ON or KeyEvent.META_META_ON) == 0) chosen.clear()
+                chosen.addAll(minOf(anchor, index)..maxOf(anchor, index))
+                selected = index
+            }
+            meta and (KeyEvent.META_CTRL_ON or KeyEvent.META_META_ON) != 0 -> {
+                if (!chosen.remove(index)) chosen += index
+                selected = index
+                anchor = index
+            }
+            else -> return select(index)
+        }
+        adapter.notifyDataSetChanged()
+    }
+
+    private fun touched(
+        position: Int,
+        e: MotionEvent,
+    ): Boolean {
+        val mouse = e.isFromSource(android.view.InputDevice.SOURCE_MOUSE)
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downMeta = e.metaState
+                if (e.buttonState and MotionEvent.BUTTON_SECONDARY != 0) {
+                    if (position >= 0 && position !in chosen) select(position)
+                    if (position < 0) select(-1)
+                    contextMenu(position, e.rawX.toInt(), e.rawY.toInt())
+                    return true
+                }
+                dragging = false
+                pressedAt = if (mouse) position else -1
+                downY = e.rawY
+                if (mouse) list.requestDisallowInterceptTouchEvent(true)
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!mouse || (!dragging && kotlin.math.abs(e.rawY - downY) < style.dp(6))) return false
+                dragging = true
+                val at = IntArray(2)
+                list.getLocationOnScreen(at)
+                val y = (e.rawY - at[1]).toInt()
+                val over = list.pointToPosition(style.dp(20), y).takeIf { it >= 0 } ?: if (y < 0) list.firstVisiblePosition else entries.size - 1
+                val from = if (pressedAt >= 0) pressedAt else entries.size - 1
+                chosen.clear()
+                if (from >= 0 && over >= 0) chosen.addAll(minOf(from, over)..maxOf(from, over))
+                anchor = from
+                selected = over
+                adapter.notifyDataSetChanged()
+                return true
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val was = dragging
+                dragging = false
+                pressedAt = -1
+                if (was) return true
+            }
+        }
+        return false
+    }
+
+    private var downY = 0f
+
+    private fun picked(): List<Item> = chosen.mapNotNull(entries::getOrNull)
 
     override fun key(event: KeyEvent): Boolean {
         if (event.action != KeyEvent.ACTION_DOWN) return true
@@ -550,9 +626,16 @@ class FilesContent(
         when (event.keyCode) {
             KeyEvent.KEYCODE_DPAD_DOWN -> select((selected + 1).coerceAtMost(entries.size - 1)).also { list.smoothScrollToPosition(selected) }
             KeyEvent.KEYCODE_DPAD_UP -> select((selected - 1).coerceAtLeast(0)).also { list.smoothScrollToPosition(selected) }
-            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> entries.getOrNull(selected)?.let(::open)
+            KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> picked().forEach(::open)
+            KeyEvent.KEYCODE_A -> if (event.isCtrlPressed || event.isMetaPressed) {
+                chosen.clear()
+                chosen.addAll(entries.indices)
+                adapter.notifyDataSetChanged()
+            } else {
+                return false
+            }
             KeyEvent.KEYCODE_DEL -> up()
-            KeyEvent.KEYCODE_FORWARD_DEL -> entries.getOrNull(selected)?.let(::delete)
+            KeyEvent.KEYCODE_FORWARD_DEL -> picked().takeIf { it.isNotEmpty() }?.let { delete(it) }
             KeyEvent.KEYCODE_F2 -> entries.getOrNull(selected)?.let(::rename)
             KeyEvent.KEYCODE_F5 -> load()
             else -> return false

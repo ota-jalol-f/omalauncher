@@ -203,4 +203,6 @@
     <string name="desk_files_android_app">Android 앱</string>
     <string name="desk_settings_acceleration">포인터 가속</string>
     <string name="desk_settings_acceleration_note">천천히 움직이면 정밀하게, 빠르면 화면을 가로질러</string>
+    <string name="desk_files_delete_many">%1$d개 항목 삭제</string>
+    <string name="desk_files_delete_many_ask">%1$d개 항목을 삭제할까요? 되돌릴 수 없습니다.</string>
 </resources>

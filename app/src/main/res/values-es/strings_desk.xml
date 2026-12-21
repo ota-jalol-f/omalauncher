@@ -205,4 +205,6 @@
     <string name="desk_files_android_app">App de Android</string>
     <string name="desk_settings_acceleration">Aceleración del puntero</string>
     <string name="desk_settings_acceleration_note">Lento es preciso, rápido cruza la pantalla</string>
+    <string name="desk_files_delete_many">Eliminar %1$d elementos</string>
+    <string name="desk_files_delete_many_ask">¿Eliminar %1$d elementos? No se puede deshacer.</string>
 </resources>

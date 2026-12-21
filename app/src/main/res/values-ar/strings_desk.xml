@@ -208,4 +208,6 @@
     <string name="desk_files_android_app">تطبيق Android</string>
     <string name="desk_settings_acceleration">تسريع المؤشر</string>
     <string name="desk_settings_acceleration_note">البطء للدقة والسرعة لعبور الشاشة</string>
+    <string name="desk_files_delete_many">حذف العناصر: %1$d</string>
+    <string name="desk_files_delete_many_ask">حذف العناصر (%1$d)؟ لا يمكن التراجع.</string>
 </resources>

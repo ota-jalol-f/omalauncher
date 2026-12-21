@@ -203,4 +203,6 @@
     <string name="desk_files_android_app">แอป Android</string>
     <string name="desk_settings_acceleration">การเร่งตัวชี้</string>
     <string name="desk_settings_acceleration_note">ช้าแม่นยำ เร็วข้ามทั้งจอ</string>
+    <string name="desk_files_delete_many">ลบ %1$d รายการ</string>
+    <string name="desk_files_delete_many_ask">ลบ %1$d รายการไหม ย้อนกลับไม่ได้</string>
 </resources>

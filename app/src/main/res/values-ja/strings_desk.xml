@@ -203,4 +203,6 @@
     <string name="desk_files_android_app">Androidアプリ</string>
     <string name="desk_settings_acceleration">ポインタの加速</string>
     <string name="desk_settings_acceleration_note">ゆっくりなら正確に、速いと画面の端まで</string>
+    <string name="desk_files_delete_many">%1$d 項目を削除</string>
+    <string name="desk_files_delete_many_ask">%1$d 項目を削除しますか？元に戻せません。</string>
 </resources>

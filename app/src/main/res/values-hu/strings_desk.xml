@@ -204,4 +204,6 @@
     <string name="desk_files_android_app">Android-app</string>
     <string name="desk_settings_acceleration">Mutatógyorsítás</string>
     <string name="desk_settings_acceleration_note">Lassan pontos, gyorsan átér a képernyőn</string>
+    <string name="desk_files_delete_many">%1$d elem törlése</string>
+    <string name="desk_files_delete_many_ask">Törlöd a(z) %1$d elemet? Nem vonható vissza.</string>
 </resources>

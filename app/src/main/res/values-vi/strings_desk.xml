@@ -203,4 +203,6 @@
     <string name="desk_files_android_app">Ứng dụng Android</string>
     <string name="desk_settings_acceleration">Tăng tốc con trỏ</string>
     <string name="desk_settings_acceleration_note">Chậm thì chính xác, nhanh thì qua cả màn hình</string>
+    <string name="desk_files_delete_many">Xóa %1$d mục</string>
+    <string name="desk_files_delete_many_ask">Xóa %1$d mục? Không thể hoàn tác.</string>
 </resources>

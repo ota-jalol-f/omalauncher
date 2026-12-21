@@ -203,4 +203,6 @@
     <string name="desk_files_android_app">Aplikasi Android</string>
     <string name="desk_settings_acceleration">Akselerasi penunjuk</string>
     <string name="desk_settings_acceleration_note">Pelan untuk presisi, cepat untuk melintasi layar</string>
+    <string name="desk_files_delete_many">Hapus %1$d item</string>
+    <string name="desk_files_delete_many_ask">Hapus %1$d item? Tidak bisa dibatalkan.</string>
 </resources>

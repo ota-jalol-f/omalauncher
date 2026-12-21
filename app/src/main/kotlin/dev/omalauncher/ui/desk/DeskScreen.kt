@@ -797,7 +797,7 @@ class DeskScreen(
             setAxisValue(MotionEvent.AXIS_HSCROLL, hScroll)
         })
         val now = SystemClock.uptimeMillis()
-        return MotionEvent.obtain(if (buttonState != 0 || action == MotionEvent.ACTION_UP) downTime else now, now, action, 1, props, coords, 0, buttonState, 1f, 1f, DESK_DEVICE, 0, InputDevice.SOURCE_MOUSE, 0)
+        return MotionEvent.obtain(if (buttonState != 0 || action == MotionEvent.ACTION_UP) downTime else now, now, action, 1, props, coords, keyboard.metaState, buttonState, 1f, 1f, DESK_DEVICE, 0, InputDevice.SOURCE_MOUSE, 0)
     }
 
     fun move(

@@ -205,4 +205,6 @@
     <string name="desk_files_android_app">App Android</string>
     <string name="desk_settings_acceleration">Aceleração do ponteiro</string>
     <string name="desk_settings_acceleration_note">Devagar é preciso, rápido cruza a tela</string>
+    <string name="desk_files_delete_many">Apagar %1$d itens</string>
+    <string name="desk_files_delete_many_ask">Apagar %1$d itens? Não dá para desfazer.</string>
 </resources>

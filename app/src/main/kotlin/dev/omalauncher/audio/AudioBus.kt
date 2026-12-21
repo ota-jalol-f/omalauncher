@@ -126,7 +126,7 @@ class AudioBus(
     }
 
     private fun heardOutside(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
         val speech = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
         val out = audio.getAudioDevicesForAttributes(speech).firstOrNull() ?: return false
         return out.type !in PHONE_ECHO

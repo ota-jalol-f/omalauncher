@@ -204,4 +204,6 @@
     <string name="desk_files_android_app">Android app</string>
     <string name="desk_settings_acceleration">Pointer acceleration</string>
     <string name="desk_settings_acceleration_note">Slow moves are precise, fast ones cross the screen</string>
+    <string name="desk_files_delete_many">Delete %1$d Items</string>
+    <string name="desk_files_delete_many_ask">Delete %1$d items? This can\'t be undone.</string>
 </resources>

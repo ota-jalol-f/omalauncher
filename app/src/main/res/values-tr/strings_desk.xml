@@ -204,4 +204,6 @@
     <string name="desk_files_android_app">Android uygulaması</string>
     <string name="desk_settings_acceleration">İşaretçi hızlandırma</string>
     <string name="desk_settings_acceleration_note">Yavaşken hassas, hızlıyken ekranı geçer</string>
+    <string name="desk_files_delete_many">%1$d öğeyi sil</string>
+    <string name="desk_files_delete_many_ask">%1$d öğe silinsin mi? Geri alınamaz.</string>
 </resources>

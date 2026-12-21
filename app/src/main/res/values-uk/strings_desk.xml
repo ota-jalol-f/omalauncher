@@ -206,4 +206,6 @@
     <string name="desk_files_android_app">Застосунок Android</string>
     <string name="desk_settings_acceleration">Прискорення вказівника</string>
     <string name="desk_settings_acceleration_note">Повільно — точно, швидко — через увесь екран</string>
+    <string name="desk_files_delete_many">Видалити об’єкти: %1$d</string>
+    <string name="desk_files_delete_many_ask">Видалити об’єкти (%1$d)? Це не можна скасувати.</string>
 </resources>
