@@ -1300,6 +1300,12 @@ class LangTest {
         assertTrue(compileError(lock.replace("owl: 34.1", "owl: 34")).contains("owl 34.1"))
     }
 
+    @Test fun appWidgetPickerActionNeedsOwl34Point1() {
+        val picker = "widget {\n meta { owl: 34.1 }\n Text { text: 1; onTap: appAction(\"widgets\", \"a:app\") } }"
+        Compiler.compile(picker)
+        assertTrue(compileError(picker.replace("owl: 34.1", "owl: 34")).contains("owl 34.1"))
+    }
+
     @Test fun lockingTheScreenNeedsOwl30() {
         val lock = "widget {\n meta { owl: 30 }\n Text { text: 1; onTap: launcher(\"lock\") } }"
         Compiler.compile(lock)

@@ -381,7 +381,7 @@ internal val ACTION_WORDS =
         "haptic" to setOf("light", "medium", "strong").let { Words(it, "haptic takes ${it.joinToString()}, or nothing for medium") },
         // Android's panel (a sheet over home) where it has one, else its settings screen.
         "settings" to SETTINGS_PAGES.let { Words(it, "settings takes ${it.joinToString()}") },
-        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
+        "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share", "widgets").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
         "workApps" to setOf("pause", "resume", "toggle").let { Words(it, "workApps takes ${it.joinToString()}") },
         "privateApps" to setOf("lock", "unlock", "toggle").let { Words(it, "privateApps takes ${it.joinToString()}") },
         "speech" to setOf("start", "stop", "toggle", "cancel", "prepare", "download").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
