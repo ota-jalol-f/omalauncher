@@ -12,13 +12,21 @@ class LauncherUpdatesTest {
         tag: String,
         draft: Boolean = false,
         prerelease: Boolean = false,
-    ) = """{"tag_name":"$tag","draft":$draft,"prerelease":$prerelease,"html_url":"https://github.com/x/releases/tag/$tag"}"""
+        apk: Boolean = false,
+    ): String {
+        val assets =
+            if (apk) """[{"name":"a-$tag.apk","browser_download_url":"https://dl/a-$tag.apk"},{"name":"a-$tag.apk.sha256","browser_download_url":"https://dl/a-$tag.apk.sha256"}]""" else "[]"
+        return """{"tag_name":"$tag","draft":$draft,"prerelease":$prerelease,"html_url":"https://github.com/x/releases/tag/$tag","assets":$assets}"""
+    }
 
     private fun releases(vararg r: String) = r.joinToString(",", "[", "]")
 
     @Test fun findsTheNewestNewerRelease() {
         val json = releases(release("v1.4.0"), release("v1.6.0"), release("v1.5.0"))
-        assertEquals("1.6.0" to "https://github.com/x/releases/tag/v1.6.0", newerRelease(json, "1.4.0"))
+        val newer = newerRelease(json, "1.4.0")!!
+        assertEquals("1.6.0", newer.version)
+        assertEquals("https://github.com/x/releases/tag/v1.6.0", newer.page)
+        assertNull(newer.apk)
     }
 
     @Test fun nothingWhenUpToDateOrAhead() {
@@ -36,5 +44,22 @@ class LauncherUpdatesTest {
         assertTrue(compareVersions("1.10.0", "1.9.2") > 0)
         assertTrue(compareVersions("0.20.0", "1.0.0") < 0)
         assertEquals(0, compareVersions("1.4", "1.4.0"))
+    }
+
+    @Test fun forkBuildsCountAfterTheirUpstreamVersion() {
+        assertTrue(compareVersions("1.15.0-avalv.2", "1.15.0-avalv.1") > 0)
+        assertTrue(compareVersions("1.15.0-avalv.10", "1.15.0-avalv.9") > 0)
+        assertTrue(compareVersions("1.16.0-avalv.1", "1.15.0-avalv.9") > 0)
+        assertTrue(compareVersions("1.15.0-avalv.1", "1.15.0") > 0)
+        assertEquals(0, compareVersions("1.15.0-avalv.3", "1.15.0-avalv.3"))
+    }
+
+    @Test fun findsTheForkReleaseAndItsApk() {
+        val json = releases(release("1.15.0-avalv.5", apk = true), release("1.15.0-avalv.7", apk = true), release("1.15.0-avalv.6", apk = true))
+        val newer = newerRelease(json, "1.15.0-avalv.5")!!
+        assertEquals("1.15.0-avalv.7", newer.version)
+        assertEquals("https://dl/a-1.15.0-avalv.7.apk", newer.apk)
+        assertEquals("https://dl/a-1.15.0-avalv.7.apk.sha256", newer.sums)
+        assertNull(newerRelease(json, "1.15.0-avalv.7"))
     }
 }

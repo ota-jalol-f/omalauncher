@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">spracherkennung</string>
+    <string name="hearing_subtitle">sprachmodelle auf dem handy für apps, die zuhören</string>
+    <string name="hearing_delete">löschen · %1$s</string>
+    <string name="hearing_language_id">Unterscheidet zwei Sprachen, wenn jede ihr eigenes Modell braucht, etwa Russisch und Chinesisch. Ein Download von %1$s.</string>
+    <string name="hearing_about">Apps und Widgets, die zuhören, nutzen die hier geladenen Modelle: für jede Sprache das genaueste, das sie kann. Die Sprache bleibt auf dem Handy.</string>
+    <string name="hearing_count">Sprachen: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ Sprachen, auch die, die die anderen nicht können, aber ungenauer als ein Modell für eine Sprache · %1$s</string>
+    <string name="hearing_show">sprachen zeigen</string>
+    <string name="hearing_hide">sprachen ausblenden</string>
+    <string name="hearing_no_model">kein Sprachmodell kann %1$s: lade eines unter Einstellungen → spracherkennung</string>
+    <string name="hearing_voices">Unterscheidet Stimmen: Apps, die es wollen, können zeigen, wer welchen Satz gesagt hat, A, B, C… In jeder Sprache. Ein Download von %1$s.</string>
+    <string name="hearing_timeline">Erkennt Sekunde für Sekunde, wer spricht, zusammen mit den Stimmabdrücken: ein Satz, den sich zwei teilen, wird zwischen ihnen aufgeteilt, und Stimmen werden sicherer unterschieden. Ein Download von %1$s.</string>
+</resources>

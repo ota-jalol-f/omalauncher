@@ -24,6 +24,7 @@ android {
 
     defaultConfig {
         applicationId = "dev.omalauncher"
+        applicationIdSuffix = ".test"
         minSdk = 29
         targetSdk = 37
         versionCode = 60
@@ -82,7 +83,7 @@ android {
         debug { isPseudoLocalesEnabled = true }
         release {
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-sherpa.pro", "proguard-reproducible.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-sherpa.pro", "proguard-reproducible.pro", "proguard-desk.pro")
             signingConfig = signingConfigs.getByName(if (uploadKey != null) "release" else "debug")
         }
     }
@@ -136,6 +137,17 @@ tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configu
 }
 
 tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
+    val engine = file("src/main/cpp/slimt")
+    val script = rootProject.file("scripts/fetch-slimt.sh")
+    inputs.file(script)
+    doFirst {
+        val built = File(engine, ".source").takeIf { it.isFile }?.readText()?.trim() ?: return@doFirst
+        val now = MessageDigest.getInstance("SHA-256").digest(script.readBytes()).joinToString("") { "%02x".format(it) }
+        check(built == now) { "$engine was built by an older scripts/fetch-slimt.sh; run it again" }
+    }
+}
+
+tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
     val script = rootProject.file("scripts/fetch-sherpa.sh")
     val aar = sherpaAar
     val source = File(aar.path + ".source")
@@ -144,6 +156,19 @@ tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configu
         check(aar.isFile) { "$aar is missing; run scripts/fetch-sherpa.sh" }
         val now = MessageDigest.getInstance("SHA-256").digest(script.readBytes()).joinToString("") { "%02x".format(it) }
         check(source.takeIf { it.isFile }?.readText()?.trim() == now) { "$aar was built by an older scripts/fetch-sherpa.sh; run it again" }
+    }
+}
+
+tasks.matching { it.name.matches(Regex("pre\\w*(Debug|Release)Build")) }.configureEach {
+    val libs = file("src/main/jniLibs/arm64-v8a")
+    val sources = listOf(rootProject.file("scripts/fetch-burrow.sh")) + rootProject.fileTree("patches/burrow").files.filter { it.name.endsWith(".patch") || it.name.endsWith(".c") }.sortedBy { it.relativeTo(rootProject.projectDir).invariantSeparatorsPath }
+    inputs.files(sources)
+    doFirst {
+        if (!File(libs, "libburrow.so").exists()) return@doFirst
+        val digest = MessageDigest.getInstance("SHA-256")
+        sources.forEach { digest.update(it.readBytes()) }
+        val now = digest.digest().joinToString("") { "%02x".format(it) }
+        check(File(libs, ".burrow-source").takeIf { it.isFile }?.readText()?.trim() == now) { "libburrow.so was built from older sources; run scripts/fetch-burrow.sh" }
     }
 }
 
@@ -197,12 +222,15 @@ composeCompiler {
 dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigationevent)
+    implementation(libs.androidx.browser)
     implementation(libs.compose.runtime)
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
     implementation(libs.commons.compress)
     implementation(libs.androidsvg)
     implementation(libs.zxing.core)
+    implementation(libs.libadb.android)
+    implementation(libs.hiddenapibypass)
     implementation(project(":owl"))
     implementation(files(sherpaAar))
     "playImplementation"(libs.play.app.update)
@@ -211,4 +239,13 @@ dependencies {
     testImplementation(libs.junit)
     // android.jar only has stubs of org.json.
     testImplementation(libs.org.json)
+}
+
+android.defaultConfig { buildConfigField("String", "UPDATE_REPO", "\"ota-jalol-f/omalauncher\"") }
+
+providers.gradleProperty("forkBuild").orNull?.toInt()?.let { build ->
+    android.defaultConfig {
+        versionCode = versionCode!! * 1000 + build
+        versionName = "$versionName-test.$build"
+    }
 }

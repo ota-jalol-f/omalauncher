@@ -52,7 +52,7 @@
 14 app/src/main/kotlin/dev/omalauncher/linux/ProcShim.kt
 16 app/src/main/kotlin/dev/omalauncher/linux/ProcessTree.kt
 46 app/src/main/kotlin/dev/omalauncher/linux/Proot.kt
-10 app/src/main/kotlin/dev/omalauncher/linux/SessionBus.kt
+7 app/src/main/kotlin/dev/omalauncher/linux/SessionBus.kt
 11 app/src/main/kotlin/dev/omalauncher/linux/Shell.kt
 9 app/src/main/kotlin/dev/omalauncher/linux/SystemUpdates.kt
 16 app/src/main/kotlin/dev/omalauncher/linux/TerminalFont.kt
@@ -154,11 +154,11 @@
 3 app/src/main/kotlin/dev/omalauncher/wayland/Input.kt
 3 app/src/main/kotlin/dev/omalauncher/wayland/Keymap.kt
 1 app/src/main/kotlin/dev/omalauncher/wayland/Native.kt
-3 app/src/main/kotlin/dev/omalauncher/wayland/Seat.kt
+2 app/src/main/kotlin/dev/omalauncher/wayland/Seat.kt
 2 app/src/main/kotlin/dev/omalauncher/wayland/TextInput.kt
 1 app/src/main/kotlin/dev/omalauncher/wayland/WaylandServer.kt
 2 app/src/main/kotlin/dev/omalauncher/wayland/WindowRenderer.kt
-15 app/src/main/kotlin/dev/omalauncher/wayland/XdgShell.kt
+12 app/src/main/kotlin/dev/omalauncher/wayland/XdgShell.kt
 6 app/src/main/kotlin/dev/omalauncher/widgets/HomeFile.kt
 1 app/src/main/kotlin/dev/omalauncher/widgets/HomeItems.kt
 4 app/src/main/kotlin/dev/omalauncher/widgets/HomeStore.kt

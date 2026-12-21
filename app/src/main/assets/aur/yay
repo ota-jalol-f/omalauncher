@@ -6,7 +6,11 @@
 # drive yay themselves, like App Finder, get the same build as the Packages
 # screen. Their --sudo (App Finder's pkexec, which has no polkit here) loses
 # to ours: yay takes an option's first value.
-[ "$(id -u)" = 0 ] || exec /usr/bin/yay "$@"
+# Any other user is who yay expects, once root has put it there.
+if [ "$(id -u)" != 0 ]; then
+    [ -x /usr/bin/yay ] && exec /usr/bin/yay "$@"
+    exec sudo /usr/local/bin/yay "$@"
+fi
 
 # The rootfs ships without base-devel, and a terminal's yay doesn't come
 # through install.sh: without its sudo makepkg and yay fall back to su and ask

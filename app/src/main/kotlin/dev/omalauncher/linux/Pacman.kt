@@ -100,6 +100,8 @@ class Pacman(
     @WorkerThread
     private fun localNamesNow(): Set<String> = localDb.list().orEmpty().mapTo(HashSet(), ::packageName)
 
+    fun has(name: String): Boolean = localDb.list().orEmpty().any { packageName(it) == name }
+
     suspend fun withoutRemoved(packages: List<String>): List<String> = localNames().let { local -> packages.filter { it !in OPTIONAL_PACKAGES || it in local } }
 
     suspend fun installed(): List<Package> = withContext(Dispatchers.IO) { installedIn(localDb) }
@@ -161,7 +163,7 @@ class Pacman(
         script: String,
         publish: (JobState) -> Unit = { if (it == JobState.Idle) states.remove(name) else states[name] = it },
     ): Boolean {
-        val (ok, _) = proot.trackedJob(action, script, lock, publish)
+        val (ok, _) = proot.trackedJob(action, script, lock, root = true, publish = publish)
         Log.i(TAG, "${context.getString(action)} $name: ${if (ok) "ok" else "failed"}")
         revision.intValue++
         return ok

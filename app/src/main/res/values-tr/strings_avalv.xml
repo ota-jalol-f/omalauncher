@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">%1$s nasıl açılsın?</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">mikrofon</string>
+    <string name="audio_mic_on">mikrofon açık</string>
+    <string name="home_rename">yeniden adlandır</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">ana klasör</string>
+    <string name="settings_launcher_update_downloading">güncelleme indiriliyor… %%%1$d</string>
+    <string name="settings_launcher_update_installing">yükleniyor…</string>
+    <string name="settings_launcher_update_failed_because">güncellenemedi: %1$s</string>
+    <string name="style_behavior">davranış</string>
+    <string name="style_layout_lock">masaüstünü kilitle</string>
+    <string name="style_rotation">döndürme</string>
+    <string name="style_prompt_bar">giriş çubuğu</string>
+    <string name="style_folders">klasörler</string>
+    <string name="style_folders_closed">kapalı klasör</string>
+    <string name="style_folders_icons">simgeler</string>
+    <string name="style_folders_plate">simge gibi</string>
+    <string name="style_folders_open">açılış</string>
+    <string name="style_folders_center">ortada</string>
+    <string name="style_folders_in_place">simgesinden</string>
+    <string name="style_folders_dim">karartma</string>
+    <string name="style_folders_labels">uygulama adları</string>
+    <string name="style_folders_apps">uygulamalar</string>
+    <string name="style_folders_as_home">ana ekrandaki gibi</string>
+    <string name="style_subgrid">alt ızgara</string>
+    <string name="pages_make_home">ana ekran yap</string>
+    <string name="gestures_notifications">bildirimler</string>
+    <string name="gestures_quick_settings">hızlı ayarlar</string>
+    <string name="gestures_zones">bölgeye göre: sol, orta, sağ</string>
+    <string name="gestures_zone_left">sol üçte bir</string>
+    <string name="gestures_zone_center">orta üçte bir</string>
+    <string name="gestures_zone_right">sağ üçte bir</string>
+    <string name="gestures_zone_same">her yerdeki gibi</string>
+</resources>

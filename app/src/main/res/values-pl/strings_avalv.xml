@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">otwórz %1$s za pomocą</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">mikrofon</string>
+    <string name="audio_mic_on">mikrofon włączony</string>
+    <string name="home_rename">zmień nazwę</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">katalog domowy</string>
+    <string name="settings_launcher_update_downloading">pobieranie aktualizacji… %1$d%%</string>
+    <string name="settings_launcher_update_installing">instalowanie…</string>
+    <string name="settings_launcher_update_failed_because">nie udało się zaktualizować: %1$s</string>
+    <string name="style_behavior">zachowanie</string>
+    <string name="style_layout_lock">blokada pulpitu</string>
+    <string name="style_rotation">obracanie</string>
+    <string name="style_prompt_bar">pasek poleceń</string>
+    <string name="style_folders">foldery</string>
+    <string name="style_folders_closed">zamknięty folder</string>
+    <string name="style_folders_icons">ikony</string>
+    <string name="style_folders_plate">jako ikona</string>
+    <string name="style_folders_open">otwiera się</string>
+    <string name="style_folders_center">na środku</string>
+    <string name="style_folders_in_place">z ikony</string>
+    <string name="style_folders_dim">przyciemnienie</string>
+    <string name="style_folders_labels">nazwy aplikacji</string>
+    <string name="style_folders_apps">aplikacje</string>
+    <string name="style_folders_as_home">jak na ekranie głównym</string>
+    <string name="style_subgrid">podsiatka</string>
+    <string name="pages_make_home">ustaw jako główną</string>
+    <string name="gestures_notifications">powiadomienia</string>
+    <string name="gestures_quick_settings">szybkie ustawienia</string>
+    <string name="gestures_zones">według stref: lewa, środek, prawa</string>
+    <string name="gestures_zone_left">lewa jedna trzecia</string>
+    <string name="gestures_zone_center">środkowa jedna trzecia</string>
+    <string name="gestures_zone_right">prawa jedna trzecia</string>
+    <string name="gestures_zone_same">jak wszędzie</string>
+</resources>

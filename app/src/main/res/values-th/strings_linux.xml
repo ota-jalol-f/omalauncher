@@ -99,7 +99,7 @@
     <string name="linux_measuring">กำลังวัดขนาด…</string>
     <string name="linux_remove">นำ linux ออก</string>
     <string name="linux_remove_ask">นำ linux ออกไหม</string>
-    <string name="linux_remove_body">ลบแอป Linux เอเจนต์เขียนโค้ด แพ็กเกจ และทุกอย่างใน /root เช่น Downloads ส่วนธีม วอลเปเปอร์ วิดเจ็ต และหน้าจอหลักของคุณจะยังอยู่</string>
+    <string name="linux_remove_body">ลบแอป Linux เอเจนต์เขียนโค้ด แพ็กเกจ และทุกอย่างใน ~ เช่น Downloads ส่วนธีม วอลเปเปอร์ วิดเจ็ต และหน้าจอหลักของคุณจะยังอยู่</string>
     <string name="linux_remove_confirm">นำออก</string>
     <string name="linux_cancel">ยกเลิก</string>
     <string name="linux_gpu_title">การเร่งความเร็วด้วย gpu</string>
@@ -218,4 +218,27 @@
     <string name="packages_missing">ขาด (%1$d)</string>
     <string name="packages_missing_about">จากการนำเข้า หรือวิดเจ็ตของคุณต้องใช้</string>
     <string name="packages_missing_forget">ลืมรายการ</string>
+    <string name="linux_engine_title">เอนจิน Linux</string>
+    <string name="linux_engine_proot_about">ผ่านการพิสูจน์แล้ว</string>
+    <string name="linux_engine_burrow_about">ใหม่: ทำงานกับไฟล์เร็วขึ้น ใช้แบตเตอรี่น้อยลง</string>
+    <string name="linux_engine_switching">กำลังเปลี่ยนเอนจิน Linux จะเริ่มใหม่…</string>
+    <string name="linux_engine_failed">เอนจินอีกตัวเริ่มทำงานบนโทรศัพท์นี้ไม่ได้ จึงใช้ตัวเดิมต่อไป</string>
+    <string name="linux_engine_body">Linux จะเริ่มใหม่: แอป เทอร์มินัล และเอเจนต์จะปิด และงานที่ทำอยู่จะหยุด ไฟล์และโปรแกรมยังอยู่ครบ และเปลี่ยนกลับได้ทุกเมื่อ</string>
+    <string name="linux_engine_switch">เปลี่ยนเป็น %1$s</string>
+    <string name="linux_step_secrets">กำลังติดตั้งที่เก็บรหัสผ่าน</string>
+    <string name="linux_step_portal">กำลังส่งธีมสว่างหรือมืดไปยัง Linux</string>
+    <string name="linux_user_title">ผู้ใช้</string>
+    <string name="linux_user_about">%1$s · โปรแกรมทำงานด้วยผู้ใช้นี้ ใช้ sudo เพื่อเป็น root</string>
+    <string name="linux_user_rename">เปลี่ยนชื่อ</string>
+    <string name="linux_step_x11">รองรับโปรแกรม X11 รุ่นเก่า</string>
+    <string name="linux_apps_channel">แอป Linux</string>
+    <string name="linux_media_channel">กำลังเล่นใน Linux</string>
+    <string name="linux_apps_quiet_channel">แอป Linux แบบเงียบ</string>
+    <string name="linux_step_screencast">กำลังเตรียมการแชร์หน้าจอสำหรับโปรแกรม Linux</string>
+    <string name="linux_step_theme">กำลังเตรียมธีมมืดสำหรับโปรแกรม Linux</string>
+    <string name="linux_system">ระบบ Linux</string>
+    <string name="linux_system_note">แต่ละระบบมีไฟล์และโปรแกรมของตัวเอง การสลับจะรีสตาร์ตลอนเชอร์</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (ทดสอบ)</string>
+    <string name="linux_step_omarchy">กำลังติดตั้ง Omarchy</string>
 </resources>

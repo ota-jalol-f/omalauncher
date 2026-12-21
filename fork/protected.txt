@@ -1,0 +1,4 @@
+app/src/main/kotlin/dev/omalauncher/voice/
+app/src/main/kotlin/dev/omalauncher/ui/voice/
+app/src/main/kotlin/dev/omalauncher/VoiceActivity.kt
+app/src/main/res/values*/strings_voice.xml

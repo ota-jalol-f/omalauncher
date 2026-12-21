@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">traducción sin conexión</string>
+    <string name="translation_subtitle">modelos de traducción en el teléfono para las apps que traducen</string>
+    <string name="translation_about">Los traductores funcionan sin internet en los idiomas descargados aquí, entre dos cualesquiera; el inglés viene con cada uno. Un traductor descarga solo los idiomas que eliges por Wi-Fi. El texto se queda en el teléfono.</string>
+    <string name="translation_pack">desde y hacia cualquier otro idioma descargado · %1$s</string>
+    <string name="translation_no_model">no hay traducción sin conexión de %1$s → %2$s: descarga su paquete en Ajustes → traducción sin conexión</string>
+    <string name="translation_unavailable">esta versión del launcher no tiene traducción sin conexión</string>
+</resources>

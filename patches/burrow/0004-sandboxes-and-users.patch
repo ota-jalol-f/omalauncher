@@ -1,0 +1,723 @@
+diff --git a/src/burrow.h b/src/burrow.h
+index 7d9f870..db94e50 100644
+--- a/src/burrow.h
++++ b/src/burrow.h
+@@ -50,7 +50,7 @@ enum {
+     NR_statfs = 43, NR_fstatfs = 44, NR_truncate = 45, NR_faccessat = 48, NR_chdir = 49, NR_chroot = 51, NR_fchmodat = 53, NR_fchownat = 54,
+     NR_fchown = 55, NR_openat = 56, NR_close = 57, NR_getdents64 = 61, NR_lseek = 62, NR_read = 63, NR_write = 64, NR_pread64 = 67,
+     NR_readlinkat = 78, NR_newfstatat = 79, NR_fstat = 80, NR_utimensat = 88, NR_exit_group = 94,
+-    NR_tgkill = 131, NR_sigaltstack = 132, NR_rt_sigaction = 134, NR_rt_sigprocmask = 135, NR_rt_sigreturn = 139,NR_setregid = 143, NR_setgid = 144,
++    NR_capget = 90, NR_capset = 91, NR_tgkill = 131, NR_sigaltstack = 132, NR_rt_sigaction = 134, NR_rt_sigprocmask = 135, NR_rt_sigreturn = 139,NR_setregid = 143, NR_setgid = 144,
+     NR_setreuid = 145, NR_setuid = 146, NR_setresuid = 147, NR_getresuid = 148, NR_setresgid = 149,
+     NR_getresgid = 150, NR_uname = 160, NR_setfsuid = 151, NR_setfsgid = 152, NR_getgroups = 158, NR_setgroups = 159, NR_umask = 166, NR_prctl = 167,
+     NR_getpid = 172, NR_getuid = 174, NR_geteuid = 175, NR_getgid = 176, NR_getegid = 177, NR_gettid = 178,
+@@ -203,7 +203,9 @@ struct config {
+     uint32_t real_uid, real_gid;
+     uint32_t ids[ID_COUNT]; /* the guest's, emulated; atomic */
+     uint32_t groups[MAX_GROUPS]; /* its supplementary groups, emulated */
++    uint32_t owner_uid, owner_gid; /* -u: who the app's own processes outside the guest are to it */
+     int group_count;
++    uint32_t init_pid;       /* process 1 of the guest's pid namespace, as the kernel numbers it; 0 without one */
+     char exe[PATH_MAX];      /* the guest program, as a guest path */
+     char execfn[PATH_MAX];   /* the file as execve() was given it, AT_EXECFN: a symlink's own path, as the kernel's */
+     char host_exe[PATH_MAX]; /* and as a host path */
+@@ -227,11 +229,18 @@ long do_kcmp(const uint64_t* x);
+ /* device.c: devices played by a server (video decoders). */
+ int device_served(long fd);
+ long device_open(const char* host, long flags);
++struct device_ask;
++long device_question(const char* host, const struct device_ask* question, void* body, uint32_t room, uint32_t* size, long* fd);
+ long device_ioctl(const uint64_t* x);
+ long device_mmap(const uint64_t* x);
+ void device_stat(long fd, struct kstat* st); /* @fd -1 for a path */
+ void device_statx(long fd, struct kstatx* st);
+ 
++/* sound.c: the sound card, another such device. */
++int sound_minor(long fd); /* -1: not of the card */
++long sound_ioctl(const uint64_t* x);
++long sound_mmap(const uint64_t* x);
++
+ /* -- Functions -------------------------------------------------------------------- */
+ 
+ /* A syscall through Burrow's gadget, which the filter lets through. */
+@@ -279,6 +288,7 @@ int decode_config(const char* s);
+ /* path.c */
+ long guest_absolute(long dirfd, const char* path, char* out);
+ long to_host(const char* guest, int follow, char* host, char* resolved);
++const char* absent_namespace(const char* guest, long* name_at);
+ long host_path(long dirfd, const char* path, int follow, char* host);
+ long host_to_guest(const char* host, char* out, long size);
+ void note_path(const char* host, const char* guest);
+diff --git a/src/config.c b/src/config.c
+index 67e52e5..506b602 100644
+--- a/src/config.c
++++ b/src/config.c
+@@ -43,7 +43,7 @@ static char* put_number(char* at, char* end, unsigned long value) {
+ 
+ long encode_config(char* to, long size, const char* exe, const char* host_exe, const char* name, const char* execfn) {
+     char* end = to + size;
+-    char* at = put(to, end, "12");
++    char* at = put(to, end, "13");
+     at = put_number(at, end, cfg.kgsl_rdev);
+     at = put(at, end, cfg.root);
+     at = put(at, end, cfg.self);
+@@ -63,6 +63,9 @@ long encode_config(char* to, long size, const char* exe, const char* host_exe, c
+     at = put_number(at, end, (unsigned long) cfg.allow_app_ports);
+     at = put_number(at, end, (unsigned long) cfg.group_count);
+     for (int i = 0; i < cfg.group_count; i++) at = put_number(at, end, cfg.groups[i]);
++    at = put_number(at, end, cfg.owner_uid);
++    at = put_number(at, end, cfg.owner_gid);
++    at = put_number(at, end, cfg.init_pid);
+     at = put_number(at, end, (unsigned long) cfg.bind_count);
+     for (int i = 0; i < cfg.bind_count; i++) {
+         at = put(at, end, cfg.binds[i].guest);
+@@ -107,7 +110,7 @@ static int take_number(const char** s, unsigned long* value) {
+ int decode_config(const char* s) {
+     char version[8];
+     unsigned long v;
+-    if (!take(&s, version, sizeof(version)) || !same(version, "12")) return 0;
++    if (!take(&s, version, sizeof(version)) || !same(version, "13")) return 0;
+     if (!take_number(&s, &v)) return 0;
+     cfg.kgsl_rdev = v;
+     if (!take(&s, cfg.root, sizeof(cfg.root)) || !take(&s, cfg.self, sizeof(cfg.self))) return 0;
+@@ -137,6 +140,12 @@ int decode_config(const char* s) {
+         if (!take_number(&s, &v)) return 0;
+         cfg.groups[i] = (uint32_t) v;
+     }
++    if (!take_number(&s, &v)) return 0;
++    cfg.owner_uid = (uint32_t) v;
++    if (!take_number(&s, &v)) return 0;
++    cfg.owner_gid = (uint32_t) v;
++    if (!take_number(&s, &v)) return 0;
++    cfg.init_pid = (uint32_t) v;
+     if (!take_number(&s, &v) || v > MAX_BINDS) return 0;
+     cfg.bind_count = (int) v;
+     for (int i = 0; i < cfg.bind_count; i++) {
+diff --git a/src/device.c b/src/device.c
+index 4474edb..f3ad6ae 100644
+--- a/src/device.c
++++ b/src/device.c
+@@ -21,6 +21,8 @@
+ #define TCP_KEEPCNT 6 /* the capture queue: 1 off, 2 running, 3 past its last frame */
+ #define TCP_USER_TIMEOUT 18
+ #define S_IFSOCK 0140000
++#define S_IFIFO 0010000
++#define MAJOR_SOUND 116
+ #define STICKY 01000
+ 
+ enum { QUERYBUF = 9, QBUF = 15, EXPBUF = 16, DQBUF = 17, STREAMON = 18, STREAMOFF = 19, DECODER_CMD = 96, G_EXT_CTRLS = 71, TRY_EXT_CTRLS = 73, DQEVENT = 89, PREPARE_BUF = 93 };
+@@ -85,9 +87,11 @@ static uint64_t number(uint32_t major, uint32_t minor) {
+ }
+ 
+ void device_stat(long fd, struct kstat* st) {
+-    if ((st->mode & 0170000) != S_IFSOCK) return;
++    int sound = fd >= 0 && (st->mode & 0170000) == S_IFIFO ? sound_minor(fd) : -1;
++    if ((st->mode & 0170000) != S_IFSOCK && sound < 0) return;
+     uint32_t major, minor;
+-    if (fd >= 0 && device_served(fd)) major = (uint32_t) option(fd, TCP_KEEPINTVL), minor = (uint32_t) option(fd, TCP_KEEPIDLE) - 1;
++    if (sound >= 0) major = MAJOR_SOUND, minor = (uint32_t) sound;
++    else if (fd >= 0 && device_served(fd)) major = (uint32_t) option(fd, TCP_KEEPINTVL), minor = (uint32_t) option(fd, TCP_KEEPIDLE) - 1;
+     else if (st->mode & STICKY) major = (uint32_t) st->times[2] >> 16, minor = (uint32_t) st->times[2] & 0xffff;
+     else return;
+     st->mode = S_IFCHR | 0660;
+@@ -95,8 +99,10 @@ void device_stat(long fd, struct kstat* st) {
+ }
+ 
+ void device_statx(long fd, struct kstatx* st) {
+-    if ((st->mode & 0170000) != S_IFSOCK) return;
+-    if (fd >= 0 && device_served(fd)) st->rdev_major = (uint32_t) option(fd, TCP_KEEPINTVL), st->rdev_minor = (uint32_t) option(fd, TCP_KEEPIDLE) - 1;
++    int sound = fd >= 0 && (st->mode & 0170000) == S_IFIFO ? sound_minor(fd) : -1;
++    if ((st->mode & 0170000) != S_IFSOCK && sound < 0) return;
++    if (sound >= 0) st->rdev_major = MAJOR_SOUND, st->rdev_minor = (uint32_t) sound;
++    else if (fd >= 0 && device_served(fd)) st->rdev_major = (uint32_t) option(fd, TCP_KEEPINTVL), st->rdev_minor = (uint32_t) option(fd, TCP_KEEPIDLE) - 1;
+     else if (st->mode & STICKY) st->rdev_major = (uint32_t) st->times[6] >> 16, st->rdev_minor = (uint32_t) st->times[6] & 0xffff;
+     else return;
+     st->mode = S_IFCHR | 0660;
+@@ -136,6 +142,10 @@ static long ask(const char* host, const struct device_ask* question, const int32
+     return answer.result;
+ }
+ 
++long device_question(const char* host, const struct device_ask* question, void* body, uint32_t room, uint32_t* size, long* fd) {
++    return ask(host, question, 0, 0, body, room, size, fd, 1);
++}
++
+ long device_open(const char* host, long flags) {
+     struct kstat st;
+     long r = sys(NR_newfstatat, AT_FDCWD, host, &st, 0);
+@@ -181,7 +191,7 @@ static int captures(uint32_t type) { return type == CAPTURE || type == CAPTURE_P
+ static long take_frame(long fd, struct buffer* b) {
+     struct device_frame frame;
+     long r = sys6(NR_recvfrom, fd, (long) &frame, sizeof frame, 0x40 /* MSG_DONTWAIT */, 0, 0);
+-    if (r == -EAGAIN && !(sys(NR_fcntl, fd, 3 /* F_GETFL */, 0, 0) & O_NONBLOCK))
++    if (r == -EAGAIN && option(fd, TCP_KEEPCNT) == 2 && !(sys(NR_fcntl, fd, 3 /* F_GETFL */, 0, 0) & O_NONBLOCK))
+         r = waiting(NR_recvfrom, fd, (long) &frame, sizeof frame, MSG_WAITALL, 0, 0);
+     if (r == 0) return -19 /* ENODEV */;
+     if (r < 0) return r;
+@@ -194,6 +204,10 @@ static long take_frame(long fd, struct buffer* b) {
+     b->sequence = frame.sequence;
+     if (b->type == CAPTURE) {
+         b->used = frame.used[0];
++        if (frame.length) {
++            b->length = frame.length;
++            b->m.any = frame.offset;
++        }
+         return 0;
+     }
+     for (uint32_t i = 0; i < b->length && i < DEVICE_PLANES; i++) {
+diff --git a/src/device_wire.h b/src/device_wire.h
+index 1b14e9b..6f460fc 100644
+--- a/src/device_wire.h
++++ b/src/device_wire.h
+@@ -7,8 +7,10 @@
+ #define DEVICE_ROOM 4096
+ #define DEVICE_PLANES 4
+ #define DEVICE_MAP_FROM 0xf0000000u
++#define SOUND_MAP_FROM 0x80000000u
++#define SOUND_MARK 60
+ 
+-enum { DEVICE_OPEN = 1, DEVICE_IOCTL, DEVICE_MMAP };
++enum { DEVICE_OPEN = 1, DEVICE_IOCTL, DEVICE_MMAP, DEVICE_FRAME };
+ 
+ struct device_ask {
+     uint32_t op, command, key, size;
+@@ -24,7 +26,7 @@ struct device_frame {
+     uint32_t index, flags, sequence, planes;
+     int64_t seconds, micros;
+     uint32_t used[DEVICE_PLANES];
+-    uint32_t spare[4];
++    uint32_t length, offset, spare[2];
+ };
+ 
+ #endif
+diff --git a/src/main.c b/src/main.c
+index e68fc78..34590b7 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -211,6 +211,19 @@ static void launch(long argc, char** argv, char** envp) {
+             if (keep_count == MAX_KEEPS) die("too many kept paths", 0);
+             keep[keep_count++] = argv[++i];
+         }
++        else if (same(a, "-u")) {
++            const char* p = argv[++i];
++            unsigned long user = parse_unsigned(&p), group = *p == ':' ? (p++, parse_unsigned(&p)) : user;
++            if (user > 0xfffffffe || group > 0xfffffffe) die("bad user ", argv[i]);
++            for (int k = RUID; k <= FSUID; k++) cfg.ids[k] = (uint32_t) user;
++            for (int k = RGID; k <= FSGID; k++) cfg.ids[k] = (uint32_t) group;
++            cfg.owner_uid = (uint32_t) user;
++            cfg.owner_gid = (uint32_t) group;
++            cfg.groups[0] = (uint32_t) group;
++            cfg.group_count = 1;
++            while (*p == ',' && cfg.group_count < MAX_GROUPS) p++, cfg.groups[cfg.group_count++] = (uint32_t) parse_unsigned(&p);
++            if (*p) die("bad user ", argv[i]);
++        }
+         else if (same(a, "-d")) {
+             const char* p = argv[++i];
+             unsigned long port = parse_unsigned(&p);
+@@ -228,7 +241,7 @@ static void launch(long argc, char** argv, char** envp) {
+         else die("unknown option ", a);
+     }
+     if (root == 0 || i >= argc)
+-        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--keep-children] [--allow-app-ports] PROGRAM [ARG]...", 0);
++        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-u UID[:GID[,GROUP]...]] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--keep-children] [--allow-app-ports] PROGRAM [ARG]...", 0);
+     cfg.exec_fd = -1;
+ 
+     long fd = sys(NR_openat, AT_FDCWD, root, O_PATH | O_DIRECTORY | O_CLOEXEC, 0);
+@@ -242,8 +255,8 @@ static void launch(long argc, char** argv, char** envp) {
+         die("cannot find Burrow's own binary", 0);
+     cfg.real_uid = (uint32_t) sys(NR_getuid, 0, 0, 0, 0);
+     cfg.real_gid = (uint32_t) sys(NR_getgid, 0, 0, 0, 0);
+-    /* ids[] start at 0: the guest is root, in group root only. */
+-    cfg.group_count = 1;
++    /* Without -u, ids[] start at 0: the guest is root, in group root only. */
++    if (cfg.group_count == 0) cfg.group_count = 1;
+ 
+     /* Before any path: Android may trap a syscall of ours (openat2), and the
+      * handler turns that into ENOSYS instead of a death by SIGSYS. */
+diff --git a/src/path.c b/src/path.c
+index a665187..7d74c37 100644
+--- a/src/path.c
++++ b/src/path.c
+@@ -1075,8 +1075,39 @@ static int unwind(const char* guest, char* out) {
+     return 0;
+ }
+ 
++/* /proc/<pid>/ns/<name> of a namespace this kernel was built without, or 0. Linux 3.8+ has them all, and programs
++ * (Chromium, Flatpak) look there for what they may unshare; unshare() and clone() pretend. The initial
++ * namespaces' inode numbers are the kernel's (PROC_*_INIT_INO). */
++const char* absent_namespace(const char* guest, long* name_at) {
++    static const struct {
++        const char *name, *link;
++    } known[] = {{"user", "user:[4026531837]"}, {"pid", "pid:[4026531836]"}, {"pid_for_children", "pid:[4026531836]"}, {"ipc", "ipc:[4026531839]"}};
++    if (!starts_with(guest, "/proc/")) return 0;
++    long at = 6;
++    while (guest[at] && guest[at] != '/') at++;
++    if (!starts_with(guest + at, "/ns/")) return 0;
++    at += 4;
++    for (unsigned i = 0; i < sizeof known / sizeof *known; i++) {
++        if (!same(guest + at, known[i].name)) continue;
++        char own[40] = "/proc/self/ns/";
++        struct kstat st;
++        copy(own + 14, sizeof own - 14, known[i].name);
++        if (sys(NR_newfstatat, AT_FDCWD, own, &st, AT_SYMLINK_NOFOLLOW) != -ENOENT) return 0;
++        *name_at = at;
++        return known[i].link;
++    }
++    return 0;
++}
++
+ long to_host(const char* guest, int follow, char* host, char* resolved) {
+     char scratch[PATH_MAX];
++    long name_at;
++    if (absent_namespace(guest, &name_at)) {
++        char present[PATH_MAX];
++        memcpy(present, guest, name_at);
++        memcpy(present + name_at, "uts", 4);
++        return to_host(present, follow, host, resolved);
++    }
+     int served = resolved == 0 && no_openat2; /* by the memo */
+     if (resolved == 0) resolved = scratch;
+     /* A guest process's root is the rootfs, not Android's "/", or the directory
+diff --git a/src/sound.c b/src/sound.c
+new file mode 100644
+index 0000000..6fb12d7
+--- /dev/null
++++ b/src/sound.c
+@@ -0,0 +1,158 @@
++/* The sound card a server outside plays (see device.c): /dev/snd/controlC0, pcmC0D0p and pcmC0D0c. open() gives an
++ * end of a pipe, the only descriptor whose readiness for writing its other end decides: one page of it, full until
++ * the card has room. F_SETSIG tells it from other pipes, without O_ASYNC it means nothing else. A program's call
++ * takes the readiness back, the card gives it again. The samples and the pointers are in memory both sides map, so
++ * a program that maps them, as PulseAudio and PipeWire do, hardly asks the server anything. */
++#include "burrow.h"
++#include "device_wire.h"
++
++#define F_GETFL 3
++#define F_GETSIG 11
++#define O_NONBLOCK 04000
++#define S_IFIFO 0010000
++#define MAJOR_SOUND 116
++#define POLLIN 1
++#define POLLOUT 4
++
++enum { CONTROL, PLAYBACK, CAPTURE };
++enum { DRAIN = 0x44, PAUSE = 0x45, HW_PARAMS = 0x11, HWSYNC = 0x22, WRITE = 0x50, READ = 0x51, LINK = 0x60 };
++
++static const char* const paths[] = {"/dev/snd/controlC0", "/dev/snd/pcmC0D0p", "/dev/snd/pcmC0D0c"};
++static const uint8_t minors[] = {0, 16, 24};
++
++static int kind_of(long fd) {
++    long mark = sys(NR_fcntl, fd, F_GETSIG, 0, 0) - SOUND_MARK;
++    return mark >= CONTROL && mark <= CAPTURE ? (int) mark : -1;
++}
++
++int sound_minor(long fd) {
++    int kind = kind_of(fd);
++    return kind < 0 ? -1 : minors[kind];
++}
++
++static uint32_t key_of(long fd) {
++    struct kstat st;
++    return sys(NR_fstat, fd, &st, 0, 0) == 0 ? (uint32_t) (st.ino & 0x7fffffff) : 0;
++}
++
++static int ready(long fd, int kind, long millis) {
++    struct {
++        int32_t fd;
++        int16_t events, revents;
++    } p = {(int32_t) fd, kind == PLAYBACK ? POLLOUT : POLLIN, 0};
++    int64_t time[2] = {millis / 1000, millis % 1000 * 1000000};
++    long r = millis == 0 ? sys6(NR_ppoll, (long) &p, 1, (long) time, 0, 0, 0) : waiting(NR_ppoll, (long) &p, 1, millis < 0 ? 0 : (long) time, 0, 0, 0);
++    return r < 0 ? (int) r : r > 0 && (p.revents & p.events) != 0;
++}
++
++static void unready(long fd, int kind) {
++    char token[8];
++    if (kind == CONTROL || ready(fd, kind, 0) <= 0) return;
++    if (kind == PLAYBACK) sys(64 /* write */, fd, "x", 1, 0);
++    else sys(63 /* read */, fd, token, sizeof token, 0);
++}
++
++static int waits(long fd) { return !(sys(NR_fcntl, fd, F_GETFL, 0, 0) & O_NONBLOCK); }
++
++static long frame_of(const char* host, uint32_t key, int forget) {
++    static struct {
++        uint32_t key;
++        int32_t bytes;
++    } known[4];
++    static int next;
++    for (int i = 0; i < 4; i++) {
++        if (known[i].key != key) continue;
++        if (!forget) return known[i].bytes;
++        known[i].key = 0;
++    }
++    if (forget) return 0;
++    struct device_ask question = {DEVICE_FRAME, 0, key, 0, 0, 0};
++    long r = device_question(host, &question, 0, 0, 0, 0);
++    if (r > 0) known[next].bytes = (int32_t) r, known[next].key = key, next = (next + 1) % 4;
++    return r;
++}
++
++static long transfer(long fd, int kind, const char* host, uint32_t command, long* x) {
++    uint32_t key = key_of(fd);
++    long frame = frame_of(host, key, 0), left = x[2], done = 0;
++    if (frame <= 0) return frame ? frame : -5;
++    char* at = (char*) x[1];
++    int out = kind == CAPTURE, blocking = waits(fd);
++    while (left > 0) {
++        char body[DEVICE_ROOM];
++        long n = (long) sizeof body / frame;
++        if (n > left) n = left;
++        if (!out) memcpy(body, at, (size_t) (n * frame));
++        unready(fd, kind);
++        struct device_ask question = {DEVICE_IOCTL, command, key, (uint32_t) (n * frame), 0, 0};
++        uint32_t back = 0;
++        long r = device_question(host, &question, body, sizeof body, &back, 0);
++        if (r == -EAGAIN && blocking) {
++            int w = ready(fd, kind, -1);
++            if (w >= 0) continue;
++            r = w;
++        }
++        if (r < 0) {
++            if (done == 0) return r;
++            break;
++        }
++        if (out) memcpy(at, body, (size_t) (r * frame));
++        at += r * frame;
++        left -= r;
++        done += r;
++    }
++    x[0] = done;
++    return 0;
++}
++
++long sound_ioctl(const uint64_t* x) {
++    long fd = (long) (int) x[0];
++    uint32_t command = (uint32_t) x[1], size = command >> 16 & 0x3fff, which = command & 0xff;
++    int kind = kind_of(fd);
++    if (kind < 0) return sys(NR_ioctl, x[0], x[1], x[2], 0);
++    char host[PATH_MAX], body[DEVICE_ROOM];
++    long r = host_path(AT_FDCWD, paths[kind], 1, host);
++    if (r < 0) return r;
++    if (size > sizeof body) return -25 /* ENOTTY */;
++    if (kind != CONTROL) {
++        if (which == WRITE || which == READ) return transfer(fd, kind, host, command, (long*) x[2]);
++        if (which == HW_PARAMS) frame_of(host, key_of(fd), 1);
++        if (which == HWSYNC) { /* the pointers are in the shared page already */
++            unready(fd, kind);
++            return 0;
++        }
++        if (which == LINK) return -38 /* ENOSYS */;
++    }
++    int by_value = kind != CONTROL && which == PAUSE;
++    if (size && !by_value && x[2] == 0) return -EFAULT;
++    for (;;) {
++        if (by_value) *(int32_t*) body = (int32_t) x[2];
++        else if (size) memcpy(body, (const void*) x[2], size);
++        unready(fd, kind);
++        struct device_ask question = {DEVICE_IOCTL, command, key_of(fd), size, 0, 0};
++        uint32_t back = 0;
++        r = device_question(host, &question, body, sizeof body, &back, 0);
++        if (kind == PLAYBACK && which == DRAIN && r == -EAGAIN && waits(fd)) {
++            int w = ready(fd, kind, 1000);
++            if (w >= 0) continue;
++            return w;
++        }
++        if (!by_value && back && back <= size) memcpy((void*) x[2], body, back);
++        return r;
++    }
++}
++
++long sound_mmap(const uint64_t* x) {
++    long fd = (long) (int) x[4], memory = -1;
++    int kind = kind_of(fd);
++    if (kind <= CONTROL) return kind < 0 ? sys6(NR_mmap, x[0], x[1], x[2], x[3], x[4], x[5]) : -6 /* ENXIO */;
++    char host[PATH_MAX];
++    long r = host_path(AT_FDCWD, paths[kind], 1, host);
++    if (r < 0) return r;
++    struct device_ask question = {DEVICE_MMAP, 0, key_of(fd), 0, x[5], x[1]};
++    r = device_question(host, &question, 0, 0, 0, &memory);
++    if (r < 0 || memory < 0) return r < 0 ? r : -EINVAL;
++    r = sys6(NR_mmap, x[0], x[1], x[2], x[3], memory, r);
++    sys(NR_close, memory, 0, 0, 0);
++    return r;
++}
+diff --git a/src/trap.c b/src/trap.c
+index 4b6eebf..123898d 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -19,6 +19,7 @@ extern char burrow_gadget[], burrow_sigreturn[];
+ /* -- The filter --------------------------------------------------------------------- */
+ 
+ static const uint16_t trapped[] = {
++    NR_capget, NR_capset,
+     NR_setxattr, NR_lsetxattr, NR_getxattr, NR_lgetxattr, NR_listxattr, NR_llistxattr, NR_removexattr,
+     NR_lremovexattr, NR_getcwd, NR_inotify_add_watch, NR_mknodat, NR_mkdirat, NR_unlinkat, NR_symlinkat,
+     NR_linkat, NR_renameat, NR_statfs, NR_fstatfs, NR_truncate, NR_faccessat, NR_chdir, NR_fchmodat, NR_fchownat, NR_fchown,
+@@ -64,6 +65,8 @@ struct sock_filter {
+ #define AUDIT_ARCH_AARCH64 0xc00000b7u
+ #define DRM_IOCTL_VERSION 0xc0406400u
+ #define VIDEO_IOCTLS 0x5600u
++#define PCM_IOCTLS 0x4100u
++#define CONTROL_IOCTLS 0x5500u
+ #define SIOCGIFNAME 0x8910u
+ #define SIOCGIFCOUNT 0x8938u
+ #define EXEC_STACK 0x01000007u /* PROT_READ | PROT_WRITE | PROT_EXEC | PROT_GROWSDOWN */
+@@ -94,7 +97,7 @@ long install_filter(void) {
+     memcpy(trapping, trapped, sizeof trapped);
+     if (cfg.robust) memcpy(trapping + n_trap, robust_only, sizeof robust_only), n_trap += N_ROBUST;
+     unsigned n_watched = n_cond + n_trap;
+-    struct sock_filter f[12 + N_COND + 2 * N_MAX + 112];
++    struct sock_filter f[12 + N_COND + 2 * N_MAX + 120];
+     int i = 0;
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 4}; /* arch */
+     f[i++] = (struct sock_filter){JEQ, 1, 0, AUDIT_ARCH_AARCH64};
+@@ -148,7 +151,7 @@ long install_filter(void) {
+     /* ioctl(DRM_IOCTL_VERSION): the render node is KGSL, see do_drm_version().
+      * The termios2 ioctls (glibc 2.42+): Android's SELinux refuses them, see do_termios2().
+      * The interface ioctls (SIOCGIFNAME up to SIOCGIFCOUNT), see do_interface(). */
+-    f[i++] = (struct sock_filter){JEQ, 0, 12, NR_ioctl};
++    f[i++] = (struct sock_filter){JEQ, 0, 15, NR_ioctl};
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 24}; /* args[1], low half */
+     f[i++] = (struct sock_filter){JEQ, 8, 0, DRM_IOCTL_VERSION};
+     f[i++] = (struct sock_filter){JEQ, 7, 0, TCGETS2};
+@@ -161,6 +164,10 @@ long install_filter(void) {
+     f[i++] = (struct sock_filter){AND, 0, 0, 0xff00};
+     f[i++] = (struct sock_filter){JEQ, 0, 1, VIDEO_IOCTLS};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
++    /* 'A' and 'U', the sound card: see sound.c. */
++    f[i++] = (struct sock_filter){JEQ, 1, 0, PCM_IOCTLS};
++    f[i++] = (struct sock_filter){JEQ, 0, 1, CONTROL_IOCTLS};
++    f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
+     /* The waits that swap in a signal mask, only with one (see wait_masked()). */
+     static const struct {
+@@ -189,7 +196,7 @@ long install_filter(void) {
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 60}; /* args[5], high half */
+     f[i++] = (struct sock_filter){JEQ, 0, 2, 0};
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 56};
+-    f[i++] = (struct sock_filter){JGE, 2, 0, DEVICE_MAP_FROM};
++    f[i++] = (struct sock_filter){JGE, 2, 0, SOUND_MAP_FROM};
+     f[i++] = (struct sock_filter){LD_ABS, 0, 0, 40}; /* args[3], low half */
+     f[i++] = (struct sock_filter){JSET, 0, 1, cfg.robust ? MMAP_TRAPPED : 0};
+     f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
+@@ -225,6 +232,65 @@ long install_filter(void) {
+     return sys(NR_seccomp, 1 /* SECCOMP_SET_MODE_FILTER */, 0, &prog, 0);
+ }
+ 
++/* -- A pid namespace ------------------------------------------------------------------- */
++
++#define NR_rt_sigqueueinfo 138
++#define NR_tkill 130
++#define NR_kill 129
++#define NR_setpriority 140
++#define NR_getpriority 141
++#define NR_getppid 173
++#define NR_rt_tgsigqueueinfo 240
++#define NR_prlimit64 261
++#define FIRST_SCHED 118 /* sched_setparam ... sched_getaffinity */
++#define LAST_SCHED 123
++
++static const uint16_t pid_calls[] = {NR_getpid, NR_gettid, NR_getppid, NR_kill, NR_tkill, NR_tgkill, NR_rt_sigqueueinfo, NR_rt_tgsigqueueinfo,
++                                     NR_setpriority, NR_getpriority, NR_prlimit64, 118, 119, 120, 121, 122, 123};
++
++/* Its process 1 is the child clone() made with CLONE_NEWPID, the others keep the kernel's numbers: Chromium's zygote
++ * wants to be process 1. The kernel keeps this filter for the children, so nobody else pays for these calls. */
++static void enter_pid_namespace(void) {
++    int known = cfg.init_pid != 0;
++    cfg.init_pid = (uint32_t) sys(NR_getpid, 0, 0, 0, 0);
++    if (known) return;
++    enum { N = sizeof(pid_calls) / sizeof(*pid_calls) };
++    uint64_t gadget = (uint64_t) burrow_gadget;
++    struct sock_filter f[N + 12];
++    int i = 0;
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 12}; /* instruction pointer, high half */
++    f[i++] = (struct sock_filter){JEQ, 0, 4, (uint32_t) (gadget >> 32)};
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 8};
++    f[i++] = (struct sock_filter){JEQ, 1, 0, (uint32_t) gadget + 4};
++    f[i++] = (struct sock_filter){JEQ, 0, 1, (uint32_t) gadget};
++    f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
++    f[i++] = (struct sock_filter){LD_ABS, 0, 0, 0}; /* nr */
++    for (int k = 0; k < N; k++) f[i++] = (struct sock_filter){JEQ, (uint8_t) (N - k), 0, pid_calls[k]};
++    f[i++] = (struct sock_filter){RET, 0, 0, RET_ALLOW};
++    f[i++] = (struct sock_filter){RET, 0, 0, RET_TRAP | TRAP_DATA};
++    struct {
++        unsigned short len;
++        struct sock_filter* filter;
++    } prog = {(unsigned short) i, f};
++    sys(NR_seccomp, 1 /* SECCOMP_SET_MODE_FILTER */, 0, &prog, 0);
++}
++
++static long kernel_pid(uint64_t pid) { return (int) pid == 1 && cfg.init_pid ? (long) cfg.init_pid : (long) (int) pid; }
++static long guest_pid(long pid) { return pid > 0 && (uint32_t) pid == cfg.init_pid ? 1 : pid; }
++
++static long pid_call(long nr, const uint64_t* x) {
++    switch (nr) {
++    case NR_getpid: case NR_gettid: return guest_pid(sys(nr, 0, 0, 0, 0));
++    case NR_getppid: return sys(NR_getpid, 0, 0, 0, 0) == (long) cfg.init_pid ? 0 : guest_pid(sys(nr, 0, 0, 0, 0));
++    case NR_kill:
++        if ((int) x[0] == -1) return -ESRCH;
++        break;
++    case NR_tgkill: case NR_rt_tgsigqueueinfo: return sys6(nr, kernel_pid(x[0]), kernel_pid(x[1]), (long) x[2], (long) x[3], 0, 0);
++    case NR_setpriority: case NR_getpriority: return sys(nr, (long) x[0], x[0] == 0 ? kernel_pid(x[1]) : (long) x[1], (long) x[2], 0);
++    }
++    return sys(nr, kernel_pid(x[0]), (long) x[1], (long) x[2], (long) x[3]);
++}
++
+ /* -- Ids (proot's fake_id0) ------------------------------------------------------------ */
+ 
+ static uint32_t id(int which) { return __atomic_load_n(&cfg.ids[which], __ATOMIC_RELAXED); }
+@@ -356,7 +422,13 @@ static long wait_masked(long nr, const uint64_t* x) {
+ /* A SIGSYS that is not ours: the guest's own filters (Firefox's sandbox),
+  * Android's, or a kill(). */
+ static void foreign(int sig, struct ksiginfo* info, struct kucontext* uc) {
+-    uintptr_t h = guest_sigsys.handler;
++    uintptr_t h = guest_sigsys.handler, at = uc->mcontext.pc - (uintptr_t) burrow_gadget;
++    if (info->code == SYS_SECCOMP && info->errno_ != 0 && at <= 4) {
++        /* A call of ours, for one of the guest's, that its filter does not know (Chromium's crashes the program at
++         * openat2). The older call we make instead meets what the filter says of the guest's own. */
++        uc->mcontext.regs[0] = (uint64_t) (info->syscall >= 400 ? -ENOSYS : -EPERM);
++        return;
++    }
+     if (info->code == SYS_SECCOMP && info->errno_ == 0) {
+         /* Android's app policy traps with a bare SECCOMP_RET_TRAP. */
+         uint64_t* x = uc->mcontext.regs;
+@@ -488,7 +560,11 @@ static long do_readlink(long dirfd, const char* path, char* buf, long size) {
+     if (path == 0) return -EFAULT;
+     long r = guest_absolute(dirfd, path, guest);
+     if (r < 0) return r;
+-    if (same(guest, "/proc/self/exe") || same(guest, "/proc/thread-self/exe")) {
++    long name_at;
++    const char* link = absent_namespace(guest, &name_at);
++    if (link) {
++        r = copy(target, PATH_MAX, link);
++    } else if (same(guest, "/proc/self/exe") || same(guest, "/proc/thread-self/exe")) {
+         r = copy(target, PATH_MAX, cfg.exe);
+     } else {
+         long fd;
+@@ -748,6 +824,7 @@ static long do_sendmsg(long fd, const struct kmsghdr* m, long flags) {
+                     changed = 1;
+                 }
+                 uint32_t* cred = (uint32_t*) (control + at + 16); /* pid, uid, gid */
++                cred[0] = (uint32_t) kernel_pid(cred[0]);
+                 cred[1] = cfg.real_uid;
+                 cred[2] = cfg.real_gid;
+             }
+@@ -901,16 +978,17 @@ static int peer_ids(long pid, uint32_t* ids) {
+     return sys6(NR_process_vm_readv, pid, (long) &local, 1, (long) &remote, 1, 0) == (long) sizeof(cfg.ids);
+ }
+ 
+-/* getsockopt(SO_PEERCRED): the peer's real ids become its fake ones, root's
+- * when they cannot be read. */
++/* getsockopt(SO_PEERCRED): the peer's real ids become its fake ones; the
++ * app's own processes outside the guest are the -u user, as a desktop's
++ * compositor and notification server run as the user. */
+ static long do_peercred(const uint64_t* x) {
+     long r = sys6(NR_getsockopt, (long) x[0], (long) x[1], (long) x[2], (long) x[3], (long) x[4], 0);
+     if (r < 0 || x[1] != 1 /* SOL_SOCKET */ || x[4] == 0 || *(const uint32_t*) x[4] < 12) return r;
+     uint32_t* cred = (uint32_t*) x[3]; /* pid, uid, gid */
+     uint32_t ids[ID_COUNT];
+     int known = peer_ids(cred[0], ids);
+-    if (cred[1] == cfg.real_uid) cred[1] = known ? ids[EUID] : 0;
+-    if (cred[2] == cfg.real_gid) cred[2] = known ? ids[EGID] : 0;
++    if (cred[1] == cfg.real_uid) cred[1] = known ? ids[EUID] : cfg.owner_uid;
++    if (cred[2] == cfg.real_gid) cred[2] = known ? ids[EGID] : cfg.owner_gid;
+     return r;
+ }
+ 
+@@ -1368,8 +1446,41 @@ static int own_mountinfo(const char* host) {
+  * own_mountinfo(), which knows the mounts it made and cfg.binds cannot. */
+ static int guest_mounts_file(const char* host) { return !own_namespace && proc_mounts(host); }
+ 
++/* What capget() and capset() say in a user namespace, whose maker has every capability there; elsewhere they are
++ * the kernel's, which an app has none of. */
++static struct {
++    uint64_t effective, permitted, inheritable;
++} caps;
++
++static void own_user_namespace(void) {
++    own_namespace = 1;
++    caps.effective = caps.permitted = (1ull << 41) - 1;
++    caps.inheritable = 0;
++}
++
++static long do_caps(long nr, uint32_t* header, uint32_t* data) {
++    if (!own_namespace || header == 0 || header[0] != 0x20080522 /* _LINUX_CAPABILITY_VERSION_3 */ || data == 0 ||
++        (header[1] != 0 && kernel_pid(header[1]) != sys(NR_gettid, 0, 0, 0, 0)))
++        return sys(nr, header, data, 0, 0);
++    if (nr == NR_capget) {
++        for (int i = 0; i < 2; i++) {
++            data[3 * i] = (uint32_t) (caps.effective >> 32 * i);
++            data[3 * i + 1] = (uint32_t) (caps.permitted >> 32 * i);
++            data[3 * i + 2] = (uint32_t) (caps.inheritable >> 32 * i);
++        }
++        return 0;
++    }
++    uint64_t effective = data[0] | (uint64_t) data[3] << 32, permitted = data[1] | (uint64_t) data[4] << 32;
++    if (permitted & ~caps.permitted || effective & ~permitted) return -EPERM;
++    caps.effective = effective;
++    caps.permitted = permitted;
++    caps.inheritable = data[2] | (uint64_t) data[5] << 32;
++    return 0;
++}
++
+ static long do_unshare(long flags) {
+-    if (flags & (0x00020000 /* CLONE_NEWNS */ | 0x10000000 /* CLONE_NEWUSER */)) own_namespace = 1;
++    if (flags & 0x00020000 /* CLONE_NEWNS */) own_namespace = 1;
++    if (flags & 0x10000000 /* CLONE_NEWUSER */) own_user_namespace();
+     if (flags & 0x40000000 /* CLONE_NEWNET */) own_network = 1;
+     return 0;
+ }
+@@ -1377,14 +1488,19 @@ static long do_unshare(long flags) {
+ /* clone() into new namespaces, as bwrap starts its sandbox: the kernel
+  * refuses an app (and this phone's has no user namespaces at all). The child
+  * is made without them and may mount and chroot as after unshare(). Only a
+- * fork: a child on a stack of its own would return from our handler there. */
++ * fork: a child that shares our memory would return from our handler on its
++ * own stack. One with a copy of it (Chromium's sandbox) gets the stack it
++ * asked for with the rest of its registers, when the handler returns. */
+ static long do_clone(const uint64_t* x) {
+-    if ((x[0] & 0x100 /* CLONE_VM */) || x[1] != 0) return -EPERM;
++    if (x[0] & 0x100 /* CLONE_VM */) return -EPERM;
+     int own = own_namespace, network = own_network;
+-    if (x[0] & (0x00020000 /* CLONE_NEWNS */ | 0x10000000 /* CLONE_NEWUSER */)) own_namespace = 1;
++    if (x[0] & 0x00020000 /* CLONE_NEWNS */) own_namespace = 1;
+     if (x[0] & 0x40000000 /* CLONE_NEWNET */) own_network = 1;
+     long r = sys6(NR_clone, (long) (x[0] & ~(uint64_t) CLONE_NAMESPACES), 0, (long) x[2], (long) x[3], (long) x[4], 0);
+     if (r != 0) own_namespace = own, own_network = network; /* the parent, or no child */
++    if (r == 0 && x[0] & 0x20000000 /* CLONE_NEWPID */) enter_pid_namespace();
++    if (r == 0 && x[0] & 0x10000000 /* CLONE_NEWUSER */) own_user_namespace();
++    if (r == 0 && x[1] != 0) __atomic_store_n(&((struct kucontext*) ((char*) x - __builtin_offsetof(struct kucontext, mcontext.regs)))->mcontext.sp, x[1], __ATOMIC_RELAXED);
+     return r;
+ }
+ 
+@@ -1771,7 +1887,9 @@ static long emulate(long nr, const uint64_t* x) {
+         if (x[0] == 0 || x[0] == 16 || x[0] == 0x4206) return -EPERM;
+         return sys6(nr, x[0], x[1], x[2], x[3], 0, 0);
+     case NR_mmap:
++        if (x[5] >= SOUND_MAP_FROM && x[5] <= 0xffffffff && sound_minor((long) (int) x[4]) >= 0) return sound_mmap(x);
+         if (x[5] >= DEVICE_MAP_FROM && x[5] <= 0xffffffff) return device_mmap(x);
++        if (x[5] >= SOUND_MAP_FROM && x[5] <= 0xffffffff && !(cfg.robust && x[3] & MMAP_TRAPPED)) return sys6(NR_mmap, x[0], x[1], x[2], x[3], x[4], x[5]);
+         return managed_vm_call(nr, x);
+     case NR_munmap: case 216: case 233: return managed_vm_call(nr,x);
+     case NR_openat: {
+@@ -1860,8 +1978,12 @@ static long emulate(long nr, const uint64_t* x) {
+     case NR_mount: return do_mount((const char*) x[0], (const char*) x[1], (const char*) x[2], (long) x[3]);
+     case 41 /* pivot_root */: return do_pivot_root((const char*) x[0], (const char*) x[1]);
+     case NR_umount2: return do_umount((const char*) x[0]);
++    case NR_capget: case NR_capset: return do_caps(nr, (uint32_t*) x[0], (uint32_t*) x[1]);
+     case NR_unshare: return do_unshare((long) x[0]);
+     case NR_clone: return do_clone(x);
++    case NR_getpid: case NR_gettid: case NR_getppid: case NR_kill: case NR_tkill: case NR_tgkill: case NR_rt_sigqueueinfo:
++    case NR_rt_tgsigqueueinfo: case NR_setpriority: case NR_getpriority: case NR_prlimit64:
++    case FIRST_SCHED ... LAST_SCHED: return pid_call(nr, x);
+     case NR_mprotect:
+         if (x[2]==EXEC_STACK) return managed_forget_all() ? do_mprotect(x) : -EAGAIN;
+         {
+@@ -1995,6 +2117,7 @@ static long emulate(long nr, const uint64_t* x) {
+     case NR_ioctl:
+         if ((uint32_t) x[1] == DRM_IOCTL_VERSION) return do_drm_version(x);
+         if (((uint32_t) x[1] & 0xff00) == VIDEO_IOCTLS) return device_ioctl(x);
++        if (((uint32_t) x[1] & 0xff00) == PCM_IOCTLS || ((uint32_t) x[1] & 0xff00) == CONTROL_IOCTLS) return sound_ioctl(x);
+         return (uint32_t) x[1] >= SIOCGIFNAME && (uint32_t) x[1] <= SIOCGIFCOUNT ? do_interface(x) : do_termios2(x);
+     case NR_shmget:
+     case NR_shmctl:

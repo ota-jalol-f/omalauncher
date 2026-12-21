@@ -89,6 +89,7 @@ class WidgetEngine(
     private val runtime: Runtime,
 ) {
     val dir = LauncherData.widgetsDir(context)
+    val promptsDir = File(proot.home, AgentPrompts.GUEST_DIR).also { AgentPrompts.dir = it }
     private val errorDir get() = File(dir, ".errors")
 
     private val limits by lazy { BuildLimits.of(context) }
@@ -268,8 +269,8 @@ class WidgetEngine(
 
     private fun gesturePanels() = setOfNotNull(drawerPanel(), LauncherStyle.style[Style.SWIPE_DOWN])
 
-    fun keybarInstance(): WidgetInstance? =
-        listOf(KEYBAR, STOCK_KEYBAR).firstNotNullOfOrNull { name -> specs.firstOrNull { it.file.name == name && it.kind == OwlKind.Keybar }?.let(::instance) }
+    fun keybarInstance(desk: Boolean = false): WidgetInstance? =
+        (if (desk) listOf(DESK_KEYBAR, STOCK_DESK_KEYBAR) else listOf(KEYBAR, STOCK_KEYBAR)).firstNotNullOfOrNull { name -> specs.firstOrNull { it.file.name == name && it.kind == OwlKind.Keybar }?.let(::instance) }
 
     private var keybarShown by mutableIntStateOf(0)
 
@@ -327,13 +328,15 @@ class WidgetEngine(
 
     private fun seedUnfoldedScreen() {
         val main = itemsByPageOn(Screen.MAIN).values.flatten()
-        val minWidth = main.associate { it.key to it.minSize.first }
+        val byKey = main.associateBy { it.key }
         val seed =
             seedUnfolded(
                 main.map { Triple(it.key, it.page, layout.cell(it.key, Screen.MAIN)) },
                 layout.columnsOf(Screen.MAIN),
                 layout.columnsOf(Screen.UNFOLDED),
-            ) { minWidth[it] ?: 1 }
+                layout.subgrid,
+                { byKey[it]?.resizable == false },
+            ) { byKey[it]?.minSize?.first ?: 1 }
         layout.seed(Screen.UNFOLDED, seed)
     }
 
@@ -646,11 +649,9 @@ class WidgetEngine(
                 }.also { it.startWatching() }
             launch {
                 snapshotFlow { loaded }.first { it }
-                snapshotFlow { runtime.style.style[Style.COLUMNS] }.collect { layout.regrid(it, itemsByPageOn(Screen.MAIN).values.toList()) }
-            }
-            launch {
-                snapshotFlow { loaded }.first { it }
-                snapshotFlow { runtime.style.style[Style.UNFOLDED_COLUMNS] }.collect { layout.regrid(it, itemsByPageOn(Screen.UNFOLDED).values.toList(), Screen.UNFOLDED) }
+                snapshotFlow { runtime.style.style.let { Triple(it[Style.COLUMNS], it[Style.UNFOLDED_COLUMNS], it[Style.SUBGRID]) } }.collect { (main, unfolded, subgrid) ->
+                    layout.regrid(subgrid, { if (it.ownColumns) unfolded else main }) { itemsByPageOn(it).values }
+                }
             }
             launch { AppLanguage.language.drop(1).collect { changes.trySend(false) } }
             context.registerComponentCallbacks(
@@ -675,7 +676,7 @@ class WidgetEngine(
         }
     }
 
-    private fun widgetFiles() = dir.listFiles { f -> (!f.name.startsWith(".") || f.name == STOCK_DRAWER || f.name == STOCK_KEYBAR || f.name == STOCK_STRIP) && f.extension == "owl" }.orEmpty().sortedBy { it.name }
+    private fun widgetFiles() = dir.listFiles { f -> (!f.name.startsWith(".") || f.name == STOCK_DRAWER || f.name == STOCK_KEYBAR || f.name == STOCK_DESK_KEYBAR || f.name == STOCK_STRIP) && f.extension == "owl" }.orEmpty().sortedBy { it.name }
 
     @WorkerThread
     private fun isApp(file: File) = runCatching { OwlKind.of(file.readText()) == OwlKind.App }.getOrDefault(false)
@@ -875,9 +876,13 @@ class WidgetEngine(
         writeCheck(spec.file, hash, "ok", listOfNotNull(line, screen, home).joinToString("\n"))
     }
 
-    private fun tileCells(spec: WidgetSpec) = (if (spec.isFace) layout.grid ?: (layout.columns to 12) else null) ?: layout.cell(spec.file.name)?.let { it.w to it.h } ?: spec.size?.let { (w, h) -> w.coerceIn(1, layout.columns) to h.coerceAtLeast(1) } ?: (3 to 3)
+    private fun tileCells(spec: WidgetSpec): Pair<Int, Int> {
+        val s = layout.subgrid
+        return (if (spec.isFace) layout.grid ?: (layout.columns * s to 12 * s) else null) ?: layout.cell(spec.file.name)?.let { it.w to it.h }
+            ?: (spec.size?.let { (w, h) -> w.coerceIn(1, layout.columns) to h.coerceAtLeast(1) } ?: (3 to 3)).let { (w, h) -> w * s to h * s }
+    }
 
-    private fun shownCells(cells: Pair<Int, Int>) = if (layout.turned) cells.second to cells.first else cells
+    private fun shownCells(cells: Pair<Int, Int>) = layout.wholeCells(if (layout.turned) cells.second to cells.first else cells)
 
     private fun loadedOf(inst: WidgetInstance): suspend () -> Unit = { snapshotFlow { inst.loaded() }.first { it } }
 
@@ -980,6 +985,7 @@ class WidgetEngine(
     private fun isLive(spec: WidgetSpec): Boolean {
         if (!missing[spec.file.name].isNullOrEmpty()) return false
         if (spec.file.name in previewing) return true
+        if (instances[spec.file.name]?.listening == true) return true
         if ((shownApps[spec.file.name] ?: 0) > 0) return true
         if (spec.kind == OwlKind.Keybar) return keybarShown > 0
         if (!visible) return false
@@ -1134,7 +1140,7 @@ class WidgetEngine(
         if (packages.isEmpty() || installs[name] == Install.Running) return
         installs[name] = Install.Running
         scope.launch {
-            val (ok, tail) = runtime.pacman.lock.withLock { withContext(Dispatchers.IO) { proot.runJob(pacmanInstall(packages)) } }
+            val (ok, tail) = runtime.pacman.lock.withLock { withContext(Dispatchers.IO) { proot.runJob(pacmanInstall(packages), root = true) } }
             if (ok) installs.remove(name) else installs[name] = Install.Failed(tail.toString())
             checkDependencies(specs.toList())
         }
@@ -1155,18 +1161,20 @@ class WidgetEngine(
             for (name in assets.list("widgets").orEmpty().filter { it.endsWith(".owl") }) add(asset("widgets/$name", File(dir, name), Policy.Seeded))
             add(asset("widgets/$DRAWER", File(dir, STOCK_DRAWER), Policy.Owned))
             add(asset("widgets/$KEYBAR", File(dir, STOCK_KEYBAR), Policy.Owned))
+            add(asset("widgets/$DESK_KEYBAR", File(dir, STOCK_DESK_KEYBAR), Policy.Owned))
             add(asset("widgets/$STRIP", File(dir, STOCK_STRIP), Policy.Owned))
         }
     }
 
     /** Agents run in a project of their own read only their own global file, which points at the guide. */
     fun guestManaged(): List<Managed> =
-        listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { agentGuide(limits) }) +
-            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy(limits) } } +
+        listOf(Managed.text(File(proot.home, GUEST_GUIDE), Policy.Owned) { agentGuide(limits, asRoot = proot.user == null) }) +
+            listOf("AGENTS.md", "CLAUDE.md").map { Managed.text(File(proot.home, it), Policy.Seeded) { agentGuideCopy(limits, asRoot = proot.user == null) } } +
             AGENT_GLOBAL_FILES.map { Managed.text(File(proot.home, it), Policy.Seeded) { agentPointer(limits) } } +
             listOf("owl-check", "owl-send").map { bin ->
                 Managed.asset(context, "$bin.sh", File(proot.rootfs, "usr/local/bin/$bin"), Policy.Owned, executable = true)
-            }
+            } +
+            AgentPrompts.managed(promptsDir)
 
     companion object {
         private val SCREEN_STATE = Regex("""(\w+)\s*=\s*("(?:[^"\\]|\\.)*"|[^;]+)""")
@@ -1184,6 +1192,10 @@ class WidgetEngine(
         const val KEYBAR = "keybar.owl"
 
         const val STOCK_KEYBAR = ".stock-keybar.owl"
+
+        const val DESK_KEYBAR = "desk-keybar.owl"
+
+        const val STOCK_DESK_KEYBAR = ".stock-desk-keybar.owl"
 
         const val STRIP = "strip.owl"
 
@@ -1220,14 +1232,14 @@ class WidgetEngine(
 
             ## This Linux
 
-            It's Arch Linux ARM under proot, not a booted system: you are root already (no sudo needed), and there is no
+            It's Arch Linux ARM on Android's kernel, not a booted system. {rights} There is no
             systemd (systemctl, services and timers don't work), no cron, no Docker and no kernel modules. A server, bot or
             gateway keeps running in the background, but only as long as the terminal or window it was started in stays
             open, and nothing starts it again: run it in the foreground there. An agent's own scheduler is such a program:
             Hermes's cron jobs and messaging bots only run while a window with Hermes is open.
 
             Install packages with pacman or yay, command-line tools with mise. A Chromium that a tool downloads
-            (Playwright, an agent's browser) needs --no-sandbox, as you are root, and its libraries from pacman: nss
+            (Playwright, an agent's browser) needs {sandbox}its libraries from pacman: nss
             at-spi2-core libcups libxcomposite libxdamage libxrandr mesa cairo pango.
 
             ## Files and apps
@@ -1239,8 +1251,9 @@ class WidgetEngine(
             any file on the phone. What the user shares to Linux from another app's share sheet is saved in ~/Downloads,
             text and links as a shared-<date>-<time>.txt file.
 
-            xdg-open opens http(s) links in Android's browser; `omarchy-edit <file>` opens a file in the launcher's
-            editor and `omarchy-files [folder]` its file manager; GUI apps (Wayland) open as windows on the launcher.
+            xdg-open opens http(s) links in Android's browser, and asks whether a file should open in Files or an
+            Android app; `omarchy-edit <file>` opens a file in the launcher's editor and `omarchy-files [folder]` its
+            file manager; GUI apps (Wayland) open as windows on the launcher.
 
             ## Widgets, apps and panels
 
@@ -1279,7 +1292,7 @@ class WidgetEngine(
 
             ## The phone
 
-            The phone's approximate location, its calendar, the AirPods connected to it, its battery, what its
+            The phone's location (approximate, or exact once a widget's location("precise") was allowed), its calendar, the AirPods connected to it, its battery, what its
             air pressure, light, temperature and humidity sensors read and the steps walked today are
             `omalauncher location`, `omalauncher calendar [days]`, `omalauncher airpods`, `omalauncher battery`,
             `omalauncher environment` and `omalauncher steps`
@@ -1287,6 +1300,17 @@ class WidgetEngine(
             `omalauncher notify <title> [text]` puts a notification on the phone, to tell the user something they should
             know while away, such as a long task being done; `omalauncher share <file>...` opens Android's share sheet for files, to send them on
             with an app the user picks. `omalauncher version` prints the launcher's version and the commands it has.
+
+            ## The desk on a monitor
+
+            With a monitor on the phone's USB-C port the launcher shows a desktop there: a bar, a dock and windows for
+            Linux, Android and the launcher's own apps. `omalauncher desk` prints it as JSON (the windows with their ids,
+            places and states, the dock, the wallpaper, the size and the language). The user can ask you to change it:
+            `omalauncher desk open <app>` (`desk apps` lists them), `desk window <id> focus|close|minimize|maximize|fullscreen`,
+            `desk window <id> move <x> <y>` and `size <width> <height>`, `desk dock side|size|hide|pin|unpin`,
+            `desk wallpaper <picture>|theme|<gradient>|#rrggbb`, `desk size <percent>`, `desk window-size <percent>` and
+            `desk language <code>|phone`, which also sets LANG for Linux programs started afterwards. Each prints the desk
+            again. The colors follow the launcher's theme.
 
             ## Other devices
 
@@ -1303,10 +1327,19 @@ class WidgetEngine(
 
         internal fun agentPointer(limits: BuildLimits) = AGENT_GLOBAL_POINTER + "\n" + limits.abilities
 
-        internal fun agentGuide(limits: BuildLimits) = AGENT_GUIDE.replaceFirst(LINUX_SECTION, "\n\n" + limits.abilities + LINUX_SECTION.drop(1)) + limits.guide
+        internal fun agentGuide(
+            limits: BuildLimits,
+            asRoot: Boolean = false,
+        ) = AGENT_GUIDE
+            .replace("{rights}", if (asRoot) "You are root already (no sudo needed)." else "You are an ordinary user; `sudo` makes you root and asks no password.")
+            .replace("{sandbox}", if (asRoot) "--no-sandbox, as you are root, and " else "")
+            .replaceFirst(LINUX_SECTION, "\n\n" + limits.abilities + LINUX_SECTION.drop(1)) + AgentPrompts.GUIDE + limits.guide
 
-        private fun agentGuideCopy(limits: BuildLimits) =
-            agentGuide(limits).replaceFirst(
+        private fun agentGuideCopy(
+            limits: BuildLimits,
+            asRoot: Boolean,
+        ) =
+            agentGuide(limits, asRoot).replaceFirst(
                 "\n\n## What you can do here",
                 "\n\nThe launcher keeps this file up to date until it's edited; ~/$GUEST_GUIDE always matches the installed " +
                     "launcher, so where the two differ, that one is right.\n\n## What you can do here",

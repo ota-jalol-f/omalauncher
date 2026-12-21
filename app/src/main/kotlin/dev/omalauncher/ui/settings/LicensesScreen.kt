@@ -71,6 +71,14 @@ private val COMPONENTS =
             source = "https://github.com/SimonSchubert/omalauncher/tree/main/patches/proot",
         ),
         Component(
+            "Burrow",
+            R.string.licenses_use_proot,
+            "gpl-3.0",
+            "Copyright (C) RickyTr99 and the Burrow contributors. Built from a pinned commit of avalv/burrow with the patches in patches/burrow, as a program of its own.",
+            "https://github.com/avalv/burrow",
+            source = "https://github.com/avalv/omalauncher/tree/avalv/patches/burrow",
+        ),
+        Component(
             "talloc",
             R.string.licenses_use_talloc,
             "lgpl-3.0",

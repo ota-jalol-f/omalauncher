@@ -111,7 +111,7 @@
     <string name="linux_measuring">ölçülüyor…</string>
     <string name="linux_remove">linux’u kaldır</string>
     <string name="linux_remove_ask">linux kaldırılsın mı?</string>
-    <string name="linux_remove_body">Linux uygulamalarını, kodlama ajanlarını, paketleri ve Downloads gibi /root içindeki her şeyi siler. Temalar, duvar kâğıtları, widget’lar ve ana ekranın kalır.</string>
+    <string name="linux_remove_body">Linux uygulamalarını, kodlama ajanlarını, paketleri ve Downloads gibi ~ içindeki her şeyi siler. Temalar, duvar kâğıtları, widget’lar ve ana ekranın kalır.</string>
     <string name="linux_remove_confirm">kaldır</string>
     <string name="linux_cancel">iptal</string>
     <string name="linux_gpu_title">gpu hızlandırma</string>
@@ -238,4 +238,27 @@
     <string name="packages_missing">eksik (%1$d)</string>
     <string name="packages_missing_about">içe aktarmandan ya da widget\'larının gerektirdikleri.</string>
     <string name="packages_missing_forget">listeyi unut</string>
+    <string name="linux_engine_title">Linux motoru</string>
+    <string name="linux_engine_proot_about">denenmiş</string>
+    <string name="linux_engine_burrow_about">yeni: dosyalarda daha hızlı, daha az pil harcar</string>
+    <string name="linux_engine_switching">motor değişiyor, Linux yeniden başlıyor…</string>
+    <string name="linux_engine_failed">Diğer motor bu telefonda başlamadı, bu yüzden bu kalıyor.</string>
+    <string name="linux_engine_body">Linux yeniden başlar: uygulamaları, terminalleri ve kodlama ajanları kapanır, yaptıkları iş kesilir. Dosyaların ve programların kalır, istediğin zaman geri dönebilirsin.</string>
+    <string name="linux_engine_switch">%1$s motoruna geç</string>
+    <string name="linux_step_secrets">Parola deposu kuruluyor</string>
+    <string name="linux_step_portal">Açık veya koyu tema Linux’a aktarılıyor</string>
+    <string name="linux_user_title">kullanıcı</string>
+    <string name="linux_user_about">%1$s · programlar bu kullanıcıyla çalışır, sudo root verir</string>
+    <string name="linux_user_rename">yeniden adlandır</string>
+    <string name="linux_step_x11">Eski X11 programları için destek</string>
+    <string name="linux_apps_channel">Linux uygulamaları</string>
+    <string name="linux_media_channel">Linux\'ta çalan</string>
+    <string name="linux_apps_quiet_channel">Linux uygulamaları, sessiz</string>
+    <string name="linux_step_screencast">Linux programları için ekran paylaşımı hazırlanıyor</string>
+    <string name="linux_step_theme">Linux programları için koyu tema hazırlanıyor</string>
+    <string name="linux_system">Linux sistemi</string>
+    <string name="linux_system_note">Her birinin kendi dosyaları ve programları var. Geçiş başlatıcıyı yeniden başlatır.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (deneme)</string>
+    <string name="linux_step_omarchy">Omarchy kuruluyor</string>
 </resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">音声認識</string>
+    <string name="hearing_subtitle">聞き取るアプリ向けの端末内音声モデル</string>
+    <string name="hearing_delete">削除 · %1$s</string>
+    <string name="hearing_language_id">それぞれ別のモデルが必要な2つの言語（ロシア語と中国語など）を聞き分けます。ダウンロードは %1$s。</string>
+    <string name="hearing_about">聞き取るアプリやウィジェットは、ここでダウンロードしたモデルを使います。言語ごとに、その言語を知る最も正確なモデルです。音声はスマホの外に出ません。</string>
+    <string name="hearing_count">言語数: %1$d · %2$s</string>
+    <string name="hearing_universal">1600以上の言語。ほかのモデルが知らない言語も含みますが、言語専用のモデルより精度は低めです · %1$s</string>
+    <string name="hearing_show">言語を表示</string>
+    <string name="hearing_hide">言語を隠す</string>
+    <string name="hearing_no_model">%1$s を知るモデルがありません: 設定 → 音声認識 でダウンロードしてください</string>
+    <string name="hearing_voices">声を聞き分けます。求めるアプリは各フレーズの話者を A、B、C… と表示できます。どの言語でも。ダウンロードは %1$s。</string>
+    <string name="hearing_timeline">声紋と組み合わせて、誰が話しているかを1秒ごとに判断します。2人が続けて話したフレーズは話者ごとに分けられ、声の聞き分けもより確かになります。ダウンロードは %1$s。</string>
+</resources>

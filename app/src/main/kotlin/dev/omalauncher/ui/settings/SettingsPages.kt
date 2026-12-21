@@ -94,13 +94,19 @@ private fun SettingsPage(
                 onComputers = { stack.push(SettingsPage.Computers) },
                 onHallOfFame = { stack.push(SettingsPage.HallOfFame) },
                 onBackup = { stack.push(SettingsPage.Backup) },
+                onHearing = { stack.push(SettingsPage.Hearing) },
+                onTranslation = { stack.push(SettingsPage.Translation) },
+                onDesk = { stack.push(SettingsPage.Desk) },
             )
+        SettingsPage.Desk -> DeskServiceScreen(runtime, onDismiss = close)
         SettingsPage.Style -> StyleScreen(runtime, onDismiss = close, onBrowse = { stack.push(SettingsPage.Themes) }, onAgent = ::agent)
         SettingsPage.Pages -> {
             var sharing by remember { mutableStateOf<WidgetSpec?>(null) }
             PagesScreen(runtime, onDismiss = close, onAgent = ::agent, onShare = { sharing = it })
             sharing?.let { spec -> ShareOwl(runtime, spec, ::agent) { sharing = null } }
         }
+        SettingsPage.Hearing -> HearingScreen(onDismiss = close)
+        SettingsPage.Translation -> TranslationScreen(onDismiss = close)
         SettingsPage.Themes -> ThemeCatalogScreen(runtime.themes, onDismiss = close)
         SettingsPage.Agents ->
             if (!linuxInstalled) {
@@ -113,6 +119,7 @@ private fun SettingsPage(
                         close()
                         runtime.terminal(agent.command, agent.name, agent)
                     },
+                    onAgent = ::agent,
                 )
             }
         SettingsPage.Store -> StoreScreen(runtime.widgets, runtime.agents.installed, homePage, runtime.themes.picked, onDismiss = close, onOpenApp = runtime::openOwlApp, gestures = runtime.gestures)

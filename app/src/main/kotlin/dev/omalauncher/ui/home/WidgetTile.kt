@@ -69,12 +69,14 @@ internal fun WidgetTile(
     onInstallLinux: () -> Unit = {},
     keyboard: Float = 0f,
 ) {
-    val bare = spec.isFace && waitsForLinux == null && instance != null && needs.isEmpty()
+    val ready = waitsForLinux == null && instance != null && needs.isEmpty()
+    val bare = spec.isFace && ready
+    val framed = !bare && !(ready && instance?.program?.tile == false)
     Box(
         modifier
             .then(
                 when {
-                    !bare -> Modifier.tile(focused)
+                    framed -> Modifier.tile(focused)
                     focused -> Modifier.screenBorder(LauncherStyle.focusWidth, LauncherStyle.focusBorder, LocalScreenShape.current)
                     else -> Modifier
                 },
@@ -184,6 +186,8 @@ internal fun OwlAppWindow(
     ScreenTop(instance, statusBar)
 }
 
+private const val FRAMELESS_SCREEN_OWL = 30.1
+
 internal val LocalOffscreen = staticCompositionLocalOf { false }
 
 @Composable
@@ -240,6 +244,7 @@ internal fun WidgetScreenPanel(
     onDismiss: () -> Unit,
 ) {
     val title = instance.program.screenTitle?.let { instance.eval(it, instance.root, "title").text() } ?: spec.name
+    if (title.isEmpty() && instance.program.owl >= FRAMELESS_SCREEN_OWL) return OwlAppWindow(spec, instance)
     OverlayPanel(title, onDismiss) {
         WidgetScreen(instance, Modifier.weight(1f).fillMaxWidth())
     }

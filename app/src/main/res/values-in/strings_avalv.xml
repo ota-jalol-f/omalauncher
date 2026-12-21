@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">buka %1$s dengan</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">mikrofon</string>
+    <string name="audio_mic_on">mikrofon aktif</string>
+    <string name="home_rename">ganti nama</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">folder home</string>
+    <string name="settings_launcher_update_downloading">mengunduh pembaruan… %1$d%%</string>
+    <string name="settings_launcher_update_installing">menginstal…</string>
+    <string name="settings_launcher_update_failed_because">gagal memperbarui: %1$s</string>
+    <string name="style_behavior">perilaku</string>
+    <string name="style_layout_lock">kunci desktop</string>
+    <string name="style_rotation">rotasi</string>
+    <string name="style_prompt_bar">bilah prompt</string>
+    <string name="style_folders">folder</string>
+    <string name="style_folders_closed">folder tertutup</string>
+    <string name="style_folders_icons">ikon</string>
+    <string name="style_folders_plate">seperti ikon</string>
+    <string name="style_folders_open">terbuka</string>
+    <string name="style_folders_center">di tengah</string>
+    <string name="style_folders_in_place">dari ikonnya</string>
+    <string name="style_folders_dim">redupkan</string>
+    <string name="style_folders_labels">nama aplikasi</string>
+    <string name="style_folders_apps">aplikasi</string>
+    <string name="style_folders_as_home">seperti di layar utama</string>
+    <string name="style_subgrid">subkisi</string>
+    <string name="pages_make_home">jadikan layar utama</string>
+    <string name="gestures_notifications">notifikasi</string>
+    <string name="gestures_quick_settings">setelan cepat</string>
+    <string name="gestures_zones">per area: kiri, tengah, kanan</string>
+    <string name="gestures_zone_left">sepertiga kiri</string>
+    <string name="gestures_zone_center">sepertiga tengah</string>
+    <string name="gestures_zone_right">sepertiga kanan</string>
+    <string name="gestures_zone_same">sama seperti di tempat lain</string>
+</resources>

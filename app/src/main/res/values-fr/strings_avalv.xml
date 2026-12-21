@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">ouvrir %1$s avec</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">micro</string>
+    <string name="audio_mic_on">micro activé</string>
+    <string name="home_rename">renommer</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">dossier personnel</string>
+    <string name="settings_launcher_update_downloading">téléchargement de la mise à jour… %1$d %%</string>
+    <string name="settings_launcher_update_installing">installation…</string>
+    <string name="settings_launcher_update_failed_because">échec de la mise à jour : %1$s</string>
+    <string name="style_behavior">comportement</string>
+    <string name="style_layout_lock">verrouiller le bureau</string>
+    <string name="style_rotation">rotation</string>
+    <string name="style_prompt_bar">barre de saisie</string>
+    <string name="style_folders">dossiers</string>
+    <string name="style_folders_closed">dossier fermé</string>
+    <string name="style_folders_icons">icônes</string>
+    <string name="style_folders_plate">comme une icône</string>
+    <string name="style_folders_open">s’ouvre</string>
+    <string name="style_folders_center">au milieu</string>
+    <string name="style_folders_in_place">depuis son icône</string>
+    <string name="style_folders_dim">assombrir</string>
+    <string name="style_folders_labels">noms des applis</string>
+    <string name="style_folders_apps">applis</string>
+    <string name="style_folders_as_home">comme sur l’accueil</string>
+    <string name="style_subgrid">sous-grille</string>
+    <string name="pages_make_home">définir comme accueil</string>
+    <string name="gestures_notifications">notifications</string>
+    <string name="gestures_quick_settings">réglages rapides</string>
+    <string name="gestures_zones">par zone : gauche, centre, droite</string>
+    <string name="gestures_zone_left">tiers gauche</string>
+    <string name="gestures_zone_center">tiers central</string>
+    <string name="gestures_zone_right">tiers droit</string>
+    <string name="gestures_zone_same">comme partout</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">apri %1$s con</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">microfono</string>
+    <string name="audio_mic_on">microfono attivo</string>
+    <string name="home_rename">rinomina</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">cartella home</string>
+    <string name="settings_launcher_update_downloading">download dell’aggiornamento… %1$d%%</string>
+    <string name="settings_launcher_update_installing">installazione…</string>
+    <string name="settings_launcher_update_failed_because">aggiornamento non riuscito: %1$s</string>
+    <string name="style_behavior">comportamento</string>
+    <string name="style_layout_lock">blocca desktop</string>
+    <string name="style_rotation">rotazione</string>
+    <string name="style_prompt_bar">barra di input</string>
+    <string name="style_folders">cartelle</string>
+    <string name="style_folders_closed">cartella chiusa</string>
+    <string name="style_folders_icons">icone</string>
+    <string name="style_folders_plate">come un\'icona</string>
+    <string name="style_folders_open">si apre</string>
+    <string name="style_folders_center">al centro</string>
+    <string name="style_folders_in_place">dalla sua icona</string>
+    <string name="style_folders_dim">oscuramento</string>
+    <string name="style_folders_labels">nomi delle app</string>
+    <string name="style_folders_apps">app</string>
+    <string name="style_folders_as_home">come nella home</string>
+    <string name="style_subgrid">sottogriglia</string>
+    <string name="pages_make_home">imposta come home</string>
+    <string name="gestures_notifications">notifiche</string>
+    <string name="gestures_quick_settings">impostazioni rapide</string>
+    <string name="gestures_zones">per zona: sinistra, centro, destra</string>
+    <string name="gestures_zone_left">terzo sinistro</string>
+    <string name="gestures_zone_center">terzo centrale</string>
+    <string name="gestures_zone_right">terzo destro</string>
+    <string name="gestures_zone_same">come ovunque</string>
+</resources>

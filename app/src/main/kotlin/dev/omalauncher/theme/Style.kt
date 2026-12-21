@@ -47,11 +47,12 @@ sealed class Setting<T>(
         default: Int,
         val range: IntRange,
         doc: String,
+        val clamped: Boolean = false,
     ) : Setting<Int>(key, default, doc) {
         override fun decode(value: Any): Int {
             val v = value as? Double
-            require(v != null && v == Math.rint(v) && v.toInt() in range) { "takes a whole number from ${range.first} to ${range.last}" }
-            return v.toInt()
+            require(v != null && v == Math.rint(v) && (clamped || v.toInt() in range)) { "takes a whole number from ${range.first} to ${range.last}" }
+            return v.toInt().coerceIn(range)
         }
     }
 
@@ -99,7 +100,8 @@ sealed class Setting<T>(
         key: String,
         doc: String,
         val noneAllowed: Boolean = false,
-    ) : Setting<String>(key, ColorSpec.THEME, doc) {
+        default: String = ColorSpec.THEME,
+    ) : Setting<String>(key, default, doc) {
         override fun decode(value: Any): String {
             val v = (value as? String)?.trim()?.lowercase()
             require(v != null && ColorSpec.isValid(v, noneAllowed)) {
@@ -134,6 +136,14 @@ object ColorSpec {
     ) = v == THEME || (noneAllowed && v == NONE) || v in NAMES || HEX.matches(v)
 }
 
+enum class SwipeZone(
+    val key: String,
+) {
+    LEFT("left"),
+    CENTER("center"),
+    RIGHT("right"),
+}
+
 @Immutable
 class Style(
     private val values: Map<String, Any?> = emptyMap(),
@@ -153,6 +163,12 @@ class Style(
 
     fun <T : Any> common(settings: List<Setting<T>>): T? = settings.map { this[it] }.distinct().singleOrNull()
 
+    fun swipe(
+        whole: Setting.Text,
+        zones: Map<SwipeZone, Setting.Name>,
+        zone: SwipeZone,
+    ) = this[zones.getValue(zone)] ?: this[whole]
+
     override fun equals(other: Any?) = other is Style && StyleFile.ALL.all { this[it] == other[it] }
 
     override fun hashCode() = StyleFile.ALL.map { this[it] }.hashCode()
@@ -166,7 +182,20 @@ class Style(
         val BACKGROUND = Setting.Name("background", "A file name from the theme's backgrounds/ or ~/.config/omarchy/backgrounds/<theme>/. Home doesn't show it while wallpaper names an animated one. Unset: the theme's first.")
 
         val APP_TILES = Setting.Flag("home.app-tiles", true, "Apps on home in a tile like a widget; false draws bare icons on the wallpaper.")
+        val LAYOUT_LOCK =
+            Setting.Flag(
+                "home.layout-lock",
+                false,
+                "Holds home's pages still: a long press doesn't move tiles or open home's menu, and goes to a widget's own onLongPress instead. Holding a finger still for 3 seconds unlocks it until the screen goes off.",
+            )
+        val ROTATION = Setting.Flag("home.rotation", true, "Home turns with the phone when Android's auto-rotate is on; false keeps it upright, and Android stops offering to turn it.")
         val RECENT_APPS = Setting.Flag("home.recent-apps", true, "The strip of recently used apps above the prompt bar; what it shows is strip.owl in the widgets folder.")
+        val PROMPT_BAR =
+            Setting.Flag(
+                "home.prompt-bar",
+                true,
+                "The prompt bar at the bottom of home; false hides it and gives its room to the pages, and it shows only with the panel swiping up opens, as its search.",
+            )
         val APP_ANIMATION = Setting.Flag("home.app-animation", false, "Android apps open with an animation, growing out of where they were tapped; false opens them instantly. The launcher's own screens and owl apps always open instantly.")
         val EMPTY_PAGE_LEFT = Setting.Flag("home.empty-page-left", true, "The empty page left of home's leftmost, inviting a new face; false ends home at its own first page.")
         val EMPTY_PAGE_RIGHT =
@@ -179,6 +208,7 @@ class Style(
         val PAGE_TURN = Setting.Choice("home.page-turn", "flat", listOf("flat", "curl"), "How home's pages turn when swiped: \"flat\" slides them across, \"curl\" bends the sheet over a spine.")
         val HOME_PAGE = Setting.Count("home.home-page", 1, -99..99, "The page home opens on and Home returns to: 1 is the first page of tiles, 0 the face left of it, -1 the one left of that. A number with no page of its own takes the first page after it, or the last page when it is past them all.")
         val COLUMNS = Setting.Count("home.columns", 6, 4..9, "Columns of home's grid. Fewer make bigger cells, and apps show their names under their icons once a cell is tall enough.")
+        val SUBGRID = Setting.Count("home.subgrid", 1, 1..5, "Splits each of home's cells into this many by this many, for placing and sizing widgets more finely; apps and folders still take a whole cell.")
         val FORCE_SINGLE_PAGE =
             Setting.Flag(
                 "home.single-page",
@@ -216,6 +246,21 @@ class Style(
         val TILE_BORDER = Setting.Color("widgets.border", "The outline of widgets, the prompt bar and the rails: \"theme\" is the theme's border color.")
         val TILE_BORDER_FOCUSED = Setting.Color("widgets.border-focused", "The outline of the widget in use or being arranged: \"theme\" is the theme's accent.")
 
+        val AGENT_MODEL =
+            Setting.Choice(
+                "widgets.agent-model",
+                "default",
+                listOf("default", "opus", "sonnet", "haiku"),
+                "The Claude model agent(\"claude\") in widgets and apps uses when the widget names none: \"default\" is Claude Code's own.",
+            )
+        val AGENT_EFFORT =
+            Setting.Choice(
+                "widgets.agent-effort",
+                "default",
+                listOf("default", "low", "medium", "high"),
+                "How hard agent(\"claude\") in widgets and apps thinks before it answers when the widget doesn't say: \"default\" is Claude Code's own, \"low\" answers simple turns fastest.",
+            )
+
         val SCREEN_GAPS_OUT = Setting.Number("screens.gaps-out", 6.0, 0.0..48.0, "Space in dp from full-screen panels (settings, style, the stores) to the screen's edges.")
         val SCREEN_BORDER_WIDTH = Setting.Number("screens.border-width", 2.0, 0.0..8.0, "How thick full-screen panels' outlines are, in dp.")
         val SCREEN_WRAP = Setting.Flag("screens.wrap", false, "Full-screen panels (settings, style, the stores) fill the screen to its edges, their outline running along its rounded corners, instead of sitting screens.gaps-out in from them.")
@@ -229,6 +274,42 @@ class Style(
         const val SMOOTH_ICONS = "smooth"
         const val PIXEL_ICONS = "pixel"
         val ICON_STYLE = Setting.Choice("icons.style", SMOOTH_ICONS, listOf(SMOOTH_ICONS, PIXEL_ICONS), "The launcher's own icons (buttons, weather, files, editor, voice and the app store) and its widgets': \"smooth\" as they always were, \"pixel\" drawn in pixels. Other apps' icons stay as they are.")
+        val FOLDER_OPEN =
+            Setting.Choice(
+                "folders.open",
+                FolderLook.CENTER,
+                listOf(FolderLook.CENTER, FolderLook.IN_PLACE),
+                "Where an open folder shows: \"center\" in the middle of home, \"in-place\" growing out of its icon.",
+            )
+        val FOLDER_DIM = Setting.Number("folders.dim", 0.6, 0.0..1.0, "How much home darkens behind an open folder: 0 not at all, 1 black.")
+        val FOLDER_BACKGROUND = Setting.Color("folders.background", "The open folder's fill, and a closed one's plate: \"theme\" is the theme's background.")
+        val FOLDER_OPACITY = Setting.Number("folders.opacity", 1.0, 0.0..1.0, "How much the open folder, and a closed one's plate, cover what's behind: 0 clear, 1 solid.")
+        val FOLDER_FROST = Setting.Flag("folders.frost", false, "The wallpaper behind the open folder blurred, like frosted glass, under folders.opacity's tint.")
+        val FOLDER_BORDER = Setting.Color("folders.border", "The open folder's outline, like widgets.border-focused for a widget in use; a closed folder's plate takes widgets.border, as a widget at rest. \"theme\" is the theme's border color, \"none\" draws neither.", noneAllowed = true, default = "accent")
+        val FOLDER_BORDER_WIDTH = Setting.Number("folders.border-width", 2.0, 0.0..8.0, "How thick the outline of the open folder and of a closed one's plate is, in dp. 0 draws none.")
+        val FOLDER_COLUMNS = Setting.Count("folders.columns", 0, 0..6, "How many columns an open folder has; 0 picks from how many apps it holds, adding columns while that keeps them bigger on this screen.", clamped = true)
+        val FOLDER_LABELS =
+            Setting.Choice(
+                "folders.labels",
+                FolderLook.AUTO,
+                listOf(FolderLook.AUTO, FolderLook.SHOWN, FolderLook.HIDDEN),
+                "App names in an open folder: \"auto\" where there's room, as on home, \"shown\" always, \"hidden\" never.",
+            )
+        val FOLDER_APP_TILES =
+            Setting.Choice(
+                "folders.app-tiles",
+                FolderLook.AS_HOME,
+                listOf(FolderLook.AS_HOME, FolderLook.BOXED, FolderLook.BARE),
+                "Apps in an open folder: \"home\" as home.app-tiles draws them, \"boxed\" in a tile, \"bare\" as icons alone.",
+            )
+        val FOLDER_ICON =
+            Setting.Choice(
+                "folders.icon",
+                FolderLook.ICONS,
+                listOf(FolderLook.ICONS, FolderLook.PLATE),
+                "A closed folder on home: \"icons\" its apps' icons alone, \"plate\" on a plate the size of an app's icon, in the folder's fill, opacity and outline and the launcher's corners.",
+            )
+        val FOLDERS = listOf(FOLDER_ICON, FOLDER_OPEN, FOLDER_DIM, FOLDER_BACKGROUND, FOLDER_OPACITY, FOLDER_FROST, FOLDER_BORDER, FOLDER_BORDER_WIDTH, FOLDER_COLUMNS, FOLDER_LABELS, FOLDER_APP_TILES)
 
         val CORNER_SCALE = Setting.Number("corners.scale", 0.0, 0.0..2.0, "Multiplies every frame's corner radius: 0 square (Omarchy), 0.5 soft, 1 round like stock Android.")
 
@@ -274,26 +355,26 @@ class Style(
                 "The ⌨ button in the corner of terminals and Linux apps, which shows or hides the phone's keyboard. Without it, a tap on the line with the cursor opens the keyboard (anywhere in the launcher's own terminal) and Android's back closes it.",
             )
 
-        const val AUTO_SCALE = 0
+        const val AUTO_SCALE = 0.0
         val WINDOW_SCALE =
-            Setting.Count(
+            Setting.Number(
                 "window.scale",
                 AUTO_SCALE,
-                AUTO_SCALE..4,
-                "How large Linux apps draw: a smaller number fits more in their windows, 1 the most. 0 follows the phone's screen density. Terminals keep their text size.",
+                AUTO_SCALE..4.0,
+                "How large Linux apps draw on the phone's screen: a smaller number fits more in their windows, like 2 or 2.5; 1 fits the most. 0 follows the phone's screen density. Terminals keep their text size.",
             )
 
         val SWIPE_UP =
             Setting.Text(
                 "gestures.swipe-up",
                 "drawer.owl",
-                "The app drawer, which swiping up opens: a panel's file name in ~/.config/omalauncher/widgets, by default drawer.owl; \"none\" leaves only tapping the bar to open drawer.owl. One that's gone or doesn't compile falls back to drawer.owl, then to .stock-drawer.owl, the drawer as it ships.",
+                "The app drawer, which swiping up opens: a panel's file name in ~/.config/omalauncher/widgets, by default drawer.owl; \"none\" leaves only tapping the bar to open drawer.owl; \"notifications\" or \"quick-settings\" open Android's own. One that's gone or doesn't compile falls back to drawer.owl, then to .stock-drawer.owl, the drawer as it ships.",
             )
         val SWIPE_DOWN =
             Setting.Text(
                 "gestures.swipe-down",
                 "none",
-                "What swiping down on home opens: \"none\" nothing, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\"); one that's gone or doesn't compile opens nothing.",
+                "What swiping down on home opens: \"none\" nothing, \"notifications\" Android's notification shade, \"quick-settings\" its quick settings, or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\"); one that's gone or doesn't compile opens nothing.",
             )
         val DOUBLE_TAP =
             Setting.Text(
@@ -301,6 +382,30 @@ class Style(
                 "none",
                 "What a double tap on home does where no tile or face takes the taps: \"none\" nothing, \"lock\" locks the screen (the launcher from GitHub and F-Droid, once its accessibility service is on in settings › gestures), or a panel's file name in ~/.config/omalauncher/widgets (\"my-panel.owl\") opens it; one that's gone or doesn't compile does nothing.",
             )
+
+        val SWIPE_UP_ZONES = SwipeZone.entries.associateWith { zone("swipe-up", it) }
+        val SWIPE_DOWN_ZONES = SwipeZone.entries.associateWith { zone("swipe-down", it) }
+
+        private fun zone(
+            swipe: String,
+            zone: SwipeZone,
+        ) = Setting.Name(
+            "gestures.$swipe-${zone.key}",
+            "What swiping ${swipe.substringAfter('-')} on the ${zone.key} third of home does, taking the same choices as gestures.$swipe. Unset: gestures.$swipe.",
+        )
+    }
+
+    object FolderLook {
+        const val CENTER = "center"
+        const val IN_PLACE = "in-place"
+        const val AUTO = "auto"
+        const val SHOWN = "shown"
+        const val HIDDEN = "hidden"
+        const val AS_HOME = "home"
+        const val BOXED = "boxed"
+        const val BARE = "bare"
+        const val ICONS = "icons"
+        const val PLATE = "plate"
     }
 
     @Immutable
@@ -317,10 +422,10 @@ class Style(
     }
 }
 
-fun outputScale(
+fun windowScale(
     density: Float,
-    picked: Int,
-): Int = if (picked == Style.AUTO_SCALE) density.toInt().coerceIn(1, 4) else picked
+    picked: Double,
+): Float = if (picked == Style.AUTO_SCALE) density.toInt().coerceIn(1, 4).toFloat() else picked.toFloat().coerceAtLeast(1f)
 
 /**
  * Holds only what differs from the defaults. Keys it doesn't know are kept,
@@ -338,12 +443,17 @@ object StyleFile {
      */
     val MIGRATIONS: List<(MutableMap<String, Any>) -> Unit> = emptyList()
 
+    private val FORK: List<Setting<*>> =
+        with(Style) {
+            listOf(LAYOUT_LOCK, ROTATION, PROMPT_BAR, SUBGRID) + FOLDERS + SWIPE_UP_ZONES.values + SWIPE_DOWN_ZONES.values + listOf(AGENT_MODEL, AGENT_EFFORT)
+        }
+
     val ALL: List<Setting<*>> =
         with(Style) {
             listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE) +
                 listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, WINDOW_SCALE, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
-        }
+        }.let { upstream -> (upstream + FORK).groupBy { it.key.substringBefore('.', "") }.values.flatten() }
 
     private val byKey = ALL.associateBy { it.key }
 

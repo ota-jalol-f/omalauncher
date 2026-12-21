@@ -16,6 +16,8 @@ internal const val MOD_LOCK = 2
 internal const val MOD_CTRL = 4
 internal const val MOD_ALT = 8
 internal const val MOD_SUPER = 64
+internal const val MOD_NUM = 16
+internal const val MOD_LEVEL3 = 128
 
 class Input(
     private val server: WaylandServer,
@@ -31,6 +33,8 @@ class Input(
     private val pressedKeys = linkedSetOf<Int>()
     private var depressedMods = 0
     private var lockedMods = 0
+    private var group = 0
+    private var layout: KeyLayout? = null
 
     private fun now() = SystemClock.uptimeMillis().toInt()
 
@@ -43,6 +47,7 @@ class Input(
                 Log.w("wl.input", "cannot load keymap $path", e)
                 return
             }
+        layout?.let { keymap?.use(it) }
         keyboards.forEach(::sendKeymap)
     }
 
@@ -56,6 +61,20 @@ class Input(
         k.send(k.event(0).uint(1).fd(fd, close = true).uint(file.length().toInt()))
     }
 
+    fun commitText(text: String) {
+        val focus = keyboardFocus
+        if (focus != null) {
+            val fields = textInputsOf(focus.client).filter { it.enabled }
+            val older = focus.client.all(TextInputV1::class.java).filter { it.active === focus }
+            if (fields.isNotEmpty() || older.isNotEmpty()) {
+                fields.forEach { it.commit(text) }
+                older.forEach { it.commit(text) }
+                return
+            }
+        }
+        text.codePoints().forEach(::typeCodePoint)
+    }
+
     fun typeCodePoint(codePoint: Int) {
         val map = keymap ?: return
         val (code, changed) = map.slotFor(codePoint)
@@ -63,6 +82,26 @@ class Input(
         key(code, true)
         key(code, false)
     }
+
+    fun hardware(
+        layout: KeyLayout?,
+        capsLock: Boolean,
+        numLock: Boolean,
+    ) {
+        val locks = (if (capsLock) MOD_LOCK else 0) or (if (numLock) MOD_NUM else 0)
+        val group = if (layout == null) 0 else 1
+        if (layout != null && layout != this.layout) {
+            if (keymap?.use(layout) == true) keyboards.forEach(::sendKeymap)
+            this.layout = layout
+        } else if (group == this.group && locks == lockedMods) {
+            return
+        }
+        this.group = group
+        lockedMods = locks
+        keyboardFocus?.let { keyboardsOf(it.client).forEach(::sendModifiers) }
+    }
+
+    private fun modifierBit(code: Int) = if (code == Keys.KEY_RIGHTALT && group == 1 && layout?.deep == true) MOD_LEVEL3 else Keys.modifierBit(code)
 
     fun addKeyboard(k: KeyboardResource) {
         keyboards += k
@@ -90,10 +129,116 @@ class Input(
         if (focus != null && focus.client === t.client) t.enter(focus)
     }
 
+    fun textFieldChanged(
+        client: Client,
+        editing: Boolean,
+    ) {
+        if (keyboardFocus?.client === client) server.windowManager.textFieldChanged(editing)
+    }
+
+    fun inputPanelAsked(client: Client) {
+        if (keyboardFocus?.client === client) server.windowManager.inputPanelAsked()
+    }
+
     fun textCursor(surface: Surface): IntArray? {
         if (keyboardFocus !== surface) return null
         return textInputsOf(surface.client).firstNotNullOfOrNull { it.cursor }
     }
+
+    var cursor: Cursor = Cursor.Default
+        private set
+
+    var cursorChanged: (Cursor) -> Unit = {}
+
+    fun setCursor(
+        client: Client,
+        next: Cursor,
+    ) {
+        if (pointerFocus?.client !== client || drag != null) return
+        showCursor(next)
+    }
+
+    private fun showCursor(next: Cursor) {
+        if (next == cursor) return
+        cursor = next
+        ((next as? Cursor.Picture)?.surface?.role as? CursorSurface)?.onChange = { if (cursor === next) cursorChanged(next) }
+        cursorChanged(next)
+    }
+
+    var drag: Drag? = null
+        private set
+
+    var dragChanged: (Surface?) -> Unit = {}
+
+    private var buttonsDown = 0
+
+    fun startDrag(
+        source: DataSource?,
+        origin: Surface,
+        icon: Surface?,
+    ) {
+        if (buttonsDown == 0 || pointerFocus?.client !== origin.client) {
+            source?.cancel()
+            return
+        }
+        val focus = pointerFocus
+        val (x, y) = lastX to lastY
+        pointerMotion(null, 0f, 0f)
+        drag = Drag(server, source, origin.client, icon).also { it.motion(focus, x, y) }
+        if (icon != null && icon.role == null) icon.role = CursorSurface().also { it.onChange = { if (drag?.icon === icon) dragChanged(icon) } }
+        dragChanged(icon)
+    }
+
+    private fun endDrag() {
+        drag = null
+        dragChanged(null)
+    }
+
+    fun sourceDestroyed(source: DataSource) {
+        val d = drag ?: return
+        if (!d.carries(source)) return
+        d.sourceGone()
+        endDrag()
+    }
+
+    val holds = ArrayList<PointerHold>()
+
+    var lockChanged: (Boolean) -> Unit = {}
+
+    var locked = false
+        private set
+
+    fun addHold(hold: PointerHold) {
+        holds += hold
+        applyHolds()
+    }
+
+    fun removeHold(hold: PointerHold) {
+        holds -= hold
+        applyHolds()
+    }
+
+    private fun applyHolds() {
+        for (h in holds) h.activate(h.surface === pointerFocus && server.toplevelOf(h.surface)?.surface === keyboardFocus && keyboardFocus != null)
+        val now = holds.any { it.active && it.locks }
+        if (now == locked) return
+        locked = now
+        lockChanged(now)
+    }
+
+    fun relativeMotion(
+        dx: Float,
+        dy: Float,
+    ) {
+        val s = pointerFocus ?: return
+        val micros = SystemClock.uptimeMillis() * 1000
+        val moved = s.client.all(RelativePointer::class.java)
+        moved.forEach { it.motion(micros, dx, dy) }
+        if (moved.isNotEmpty()) pointersOf(s.client).forEach { it.frame() }
+    }
+
+    private var lastX = 0f
+    private var lastY = 0f
 
     private fun pointersOf(client: Client) = client.all(PointerResource::class.java)
 
@@ -109,7 +254,10 @@ class Input(
         val previous = keyboardFocus
         keyboardFocus = surface
         surface?.let { s ->
-            if (s.client !== previous?.client) server.selection.focusChanged(s.client)
+            if (s.client !== previous?.client) {
+                server.selection.focusChanged(s.client)
+                server.primary.offer(s.client)
+            }
             keyboardsOf(s.client).forEach {
                 it.send(it.event(1).uint(server.nextSerial()).obj(s.id).ints(IntArray(0)))
                 sendModifiers(it)
@@ -117,6 +265,7 @@ class Input(
             // foot expects the keyboard's enter first.
             textInputsOf(s.client).forEach { it.enter(s) }
         }
+        applyHolds()
     }
 
     fun key(
@@ -131,19 +280,19 @@ class Input(
         keyboardsOf(focus.client).forEach {
             it.send(it.event(3).uint(serial).uint(time).uint(code).uint(if (pressed) 1 else 0))
         }
-        val bit = Keys.modifierBit(code)
+        val bit = modifierBit(code)
         if (bit != 0) {
             if (bit == MOD_LOCK) {
                 if (pressed) lockedMods = lockedMods xor MOD_LOCK
             } else {
-                depressedMods = pressedKeys.fold(0) { acc, k -> acc or (Keys.modifierBit(k).takeIf { it != MOD_LOCK } ?: 0) }
+                depressedMods = pressedKeys.fold(0) { acc, k -> acc or (modifierBit(k).takeIf { it != MOD_LOCK } ?: 0) }
             }
             keyboardsOf(focus.client).forEach(::sendModifiers)
         }
     }
 
     private fun sendModifiers(k: KeyboardResource) {
-        k.send(k.event(4).uint(server.nextSerial()).uint(depressedMods).uint(0).uint(lockedMods).uint(0))
+        k.send(k.event(4).uint(server.nextSerial()).uint(depressedMods).uint(0).uint(lockedMods).uint(group))
     }
 
 
@@ -153,6 +302,11 @@ class Input(
         y: Float,
     ) {
         if (surface?.destroyed == true) return pointerMotion(null, 0f, 0f)
+        drag?.let { return it.motion(surface, x, y) }
+        val dx = x - lastX
+        val dy = y - lastY
+        lastX = x
+        lastY = y
         if (surface !== pointerFocus) {
             pointerFocus?.let { old ->
                 pointersOf(old.client).forEach {
@@ -167,10 +321,14 @@ class Input(
                     it.frame()
                 }
             }
+            if (surface == null) showCursor(Cursor.Default)
+            applyHolds()
             return
         }
         val s = surface ?: return
+        if (locked) return
         val time = now()
+        if (s.client.all(RelativePointer::class.java).isNotEmpty()) relativeMotion(dx, dy)
         pointersOf(s.client).forEach {
             it.send(it.event(2).uint(time).fixed(x).fixed(y))
             it.frame()
@@ -181,6 +339,12 @@ class Input(
         button: Int,
         pressed: Boolean,
     ) {
+        buttonsDown = (buttonsDown + if (pressed) 1 else -1).coerceAtLeast(0)
+        drag?.let {
+            if (pressed) return
+            it.drop()
+            return endDrag()
+        }
         val s = pointerFocus ?: return
         val serial = server.nextSerial()
         val time = now()
@@ -264,7 +428,13 @@ class Input(
     }
 
     fun surfaceDestroyed(surface: Surface) {
-        if (pointerFocus === surface) pointerFocus = null
+        if (pointerFocus === surface) {
+            pointerFocus = null
+            showCursor(Cursor.Default)
+        }
+        drag?.surfaceDestroyed(surface)
+        holds.filter { it.surface === surface }.forEach(::removeHold)
+        if ((cursor as? Cursor.Picture)?.surface === surface) showCursor(Cursor.Default)
         if (keyboardFocus === surface) keyboardFocus = null
         touchFocus.values.removeAll { it === surface }
     }

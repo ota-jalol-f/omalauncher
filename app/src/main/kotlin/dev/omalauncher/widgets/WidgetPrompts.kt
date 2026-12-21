@@ -3,6 +3,7 @@ package dev.omalauncher.widgets
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.agentInvocation
+import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.widgets.lang.OwlKind
 
@@ -16,7 +17,15 @@ private fun agentCommand(
     agentBin: String,
     prompt: String,
     readOnly: Boolean = false,
-) = "cd ~/${WidgetEngine.GUEST_DIR} && ${agentInvocation(agentBin, prompt, readOnly)}; exec bash"
+    dir: String = WidgetEngine.GUEST_DIR,
+) = "cd ~/$dir && ${agentInvocation(agentBin, inLanguage(prompt), readOnly)}; exec bash"
+
+private fun inLanguage(prompt: String) = inLanguage(prompt, AppLanguage.forAgents())
+
+internal fun inLanguage(
+    prompt: String,
+    language: String?,
+) = language?.let { "$prompt Talk with me in $it." } ?: prompt
 
 private fun OwlKind.what() =
     when (this) {
@@ -43,30 +52,45 @@ fun newOwlCommand(
     agentBin: String,
     kind: OwlKind,
     page: Int? = null,
-) = agentCommand(
-    agentBin,
+) = agentCommand(agentBin, AgentPrompt.newOwl(kind).text("page_note" to pageNote(page)))
+
+private fun pageNote(page: Int?) =
+        (page?.let { "It's for the empty page left of my home pages, which is waiting for it: give it page: $it. " } ?: "")
+
+internal fun newOwlPrompt(
+    kind: OwlKind,
+    pageNote: String,
+) =
     "Read README.md, then ask me what to create: ${kind.what()}. " +
-        (page?.let { "It's for the empty page left of my home pages, which is waiting for it: give it page: $it. " } ?: "") +
-        "$DEPENDENCIES $CHECK",
-)
+        pageNote +
+        "$DEPENDENCIES $CHECK"
 
 fun editWidgetCommand(
     agentBin: String,
     spec: WidgetSpec,
     problem: String? = null,
 ): String {
-    val file = spec.file.name
-    val what = spec.kind.noun()
+    val values = arrayOf("what" to spec.kind.noun(), "name" to spec.name, "file" to spec.file.name)
+    val prompt = if (problem != null) AgentPrompt.Fix.text(*values, "problem" to problem) else AgentPrompt.Edit.text(*values)
+    return agentCommand(agentBin, prompt)
+}
+
+internal fun editPrompt(
+    what: String,
+    name: String,
+    file: String,
+    problem: String?,
+): String {
     val prompt =
         if (problem != null) {
-            "The $what \"${spec.name}\" in $file has a problem: $problem Read README.md for the widget language " +
+            "The $what \"$name\" in $file has a problem: $problem Read README.md for the widget language " +
                 "and $file, find out what's wrong, and fix it; ask me before changing the system beyond installing packages. $CHECK"
         } else {
-            "I want to change the $what \"${spec.name}\" in $file. Read README.md for the widget language " +
+            "I want to change the $what \"$name\" in $file. Read README.md for the widget language " +
                 "and $file, and run owl-check $file to see it and its problems. $DEPENDENCIES $CHECK Saved changes show up on my " +
                 "phone within seconds. Ask me what to change."
         }
-    return agentCommand(agentBin, prompt)
+    return prompt
 }
 
 private fun OwlKind.noun() =
@@ -82,17 +106,29 @@ private fun OwlKind.noun() =
 
 fun editByVoicePrompt(spec: WidgetSpec): String {
     val dir = "${Proot.GUEST_HOME}/${WidgetEngine.GUEST_DIR}"
-    val file = "$dir/${spec.file.name}"
-    return "I want to change the ${spec.kind.noun()} \"${spec.name}\" in $file. Read $dir/README.md for the widget language " +
-        "and the file, and run owl-check $file to see it and its problems. $DEPENDENCIES $CHECK Saved changes show up on " +
-        "my phone within seconds. What I want changed:"
+    return inLanguage(
+        AgentPrompt.EditByVoice.text("what" to spec.kind.noun(), "name" to spec.name, "dir" to dir, "file" to spec.file.name),
+    ) + " What I want changed:"
+}
+
+internal fun editByVoiceText(
+    what: String,
+    name: String,
+    dir: String,
+    fileName: String,
+): String {
+    val file = "$dir/$fileName"
+    val prompt =
+        "I want to change the $what \"$name\" in $file. Read $dir/README.md for the widget language " +
+            "and the file, and run owl-check $file to see it and its problems. $DEPENDENCIES $CHECK Saved changes show up on " +
+            "my phone within seconds."
+    return prompt
 }
 
 fun publishWidgetCommand(
     agentBin: String,
     spec: WidgetSpec,
 ): String {
-    val file = spec.file.name
     val (what, place) =
         when (spec.kind) {
             OwlKind.Widget -> "home-screen widget" to "the widget as widgets/<my GitHub username in lowercase>/<a short name>/widget.owl, with the preview.png owl-check points to next to it"
@@ -109,31 +145,47 @@ fun publishWidgetCommand(
             OwlKind.Strip -> "app strip" to "the strip as strips/<my GitHub username in lowercase>/<a short name>/strip.owl, with the screen picture owl-check points to next to it as preview.png"
             OwlKind.Wallpaper -> "animated wallpaper" to "the wallpaper as wallpapers/<my GitHub username in lowercase>/<a short name>/wallpaper.owl, with the screen picture owl-check points to next to it as preview.png"
         }
+    val values = arrayOf("what" to what, "file" to spec.file.name, "place" to place, "kind" to spec.kind.word, "name" to spec.name)
+    return agentCommand(agentBin, AgentPrompt.Publish.text(*values))
+}
+
+internal fun publishPrompt(
+    what: String,
+    file: String,
+    place: String,
+    kind: String,
+    name: String,
+): String {
     val prompt =
         "Publish my $what $file to the store at https://github.com/${Market.REPO}. " +
             "Use the GitHub CLI: install github-cli with pacman and run gh auth login if needed. Read the repo's README for the rules, " +
             "then fork it and add $place. Its meta needs a description, a version and a license (ask me which license; " +
             "suggest MIT), and it should declare its packages in requires. If the text people read is in one language only, ask me whether to put it in " +
             "strings { } with an English set and that language's, as docs/declarations.md says under Text in more languages. Leave out anything personal: tokens, paths to my files, my " +
-            "location. Show me the final file before pushing, then open the pull request, titled \"Add ${spec.kind.word}: ${spec.name}\", and give me " +
+            "location. Show me the final file before pushing, then open the pull request, titled \"Add $kind: $name\", and give me " +
             "its link. If I'd rather not fork, or the pull request can't be opened, open an issue there instead with the same title and the " +
             "$what's file in a code block, and give me its link."
-    return agentCommand(agentBin, prompt)
+    return prompt
 }
 
 fun checkSecretsCommand(
     agentBin: String,
     spec: WidgetSpec,
+): String = agentCommand(agentBin, AgentPrompt.CheckSecrets.text("what" to spec.kind.noun(), "name" to spec.name, "file" to spec.file.name))
+
+internal fun checkSecretsPrompt(
+    what: String,
+    name: String,
+    file: String,
 ): String {
-    val file = spec.file.name
     val prompt =
-        "I'm about to share my ${spec.kind.noun()} \"${spec.name}\" in $file: as a link or QR code that holds the whole file " +
+        "I'm about to share my $what \"$name\" in $file: as a link or QR code that holds the whole file " +
             "without its comments, or in the widget store with its comments. Read $file, comments included, and list everything " +
             "in it I might not want others to have: API keys, tokens, passwords, auth headers, keys or IDs in URLs, account or device " +
             "IDs, email addresses, phone numbers, coordinates or a home location, private hostnames and IP addresses, paths with my " +
             "name or private files in them. For each, give the line and say how to take it out while keeping the widget working. " +
             "If there's nothing, say so in one sentence. Don't change $file until I say so."
-    return agentCommand(agentBin, prompt)
+    return prompt
 }
 
 /**
@@ -181,3 +233,31 @@ fun agentWidget(agent: Agent) =
       Terminal { command: 'cd ~ && ${agent.command}; exec bash' }
     }
     """.trimIndent() + "\n"
+
+private fun AgentPrompt.about() =
+    "This folder holds the prompts the launcher gives coding agents, and README.md here explains them. $fileName is my " +
+        "version of the prompt behind $button. The launcher fills in " +
+        variables.joinToString { "{$it} (${AgentPrompts.VARIABLES[it]})" } +
+        ", leaves any other braces as written, and adds a sentence saying which language to talk in. .stock/$fileName is " +
+        "the author's version, which launcher updates overwrite: never change it."
+
+fun editAgentPromptCommand(
+    agentBin: String,
+    prompt: AgentPrompt,
+) = agentCommand(
+    agentBin,
+    "${prompt.about()} Read README.md and ${prompt.fileName}, then ask me what to change, and save my changes in ${prompt.fileName}.",
+    dir = AgentPrompts.GUEST_DIR,
+)
+
+fun compareAgentPromptCommand(
+    agentBin: String,
+    prompt: AgentPrompt,
+) = agentCommand(
+    agentBin,
+    "${prompt.about()} The author changed theirs since I edited mine. Show me how the two differ " +
+        "(diff .stock/${prompt.fileName} ${prompt.fileName}) and which differences are the author's new changes rather than mine, " +
+        "then offer to bring the author's improvements into ${prompt.fileName} while keeping my changes. Don't change " +
+        "${prompt.fileName} until I say so.",
+    dir = AgentPrompts.GUEST_DIR,
+)

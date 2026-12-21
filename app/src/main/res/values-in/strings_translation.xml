@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">terjemahan offline</string>
+    <string name="translation_subtitle">model terjemahan di ponsel untuk aplikasi yang menerjemahkan</string>
+    <string name="translation_about">Penerjemah bekerja tanpa internet dalam bahasa yang diunduh di sini, di antara dua mana pun; bahasa Inggris ikut di setiap bahasa. Penerjemah mengunduh sendiri bahasa yang Anda pilih lewat Wi-Fi. Teks tetap di ponsel.</string>
+    <string name="translation_pack">dari dan ke bahasa lain yang diunduh · %1$s</string>
+    <string name="translation_no_model">tidak ada terjemahan offline %1$s → %2$s: unduh paketnya di Setelan → terjemahan offline</string>
+    <string name="translation_unavailable">versi launcher ini tidak punya terjemahan offline</string>
+</resources>

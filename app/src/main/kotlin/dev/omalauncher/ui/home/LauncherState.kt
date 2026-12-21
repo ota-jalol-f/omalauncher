@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
@@ -33,6 +34,8 @@ class LauncherState {
     var shared by mutableStateOf<String?>(null)
 
     var homeMenuOpen by mutableStateOf(false)
+
+    var layoutUnlocked by mutableStateOf(false)
 
     val homeCovered: Boolean
         get() = drawer.value > 0.99f || shared != null || sharing != null
@@ -72,6 +75,8 @@ class LauncherState {
 
     var promptRequest by mutableStateOf<PromptRequest?>(null)
 
+    var upPanel by mutableStateOf<String?>(null)
+
     var requestedPage by mutableStateOf<Int?>(null)
 
     var onHomeAgain: () -> Unit = {}
@@ -92,7 +97,12 @@ class LauncherState {
     ) = composeScope?.launch { drawer.animateTo(target, spring(stiffness = stiffness)) }
         ?: scope.launch { drawer.snapTo(target) }
 
-    fun open() = animate(1f, Spring.StiffnessMediumLow)
+    fun open(): Job {
+        upPanel = null
+        return raise()
+    }
+
+    private fun raise() = animate(1f, Spring.StiffnessMediumLow)
 
     fun close() = animate(0f, Spring.StiffnessMedium)
 
@@ -158,11 +168,11 @@ class LauncherState {
 
     fun settle(velocity: Float) {
         when {
-            velocity < -800f -> open()
+            velocity < -800f -> raise()
             velocity > 800f -> close()
             // Compose sometimes reports 0 velocity for the first gesture after resuming.
-            velocity == 0f && drawer.value > 0.05f -> if (lastDragUp) open() else close()
-            drawer.value > 0.2f -> open()
+            velocity == 0f && drawer.value > 0.05f -> if (lastDragUp) raise() else close()
+            drawer.value > 0.2f -> raise()
             else -> close()
         }
     }

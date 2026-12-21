@@ -115,6 +115,13 @@ class TerminalFont(
 
     val padPx get() = PAD * scale
 
+    fun emPxOn(
+        density: Float,
+        percent: Int,
+    ) = em * density * percent / 100
+
+    fun padPxOn(density: Float) = (PAD * density).roundToInt()
+
     fun write() {
         if (density == 0f) return
         size = pointSize(density, fontScale, scale, em)

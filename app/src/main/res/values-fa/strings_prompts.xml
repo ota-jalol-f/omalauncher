@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">هوش مصنوعی</string>
+    <string name="ai_agents">عامل‌ها</string>
+    <string name="prompts_title">پرامپت‌ها</string>
+    <string name="prompts_intro">آنچه هر دکمهٔ عامل به عامل می‌گوید. این‌ها فایل‌هایی در %1$s هستند: به‌روزرسانی‌ها به آن‌هایی که ویرایش کرده‌اید دست نمی‌زنند، و بازنشانی نسخهٔ قبلی را با پسوند .bak نگه می‌دارد.</string>
+    <string name="prompts_new_widget">ویجت جدید</string>
+    <string name="prompts_new_face">صفحهٔ جدید</string>
+    <string name="prompts_new_app">برنامهٔ جدید</string>
+    <string name="prompts_new_panel">پنل جدید</string>
+    <string name="prompts_new_keybar">نوار کلید جدید</string>
+    <string name="prompts_new_strip">نوار برنامهٔ جدید</string>
+    <string name="prompts_edit_owl">ویرایش</string>
+    <string name="prompts_fix">درست کردن بسته‌ها</string>
+    <string name="prompts_edit_by_voice">ویرایش با صدا</string>
+    <string name="prompts_publish">انتشار در فروشگاه</string>
+    <string name="prompts_check_secrets">بررسی اطلاعات محرمانه</string>
+    <string name="prompts_as_authors">مثل نسخهٔ نویسنده</string>
+    <string name="prompts_edited">ویرایش‌شده</string>
+    <string name="prompts_author_newer">ویرایش‌شده · نویسنده نسخهٔ تازه‌ای دارد</string>
+    <string name="prompts_edit">ویرایش</string>
+    <string name="prompts_compare">مقایسه</string>
+    <string name="prompts_reset">بازنشانی</string>
+    <string name="prompts_reset_all">بازنشانی همه</string>
+    <string name="ai_widgets">ویجت‌ها و برنامه‌ها</string>
+    <string name="ai_widgets_intro">آنچه agent(\"claude\") در ویجت‌ها و برنامه‌هایی که خودشان انتخاب نمی‌کنند به کار می‌برد</string>
+    <string name="ai_model">مدل</string>
+    <string name="ai_effort">تلاش</string>
+    <string name="ai_default">پیش‌فرض</string>
+    <string name="ai_effort_low">کم</string>
+    <string name="ai_effort_medium">متوسط</string>
+    <string name="ai_effort_high">زیاد</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">مدل روی گوشی</string>
+    <string name="ai_phone_model_about">وقتی گوشی اینترنت ندارد در دستیار پاسخ می‌دهد: گفتگو می‌کند و یادداشت‌ها را در ~/notes نگه می‌دارد. هنگام کار حدود ۳ گیگابایت حافظه می‌گیرد · %1$s</string>
+    <string name="ai_phone_model_memory">این مدل به گوشی‌ای با دست‌کم ۸ گیگابایت حافظه نیاز دارد.</string>
+    <string name="ai_voice_app">دستیار صوتی</string>
+    <string name="ai_voice_app_assistant">گفتگو، صدا و عامل، بدون اینترنت هم پاسخ می‌دهد</string>
+    <string name="ai_voice_app_voice">از سازنده</string>
+    <string name="ai_voice_app_picked">در حال استفاده</string>
+    <string name="ai_voice_app_pick">انتخاب</string>
+</resources>

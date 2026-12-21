@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">reconnaissance vocale</string>
+    <string name="hearing_subtitle">modèles vocaux sur le téléphone pour les apps qui écoutent</string>
+    <string name="hearing_delete">supprimer · %1$s</string>
+    <string name="hearing_language_id">Distingue deux langues quand chacune a besoin de son propre modèle, comme le russe et le chinois. Un téléchargement de %1$s.</string>
+    <string name="hearing_about">Les apps et widgets qui écoutent utilisent les modèles téléchargés ici : pour chaque langue, le plus précis qui la connaît. La voix reste sur le téléphone.</string>
+    <string name="hearing_count">langues : %1$d · %2$s</string>
+    <string name="hearing_universal">Plus de 1600 langues, dont celles que les autres ne connaissent pas, mais moins précisément qu\'un modèle fait pour une langue · %1$s</string>
+    <string name="hearing_show">voir les langues</string>
+    <string name="hearing_hide">masquer les langues</string>
+    <string name="hearing_no_model">aucun modèle ne connaît %1$s : télécharges-en un dans Réglages → reconnaissance vocale</string>
+    <string name="hearing_voices">Distingue les voix : les apps qui le demandent peuvent indiquer qui a dit chaque phrase, A, B, C… Dans toutes les langues. Un téléchargement de %1$s.</string>
+    <string name="hearing_timeline">Sait qui parle seconde par seconde, avec les empreintes vocales : une phrase partagée par deux personnes est répartie entre elles, et les voix sont distinguées plus sûrement. Un téléchargement de %1$s.</string>
+</resources>

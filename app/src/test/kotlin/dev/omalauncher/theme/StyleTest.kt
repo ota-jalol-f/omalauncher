@@ -2,6 +2,7 @@ package dev.omalauncher.theme
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -82,13 +83,14 @@ class StyleTest {
     }
 
     @Test fun windowScaleFollowsTheDensityUntilPicked() {
-        assertEquals(3, outputScale(3.75f, Style()[Style.WINDOW_SCALE]))
-        assertEquals(1, outputScale(0.75f, Style.AUTO_SCALE))
-        assertEquals(4, outputScale(5f, Style.AUTO_SCALE))
-        val picked = StyleFile.decode(Toml.parse("[window]\nscale = 2\n"))
+        assertEquals(3f, windowScale(3.75f, Style()[Style.WINDOW_SCALE]), 0f)
+        assertEquals(1f, windowScale(0.75f, Style.AUTO_SCALE), 0f)
+        assertEquals(4f, windowScale(5f, Style.AUTO_SCALE), 0f)
+        val picked = StyleFile.decode(Toml.parse("[window]\nscale = 2.5\n"))
         assertEquals(emptyList<String>(), picked.problems)
-        assertEquals(2, outputScale(3.75f, picked.style[Style.WINDOW_SCALE]))
-        assertEquals(1, StyleFile.decode(Toml.parse("[window]\nscale = 2.5\n")).problems.size)
+        assertEquals(2.5f, windowScale(3.75f, picked.style[Style.WINDOW_SCALE]), 0f)
+        assertEquals(1f, windowScale(3.75f, 0.5), 0f)
+        assertEquals(1, StyleFile.decode(Toml.parse("[window]\nscale = 5\n")).problems.size)
     }
 
     @Test fun outOfPresetValuesAreFine() {
@@ -245,7 +247,119 @@ class StyleTest {
         }
     }
 
+    @Test fun defaultsKeepTheCenteredFolder() {
+        val style = StyleFile.decode(emptyMap()).style
+        assertEquals("center", style[Style.FOLDER_OPEN])
+        assertEquals(0.6, style[Style.FOLDER_DIM], 0.0)
+        assertEquals("accent", style[Style.FOLDER_BORDER])
+        assertEquals(0, style[Style.FOLDER_COLUMNS])
+        assertEquals("auto", style[Style.FOLDER_LABELS])
+        assertEquals("home", style[Style.FOLDER_APP_TILES])
+        assertTrue(StyleFile.encode(emptyMap(), style).keys.none { it.startsWith("folders.") })
+    }
+
+    @Test fun readsTheFolderSection() {
+        val decoded =
+            StyleFile.decode(
+                Toml.parse(
+                    """
+                    [folders]
+                    open = "in-place"
+                    dim = 0.2
+                    border = "none"
+                    labels = "shown"
+                    app-tiles = "bare"
+                    columns = 3
+                    """.trimIndent(),
+                ),
+            )
+        assertEquals(emptyList<String>(), decoded.problems)
+        assertEquals("in-place", decoded.style[Style.FOLDER_OPEN])
+        assertEquals("none", decoded.style[Style.FOLDER_BORDER])
+        assertEquals(3, decoded.style[Style.FOLDER_COLUMNS])
+        val bad = StyleFile.decode(mapOf("folders.open" to "sideways"))
+        assertEquals("center", bad.style[Style.FOLDER_OPEN])
+        assertEquals(1, bad.problems.size)
+    }
+
+    @Test fun folderColumnsPastTheMenusTakeItsMost() {
+        for (wide in listOf(7.0, 8.0)) {
+            val decoded = StyleFile.decode(mapOf("folders.columns" to wide))
+            assertEquals(emptyList<String>(), decoded.problems)
+            assertEquals(6, decoded.style[Style.FOLDER_COLUMNS])
+        }
+        assertEquals(1, StyleFile.decode(mapOf("folders.columns" to 2.5)).problems.size)
+        assertEquals(1, StyleFile.decode(mapOf("home.columns" to 12.0)).problems.size)
+    }
+
     @Test fun aMigrationPerVersion() {
         assertEquals(StyleFile.VERSION - 1, StyleFile.MIGRATIONS.size)
+    }
+
+    @Test fun swipeZonesAreUnsetByDefault() {
+        val style = StyleFile.decode(emptyMap()).style
+        for (setting in Style.SWIPE_UP_ZONES.values + Style.SWIPE_DOWN_ZONES.values) assertNull(style[setting])
+        assertEquals("none", style[Style.SWIPE_DOWN])
+    }
+
+    @Test fun readsSwipeZonesAndSystemPanels() {
+        val table =
+            Toml.parse(
+                """
+                [gestures]
+                swipe-down = "notifications"
+                swipe-down-left = "notifications"
+                swipe-down-right = "quick-settings"
+                swipe-up-center = "controls.owl"
+                """.trimIndent(),
+            )
+        val decoded = StyleFile.decode(table)
+        assertEquals(emptyList<String>(), decoded.problems)
+        assertEquals("notifications", decoded.style[Style.SWIPE_DOWN])
+        assertEquals("notifications", decoded.style[Style.SWIPE_DOWN_ZONES.getValue(SwipeZone.LEFT)])
+        assertNull(decoded.style[Style.SWIPE_DOWN_ZONES.getValue(SwipeZone.CENTER)])
+        assertEquals("quick-settings", decoded.style[Style.SWIPE_DOWN_ZONES.getValue(SwipeZone.RIGHT)])
+        assertEquals("controls.owl", decoded.style[Style.SWIPE_UP_ZONES.getValue(SwipeZone.CENTER)])
+    }
+
+    @Test fun writesOnlyTheSwipeZonesThatAreSet() {
+        val style = StyleFile.decode(emptyMap()).style.with(Style.SWIPE_DOWN_ZONES.getValue(SwipeZone.RIGHT), "quick-settings")
+        val out = StyleFile.encode(emptyMap(), style)
+        assertEquals("quick-settings", out["gestures.swipe-down-right"])
+        assertEquals(listOf("gestures.swipe-down-right"), out.keys.filter { it.startsWith("gestures.") })
+    }
+
+    @Test fun aSwipeZoneFallsBackToTheWholeScreen() {
+        val whole = Style().with(Style.SWIPE_UP, "controls.owl")
+        assertEquals("controls.owl", whole.swipe(Style.SWIPE_UP, Style.SWIPE_UP_ZONES, SwipeZone.LEFT))
+        val none = whole.with(Style.SWIPE_UP_ZONES.getValue(SwipeZone.LEFT), "none")
+        assertEquals("none", none.swipe(Style.SWIPE_UP, Style.SWIPE_UP_ZONES, SwipeZone.LEFT))
+        assertEquals("controls.owl", none.swipe(Style.SWIPE_UP, Style.SWIPE_UP_ZONES, SwipeZone.RIGHT))
+        val panel = Style().with(Style.SWIPE_DOWN_ZONES.getValue(SwipeZone.CENTER), "media.owl")
+        assertEquals("media.owl", panel.swipe(Style.SWIPE_DOWN, Style.SWIPE_DOWN_ZONES, SwipeZone.CENTER))
+        assertEquals("none", panel.swipe(Style.SWIPE_DOWN, Style.SWIPE_DOWN_ZONES, SwipeZone.LEFT))
+    }
+
+    @Test fun homesLayoutIsUnlockedUnlessSaidSo() {
+        assertFalse(StyleFile.decode(emptyMap()).style[Style.LAYOUT_LOCK])
+        assertTrue(StyleFile.encode(emptyMap(), StyleFile.decode(emptyMap()).style).keys.none { it == "home.layout-lock" })
+        val locked = StyleFile.decode(Toml.parse("[home]\nlayout-lock = true\n")).style
+        assertTrue(locked[Style.LAYOUT_LOCK])
+        assertEquals(true, StyleFile.encode(emptyMap(), locked)["home.layout-lock"])
+    }
+
+    @Test fun homeTurnsWithThePhoneUnlessSaidSo() {
+        assertTrue(StyleFile.decode(emptyMap()).style[Style.ROTATION])
+        val upright = StyleFile.decode(Toml.parse("[home]\nrotation = false\n")).style
+        assertFalse(upright[Style.ROTATION])
+        assertEquals(false, StyleFile.encode(emptyMap(), upright)["home.rotation"])
+    }
+
+    @Test fun aClosedFolderIsItsIconsUnlessSaidSo() {
+        assertEquals("icons", StyleFile.decode(emptyMap()).style[Style.FOLDER_ICON])
+        val plate = StyleFile.decode(Toml.parse("[folders]\nicon = \"plate\"\n"))
+        assertEquals(emptyList<String>(), plate.problems)
+        assertEquals("plate", plate.style[Style.FOLDER_ICON])
+        assertEquals("plate", StyleFile.encode(emptyMap(), plate.style)["folders.icon"])
     }
 }

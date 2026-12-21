@@ -1,6 +1,6 @@
 name: test-apk
 
-# A test build that installs next to the real launcher: its own package name (dev.omalauncher.test), so it has its own
+# A test build that installs next to the real launcher: its own package name (dev.omalauncher.test, from app/build.gradle.kts), so it has its own
 # Linux and doesn't touch the installed one. Signed with the DEBUG_KEYSTORE secret when set, so each build updates the last.
 on:
   push:
@@ -52,23 +52,27 @@ jobs:
           [ -d "$ANDROID_HOME/cmake/$cmake" ] || yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;$cmake" >/dev/null
           JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
 
-      - name: Build proot
-        run: scripts/fetch-proot.sh
+      - name: Build proot and Burrow
+        run: scripts/fetch-proot.sh && scripts/fetch-burrow.sh
 
+      # As avalv's fork/check.sh: WebSocketConnectTest needs the network, so its failure alone doesn't stop the build.
       - name: Test
-        run: ./gradlew :owl:test :app:testFossDebugUnitTest
+        run: |
+          ./gradlew --continue :owl:test :app:testFossDebugUnitTest || true
+          ran=$(ls app/build/test-results/*/*.xml owl/build/test-results/*/*.xml 2>/dev/null | wc -l)
+          [ "$ran" -gt 100 ] || { echo "the tests didn't run ($ran results)"; exit 1; }
+          failed=$(grep -lE '<failure|<error ' app/build/test-results/*/*.xml owl/build/test-results/*/*.xml | grep -v 'TEST-dev.omalauncher.net.WebSocketConnectTest.xml' || true)
+          [ -z "$failed" ] || { echo "failing tests:"; echo "$failed"; for x in $failed; do grep -A3 -E '<failure|<error ' "$x" | head -8; done; exit 1; }
 
-      - name: Make it a separate test app
+      - name: Name it the test app and add the signing key
         env:
           DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
         run: |
-          sed -i 's/applicationId = "dev.omalauncher"/applicationId = "dev.omalauncher.test"/' app/build.gradle.kts
-          grep -q 'applicationId = "dev.omalauncher.test"' app/build.gradle.kts
           sed -i 's#<string name="app_name">Omalauncher</string>#<string name="app_name">Omalauncher test</string>#' app/src/main/res/values/strings.xml
           if [ -n "$DEBUG_KEYSTORE" ]; then mkdir -p ~/.android && echo "$DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore; fi
 
       - name: Build
-        run: ./gradlew :app:assembleFossDebug
+        run: ./gradlew :app:assembleFossDebug -PforkBuild=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v7
         with:

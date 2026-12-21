@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">otevřít %1$s pomocí</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">mikrofon</string>
+    <string name="audio_mic_on">mikrofon zapnut</string>
+    <string name="home_rename">přejmenovat</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">domovská složka</string>
+    <string name="settings_launcher_update_downloading">stahování aktualizace… %1$d%%</string>
+    <string name="settings_launcher_update_installing">instalace…</string>
+    <string name="settings_launcher_update_failed_because">aktualizace se nezdařila: %1$s</string>
+    <string name="style_behavior">chování</string>
+    <string name="style_layout_lock">zámek plochy</string>
+    <string name="style_rotation">otáčení</string>
+    <string name="style_prompt_bar">příkazový řádek</string>
+    <string name="style_folders">složky</string>
+    <string name="style_folders_closed">zavřená složka</string>
+    <string name="style_folders_icons">ikony</string>
+    <string name="style_folders_plate">jako ikona</string>
+    <string name="style_folders_open">otevírá se</string>
+    <string name="style_folders_center">uprostřed</string>
+    <string name="style_folders_in_place">z ikony</string>
+    <string name="style_folders_dim">ztmavení</string>
+    <string name="style_folders_labels">názvy aplikací</string>
+    <string name="style_folders_apps">aplikace</string>
+    <string name="style_folders_as_home">jako na ploše</string>
+    <string name="style_subgrid">podmřížka</string>
+    <string name="pages_make_home">nastavit jako hlavní</string>
+    <string name="gestures_notifications">oznámení</string>
+    <string name="gestures_quick_settings">rychlé nastavení</string>
+    <string name="gestures_zones">podle zón: vlevo, uprostřed, vpravo</string>
+    <string name="gestures_zone_left">levá třetina</string>
+    <string name="gestures_zone_center">prostřední třetina</string>
+    <string name="gestures_zone_right">pravá třetina</string>
+    <string name="gestures_zone_same">stejně jako všude</string>
+</resources>

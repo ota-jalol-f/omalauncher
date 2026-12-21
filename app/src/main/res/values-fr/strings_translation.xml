@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">traduction hors ligne</string>
+    <string name="translation_subtitle">modèles de traduction sur le téléphone pour les apps qui traduisent</string>
+    <string name="translation_about">Les traducteurs fonctionnent sans internet dans les langues téléchargées ici, entre deux d\'entre elles ; l\'anglais vient avec chacune. Un traducteur télécharge seul les langues choisies en Wi-Fi. Le texte reste sur le téléphone.</string>
+    <string name="translation_pack">depuis et vers toute autre langue téléchargée · %1$s</string>
+    <string name="translation_no_model">pas de traduction hors ligne %1$s → %2$s : téléchargez son pack dans Réglages → traduction hors ligne</string>
+    <string name="translation_unavailable">cette version du launcher n\'a pas de traduction hors ligne</string>
+</resources>

@@ -43,6 +43,13 @@ JNIEXPORT jint JNICALL FN(listen)(JNIEnv *env, jclass cls, jstring jpath) {
     return fd;
 }
 
+JNIEXPORT jint JNICALL FN(peerPid)(JNIEnv *env, jclass cls, jint fd) {
+    (void) env; (void) cls;
+    struct ucred peer;
+    socklen_t size = sizeof peer;
+    return getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &size) ? 0 : peer.pid;
+}
+
 JNIEXPORT jint JNICALL FN(accept)(JNIEnv *env, jclass cls, jint fd) {
     int c;
     do c = accept4(fd, NULL, NULL, SOCK_CLOEXEC); while (c < 0 && errno == EINTR);
@@ -320,7 +327,7 @@ JNIEXPORT jboolean JNICALL FN(storeOpaque)(JNIEnv *env, jclass cls, jlong store)
 }
 
 JNIEXPORT void JNICALL FN(windowBlit)(JNIEnv *env, jclass cls, jlong ptr, jlong store, jint dx, jint dy, jint dw, jint dh,
-                                      jboolean opaque) {
+                                      jintArray jsource, jboolean opaque) {
     Window *win = (Window *) (intptr_t) ptr;
     Store *st = (Store *) (intptr_t) store;
     if (!win->locked || !st || dw <= 0 || dh <= 0) return;
@@ -329,12 +336,15 @@ JNIEXPORT void JNICALL FN(windowBlit)(JNIEnv *env, jclass cls, jlong ptr, jlong 
     if (x0 >= x1 || y0 >= y1) return;
     opaque = opaque || !st->translucent;
     uint32_t *px = win->buf.bits;
-    int scaled = dw != st->width || dh != st->height;
-    uint32_t sx = ((uint32_t) st->width << 16) / (uint32_t) dw;
-    uint32_t sy = ((uint32_t) st->height << 16) / (uint32_t) dh;
+    jint part[4];
+    (*env)->GetIntArrayRegion(env, jsource, 0, 4, part);
+    if (part[0] < 0 || part[1] < 0 || part[2] <= 0 || part[3] <= 0 || part[0] + part[2] > st->width || part[1] + part[3] > st->height) return;
+    int scaled = dw != part[2] || dh != part[3];
+    uint32_t sx = ((uint32_t) part[2] << 16) / (uint32_t) dw;
+    uint32_t sy = ((uint32_t) part[3] << 16) / (uint32_t) dh;
     for (int y = y0; y < y1; y++) {
         int srcY = scaled ? (int) (((uint32_t) (y - dy) * sy) >> 16) : y - dy;
-        const uint32_t *src = st->px + (size_t) srcY * st->width;
+        const uint32_t *src = st->px + (size_t) (srcY + part[1]) * st->width + part[0];
         uint32_t *dst = px + (size_t) y * win->buf.stride;
         if (!scaled && opaque) {
             memcpy(dst + x0, src + (x0 - dx), (size_t) (x1 - x0) * 4);
@@ -368,6 +378,20 @@ JNIEXPORT void JNICALL FN(windowBlit)(JNIEnv *env, jclass cls, jlong ptr, jlong 
             x++;
         }
     }
+}
+
+JNIEXPORT void JNICALL FN(storeFill)(JNIEnv *env, jclass cls, jlong store, jint pixel) {
+    Store *st = (Store *) (intptr_t) store;
+    if (!st) return;
+    for (size_t i = 0; i < (size_t) st->width * st->height; i++) st->px[i] = (uint32_t) pixel;
+    st->translucent = (uint32_t) pixel >> 24 != 0xff;
+}
+
+JNIEXPORT void JNICALL FN(storeRead)(JNIEnv *env, jclass cls, jlong store, jobject into) {
+    const Store *st = (const Store *) (intptr_t) store;
+    void *to = (*env)->GetDirectBufferAddress(env, into);
+    size_t size = st ? (size_t) st->width * st->height * 4 : 0;
+    if (size && to && (size_t) (*env)->GetDirectBufferCapacity(env, into) >= size) memcpy(to, st->px, size);
 }
 
 JNIEXPORT void JNICALL FN(windowEnd)(JNIEnv *env, jclass cls, jlong ptr) {

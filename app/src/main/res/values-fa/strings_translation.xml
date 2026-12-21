@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">ترجمه آفلاین</string>
+    <string name="translation_subtitle">مدل‌های ترجمه روی گوشی برای برنامه‌هایی که ترجمه می‌کنند</string>
+    <string name="translation_about">مترجم‌ها بدون اینترنت با زبان‌هایی که اینجا دانلود شده، میان هر دو تا از آن‌ها کار می‌کنند؛ انگلیسی با هر کدام هست. مترجم زبان‌های انتخابی را خودش با Wi-Fi دانلود می‌کند. متن روی گوشی می‌ماند.</string>
+    <string name="translation_pack">از هر زبان دانلودشده دیگر و به آن · %1$s</string>
+    <string name="translation_no_model">ترجمه آفلاین %1$s ← %2$s وجود ندارد: بسته زبانی را در تنظیمات ← ترجمه آفلاین دانلود کنید</string>
+    <string name="translation_unavailable">این نسخه از لانچر ترجمه آفلاین ندارد</string>
+</resources>

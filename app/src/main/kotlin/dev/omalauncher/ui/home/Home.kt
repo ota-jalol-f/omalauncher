@@ -328,7 +328,7 @@ fun HomeScreen(
     val focusManager = LocalFocusManager.current
     val turned = homeTurned()
     val sideRoom = sideWidth(runtime)
-    val barRoom = with(density) { state.barHeight.takeIf { it > 0 }?.toDp() ?: (PromptBarHeight + HomeGap + EdgeGap) }
+    val barRoom = if (!LauncherStyle.promptBar) EdgeGap else with(density) { state.barHeight.takeIf { it > 0 }?.toDp() ?: (PromptBarHeight + HomeGap + EdgeGap) }
     LaunchedEffect(extraKeys) { if (!extraKeys) terminals.extraKeys = null }
     Box(
         modifier
@@ -424,6 +424,8 @@ fun HomeScreen(
                     .focusGroup(),
             selected = state.editing,
             locked = terminals.locked,
+            layoutLocked = LauncherStyle.layoutLock && !state.layoutUnlocked,
+            onUnlock = { state.layoutUnlocked = true },
             onSelect = { state.editing = it },
             actions = { item ->
                 val app = (item as? Shortcut)?.component?.let { runtime.androidApps.pinned(it, item.profile) }
@@ -446,6 +448,13 @@ fun HomeScreen(
                             EditAction(stringResource(R.string.home_share)) {
                                 state.editing = null
                                 state.sharing = spec
+                            }
+                        }
+                        if (item is Folder) {
+                            EditAction(stringResource(R.string.home_rename)) {
+                                state.editing = null
+                                arrange.folder = item.key
+                                arrange.naming = true
                             }
                         }
                         EditAction(stringResource(R.string.home_remove), Palette.red) { remove(item) }
@@ -664,7 +673,7 @@ private fun HomeTile(
     }
     val inside = remember(item.key) { FocusRequester() }
     val keyOpen: () -> Unit = if (item is WidgetItem && item.spec.program?.onTap == null) { { inside.requestFocus() } } else open
-    val tile = placed.passesKeys(state.homeEntry).keyActivated(keyOpen, { state.editing = item.key }, inside) { keyed = it.hasFocus }
+    val tile = placed.passesKeys(state.homeEntry).keyActivated(keyOpen, { if (!LauncherStyle.layoutLock || state.layoutUnlocked) state.editing = item.key }, inside) { keyed = it.hasFocus }
     val highlighted = selected || keyed
     when (item) {
         is WidgetItem -> {
@@ -673,7 +682,7 @@ private fun HomeTile(
             WidgetTile(
                 spec = item.spec,
                 instance = engine.instance(item.spec),
-                cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(item.key)?.let { it.w to it.h })?.let { (w, h) -> if (turned) h to w else w to h },
+                cells = (if (item.isFace) engine.layout.grid else engine.layout.cell(item.key)?.let { it.w to it.h })?.let(engine.layout::wholeCells)?.let { (w, h) -> if (turned) h to w else w to h },
                 focused = highlighted || (typing && !item.isFace),
                 keyboard = if (typing && item.isFace) terminals.cut else 0f,
                 modifier =
@@ -710,8 +719,10 @@ private fun HomeTile(
         is Folder ->
             FolderTile(
                 folder = item,
-                icons = item.apps.take(4).map { runtime.shortcutIcon(it, LauncherStyle.monochromeIcons) },
-                labels = item.apps.take(4).map { runtime.shortcutLabel(it) },
+                preview =
+                    folderPreview(item.apps.size, LocalFolderColumns.current(item)).map { row ->
+                        row.map { item.apps[it] }.map { runtime.shortcutLabel(it) to runtime.shortcutIcon(it, LauncherStyle.monochromeIcons) }
+                    },
                 focused = highlighted,
                 modifier = tile,
                 onTap = open,

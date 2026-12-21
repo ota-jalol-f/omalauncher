@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Ассистент — макет</title>
+<meta name="claude:search" content="Интерактивный макет мобильного голосового ассистента в нейтральной тёмной теме: чат с полем ввода, голосовой режим со свечением снизу, сворачиваемая полоса работающих агентов и меню сессий. Можно писать сообщения, включать микрофон, открывать список разговоров и менять режим разрешений. Похож на мобильные приложения чат-ассистентов.">
+<style>
+  :root {
+    --bg: #110f0e; --panel: #1f1b19; --panel2: #2b2522; --drawer: #0b0a09; --line: #ffffff12; --fg: #f6f1ec; --muted: #ab9f95; --dim: #5e544d;
+    --accent: #ff8a5b; --on-accent: #1a0d07; --glow1: #ff7a45; --glow2: #ffb070; --glow3: #e0457b;
+    --green: #5ee38f; --yellow: #ffc145; --red: #ff6464;
+  }
+    --bg: #000000; --panel: #161616; --panel2: #232323; --drawer: #000000; --line: #ffffff14; --fg: #f7f7f7; --muted: #a3a3a3; --dim: #555;
+    --accent: #3ee0b0; --on-accent: #00140e; --glow1: #1fd6a3; --glow2: #66e4ff; --glow3: #9b7bff;
+    --sans: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+  :root { --sans: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: var(--sans); overflow: hidden; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+  svg.i { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .app { position: relative; height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 6px; padding: 8px 8px 6px; padding-top: max(8px, env(safe-area-inset-top)); }
+  .icon { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--fg); }
+  .icon:active { background: var(--panel); }
+  .title { flex: 1; text-align: center; }
+  .title b { display: block; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title span { font-size: 12px; color: var(--muted); }
+  .perm { height: 32px; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px 0 8px; border-radius: 999px; font-size: 13px; font-weight: 500; border: 1px solid var(--line); color: var(--muted); }
+  .perm svg.i { width: 16px; height: 16px; display: block; }
+  .perm { line-height: 1; justify-content: center; min-width: 86px; }
+  .perm .lbl { display: block; line-height: 16px; height: 16px; }
+  .perm.p-bypass { color: #fff; background: #c43b3b; border-color: transparent; }
+
+  main { flex: 1; overflow-y: auto; padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 86%; line-height: 1.5; font-size: 16px; }
+  .me { align-self: flex-end; background: var(--panel2); padding: 9px 14px; border-radius: 20px; }
+  .bot { align-self: flex-start; }
+  .bot .who { font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+  .note { align-self: center; font-size: 12px; color: var(--muted); }
+  .photo { width: 160px; height: 110px; border-radius: 16px; background: linear-gradient(135deg, var(--panel2), var(--glow3) 60%, var(--accent)); align-self: flex-end; display: flex; align-items: flex-end; padding: 8px; font-size: 12px; color: #fff; gap: 5px; }
+  .photo svg.i { width: 14px; height: 14px; }
+  .typing { display: inline-flex; gap: 4px; padding: 6px 0; }
+  .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
+  .typing i:nth-child(2) { animation-delay: .2s } .typing i:nth-child(3) { animation-delay: .4s }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25 } 40% { opacity: 1 } }
+
+  .agents { margin: 0 10px; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .agents:empty { display: none; }
+  .ahead { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; font-size: 13px; color: var(--muted); }
+  .ahead .sum { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ahead svg.i { width: 16px; height: 16px; transition: transform .2s; }
+  .agents:not(.closed) .chev svg { transform: rotate(180deg); }
+  .agents.closed .chev svg { transform: none; }
+  .agents.closed .chev svg { transform: rotate(180deg); }
+  .agents.closed .list { display: none; }
+  .agent { border-top: 1px solid var(--line); font-size: 13.5px; }
+  .agent .row { display: flex; align-items: center; gap: 9px; padding: 8px 12px; width: 100%; text-align: left; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); animation: pulse 1.6s infinite; flex: none; }
+  .waiting .dot, .dot.wait { background: var(--yellow); }
+  @keyframes pulse { 50% { opacity: .3 } }
+  .agent .what { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .agent .what em { font-style: normal; color: var(--muted); }
+  .time { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+  .agent .more { display: none; padding: 0 12px 10px 28px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+  .agent.open .more { display: block; }
+  .agent .more .now { color: var(--fg); }
+  .stop { margin-top: 4px; color: var(--red); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+  .stop svg.i { width: 15px; height: 15px; }
+  .ask { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px 28px; }
+  .ask span { flex: 1; font-size: 12.5px; color: var(--muted); }
+  .ask button { height: 32px; padding: 0 14px; border-radius: 999px; background: var(--panel2); font-size: 13px; }
+  .ask button.yes { background: var(--accent); color: var(--on-accent); }
+
+  .composer { padding: 8px 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); position: relative; z-index: 2; }
+  .bar { display: flex; align-items: flex-end; gap: 4px; background: var(--panel); border-radius: 26px; padding: 6px; }
+  .bar textarea { flex: 1; resize: none; background: none; border: 0; outline: none; color: var(--fg); font: inherit; font-size: 16px; line-height: 1.4; padding: 8px 4px; max-height: 120px; }
+  .bar textarea::placeholder { color: var(--muted); }
+  .round { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; color: var(--fg); }
+  .round:active { background: var(--panel2); }
+  .send { background: var(--accent); color: var(--on-accent); }
+  .send:disabled { background: var(--panel2); color: var(--dim); }
+
+  .voice { display: none; flex-direction: column; gap: 10px; padding: 6px 2px 0; }
+  .heard { min-height: 52px; font-size: 19px; line-height: 1.4; padding: 0 8px; }
+  .heard .live { color: var(--muted); }
+  .vstate { font-size: 12.5px; color: var(--muted); padding: 0 8px; }
+  .controls { display: flex; align-items: center; gap: 12px; }
+  .controls .grow { flex: 1; }
+  .vbtn { width: 52px; height: 52px; border-radius: 50%; background: #ffffff1a; display: grid; place-items: center; color: var(--fg); backdrop-filter: blur(8px); }
+  .vbtn.send { background: var(--accent); color: var(--on-accent); }
+  .vbtn svg.i { width: 22px; height: 22px; }
+  .app.voicing .bar { display: none; }
+  .app.voicing .voice { display: flex; }
+
+  .glow { position: absolute; left: -30%; right: -30%; bottom: -170px; height: 370px; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .5s; filter: blur(30px); }
+  .app.voicing .glow { opacity: 1; }
+  .glow span { position: absolute; border-radius: 50%; mix-blend-mode: screen; transition: transform .12s linear; }
+  .glow .a { left: 20%; width: 45%; height: 70%; top: 25%; background: radial-gradient(closest-side, var(--glow1), transparent); }
+  .glow .b { left: 40%; width: 40%; height: 75%; top: 20%; background: radial-gradient(closest-side, var(--glow2), transparent); }
+  .glow .c { left: 30%; width: 50%; height: 60%; top: 35%; background: radial-gradient(closest-side, var(--glow3), transparent); opacity: .6; }
+  .app.thinking .glow span { animation: wave 2.8s ease-in-out infinite; }
+  .app.thinking .glow .b { animation-delay: .9s } .app.thinking .glow .c { animation-delay: 1.8s }
+  @keyframes wave { 50% { transform: translateX(14%) scale(1.08) } }
+
+  .back { position: absolute; inset: 0; background: #0009; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 5; }
+  .back.on { opacity: 1; pointer-events: auto; }
+  .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 84%; max-width: 360px; background: var(--drawer); z-index: 6; transform: translateX(-102%); transition: transform .25s; display: flex; flex-direction: column; padding-top: max(10px, env(safe-area-inset-top)); }
+  .drawer.on { transform: none; }
+  .drawer h3 { margin: 12px 18px 4px; font-size: 12.5px; color: var(--muted); font-weight: 500; }
+  .item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border-radius: 12px; font-size: 15px; text-align: left; }
+  .item:active { background: var(--panel); }
+  .item .r { margin-left: auto; color: var(--muted); font-size: 13.5px; display: inline-flex; align-items: center; gap: 4px; }
+  .item .r svg.i { width: 15px; height: 15px; }
+  .search { display: flex; align-items: center; gap: 8px; margin: 4px 10px; padding: 0 12px; border-radius: 12px; background: var(--panel); color: var(--muted); }
+  .search input { flex: 1; height: 40px; background: none; border: 0; outline: none; color: var(--fg); font: inherit; font-size: 15px; }
+  .sessions { flex: 1; overflow-y: auto; padding: 0 6px 12px; }
+  .sess { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; }
+  .sess.cur { background: var(--panel); }
+  .sess .t { flex: 1; overflow: hidden; }
+  .sess .t b { display: block; font-weight: 500; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sess .t small { color: var(--muted); font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chip { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: #ffffff10; color: var(--muted); }
+  .dots { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); margin-right: -6px; }
+  .dots svg.i { width: 18px; height: 18px; }
+  .pin { color: var(--muted); display: inline-flex; }
+  .pin svg.i { width: 13px; height: 13px; }
+  .sub { display: none; padding: 2px 8px 8px 44px; }
+  .sub.on { display: block; }
+  .sub .item { padding: 9px 12px; font-size: 14.5px; }
+  .sub .item .ok { margin-left: auto; visibility: hidden; }
+  .sub .item.sel .ok { visibility: visible; }
+  .sub .item small { color: var(--muted); font-size: 12px; display: block; }
+  .item .r svg.chev2 { transition: transform .2s; }
+  #sessMenu { right: 18px; min-width: 210px; }
+  #sessMenu .del { color: var(--red); }
+  .acts-old { display: none; padding: 0 12px 10px; }
+  .acts-old button { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px; border-radius: 999px; background: var(--panel); font-size: 13px; }
+  .foot { border-top: 1px solid var(--line); padding: 6px 6px max(10px, env(safe-area-inset-bottom)); }
+
+  .menu { position: absolute; z-index: 7; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 6px; box-shadow: 0 12px 40px #000a; display: none; min-width: 230px; }
+  .menu.on { display: block; }
+  .menu .item { padding: 10px 12px; }
+  .menu .item .txt small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+  .menu .item .ok { margin-left: auto; color: var(--fg); visibility: hidden; }
+  .menu .item.sel .ok { visibility: visible; }
+  #permMenu { top: 54px; right: 8px; }
+  #plusMenu { left: 10px; bottom: 74px; }
+  #agentMenu { left: 16px; bottom: 120px; }
+  .toast { position: absolute; left: 50%; top: 64px; transform: translateX(-50%); background: var(--panel2); padding: 8px 14px; border-radius: 12px; font-size: 13px; z-index: 9; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+  .toast.on { opacity: 1; }
+  .dlg { position: absolute; left: 16px; right: 16px; top: 30%; z-index: 9; background: var(--panel); border-radius: 18px; padding: 16px; display: none; box-shadow: 0 12px 40px #000a; }
+  .dlg.on { display: block; }
+  .dlg p { margin: 0 0 12px; font-size: 15px; line-height: 1.4; }
+  .dlg input { width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); font: inherit; font-size: 16px; padding: 0 10px; margin-bottom: 12px; outline: none; }
+  .dlg .b { display: flex; justify-content: flex-end; gap: 8px; }
+  .dlg .b button { height: 38px; padding: 0 16px; border-radius: 999px; background: var(--panel2); }
+  .dlg .b button.yes { background: var(--accent); color: var(--on-accent); }
+  .dlg .b button.danger { background: var(--red); color: #fff; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <button class="icon" id="menuBtn" aria-label="Menu" data-i="menu"></button>
+    <div class="title"><b id="title">Идея приложения заметок</b><span id="agentName">Claude Code</span></div>
+    <button class="perm" id="permBtn"></button>
+  </header>
+
+  <main id="chat"></main>
+
+  <div class="agents" id="agents"></div>
+
+  <div class="composer">
+    <div class="bar">
+      <button class="round" id="plusBtn" aria-label="Attach" data-i="plus"></button>
+      <textarea id="input" rows="1" placeholder="Сообщение"></textarea>
+      <button class="round" id="micBtn" aria-label="Voice" data-i="mic"></button>
+      <button class="round send" id="sendBtn" aria-label="Send" data-i="up" disabled></button>
+    </div>
+    <div class="voice">
+      <div class="heard" id="heard"></div>
+      <div class="vstate" id="vstate"></div>
+      <div class="controls">
+        <button class="vbtn" id="vCancel" aria-label="Cancel" data-i="x"></button>
+        <div class="grow"></div>
+        <button class="vbtn" id="vStop" aria-label="Stop" data-i="stop"></button>
+        <button class="vbtn send" id="vSend" aria-label="Send" data-i="up"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="glow"><span class="a"></span><span class="b"></span><span class="c"></span></div>
+
+  <div class="back" id="back"></div>
+
+  <div class="menu" id="plusMenu">
+    <button class="item" data-photo="camera"><span data-i="camera"></span><span class="txt">Камера</span></button>
+    <button class="item" data-photo="gallery"><span data-i="image"></span><span class="txt">Фото</span></button>
+    <button class="item" data-photo="file"><span data-i="file"></span><span class="txt">Файл</span></button>
+  </div>
+
+  <div class="menu" id="permMenu">
+    <button class="item" data-perm="ask"><span data-i="shield"></span><span class="txt">Ask<small>подтверждаю каждое действие</small></span><span class="ok" data-i="check"></span></button>
+    <button class="item" data-perm="auto"><span data-i="spark"></span><span class="txt">Auto<small>опасное спросит, остальное само</small></span><span class="ok" data-i="check"></span></button>
+    <button class="item" data-perm="bypass"><span data-i="zap"></span><span class="txt">Bypass<small>всё без вопросов</small></span><span class="ok" data-i="check"></span></button>
+  </div>
+
+  <nav class="drawer" id="drawer">
+    <div style="padding:4px 6px"><button class="item" id="newChat"><span data-i="edit"></span>Новый разговор</button></div>
+    <label class="search"><span data-i="search"></span><input id="search" placeholder="Поиск"></label>
+    <div class="sessions" id="sessions"></div>
+    <div class="foot">
+      <button class="item" id="agentPick"><span data-i="bot"></span>Агент<span class="r"><span id="agentFoot">Claude Code</span><span data-i="down"></span></span></button>
+      <div class="sub" id="agentSub">
+        <button class="item" data-agent="Claude Code">Claude Code<span class="ok" data-i="check"></span></button>
+        <button class="item" data-agent="Codex">Codex<span class="ok" data-i="check"></span></button>
+        <button class="item" data-agent="OpenCode">OpenCode<span class="ok" data-i="check"></span></button>
+      </div>
+      <button class="item" id="permPick"><span data-i="shield"></span>Разрешения<span class="r"><span id="permFoot">Auto</span><span data-i="down"></span></span></button>
+      <div class="sub" id="permSub">
+        <button class="item" data-perm="ask"><span class="txt">Ask<small>подтверждаю каждое действие</small></span><span class="ok" data-i="check"></span></button>
+        <button class="item" data-perm="auto"><span class="txt">Auto<small>опасное спросит, остальное само</small></span><span class="ok" data-i="check"></span></button>
+        <button class="item" data-perm="bypass"><span class="txt">Bypass<small>всё без вопросов</small></span><span class="ok" data-i="check"></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="menu" id="sessMenu">
+    <button class="item" data-a="pin"><span data-i="pinI"></span><span class="txt" id="pinText">Закрепить</span></button>
+    <button class="item" data-a="rename"><span data-i="edit"></span><span class="txt">Переименовать</span></button>
+    <button class="item" data-a="restart"><span data-i="restart"></span><span class="txt">Перезапустить агента</span></button>
+    <button class="item del" data-a="del"><span data-i="trash"></span><span class="txt">Удалить</span></button>
+  </div>
+
+  <div class="dlg" id="dlg"><p id="dlgText"></p><input id="dlgInput"><div class="b"><button id="dlgNo">Отмена</button><button id="dlgYes" class="yes">OK</button></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+const P = {
+  menu: '<circle cx="5" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="19" cy="12" r="1.3" fill="currentColor"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  stop: '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>',
+  camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>',
+  spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 1.8 1.8.7-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/>',
+  zap: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  bot: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 13h.01M15 13h.01"/>',
+  right: '<path d="M9 6l6 6-6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  restart: '<path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/>',
+  pinI: '<path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+};
+const svg = n => `<svg class="i" viewBox="0 0 24 24">${P[n]}</svg>`;
+const icons = root => root.querySelectorAll("[data-i]").forEach(e => { if (!e.dataset.done) { e.insertAdjacentHTML("afterbegin", svg(e.dataset.i)); e.dataset.done = 1; } });
+const $ = s => document.querySelector(s);
+const app = $("#app"), chat = $("#chat"), input = $("#input"), send = $("#sendBtn"), back = $("#back");
+let agent = "Claude Code", perm = "auto";
+
+const sessions = [
+  { id: 1, title: "Идея приложения заметок", agent: "Claude Code", when: "сейчас", first: "Давай обсудим приложение для голосовых заметок" },
+  { id: 2, title: "Наушники до 300 $", agent: "Claude Code", when: "вчера", first: "Найди лучшие беспроводные наушники" },
+  { id: 3, title: "Скрипт бэкапа фото", agent: "Codex", when: "пн", first: "Напиши скрипт резервного копирования" },
+  { id: 4, title: "Билеты в Токио", agent: "Claude Code", when: "12 дек", first: "Поищи билеты в Токио на март" },
+  { id: 5, title: "Виджет погоды", agent: "OpenCode", when: "9 дек", first: "Почини виджет погоды" },
+];
+let current = 1, picked = null, agentsOpen = true;
+
+function add(kind, text, who) {
+  const d = document.createElement("div");
+  d.className = "msg " + kind;
+  if (kind === "bot") { d.innerHTML = `<div class="who"></div><div class="tx"></div>`; d.querySelector(".who").textContent = who || "помощник"; if (text === null) d.querySelector(".tx").innerHTML = '<span class="typing"><i></i><i></i><i></i></span>'; else d.querySelector(".tx").textContent = text; }
+  else d.textContent = text;
+  chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+function note(text) { const d = document.createElement("div"); d.className = "note"; d.textContent = text; chat.appendChild(d); chat.scrollTop = chat.scrollHeight; }
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove("on"), 1600); }
+
+function seed() {
+  chat.innerHTML = "";
+  add("me", "Давай обсудим приложение для голосовых заметок. Веди файл с идеей.");
+  add("bot", "Давай. Завёл файл ~/notes/idea.md с разделами «идея» и «функции». С чего начнём?");
+  add("me", "Главное — диктовка и поиск по заметкам.");
+  add("bot", "Добавил в таблицу две функции: диктовка — высокий приоритет, поиск — средний.");
+  add("me", "А теперь пусть умный агент поищет конкурентов по этому файлу. И параллельно найди обзоры наушников.");
+  add("bot", "Понял: конкурентов — Claude в основной сессии, наушники — в параллельной.");
+}
+
+const agents = [
+  { id: "main", name: "Claude", task: "ресерч конкурентов", now: "читает idea.md", steps: ["прочитал ~/notes/idea.md", "ищет в интернете: «голосовые заметки»"], t: 84 },
+  { id: "p2", name: "Claude", task: "обзоры наушников", now: "ждёт ответа", steps: ["нашёл 6 обзоров"], t: 47, ask: "Записать таблицу в ~/notes/headphones.md?" },
+];
+const fmt = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+function renderAgents() {
+  const box = $("#agents");
+  box.innerHTML = "";
+  if (!agents.length) return;
+  const asks = agents.filter(a => a.ask).length;
+  box.className = "agents" + (agentsOpen ? "" : " closed");
+  const head = document.createElement("button");
+  head.className = "ahead";
+  head.innerHTML = `<span class="dot${asks ? " wait" : ""}"></span><span class="sum"></span><span data-i="down" class="chev"></span>`;
+  head.querySelector(".sum").textContent = agents.length === 1 && !agentsOpen ? `${agents[0].name} · ${agents[0].task}` : `Агенты работают: ${agents.length}` + (asks ? ` · ждут ответа: ${asks}` : "");
+  head.onclick = () => { agentsOpen = !agentsOpen; renderAgents(); };
+  box.appendChild(head);
+  const list = document.createElement("div"); list.className = "list";
+  for (const a of agents) {
+    const el = document.createElement("div");
+    el.className = "agent" + (a.open ? " open" : "") + (a.ask ? " waiting" : "");
+    el.innerHTML = `<button class="row"><span class="dot"></span><span class="what"><span class="n"></span> <em></em></span><span class="time">${fmt(a.t)}</span></button>` +
+      (a.ask ? `<div class="ask"><span></span><button class="no">Нет</button><button class="yes">Да</button></div>` : "") +
+      `<div class="more"><div class="steps"></div><div class="now"></div><button class="stop" data-i="x">Остановить</button></div>`;
+    el.querySelector(".n").textContent = `${a.name} · ${a.task}`;
+    el.querySelector("em").textContent = "· " + a.now;
+    el.querySelector(".steps").textContent = a.steps.map(s => "· " + s).join("\n");
+    el.querySelector(".steps").style.whiteSpace = "pre-line";
+    el.querySelector(".now").textContent = "· сейчас: " + a.now;
+    el.querySelector(".row").onclick = () => { a.open = !a.open; renderAgents(); };
+    el.querySelector(".stop").onclick = () => { agents.splice(agents.indexOf(a), 1); note(`${a.name} · ${a.task}: остановлено`); renderAgents(); };
+    if (a.ask) {
+      el.querySelector(".ask span").textContent = a.ask;
+      el.querySelector(".yes").onclick = () => { a.ask = null; a.now = "записывает таблицу"; a.steps.push("разрешено: запись файла"); renderAgents(); setTimeout(() => finish(a), 2500); };
+      el.querySelector(".no").onclick = () => { a.ask = null; a.now = "продолжает без записи"; renderAgents(); };
+    }
+    list.appendChild(el);
+  }
+  box.appendChild(list);
+  icons(box);
+}
+function finish(a) {
+  const i = agents.indexOf(a); if (i < 0) return;
+  agents.splice(i, 1); renderAgents();
+  add("bot", a.task === "обзоры наушников" ? "Наушники готовы: таблица в ~/notes/headphones.md, лидер — Sony WH-1000XM6." : `Готово: ${a.task}. Итог записал в ~/notes/idea.md.`, a.name);
+}
+setInterval(() => { agents.forEach(a => a.t++); document.querySelectorAll(".agent .time").forEach((e, i) => agents[i] && (e.textContent = fmt(agents[i].t))); }, 1000);
+setTimeout(() => { const a = agents.find(x => x.id === "main"); if (a) { a.now = "сравнивает 5 приложений"; a.steps.push("нашёл 5 конкурентов"); renderAgents(); } }, 6000);
+setTimeout(() => { const a = agents.find(x => x.id === "main"); if (a) finish(a); }, 20000);
+
+function reply(text) {
+  const wait = add("bot", null);
+  const big = /найди|поищи|исслед|ресерч|напиши скрипт|почини|интернет|сколько стоит/i.test(text);
+  const par = /параллельн|одновременн/i.test(text);
+  const stop = /^стоп|отмени|брось/i.test(text);
+  let answer;
+  if (stop && agents.length) { const a = agents[0]; agents.splice(0, 1); renderAgents(); answer = `Остановил: ${a.task}.`; }
+  else if (big) {
+    const task = text.replace(/^(найди|поищи|сделай)\s*/i, "").slice(0, 38);
+    const busy = agents.some(a => a.id === "main");
+    answer = par || !busy ? `Понял, передаю ${agent.split(" ")[0]}${par ? " в параллельной сессии" : ""}.` : "Поставил в очередь основной сессии, после текущей задачи.";
+    agents.push({ id: par || !busy ? "s" + Date.now() : "q" + Date.now(), name: agent.split(" ")[0], task, now: busy && !par ? "в очереди" : "начинает", steps: ["получил задачу"], t: 0 });
+    agentsOpen = true; renderAgents();
+  } else if (/таймер/i.test(text)) answer = "Поставил таймер на десять минут.";
+  else if (/файл|заметк|запиши|добавь/i.test(text)) answer = "Записал в ~/notes/idea.md.";
+  else if (/умеешь/i.test(text)) answer = "Сам веду заметки и файлы, открываю приложения, ставлю таймеры и будильники, меняю настройки. Сложное — интернет, код, ресерч — отдаю агенту.";
+  else answer = "Хорошая мысль. Я бы оставил одно короткое название — его легче сказать вслух.";
+  setTimeout(() => { wait.querySelector(".tx").textContent = answer; chat.scrollTop = chat.scrollHeight; if (app.classList.contains("voicing")) speak(answer); }, 650);
+}
+function sendText(t) { t = t.trim(); if (!t) return; add("me", t); input.value = ""; grow(); reply(t); }
+function grow() { input.style.height = "auto"; input.style.height = Math.min(120, input.scrollHeight) + "px"; send.disabled = !input.value.trim(); }
+input.addEventListener("input", grow);
+input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendText(input.value); } });
+send.onclick = () => sendText(input.value);
+
+const phrases = ["Поставь таймер на десять минут", "Как думаешь, название лучше короткое?", "Найди, сколько стоит подписка у конкурентов", "Добавь в файл раздел риски"];
+let pi = 0, listenTimer = null, level = 0, mode = "off", heardText = "";
+const glowSpans = document.querySelectorAll(".glow span");
+function setMode(m) {
+  mode = m;
+  app.classList.toggle("thinking", m === "thinking");
+  $("#vstate").textContent = { listening: "Слушаю · договоришь — отправлю сам", thinking: "Думаю…", speaking: "Говорю · можно перебить голосом", paused: "Пауза · скажи или отправь" }[m] || "";
+}
+function startVoice() { app.classList.add("voicing"); $("#heard").textContent = ""; heardText = ""; listen(); }
+function showHeard(text, live) { const h = $("#heard"); h.textContent = text; if (live) h.insertAdjacentHTML("beforeend", ' <span class="live">▍</span>'); }
+function listen() {
+  setMode("listening");
+  const p = phrases[pi++ % phrases.length].split(" ");
+  let i = 0; heardText = "";
+  clearInterval(listenTimer);
+  listenTimer = setInterval(() => {
+    if (i < p.length) { heardText += (i ? " " : "") + p[i++]; showHeard(heardText, true); level = .6 + Math.random() * .4; }
+    else { clearInterval(listenTimer); level = 0; showHeard(heardText, false); setTimeout(() => mode === "listening" && submitVoice(), 900); }
+  }, 330);
+}
+function submitVoice() { clearInterval(listenTimer); if (!heardText) return; add("me", heardText); const t = heardText; heardText = ""; showHeard("", false); setMode("thinking"); reply(t); }
+function speak(text) {
+  setMode("speaking"); $("#heard").innerHTML = '<span class="live"></span>'; $("#heard .live").textContent = text;
+  let n = 0; const tick = setInterval(() => { level = .3 + Math.random() * .5; if (++n > text.length / 4 || mode !== "speaking") { clearInterval(tick); level = 0; if (mode === "speaking") setTimeout(listen, 500); } }, 90);
+}
+function stopVoice() { clearInterval(listenTimer); app.classList.remove("voicing", "thinking"); mode = "off"; level = 0; }
+$("#micBtn").onclick = startVoice;
+$("#vCancel").onclick = () => { if (heardText) { heardText = ""; showHeard("", false); clearInterval(listenTimer); setMode("paused"); } else stopVoice(); };
+$("#vStop").onclick = () => { clearInterval(listenTimer); const t = heardText; stopVoice(); input.value = t; grow(); input.focus(); };
+$("#vSend").onclick = () => { if (heardText) submitVoice(); else listen(); };
+(function anim() {
+  const t = performance.now() / 1000;
+  const base = mode === "off" ? 0 : mode === "thinking" ? .15 : .25;
+  glowSpans.forEach((s, i) => {
+    const l = base + level * (0.6 + 0.4 * Math.sin(t * 6 + i * 2));
+    const breathe = (mode === "listening" || mode === "paused") && level === 0 ? .08 * Math.sin(t * 2 + i) : 0;
+    if (mode !== "thinking") s.style.transform = `translateY(${-l * 60}px) scale(${1 + l * .35 + breathe})`;
+  });
+  requestAnimationFrame(anim);
+})();
+
+function closeAll() { document.querySelectorAll(".menu, .drawer, .dlg, .sub").forEach(e => e.classList.remove("on")); back.classList.remove("on"); }
+function open(id) { $(id).classList.add("on"); back.classList.add("on"); }
+back.onclick = closeAll;
+$("#plusBtn").onclick = () => open("#plusMenu");
+document.querySelectorAll("[data-photo]").forEach(b => b.onclick = () => {
+  closeAll();
+  const kind = b.dataset.photo;
+  const p = document.createElement("div"); p.className = "photo";
+  p.innerHTML = svg(kind === "file" ? "file" : "image") + `<span>${kind === "file" ? "idea-v2.md" : "фото"}</span>`;
+  chat.appendChild(p); chat.scrollTop = chat.scrollHeight; input.focus();
+});
+
+const permName = { ask: "Ask", auto: "Auto", bypass: "Bypass" }, permIcon = { ask: "shield", auto: "spark", bypass: "zap" };
+function setPerm(p) {
+  perm = p; const b = $("#permBtn");
+  b.className = "perm p-" + p; b.innerHTML = svg(permIcon[p]) + `<span class="lbl">${permName[p]}</span>`;
+  $("#permFoot").textContent = permName[p];
+  document.querySelectorAll("[data-perm]").forEach(x => x.classList.toggle("sel", x.dataset.perm === p));
+}
+$("#permBtn").onclick = () => open("#permMenu");
+function toggleSub(id, btn) { const on = !$(id).classList.contains("on"); document.querySelectorAll(".sub").forEach(x => x.classList.remove("on")); $(id).classList.toggle("on", on); }
+$("#permPick").onclick = () => toggleSub("#permSub");
+document.querySelectorAll("#permMenu [data-perm]").forEach(b => b.onclick = () => { setPerm(b.dataset.perm); closeAll(); });
+document.querySelectorAll("#permSub [data-perm]").forEach(b => b.onclick = () => { setPerm(b.dataset.perm); });
+
+function ask(text, value, done, danger) {
+  const d = $("#dlg"), inp = $("#dlgInput");
+  $("#dlgText").textContent = text;
+  inp.style.display = value == null ? "none" : "block"; inp.value = value || "";
+  $("#dlgYes").textContent = danger ? "Удалить" : "Готово"; $("#dlgYes").className = danger ? "danger" : "yes";
+  d.classList.add("on"); back.classList.add("on");
+  $("#dlgNo").onclick = closeAll;
+  $("#dlgYes").onclick = () => { closeAll(); done(value == null ? true : inp.value.trim()); };
+}
+let menuFor = null;
+function sessRow(s) {
+  const w = document.createElement("div");
+  w.innerHTML = `<div class="sess${s.id === current ? " cur" : ""}"><div class="t"><b></b><small></small></div>${s.pinned ? '<span class="pin" data-i="pinI"></span>' : ""}<span class="chip"></span><button class="dots" data-i="menu" aria-label="Действия"></button></div>`;
+  w.querySelector("b").textContent = s.title;
+  w.querySelector("small").textContent = `${s.when} · ${s.first}`;
+  w.querySelector(".chip").textContent = s.agent.split(" ")[0];
+  const row = w.querySelector(".sess");
+  let press;
+  const menu = () => {
+    menuFor = s;
+    const m = $("#sessMenu"), r = row.getBoundingClientRect(), a = $("#app").getBoundingClientRect();
+    $("#pinText").textContent = s.pinned ? "Открепить" : "Закрепить";
+    m.style.top = Math.min(r.bottom - a.top, a.height - 220) + "px";
+    m.classList.add("on");
+  };
+  w.querySelector(".dots").onclick = e => { e.stopPropagation(); menu(); };
+  row.onpointerdown = e => { if (e.target.closest(".dots")) return; press = setTimeout(() => { press = null; menu(); }, 450); };
+  row.onpointerup = e => { if (e.target.closest(".dots")) return; if (press) { clearTimeout(press); press = null; openSession(s); } };
+  row.onpointerleave = () => clearTimeout(press);
+  return w;
+}
+function renderSessions() {
+  const q = $("#search").value.toLowerCase();
+  const box = $("#sessions"); box.innerHTML = "";
+  const shown = sessions.filter(s => !q || (s.title + s.first).toLowerCase().includes(q));
+  const pinned = shown.filter(s => s.pinned), rest = shown.filter(s => !s.pinned);
+  if (pinned.length) { box.insertAdjacentHTML("beforeend", "<h3>Закреплённые</h3>"); pinned.forEach(s => box.appendChild(sessRow(s))); }
+  box.insertAdjacentHTML("beforeend", "<h3>Разговоры</h3>"); rest.forEach(s => box.appendChild(sessRow(s)));
+  icons(box);
+}
+document.querySelectorAll("#sessMenu [data-a]").forEach(b => b.onclick = () => {
+  const s = menuFor; $("#sessMenu").classList.remove("on"); if (!s) return;
+  const a = b.dataset.a;
+  if (a === "pin") { s.pinned = !s.pinned; renderSessions(); }
+  if (a === "restart") { openSession(s); note(`${s.agent} перезапущен: та же сессия, подхвачены новые хуки и плагины`); }
+  if (a === "rename") ask("Название разговора", s.title, t => { if (t) { s.title = t; if (s.id === current) $("#title").textContent = t; } renderSessions(); open("#drawer"); });
+  if (a === "del") ask(`Удалить «${s.title}» полностью, вместе с сессией у ${s.agent}?`, null, () => { sessions.splice(sessions.indexOf(s), 1); renderSessions(); open("#drawer"); toast("Удалено"); }, true);
+});
+function openSession(s) {
+  current = s.id; picked = null; closeAll();
+  $("#title").textContent = s.title; $("#agentName").textContent = s.agent;
+  if (s.id === 1) seed(); else { chat.innerHTML = ""; note(`${s.when} · продолжение разговора`); add("me", s.first); add("bot", "Продолжаем. Я помню, на чём остановились.", s.agent.split(" ")[0]); }
+}
+$("#menuBtn").onclick = () => { renderSessions(); open("#drawer"); };
+$("#drawer").addEventListener("click", e => { if (!e.target.closest(".dots") && !e.target.closest("#sessMenu")) $("#sessMenu").classList.remove("on"); });
+$("#search").oninput = renderSessions;
+$("#newChat").onclick = () => { const s = { id: Date.now(), title: "Новый разговор", agent, when: "сейчас", first: "…" }; sessions.unshift(s); current = s.id; closeAll(); $("#title").textContent = s.title; $("#agentName").textContent = agent; chat.innerHTML = ""; note("Новый разговор · " + agent); };
+$("#agentPick").onclick = () => toggleSub("#agentSub");
+function setAgent(a) { agent = a; $("#agentFoot").textContent = a; document.querySelectorAll("[data-agent]").forEach(x => x.classList.toggle("sel", x.dataset.agent === a)); }
+document.querySelectorAll("[data-agent]").forEach(b => b.onclick = () => setAgent(b.dataset.agent));
+
+icons(document);
+sessions[0].pinned = true; seed(); renderAgents(); setPerm("auto"); setAgent("Claude Code");
+}
+</script>
+</body>
+</html>

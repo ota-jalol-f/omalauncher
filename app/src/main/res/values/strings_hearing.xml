@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">speech recognition</string>
+    <string name="hearing_subtitle">speech models on the phone for apps that listen</string>
+    <string name="hearing_delete">delete · %1$s</string>
+    <string name="hearing_language_id">Tells two languages apart when each needs its own model, Russian and Chinese for one. A %1$s download.</string>
+    <string name="hearing_about">Apps and widgets that listen use the models downloaded here: for each language the most accurate one that knows it. The speech stays on the phone.</string>
+    <string name="hearing_count">languages: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ languages, the ones the others don\'t know among them, less accurately than a model made for a language · %1$s</string>
+    <string name="hearing_show">show languages</string>
+    <string name="hearing_hide">hide languages</string>
+    <string name="hearing_no_model">no speech model knows %1$s: download one in Settings → speech recognition</string>
+    <string name="hearing_voices">Tells voices apart: apps that ask can mark who said each phrase, A, B, C… In any language. A %1$s download.</string>
+    <string name="hearing_timeline">Tells who speaks second by second, with the voice prints: a phrase two people share is split between them, and voices are told apart more surely. A %1$s download.</string>
+</resources>

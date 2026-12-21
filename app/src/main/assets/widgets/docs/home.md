@@ -34,6 +34,18 @@ tiles = [
   Apps and folders are one cell. A tile off the grid or on top of one before it
   takes the first free spot instead. How many rows fit depends on the phone: `owl-check <a widget on home>`
   says the grid, as `on a grid of 6x11` (columns x rows).
+- `folder` is the folder's name; `""` leaves it unnamed, and a name of only spaces (or other characters
+  that don't show) shows no name: no title in the open folder and no label under it. How an open folder
+  looks, where it opens and whether it shows app names is `[folders]` in ../style/style.toml (see
+  defaults.toml).
+- With `home.subgrid` in ../style/style.toml above 1, each cell is split into
+  that many by that many. At 3, the file then has `version = 2` and
+  `subgrid = 3` after `columns`, and `x`, `y`, `w` and `h` count thirds of a
+  cell, so a widget can be 4 wide (a cell and a third), and an app or folder
+  sits at a multiple of 3 and takes 3 by 3. Without `subgrid`, or with
+  `version = 1`, the file counts whole cells. A file at
+  another subgrid than the setting's is rescaled when read, and saved at the
+  setting's. A widget's `size:` and `minSize:` are in whole cells either way.
 - `app` is an Android package (`"org.mozilla.firefox"`), an activity with its
   profile when there's more than one (`"com.android.chrome/.Main@10"`),
   `"linux:<desktop id>"`, `"owl:<file>"` for an owl app, `"launcher:store"` for the app store, or `"shortcut:<id>"` for an app's shortcut pinned

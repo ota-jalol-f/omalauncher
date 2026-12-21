@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">open %1$s with</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">microphone</string>
+    <string name="audio_mic_on">microphone on</string>
+    <string name="home_rename">rename</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">home folder</string>
+    <string name="settings_launcher_update_downloading">downloading the update… %1$d%%</string>
+    <string name="settings_launcher_update_installing">installing…</string>
+    <string name="settings_launcher_update_failed_because">couldn\'t update: %1$s</string>
+    <string name="style_behavior">behavior</string>
+    <string name="style_layout_lock">lock desktop</string>
+    <string name="style_rotation">rotation</string>
+    <string name="style_prompt_bar">prompt bar</string>
+    <string name="style_folders">folders</string>
+    <string name="style_folders_closed">closed folder</string>
+    <string name="style_folders_icons">icons</string>
+    <string name="style_folders_plate">an icon</string>
+    <string name="style_folders_open">opens</string>
+    <string name="style_folders_center">in the middle</string>
+    <string name="style_folders_in_place">from its icon</string>
+    <string name="style_folders_dim">dim</string>
+    <string name="style_folders_labels">app names</string>
+    <string name="style_folders_apps">apps</string>
+    <string name="style_folders_as_home">as on home</string>
+    <string name="style_subgrid">subgrid</string>
+    <string name="pages_make_home">make home</string>
+    <!-- What a swipe opens: Android's notification shade. -->
+    <string name="gestures_notifications">notifications</string>
+    <!-- What a swipe opens: Android's quick settings panel. -->
+    <string name="gestures_quick_settings">quick settings</string>
+    <!-- Opens settings for swipes on the left, center and right thirds of home separately. -->
+    <string name="gestures_zones">by zone: left, center, right</string>
+    <!-- The left third of the screen's width, in every language. -->
+    <string name="gestures_zone_left">left third</string>
+    <string name="gestures_zone_center">center third</string>
+    <!-- The right third of the screen's width, in every language. -->
+    <string name="gestures_zone_right">right third</string>
+    <!-- A third that does what the swipe does on the rest of home. -->
+    <string name="gestures_zone_same">same as everywhere</string>
+</resources>

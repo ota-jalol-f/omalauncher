@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">pengenalan ucapan</string>
+    <string name="hearing_subtitle">model ucapan di ponsel untuk aplikasi yang mendengarkan</string>
+    <string name="hearing_delete">hapus · %1$s</string>
+    <string name="hearing_language_id">Membedakan dua bahasa yang masing-masing butuh model sendiri, misalnya Rusia dan Mandarin. Unduhan %1$s.</string>
+    <string name="hearing_about">Aplikasi dan widget yang mendengarkan memakai model yang diunduh di sini: untuk tiap bahasa, yang paling akurat yang mengenalnya. Ucapan tetap di ponsel.</string>
+    <string name="hearing_count">bahasa: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ bahasa, termasuk yang tidak dikenal model lain, tapi kurang akurat dibanding model khusus satu bahasa · %1$s</string>
+    <string name="hearing_show">tampilkan bahasa</string>
+    <string name="hearing_hide">sembunyikan bahasa</string>
+    <string name="hearing_no_model">tidak ada model yang mengenal %1$s: unduh satu di Setelan → pengenalan ucapan</string>
+    <string name="hearing_voices">Membedakan suara: aplikasi yang meminta bisa menandai siapa yang mengucapkan tiap kalimat, A, B, C… Dalam bahasa apa pun. Unduhan %1$s.</string>
+    <string name="hearing_timeline">Mengetahui siapa yang berbicara detik demi detik, bersama sidik suara: kalimat yang diucapkan dua orang dibagi di antara mereka, dan suara dibedakan dengan lebih pasti. Unduhan %1$s.</string>
+</resources>

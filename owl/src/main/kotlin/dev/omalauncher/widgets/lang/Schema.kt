@@ -14,11 +14,12 @@ internal class DrawOp(
 
 internal val KINDS: Map<String, Kind> =
     mapOf(
-        "Column" to Kind(setOf("gap", "align", "justify", "scroll", "lazy", "reverse"), Children.UI),
+        "Column" to Kind(setOf("gap", "align", "justify", "scroll", "lazy", "reverse", "follow"), Children.UI),
         "Row" to Kind(setOf("gap", "align", "justify", "wrap", "scroll"), Children.UI),
         "Flow" to Kind(setOf("gap", "align", "justify"), Children.UI),
         "Box" to Kind(setOf("align"), Children.UI),
         "Grid" to Kind(setOf("columns", "gap", "lazy", "reverse"), Children.UI),
+        "Markdown" to Kind(setOf("text", "color", "fontSize"), Children.NONE),
         "Text" to Kind(setOf("text", "style", "color", "fontSize", "bold", "italic", "font", "align", "maxLines", "minLines", "spans", "fontWeight", "letterSpacing"), Children.NONE),
         "Image" to Kind(setOf("src", "fit", "tint", "label"), Children.NONE),
         "Button" to Kind(setOf("text", "color"), Children.NONE),
@@ -212,6 +213,10 @@ internal const val FACE_EDGE = "a face's edge"
 const val SCREEN_RADIUS = "screen"
 internal const val RADIUS_SCREEN = "radius: screen"
 
+internal const val WIDGET_TILE = "a widget's tile"
+
+internal const val TILE_LONG_PRESS = "onLongPress on a tile, which works while home's layout is locked"
+
 internal const val FONT_FILE = "a font of its own"
 
 internal const val CANVAS_TEXT_STYLE = "text(...) with font, fontWeight, italic or letterSpacing"
@@ -232,6 +237,19 @@ internal const val HANDLER_LET = "let in a handler"
 
 /** Names end up in a shell command, so the pattern is strict. */
 internal val MANAGERS = mapOf("pacman" to Regex("[a-z0-9@_+][a-z0-9@._+-]*"))
+
+internal val HANDLER_PARAM_MEANING =
+    mapOf(
+        "x" to "where the touch is",
+        "y" to "where the touch is",
+        "dx" to "how far it moved",
+        "dy" to "how far it moved",
+        "vx" to "how fast it moved",
+        "vy" to "how fast it moved",
+        "repeat" to "how many times it repeated",
+        "touches" to "the fingers down",
+        "value" to "the new value",
+    )
 
 internal val HANDLER_PARAMS =
     mapOf(
@@ -266,12 +284,32 @@ internal val HANDLER_KINDS =
 internal val TRIGGER_PARAMS = mapOf("on" to listOf("value", "old"))
 
 /** The compiler and WidgetInstance both check that only these work from anywhere, not only from onTap. */
-val SPEECH_ANYWHERE = setOf("stop", "cancel")
+val SPEECH_ANYWHERE = setOf("stop", "cancel", "prepare")
+
+internal const val SPEECH_LANGUAGE = "speech(…, language)"
+
+val SPEECH_ENGINES = setOf("auto", "gigaam", "parakeet", "sensevoice", "dolphin", "omnilingual")
+
+val SPEECH_OPTIONS = setOf("language", "languages", "engine", "pause", "speakers", "turns")
+
+val SPEECH_PAUSE_MS = 200..3000
+
+val TRANSLATE_OPTIONS = setOf("from", "to", "id")
+
+private val LANGUAGE_TAG = Regex("[a-zA-Z]{2,3}(-[a-zA-Z]{4})?(-([a-zA-Z]{2}|[0-9]{3}))?")
+
+fun isLanguageTag(tag: String) = LANGUAGE_TAG.matches(tag)
+
+internal const val SPEAK_COMMAND = "read text aloud with the phone's voice"
+
+internal const val AGENT_COMMAND = "talk with Claude Code or Codex in this Linux, on your subscription: what the widget sends it goes to Anthropic or OpenAI"
+
+val AGENTS = setOf("claude", "codex")
 
 /** Asked for only from a tap, never a press or a trigger: the compiler and WidgetInstance both check. */
 val ASKS = setOf("location", "calendar", "airpods", "volume", "calls", "sms", "steps")
 
-internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps")
+internal val ANDROID = setOf("battery", "device", "media", "notifications", "volume", "system", "network", "power", "sim", "alarm", "modes", "apps", "agents", "recent", "drawer", "modifiers", "speech", "location", "airpods", "calendar", "motion", "strip", "calls", "sms", "acceleration", "environment", "compass", "steps", "speak", "translate")
 
 internal class Words(
     val words: Set<String>,
@@ -345,9 +383,10 @@ internal val ACTION_WORDS =
         "settings" to SETTINGS_PAGES.let { Words(it, "settings takes ${it.joinToString()}") },
         "appAction" to setOf("pin", "info", "uninstall", "remove", "edit", "voice", "share").let { Words(it, "appAction takes ${it.joinToString()} and an app's key") },
         "workApps" to setOf("pause", "resume", "toggle").let { Words(it, "workApps takes ${it.joinToString()}") },
-        "speech" to setOf("start", "stop", "toggle", "cancel").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
+        "speech" to setOf("start", "stop", "toggle", "cancel", "prepare", "download").let { Words(it, "speech takes ${it.joinToString()}; what's heard is in source x = android.speech") },
         "latch" to KeyNames.latches.toSet().let { Words(it, "latch takes ${it.joinToString()}, and optionally once, locked or off") },
-        "location" to setOf("request").let { Words(it, "location takes request; where the phone is is in source x = android.location") },
+        "translation" to setOf("download").let { Words(it, "translation takes download and a language: translation(\"download\", \"zh-TW\"); its progress is in source x = android.translate, x.packs") },
+        "location" to setOf("request", "precise").let { Words(it, "location takes request, or precise for the exact location; where the phone is is in source x = android.location") },
         "steps" to setOf("request").let { Words(it, "steps takes request; the steps are in source x = android.steps") },
         "calendar" to
             Words(
@@ -396,7 +435,7 @@ internal val TILE = setOf("cols", "rows", "tileWidth", "tileHeight", "screenWidt
 
 internal val NUMBERS = setOf("int", "round", "floor", "ceil", "abs", "fixed", "len", "count", "sum", "min", "max", "clamp")
 
-internal val WIDGET_PROPS = setOf("size", "minSize", "page", "order", "padding", "background", "lock", "fps")
+internal val WIDGET_PROPS = setOf("size", "minSize", "page", "order", "padding", "background", "lock", "fps", "tile")
 
 internal val FACE_PROPS = setOf("page", "order", "padding", "background", "statusBar", "edge", "lock", "fps")
 

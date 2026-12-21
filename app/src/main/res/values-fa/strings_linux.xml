@@ -147,7 +147,7 @@
     <string name="linux_measuring">در حال اندازه‌گیری…</string>
     <string name="linux_remove">حذف linux</string>
     <string name="linux_remove_ask">\u200flinux حذف شود؟</string>
-    <string name="linux_remove_body">برنامه‌های Linux، عامل‌های برنامه‌نویسی، بسته‌ها و هر چه در ⁨/root⁩ هست، مثل Downloads، حذف می‌شود. پوسته‌ها، پس‌زمینه‌ها، ابزارک‌ها و صفحه اصلی شما می‌مانند.</string>
+    <string name="linux_remove_body">برنامه‌های Linux، عامل‌های برنامه‌نویسی، بسته‌ها و هر چه در ⁨~⁩ هست، مثل Downloads، حذف می‌شود. پوسته‌ها، پس‌زمینه‌ها، ابزارک‌ها و صفحه اصلی شما می‌مانند.</string>
     <string name="linux_remove_confirm">حذف</string>
     <string name="linux_cancel">لغو</string>
     <string name="linux_gpu_title">شتاب‌دهی gpu</string>
@@ -290,4 +290,27 @@
     <string name="packages_missing">نصب‌نشده (%1$d)</string>
     <string name="packages_missing_about">از درون‌ریزی شما یا مورد نیاز ویجت‌هایتان.</string>
     <string name="packages_missing_forget">فراموش کردن فهرست</string>
+    <string name="linux_engine_title">موتور لینوکس</string>
+    <string name="linux_engine_proot_about">آزموده</string>
+    <string name="linux_engine_burrow_about">جدید: سریع‌تر با فایل‌ها و کم‌مصرف‌تر</string>
+    <string name="linux_engine_switching">در حال تغییر موتور، لینوکس دوباره راه‌اندازی می‌شود…</string>
+    <string name="linux_engine_failed">موتور دیگر روی این گوشی اجرا نشد، پس همین می‌ماند.</string>
+    <string name="linux_engine_body">لینوکس دوباره راه‌اندازی می‌شود: برنامه‌ها، ترمینال‌ها و عامل‌هایش بسته می‌شوند و کارشان متوقف می‌شود. فایل‌ها و برنامه‌ها می‌مانند و هر زمان می‌توانید برگردید.</string>
+    <string name="linux_engine_switch">تغییر به %1$s</string>
+    <string name="linux_step_secrets">در حال نصب مخزن گذرواژه</string>
+    <string name="linux_step_portal">در حال انتقال پوستهٔ روشن یا تیره به لینوکس</string>
+    <string name="linux_user_title">کاربر</string>
+    <string name="linux_user_about">%1$s · برنامه‌ها با این کاربر اجرا می‌شوند و sudo دسترسی root می‌دهد</string>
+    <string name="linux_user_rename">تغییر نام</string>
+    <string name="linux_step_x11">افزودن پشتیبانی برنامه‌های قدیمی X11</string>
+    <string name="linux_apps_channel">برنامه‌های Linux</string>
+    <string name="linux_media_channel">پخش در Linux</string>
+    <string name="linux_apps_quiet_channel">برنامه‌های Linux، بی‌صدا</string>
+    <string name="linux_step_screencast">آماده‌سازی اشتراک صفحه برای برنامه‌های Linux</string>
+    <string name="linux_step_theme">آماده‌سازی پوسته تیره برای برنامه‌های Linux</string>
+    <string name="linux_system">سیستم Linux</string>
+    <string name="linux_system_note">هر کدام فایل‌ها و برنامه‌های خودش را دارد. تعویض، لانچر را دوباره راه‌اندازی می‌کند.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (آزمایشی)</string>
+    <string name="linux_step_omarchy">در حال نصب Omarchy</string>
 </resources>

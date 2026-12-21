@@ -8,12 +8,13 @@ when lists reorder; over a map, `x` is each `{key, value}`), and `let x = ...` i
 
 | node | properties |
 |---|---|
-| `Column` | `gap` (dp, default 4), `align: start/center/end`, `justify: start/center/end/spaceBetween/spaceAround/spaceEvenly`, `scroll: true`, `lazy: true` (scrolls, and a `for` right inside builds its rows only as they come into view, so a list of hundreds opens as fast as a short one; give it a height to fill, such as `weight: 1`, since inside a scrolling Column it builds everything, owl 11), `reverse: true` with `lazy` (lists from the end: the first item at the bottom, as search results sit right above a bar; when its items change it scrolls back to the first, owl 11), `scroll: n` with `lazy` (a number: the list glides to item `n`, counting from 0, each time `n` changes to one 0 or over, so a rail of letters or colors beside it can jump it there; set it to -1 as the finger scrolls the list, with `onTouch`, so the same jump works again. Launcher 1.18; older ones ignore it) |
+| `Column` | `gap` (dp, default 4), `align: start/center/end`, `justify: start/center/end/spaceBetween/spaceAround/spaceEvenly`, `scroll: true`, `lazy: true` (scrolls, and a `for` right inside builds its rows only as they come into view, so a list of hundreds opens as fast as a short one; give it a height to fill, such as `weight: 1`, since inside a scrolling Column it builds everything, owl 11), `reverse: true` with `lazy` (lists from the end: the first item at the bottom, as search results sit right above a bar; when its items change it scrolls back to the first, owl 11), `scroll: n` with `lazy` (a number: the list glides to item `n`, counting from 0, each time `n` changes to one 0 or over, so a rail of letters or colors beside it can jump it there; set it to -1 as the finger scrolls the list, with `onTouch`, so the same jump works again. Launcher 1.18; older ones ignore it), `follow: true` with `scroll: true` (a chat: it keeps to the bottom as messages come, and once the user scrolls up it stays put and shows a ↓ button that scrolls back down, owl 30.1) |
 | `Row` | `gap` (8), `align: top/center/bottom`, `justify`, `wrap: true`, `scroll: true` (as wide as its nodes, scrolling sideways when that's wider than its room, like the strip's apps; not with `wrap`, owl 24) |
 | `Flow` | a Row that wraps to new lines |
 | `Box` | stacks children on top of each other; `align: center/top/bottom/start/end/topStart/topEnd/bottomStart/bottomEnd` |
 | `Grid` | `columns` (2, from 1 to 12), `gap` (6), `lazy: true` (as Column's: scrolls, and builds the cells of a `for` right inside as they come into view, owl 11), `reverse` as Column's; children fill cells left to right |
 | `Text` | `text`, `style: huge/title/body/small/muted/label`, `color`, `fontSize`, `bold`, `italic`, `font: mono/sans/serif/icon` (`icon` draws the Nerd Font weather glyphs U+E300–E3E3, plus 󰄬 U+F012C and 󰅖 U+F0156) or since owl 10 a font of the widget's own (see Fonts), `align: start/center/end`, `maxLines` (`huge` and `title` are one line unless it says more), `minLines` (at least that many lines tall at any font size, so a row of labels keeps one height; a `height` in dp cuts text off when the phone's text is larger, owl 11); since owl 10 `fontWeight` (100 thin to 900 black; the font shows the nearest weight it has), `letterSpacing` (sp, negative to tighten) and `spans` (see Text in pieces) |
+| `Markdown` | `text` drawn as Markdown, for what an agent writes: `# headings`, **bold**, *italic*, ~~struck~~, `code`, fenced code blocks, `-` and `1.` lists, `>` quotes and links (shown, not opened); `color`, `fontSize`. Takes the whole width. A reply still being written draws as it grows (owl 30.1) |
 | `Button` | `text`, `color`, `onTap` |
 | `Progress` | `value`, `max` (100), `color`, `track`. Full width and 8 dp high unless sized |
 | `Ring` | circular progress: `value`, `max` (1), `color`, `track`, `thickness` (6), `start`/`sweep` (degrees, 0 and 360; `start: 225; sweep: 270` makes a gauge). 64 dp unless sized |
@@ -56,6 +57,7 @@ Every node also takes:
   `onLongPress` (with `x`, `y`, owl 10); on a tile, long-press belongs to the home screen, which uses it
   to move and resize tiles. A tile's `Popup` is over home, so a component shown in one gets its own long presses. A long press on a node that has `onTap` but no `onLongPress` goes to the nearest node around it
   that has one, with `x` and `y` in that node. A node with `onTap` or `onLongPress` ripples from where it's pressed, within its `radius`, in apps, panels, faces and screens; on a widget's tile and in a key bar it stays still.
+  When the user has locked home's layout (`home.layout-lock = true` in style.toml), a tile's `onLongPress` works too (owl 30.1): a second action for a widget, like a tap opening the alarm and a long press starting a timer. Put it on the outer node for the whole tile. Without the lock it never fires there, so keep what it does reachable another way.
   `ripple: false` (owl 14) leaves one still anywhere, for a node that shows its press itself; it needs `onTap` or `onLongPress`, so a node with only `onPress` takes no `ripple`.
   With a keyboard or a gamepad, Tab and the arrows (the D-pad) move between the nodes that
   have `onTap` or `onLongPress`, ringed in `accent`; Enter, Space or A taps one at its middle, and holding it, or Menu
@@ -93,7 +95,8 @@ the foreground color without a `tint`, whatever the user picked. A widget with i
 
 ## The tile's size and corners
 
-The tile's size is available as `cols` and `rows` (grid cells) and `tileWidth` and
+The tile's size is available as `cols` and `rows` (grid cells, whole ones rounded when
+`home.subgrid` splits them) and `tileWidth` and
 `tileHeight` (dp, including the tile padding). They change when the user resizes the
 tile, so a widget can pick a layout to fit (`if (tileHeight ?? 999) < 185 { ... } else { ... }`).
 Decide by `tileWidth` and `tileHeight`, not `cols` and `rows`: a grid row is a different number

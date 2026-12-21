@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI</string>
+    <string name="ai_agents">agenti</string>
+    <string name="prompts_title">prompty</string>
+    <string name="prompts_intro">Co každé tlačítko agenta říká agentovi. Jsou to soubory v %1$s: aktualizace nechávají vámi upravené beze změny a obnovení uloží váš starý jako .bak.</string>
+    <string name="prompts_new_widget">nový widget</string>
+    <string name="prompts_new_face">nový celoobrazovkový widget</string>
+    <string name="prompts_new_app">nová aplikace</string>
+    <string name="prompts_new_panel">nový panel</string>
+    <string name="prompts_new_keybar">nová lišta kláves</string>
+    <string name="prompts_new_strip">nová lišta nedávných aplikací</string>
+    <string name="prompts_edit_owl">upravit</string>
+    <string name="prompts_fix">opravit balíčky</string>
+    <string name="prompts_edit_by_voice">upravit hlasem</string>
+    <string name="prompts_publish">publikovat v obchodě</string>
+    <string name="prompts_check_secrets">zkontrolovat tajné údaje</string>
+    <string name="prompts_as_authors">jako u autora</string>
+    <string name="prompts_edited">upraveno</string>
+    <string name="prompts_author_newer">upraveno · autor má novou verzi</string>
+    <string name="prompts_edit">upravit</string>
+    <string name="prompts_compare">porovnat</string>
+    <string name="prompts_reset">obnovit</string>
+    <string name="prompts_reset_all">obnovit vše</string>
+    <string name="ai_widgets">widgety a aplikace</string>
+    <string name="ai_widgets_intro">co používá agent(\"claude\") ve widgetech a aplikacích, které si nevybírají samy</string>
+    <string name="ai_model">model</string>
+    <string name="ai_effort">úsilí</string>
+    <string name="ai_default">výchozí</string>
+    <string name="ai_effort_low">nízké</string>
+    <string name="ai_effort_medium">střední</string>
+    <string name="ai_effort_high">vysoké</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">model v telefonu</string>
+    <string name="ai_phone_model_about">Odpovídá v asistentovi, když telefon nemá internet: povídá si a vede poznámky v ~/notes. Při práci zabírá asi 3 GB paměti · %1$s</string>
+    <string name="ai_phone_model_memory">Model potřebuje telefon s alespoň 8 GB paměti.</string>
+    <string name="ai_voice_app">hlasový asistent</string>
+    <string name="ai_voice_app_assistant">Chat, hlas a agent, odpovídá i offline</string>
+    <string name="ai_voice_app_voice">Od autora</string>
+    <string name="ai_voice_app_picked">používá se</string>
+    <string name="ai_voice_app_pick">vybrat</string>
+</resources>

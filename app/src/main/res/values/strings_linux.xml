@@ -147,7 +147,7 @@
     <string name="linux_measuring">measuring…</string>
     <string name="linux_remove">remove linux</string>
     <string name="linux_remove_ask">remove linux?</string>
-    <string name="linux_remove_body">Deletes Linux apps, coding agents, packages and everything in /root, like Downloads. Themes, wallpapers, widgets and your home screen stay.</string>
+    <string name="linux_remove_body">Deletes Linux apps, coding agents, packages and everything in ~, like Downloads. Themes, wallpapers, widgets and your home screen stay.</string>
     <string name="linux_remove_confirm">remove</string>
     <string name="linux_cancel">cancel</string>
     <string name="linux_gpu_title">gpu acceleration</string>
@@ -294,4 +294,31 @@
     <string name="packages_missing">missing (%1$d)</string>
     <string name="packages_missing_about">from your import, or needed by your widgets.</string>
     <string name="packages_missing_forget">forget the list</string>
+    <!-- Program names, the same in every language. -->
+    <string name="linux_engine_proot" translatable="false">proot</string>
+    <string name="linux_engine_burrow" translatable="false">Burrow</string>
+    <string name="linux_engine_title">Linux engine</string>
+    <string name="linux_engine_proot_about">proven</string>
+    <string name="linux_engine_burrow_about">new: faster with files, uses less battery</string>
+    <string name="linux_engine_switching">switching the engine, Linux restarts…</string>
+    <string name="linux_engine_failed">The other engine didn\'t start on this phone, so this one stays.</string>
+    <string name="linux_engine_body">Linux restarts: its apps, terminals and coding agents close, and whatever they were doing ends. Your files and programs stay, and you can switch back any time.</string>
+    <!-- %1$s is the engine's name, proot or Burrow. -->
+    <string name="linux_engine_switch">switch to %1$s</string>
+    <string name="linux_step_secrets">Installing the password store</string>
+    <string name="linux_step_portal">Passing the light or dark theme to Linux</string>
+    <string name="linux_user_title">user</string>
+    <string name="linux_user_about">%1$s · programs run as this user, sudo makes root</string>
+    <string name="linux_user_rename">rename</string>
+    <string name="linux_step_x11">Adding support for older X11 programs</string>
+    <string name="linux_apps_channel">Linux apps</string>
+    <string name="linux_media_channel">Playing in Linux</string>
+    <string name="linux_apps_quiet_channel">Linux apps, quiet</string>
+    <string name="linux_step_screencast">Getting screen sharing ready for Linux programs</string>
+    <string name="linux_step_theme">Getting the dark theme ready for Linux programs</string>
+    <string name="linux_system">Linux system</string>
+    <string name="linux_system_note">Each keeps its own files and programs. Switching restarts the launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (test)</string>
+    <string name="linux_step_omarchy">Installing Omarchy</string>
 </resources>

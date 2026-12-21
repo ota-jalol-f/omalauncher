@@ -120,7 +120,7 @@
     <string name="linux_measuring">đang đo…</string>
     <string name="linux_remove">xóa linux</string>
     <string name="linux_remove_ask">xóa linux?</string>
-    <string name="linux_remove_body">Xóa ứng dụng Linux, tác nhân lập trình, gói và mọi thứ trong /root, như Downloads. Chủ đề, hình nền, tiện ích và màn hình chính vẫn giữ nguyên.</string>
+    <string name="linux_remove_body">Xóa ứng dụng Linux, tác nhân lập trình, gói và mọi thứ trong ~, như Downloads. Chủ đề, hình nền, tiện ích và màn hình chính vẫn giữ nguyên.</string>
     <string name="linux_remove_confirm">xóa</string>
     <string name="linux_cancel">hủy</string>
     <string name="linux_gpu_title">tăng tốc gpu</string>
@@ -248,4 +248,27 @@
     <string name="packages_missing">còn thiếu (%1$d)</string>
     <string name="packages_missing_about">từ lần nhập của bạn hoặc widget của bạn cần.</string>
     <string name="packages_missing_forget">bỏ danh sách</string>
+    <string name="linux_engine_title">bộ máy Linux</string>
+    <string name="linux_engine_proot_about">đã kiểm chứng</string>
+    <string name="linux_engine_burrow_about">mới: xử lý tệp nhanh hơn, ít tốn pin hơn</string>
+    <string name="linux_engine_switching">đang đổi bộ máy, Linux khởi động lại…</string>
+    <string name="linux_engine_failed">Bộ máy kia không chạy được trên điện thoại này nên giữ nguyên bộ máy hiện tại.</string>
+    <string name="linux_engine_body">Linux sẽ khởi động lại: ứng dụng, terminal và tác tử của nó sẽ đóng, việc đang làm bị dừng. Tệp và chương trình vẫn còn, bạn có thể đổi lại bất cứ lúc nào.</string>
+    <string name="linux_engine_switch">chuyển sang %1$s</string>
+    <string name="linux_step_secrets">Đang cài kho mật khẩu</string>
+    <string name="linux_step_portal">Đang chuyển giao diện sáng hoặc tối sang Linux</string>
+    <string name="linux_user_title">người dùng</string>
+    <string name="linux_user_about">%1$s · chương trình chạy bằng người dùng này, sudo cho quyền root</string>
+    <string name="linux_user_rename">đổi tên</string>
+    <string name="linux_step_x11">Hỗ trợ chương trình X11 cũ</string>
+    <string name="linux_apps_channel">Ứng dụng Linux</string>
+    <string name="linux_media_channel">Đang phát trong Linux</string>
+    <string name="linux_apps_quiet_channel">Ứng dụng Linux, im lặng</string>
+    <string name="linux_step_screencast">Chuẩn bị chia sẻ màn hình cho chương trình Linux</string>
+    <string name="linux_step_theme">Đang chuẩn bị giao diện tối cho chương trình Linux</string>
+    <string name="linux_system">Hệ thống Linux</string>
+    <string name="linux_system_note">Mỗi hệ thống có tệp và chương trình riêng. Chuyển sẽ khởi động lại launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (thử)</string>
+    <string name="linux_step_omarchy">Đang cài Omarchy</string>
 </resources>

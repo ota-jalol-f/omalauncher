@@ -2,6 +2,7 @@ package dev.omalauncher.widgets
 
 import dev.omalauncher.theme.Toml
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -36,6 +37,24 @@ class HomeFileTest {
             is AppTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
             is FolderTile -> t.copy(cell = t.cell?.copy(w = 0, h = 0))
         }
+
+    @Test fun spacesNameAFolderWithoutAName() {
+        assertNull(HomeFile.folderName(""))
+        assertEquals(" ", HomeFile.folderName("   "))
+        assertEquals("Work", HomeFile.folderName("  Work "))
+        for (blank in listOf(" ", "\u00A0", "\u200B", "\u3164", " \u2800 ")) assertNull(blank, HomeFile.shownName(HomeFile.folderName(blank)))
+        assertEquals("Work", HomeFile.shownName("Work"))
+        assertNull(HomeFile.shownName(null))
+    }
+
+    @Test fun aFolderNamedWithASpaceStaysUntitled() {
+        val untitled = HomeLayout(6, listOf(TilePage(listOf(FolderTile(" ", listOf("a", "b"), Cell(0, 0, 1, 1))))))
+        val text = Toml.write(HomeFile.encode(emptyMap(), untitled), HomeFile.HEADER)
+        assertTrue(text, "folder = \" \"" in text)
+        val decoded = HomeFile.decode(Toml.parse(text), 6)
+        assertEquals(emptyList<String>(), decoded.problems)
+        assertEquals(" ", ((decoded.layout.pages.single() as TilePage).tiles.single() as FolderTile).name)
+    }
 
     @Test fun keepsKeysItDoesntKnow() {
         val table = Toml.parse("version = 1\nfuture = \"x\"\n[[page]]\nface = \"a.owl\"\n")
@@ -107,5 +126,53 @@ class HomeFileTest {
         for (part in listOf("columns:", "other isn't a page's", "its tiles went on the next", "tile 1: x and y", "tile 2: a tile is one of", "tile 3: app takes", "tile 4: w takes", "tile 5: write a tile")) {
             assertTrue(problems, part in problems)
         }
+    }
+
+    @Test fun writesTheSubgridOnlyWhenCellsAreSplit() {
+        val whole = Toml.write(HomeFile.encode(emptyMap(), layout), HomeFile.HEADER)
+        assertTrue(whole, "\nsubgrid =" !in whole)
+        assertTrue(whole, "version = 1\n" in whole)
+        assertEquals(whole, Toml.write(HomeFile.encode(Toml.parse(whole), HomeFile.decode(Toml.parse(whole), 6).layout), HomeFile.HEADER))
+        val fine = layout.copy(subgrid = 3, pages = listOf(TilePage(listOf(WidgetTile("50-memory.owl", Cell(0, 0, 4, 5)), AppTile("org.mozilla.firefox", Cell(6, 0, 3, 3))))))
+        val text = Toml.write(HomeFile.encode(emptyMap(), fine), HomeFile.HEADER)
+        assertTrue(text, "version = 2\ncolumns = 6\nsubgrid = 3\n" in text)
+        val decoded = HomeFile.decode(Toml.parse(text), 6)
+        assertEquals(emptyList<String>(), decoded.problems)
+        assertEquals(fine.copy(pages = fine.pages.map { p -> if (p is TilePage) TilePage(p.tiles.map(::unsized)) else p }), decoded.layout)
+    }
+
+    @Test fun aFileWithoutASubgridCountsWholeCells() {
+        val decoded = HomeFile.decode(Toml.parse("[[page]]\nface = \"a.owl\"\n[[cover.page]]\nface = \"a.owl\"\n"), 6, subgrid = 3)
+        assertEquals(1, decoded.layout.subgrid)
+        assertEquals(1, decoded.screens.getValue(Screen.COVER).subgrid)
+    }
+
+    @Test fun theSubgridGoesWithTheLayoutNotTheTable() {
+        val table = Toml.parse("version = 1\ncolumns = 6\nsubgrid = 3\n[[page]]\nface = \"a.owl\"\n")
+        val back = HomeFile.encode(table, layout.copy(subgrid = 1))
+        assertTrue(back.keys.toString(), "subgrid" !in back)
+        assertEquals(listOf("version", "columns", "subgrid", "page"), HomeFile.encode(emptyMap(), layout.copy(subgrid = 2), mapOf(Screen.COVER to layout.copy(subgrid = 2))).keys.take(4))
+        assertEquals(1, HomeFile.encode(emptyMap(), layout.copy(subgrid = 2), mapOf(Screen.COVER to layout.copy(subgrid = 2))).keys.count { "subgrid" in it })
+    }
+
+    @Test fun aBadSubgridReadsAsTheCurrentOne() {
+        for (bad in listOf("0", "2.5", "11", "\"3\"")) {
+            val decoded = HomeFile.decode(Toml.parse("version = 2\nsubgrid = $bad\n[[page]]\nface = \"a.owl\"\n"), 6, subgrid = 4)
+            assertEquals(bad, 4, decoded.layout.subgrid)
+            assertTrue(decoded.problems.toString(), decoded.problems.single().startsWith("subgrid:"))
+        }
+    }
+
+    @Test fun aSubgridLeftByAnOlderAppReadsAsWholeCells() {
+        val decoded = HomeFile.decode(Toml.parse("version = 1\ncolumns = 6\nsubgrid = 3\n[[page]]\ntiles = [ { widget = \"a.owl\", x = 1, y = 0, w = 2, h = 2 } ]\n"), 6, subgrid = 3)
+        assertEquals(1, decoded.layout.subgrid)
+        assertEquals(listOf(TilePage(listOf(WidgetTile("a.owl", Cell(1, 0, 2, 2))))), decoded.layout.pages)
+        assertTrue(decoded.problems.toString(), decoded.problems.single().startsWith("subgrid:"))
+    }
+
+    @Test fun aSubgridWithVersionTwoCounts() {
+        val decoded = HomeFile.decode(Toml.parse("version = 2\ncolumns = 6\nsubgrid = 3\n[[page]]\nface = \"a.owl\"\n"), 6)
+        assertEquals(3, decoded.layout.subgrid)
+        assertEquals(emptyList<String>(), decoded.problems)
     }
 }

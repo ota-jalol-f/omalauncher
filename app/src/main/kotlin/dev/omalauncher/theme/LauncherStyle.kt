@@ -101,7 +101,11 @@ object LauncherStyle {
 
     val bareAppIcons get() = !style[Style.APP_TILES]
 
+    val layoutLock get() = style[Style.LAYOUT_LOCK]
+
     val recentApps get() = style[Style.RECENT_APPS]
+
+    val promptBar get() = style[Style.PROMPT_BAR]
 
     val appAnimation get() = style[Style.APP_ANIMATION]
 
@@ -142,6 +146,46 @@ object LauncherStyle {
         if (!style[bar.framed]) return null
         return color(style[bar.background], Palette.background).copy(alpha = style[bar.opacity].toFloat())
     }
+
+    val folderInPlace get() = style[Style.FOLDER_OPEN] == Style.FolderLook.IN_PLACE
+
+    val folderDim get() = style[Style.FOLDER_DIM].toFloat()
+
+    val folderFill: Color get() = color(style[Style.FOLDER_BACKGROUND], Palette.background).copy(alpha = style[Style.FOLDER_OPACITY].toFloat())
+
+    val folderBorder: Color?
+        get() =
+            when (val spec = style[Style.FOLDER_BORDER]) {
+                ColorSpec.NONE -> null
+                ColorSpec.THEME -> Palette.border
+                else -> color(spec, Palette.accent)
+            }
+
+    val folderBorderWidth: Dp get() = if (folderBorder == null) 0.dp else style[Style.FOLDER_BORDER_WIDTH].toFloat().dp
+
+    val folderFrost get() = style[Style.FOLDER_FROST]
+
+    val folderColumns get() = style[Style.FOLDER_COLUMNS]
+
+    val folderPlate get() = style[Style.FOLDER_ICON] == Style.FolderLook.PLATE
+
+    val folderPlateBorder: Color get() = if (folderBorder == null) Color.Transparent else tileBorder
+
+    val folderLabels: Boolean?
+        get() =
+            when (style[Style.FOLDER_LABELS]) {
+                Style.FolderLook.SHOWN -> true
+                Style.FolderLook.HIDDEN -> false
+                else -> null
+            }
+
+    val folderBareIcons: Boolean
+        get() =
+            when (style[Style.FOLDER_APP_TILES]) {
+                Style.FolderLook.BOXED -> false
+                Style.FolderLook.BARE -> true
+                else -> bareAppIcons
+            }
 
     fun barLineWidth(bar: Style.Bar): Dp = style[bar.borderWidth].toFloat().dp
 

@@ -48,9 +48,11 @@ import dev.omalauncher.widgets.runtime.SecretBox
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.resume
 import kotlin.concurrent.thread
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.suspendCancellableCoroutine
 import dev.omalauncher.net.WebSocket
 import dev.omalauncher.net.LocalNetwork
@@ -112,6 +114,8 @@ import dev.omalauncher.PickActivity
 import dev.omalauncher.graphics.PixelIcons
 import dev.omalauncher.widgets.runtime.Services
 import dev.omalauncher.widgets.runtime.Sim
+import dev.omalauncher.widgets.runtime.AgentChat
+import dev.omalauncher.widgets.runtime.AgentSession
 import dev.omalauncher.widgets.runtime.Streams
 import dev.omalauncher.widgets.runtime.Surroundings
 import dev.omalauncher.widgets.runtime.SystemPanels
@@ -296,9 +300,83 @@ class WidgetServices(
     override fun speech(
         owner: Any,
         word: String,
-    ) = runtime.dictation.act(owner, word)
+        languages: List<String>,
+        engine: String,
+        pauseMs: Int?,
+        speakers: Boolean,
+        turns: Boolean,
+    ) = runtime.dictation.act(owner, word, languages.map(Locale::forLanguageTag), engine, pauseMs, speakers, turns)
 
     override fun heard(owner: Any) = runtime.dictation.heard(owner)
+
+    override fun listened(owner: Any) = runtime.dictation.listened(owner)
+
+    override fun listening(owner: Any) = runtime.dictation.listening(owner)
+
+    override fun warm(
+        owner: Any,
+        key: String,
+        hold: Boolean,
+    ) {
+        runtime.dictation.warm(owner, key, hold)
+        runtime.widgetTranslator.warm(owner, key, hold)
+    }
+
+    override fun cool(owner: Any) {
+        runtime.dictation.cool(owner)
+        runtime.widgetTranslator.cool(owner)
+    }
+
+    override fun translateUpdates(owner: Any) = runtime.widgetTranslator.updates(owner)
+
+    override fun downloadLanguage(
+        language: String,
+        touched: Boolean,
+    ) = runtime.widgetTranslator.download(language, touched)
+
+    override fun translate(
+        owner: Any,
+        text: String,
+        from: String,
+        to: String,
+        id: Value,
+    ) = runtime.widgetTranslator.translate(owner, text, from, to, id)
+
+    override fun speakerUpdates(owner: Any) = runtime.widgetSpeaker.updates(owner)
+
+    override fun speak(
+        owner: Any,
+        text: String,
+        language: String?,
+        rate: Float?,
+        voice: String?,
+        throughPhone: Boolean,
+    ) = runtime.widgetSpeaker.speak(owner, text, language, rate, voice, throughPhone)
+
+    override fun stopSpeaking(owner: Any) = runtime.widgetSpeaker.stop(owner)
+
+    private val agentChat = AgentChat(proot)
+
+    override fun takePhoto(
+        gallery: Boolean,
+        done: (String?) -> Unit,
+    ) {
+        runtime.photos?.take(gallery, done) ?: done(null)
+    }
+
+    override fun agentDefaults() =
+        runtime.style.style.let { s ->
+            s[dev.omalauncher.theme.Style.AGENT_MODEL].takeIf { it != "default" } to s[dev.omalauncher.theme.Style.AGENT_EFFORT].takeIf { it != "default" }
+        }
+
+    override fun converse(
+        agent: String,
+        model: String?,
+        system: String?,
+        effort: String?,
+        session: AgentSession?,
+        input: ReceiveChannel<String>,
+    ) = agentChat.open(agent, model, system, effort, session, input)
 
     private fun profileKind(user: UserHandle): String? =
         if (user == Process.myUserHandle()) null else profileKind(context.getSystemService(UserManager::class.java).getSerialNumberForUser(user))
@@ -620,7 +698,7 @@ class WidgetServices(
             "typeText" -> return runtime.keyboard.run { flush(); type(arg) }
             "latch" -> return runtime.keyboard.latch(arg, args.getOrNull(1).textOrNull())
             "pickImages" -> return runtime.keyboard.pickImages()
-            "location" -> return runtime.location.request()
+            "location" -> return runtime.location.request(precise = arg == "precise")
             "steps" -> return runtime.steps.request()
             "calendar" ->
                 return when {

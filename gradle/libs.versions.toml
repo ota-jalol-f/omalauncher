@@ -4,6 +4,7 @@ kotlin = "2.5.0"
 compose-multiplatform = "1.13.0"
 androidx-activity = "1.13.1"
 androidx-navigationevent = "1.2.0"
+androidx-browser = "1.10.0"
 androidsvg = "1.4"
 commons-compress = "1.28.0"
 zxing = "3.5.4"
@@ -13,7 +14,10 @@ junit = "4.13.2"
 org-json = "20261213"
 
 [libraries]
+libadb-android = { module = "com.github.MuntashirAkon:libadb-android", version = "3.1.1" }
+hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version = "6.1" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "androidx-browser" }
 androidx-navigationevent = { module = "androidx.navigationevent:navigationevent", version.ref = "androidx-navigationevent" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">如何打开 %1$s</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">麦克风</string>
+    <string name="audio_mic_on">麦克风已开启</string>
+    <string name="home_rename">重命名</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">主文件夹</string>
+    <string name="settings_launcher_update_downloading">正在下载更新… %1$d%%</string>
+    <string name="settings_launcher_update_installing">正在安装…</string>
+    <string name="settings_launcher_update_failed_because">无法更新：%1$s</string>
+    <string name="style_behavior">行为</string>
+    <string name="style_layout_lock">锁定桌面</string>
+    <string name="style_rotation">旋转</string>
+    <string name="style_prompt_bar">输入栏</string>
+    <string name="style_folders">文件夹</string>
+    <string name="style_folders_closed">关闭的文件夹</string>
+    <string name="style_folders_icons">图标</string>
+    <string name="style_folders_plate">像图标</string>
+    <string name="style_folders_open">打开方式</string>
+    <string name="style_folders_center">居中</string>
+    <string name="style_folders_in_place">从图标展开</string>
+    <string name="style_folders_dim">变暗</string>
+    <string name="style_folders_labels">应用名称</string>
+    <string name="style_folders_apps">应用</string>
+    <string name="style_folders_as_home">与主屏幕相同</string>
+    <string name="style_subgrid">子网格</string>
+    <string name="pages_make_home">设为主屏幕</string>
+    <string name="gestures_notifications">通知</string>
+    <string name="gestures_quick_settings">快捷设置</string>
+    <string name="gestures_zones">按区域：左、中、右</string>
+    <string name="gestures_zone_left">左侧三分之一</string>
+    <string name="gestures_zone_center">中间三分之一</string>
+    <string name="gestures_zone_right">右侧三分之一</string>
+    <string name="gestures_zone_same">与其他地方相同</string>
+</resources>

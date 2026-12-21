@@ -109,7 +109,7 @@
     <string name="linux_measuring">mengukur…</string>
     <string name="linux_remove">hapus linux</string>
     <string name="linux_remove_ask">hapus linux?</string>
-    <string name="linux_remove_body">Menghapus aplikasi Linux, agen coding, paket, dan semua isi /root, seperti Downloads. Tema, wallpaper, widget, dan layar utamamu tetap ada.</string>
+    <string name="linux_remove_body">Menghapus aplikasi Linux, agen coding, paket, dan semua isi ~, seperti Downloads. Tema, wallpaper, widget, dan layar utamamu tetap ada.</string>
     <string name="linux_remove_confirm">hapus</string>
     <string name="linux_cancel">batal</string>
     <string name="linux_gpu_title">akselerasi gpu</string>
@@ -234,4 +234,27 @@
     <string name="packages_missing">belum terpasang (%1$d)</string>
     <string name="packages_missing_about">dari impormu, atau dibutuhkan widget kamu.</string>
     <string name="packages_missing_forget">lupakan daftar</string>
+    <string name="linux_engine_title">mesin Linux</string>
+    <string name="linux_engine_proot_about">teruji</string>
+    <string name="linux_engine_burrow_about">baru: lebih cepat untuk file, lebih hemat baterai</string>
+    <string name="linux_engine_switching">mengganti mesin, Linux dimulai ulang…</string>
+    <string name="linux_engine_failed">Mesin yang lain tidak berjalan di ponsel ini, jadi yang ini tetap dipakai.</string>
+    <string name="linux_engine_body">Linux dimulai ulang: aplikasi, terminal, dan agennya ditutup, dan pekerjaannya terhenti. File dan program tetap ada, dan Anda bisa kembali kapan saja.</string>
+    <string name="linux_engine_switch">ganti ke %1$s</string>
+    <string name="linux_step_secrets">Memasang penyimpan kata sandi</string>
+    <string name="linux_step_portal">Meneruskan tema terang atau gelap ke Linux</string>
+    <string name="linux_user_title">pengguna</string>
+    <string name="linux_user_about">%1$s · program berjalan sebagai pengguna ini, sudo memberi root</string>
+    <string name="linux_user_rename">ganti nama</string>
+    <string name="linux_step_x11">Dukungan untuk program X11 lama</string>
+    <string name="linux_apps_channel">Aplikasi Linux</string>
+    <string name="linux_media_channel">Diputar di Linux</string>
+    <string name="linux_apps_quiet_channel">Aplikasi Linux, senyap</string>
+    <string name="linux_step_screencast">Menyiapkan berbagi layar untuk program Linux</string>
+    <string name="linux_step_theme">Menyiapkan tema gelap untuk program Linux</string>
+    <string name="linux_system">Sistem Linux</string>
+    <string name="linux_system_note">Masing-masing punya file dan program sendiri. Beralih memulai ulang launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (uji)</string>
+    <string name="linux_step_omarchy">Memasang Omarchy</string>
 </resources>

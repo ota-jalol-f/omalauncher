@@ -1,0 +1,50 @@
+Add --keep-children: a program that starts another and exits keeps it
+
+Burrow kills what is left of the guest's tree when its program exits, like proot
+with --kill-on-exit. Desktop launchers (VS Code's `code`) start the real program and
+exit at once, so their window went a moment after it opened. With --keep-children the
+supervisor waits for the last process of the tree instead; SIGTERM still ends it.
+
+diff --git a/src/main.c b/src/main.c
+index 2a44980..e68fc78 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -80,6 +80,7 @@ static void read_hostname(void) {
+ static volatile int stop_requested;
+ static long main_child = -1;
+ static int main_status = -1; /* its wait status, once reaped */
++static int keep_children; /* --keep-children: the tree outlives the program */
+ 
+ static void reaped(long pid, int status) {
+     if (pid == main_child) main_status = status;
+@@ -170,6 +171,13 @@ static __attribute__((noreturn)) void supervise(long child) {
+         else if (r == 0) managed_wait(seen, managed_supervise());
+         else if (r != -EINTR) break; /* ECHILD */
+     }
++    /* A program that starts another and exits (VS Code's `code`): what it
++     * left stays, its orphans ours as their subreaper, until the last is gone. */
++    while (keep_children && !stop_requested) {
++        int status;
++        long r = sys(NR_wait4, -1, &status, 0, 0);
++        if (r < 0 && r != -EINTR) break; /* ECHILD */
++    }
+     kill_tree();
+     int s = main_status;
+     int code = s < 0 ? 1 : (s & 0x7f) == 0 ? (s >> 8) & 0xff : 128 + (s & 0x7f);
+@@ -192,6 +200,7 @@ static void launch(long argc, char** argv, char** envp) {
+         }
+         if (a[0] != '-') break;
+         if (same(a, "--robust")) { robust_requested = 1; continue; }
++        if (same(a, "--keep-children")) { keep_children = 1; continue; }
+         if (same(a, "--allow-app-ports")) { cfg.allow_app_ports = 1; continue; }
+         if (i + 1 >= argc) die("missing value for ", a);
+         if (same(a, "-r")) root = argv[++i];
+@@ -219,7 +228,7 @@ static void launch(long argc, char** argv, char** envp) {
+         else die("unknown option ", a);
+     }
+     if (root == 0 || i >= argc)
+-        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--allow-app-ports] PROGRAM [ARG]...", 0);
++        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--keep-children] [--allow-app-ports] PROGRAM [ARG]...", 0);
+     cfg.exec_fd = -1;
+ 
+     long fd = sys(NR_openat, AT_FDCWD, root, O_PATH | O_DIRECTORY | O_CLOEXEC, 0);

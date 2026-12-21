@@ -92,7 +92,7 @@ class HomeStore(
             synced.setProblems(listOf("$FILE: no [[page]]; home stays as it is"))
             return
         }
-        val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout::columnsOf)
+        val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout.subgrid, layout::columnsOf)
         val problems = ArrayList(decoded.problems)
         val gone = apply(decoded.layout, problems)
         for (screen in Screen.entries) {
@@ -102,7 +102,7 @@ class HomeStore(
         }
         if (atStart && gone) problems.removeAll { it.endsWith(MISSING) }
         synced.setProblems(problems)
-        if ((atStart && gone) || decoded.screens.any { (screen, l) -> l.columns != layout.columnsOf(screen) }) synced.save()
+        if ((atStart && gone) || decoded.layout.subgrid != layout.subgrid || decoded.screens.any { (screen, l) -> l.columns != layout.columnsOf(screen) }) synced.save()
     }
 
     private fun snapshot(screen: Screen): HomeLayout {
@@ -125,7 +125,7 @@ class HomeStore(
                     }
             if (tiles.isNotEmpty()) pages += TilePage(tiles)
         }
-        return HomeLayout(layout.columnsOf(screen), pages)
+        return HomeLayout(layout.columnsOf(screen), pages, layout.subgrid)
     }
 
     private fun applyOn(
@@ -178,7 +178,7 @@ class HomeStore(
                             return@forEachIndexed
                         }
                         moves += item to page
-                        cells[item.key] = cell(tile.cell, sizeOf(item.key, screen, specs, cols), section.columns, cols, item.resizable, taken, at, problems)
+                        cells[item.key] = cell(tile.cell, sizeOf(item.key, screen, specs, cols), section, cols, item.resizable, taken, at, problems)
                     }
                 }
             }
@@ -278,7 +278,7 @@ class HomeStore(
                             }
                         }
                         if (key in cells) return@forEachIndexed
-                        cells[key] = cell(tile.cell, size, file.columns, cols, tile is WidgetTile, taken, at, problems)
+                        cells[key] = cell(tile.cell, size, file, cols, tile is WidgetTile, taken, at, problems)
                     }
                 }
             }
@@ -301,22 +301,26 @@ class HomeStore(
         screen: Screen,
         specs: Map<String, WidgetSpec>,
         cols: Int,
-    ): Pair<Int, Int> = layout.cell(key, screen)?.let { it.w to it.h } ?: specs[key]?.size ?: (cols / 2 to 3)
+    ): Pair<Int, Int> {
+        layout.cell(key, screen)?.let { return it.w to it.h }
+        val (w, h) = specs[key]?.size ?: (cols / 2 to 3)
+        return w * layout.subgrid to h * layout.subgrid
+    }
 
     private fun cell(
         cell: Cell?,
         size: Pair<Int, Int>,
-        from: Int,
+        file: HomeLayout,
         to: Int,
         resizable: Boolean,
         taken: MutableList<Cell>,
         at: String,
         problems: MutableList<String>,
     ): Cell? {
-        val c = cell?.let { rescaled(it, size, from, to, resizable) }
+        val c = cell?.let { rescaled(it, size, file, to, resizable) }
         return when {
             c == null -> null
-            c.x + c.w > to -> null.also { problems += "$at: off the grid's $to columns; it took the first free spot" }
+            c.x + c.w > to * layout.subgrid -> null.also { problems += "$at: off the grid's $to columns; it took the first free spot" }
             taken.any { it.overlaps(c) } -> null.also { problems += "$at: overlaps a tile before it; it took the first free spot" }
             else -> c.also { taken += it }
         }
@@ -325,12 +329,13 @@ class HomeStore(
     private fun rescaled(
         c: Cell,
         size: Pair<Int, Int>,
-        from: Int,
+        file: HomeLayout,
         to: Int,
         resizable: Boolean,
     ): Cell {
-        val sized = if (!resizable) c.copy(w = 1, h = 1) else if (c.w <= 0 || c.h <= 0) c.copy(w = size.first, h = size.second) else c
-        return sized.rescaled(from, to)
+        val unsized = resizable && (c.w <= 0 || c.h <= 0)
+        val placed = (if (unsized) c.copy(w = 1, h = 1) else c).regridded(file.columns, to, file.subgrid, layout.subgrid, whole = !resizable)
+        return if (unsized) placed.copy(w = size.first, h = size.second) else placed
     }
 
     private fun fileKey(key: String): String {

@@ -33,6 +33,64 @@ data class Cell(
         val w = maxOf((w * to / from).coerceIn(1, (to - x).coerceAtLeast(1)), minWidth.coerceAtMost(to))
         return copy(x = x.coerceAtMost(to - w), w = w)
     }
+
+    fun regridded(
+        from: Int,
+        to: Int,
+        fromSubgrid: Int,
+        toSubgrid: Int,
+        whole: Boolean,
+        minWidth: Int = 1,
+    ): Cell {
+        if (!whole) return resubgridded(fromSubgrid, toSubgrid).rescaled(from * toSubgrid, to * toSubgrid, minWidth * toSubgrid)
+        val c = Cell(x / fromSubgrid, y / fromSubgrid, 1, 1).rescaled(from, to)
+        return Cell(c.x * toSubgrid, c.y * toSubgrid, toSubgrid, toSubgrid)
+    }
+
+    private fun resubgridded(
+        from: Int,
+        to: Int,
+    ): Cell {
+        if (from == to) return this
+        fun line(v: Int) = (2 * v * to + from) / (2 * from)
+        val x = line(x)
+        val y = line(y)
+        return Cell(x, y, (line(right) - x).coerceAtLeast(1), (line(bottom) - y).coerceAtLeast(1))
+    }
+
+    fun asTile(
+        resizable: Boolean,
+        subgrid: Int,
+    ) = if (resizable) this else Cell(x - x % subgrid, y - y % subgrid, subgrid, subgrid)
+}
+
+fun wholeCellsOf(
+    units: Int,
+    subgrid: Int,
+) = ((2 * units + subgrid) / (2 * subgrid)).coerceAtLeast(1)
+
+fun regridCells(
+    cells: Map<String, Cell>,
+    pages: Collection<List<HomeItem>>,
+    from: Int,
+    to: Int,
+    fromSubgrid: Int,
+    toSubgrid: Int,
+): Map<String, Cell> {
+    val items = pages.flatten().associateBy { it.key }
+    val out = HashMap<String, Cell>()
+    for ((key, c) in cells) {
+        val item = items[key]
+        out[key] = c.regridded(from, to, fromSubgrid, toSubgrid, item?.resizable == false, item?.minSize?.first ?: 1)
+    }
+    for (page in pages) {
+        val kept = ArrayList<Cell>()
+        for (item in page.sortedByDescending { cells[it.key]?.let { c -> c.w * c.h } ?: 0 }) {
+            val c = out[item.key]?.asTile(item.resizable, toSubgrid) ?: continue
+            if (kept.any { it.overlaps(c) }) out.remove(item.key) else kept += c
+        }
+    }
+    return out
 }
 
 const val FACE_PAGE = 0
@@ -59,6 +117,8 @@ fun seedUnfolded(
     main: List<Triple<String, Int, Cell?>>,
     mainColumns: Int,
     columns: Int,
+    subgrid: Int = 1,
+    whole: (String) -> Boolean = { false },
     minWidth: (String) -> Int,
 ): Map<String, Pair<Int, Cell?>> {
     val kept = HashMap<Int, MutableList<Cell>>()
@@ -67,8 +127,8 @@ fun seedUnfolded(
         val placed =
             cell
                 ?.takeIf { page >= 1 }
-                ?.let { if (page % 2 == 0) it.copy(x = it.x + mainColumns) else it }
-                ?.rescaled(2 * mainColumns, columns, minWidth(key))
+                ?.let { if (page % 2 == 0) it.copy(x = it.x + mainColumns * subgrid) else it }
+                ?.regridded(2 * mainColumns, columns, subgrid, subgrid, whole(key), minWidth(key))
                 ?.takeIf { c -> kept[to].orEmpty().none { it.overlaps(c) } }
                 ?.also { kept.getOrPut(to) { ArrayList() } += it }
         key to (to to placed)
@@ -113,9 +173,15 @@ class WidgetLayout(
 
     val columns get() = columnsOf(screen)
 
+    var subgrid by mutableIntStateOf(1)
+        private set
+
+    fun wholeCells(units: Pair<Int, Int>) = wholeCellsOf(units.first, subgrid) to wholeCellsOf(units.second, subgrid)
+
     init {
         (Versioned.read(prefs.getString(LAYOUT, null), VERSION) as? JSONObject)?.let { data ->
             mainColumns = savedColumns(data, Screen.MAIN)
+            subgrid = data.optInt("subgrid", 1).takeIf { it > 0 } ?: 1
             for ((screen, c) in columnsBy) c.intValue = savedColumns(data, screen)
             load(data)
         }
@@ -156,26 +222,20 @@ class WidgetLayout(
     }
 
     fun regrid(
-        to: Int,
-        tiles: List<List<HomeItem>>,
-        screen: Screen = Screen.MAIN,
+        subgrid: Int,
+        columns: (Screen) -> Int,
+        tilesOn: (Screen) -> Collection<List<HomeItem>>,
     ) {
-        val from = columnsOf(screen)
-        if (to == from) return
-        val minWidth = tiles.flatten().associate { it.key to it.minSize.first }
-        val on = Screen.entries.filter { if (screen.ownColumns) it == screen else !it.ownColumns }
-        for (s in on) {
-            val screenCells = cellsOf.getValue(s)
-            for ((key, c) in screenCells.toMap()) screenCells[key] = c.rescaled(from, to, minWidth[key] ?: 1)
-        }
-        columnsBy[screen]?.let { it.intValue = to } ?: run { mainColumns = to }
-        val cells = cellsOf.getValue(screen)
-        for (items in tiles) {
-            val kept = ArrayList<Cell>()
-            for (item in items) {
-                val c = cells[item.key]?.let { if (item.resizable) it else it.copy(w = 1, h = 1) } ?: continue
-                if (kept.any { it.overlaps(c) }) cells.remove(item.key) else kept += c
-            }
+        val changed = Screen.entries.filter { subgrid != this.subgrid || columns(it) != columnsOf(it) }
+        if (changed.isEmpty()) return
+        val regridded = changed.associateWith { regridCells(cellsOf.getValue(it), tilesOn(it), columnsOf(it), columns(it), this.subgrid, subgrid) }
+        mainColumns = columns(Screen.MAIN)
+        for ((screen, c) in columnsBy) c.intValue = columns(screen)
+        this.subgrid = subgrid
+        for ((screen, cells) in regridded) {
+            val saved = cellsOf.getValue(screen)
+            saved.clear()
+            saved.putAll(cells)
         }
         save()
     }
@@ -286,12 +346,13 @@ class WidgetLayout(
         cols: Int,
         rows: Int,
     ): Cell? {
-        // Shortcuts always show as 1x1, whatever an old saved cell says.
-        val others = items.mapNotNull { other -> if (other.key == item.key) null else cells[other.key]?.let { if (other.resizable) it else it.copy(w = 1, h = 1) } }
-        val (pw, ph) = item.size ?: (cols / 2 to 3)
-        val w = pw.coerceIn(1, cols)
-        val h = ph.coerceIn(1, rows)
-        for (y in 0..rows - h) for (x in 0..cols - w) {
+        // Shortcuts always show as one cell, whatever an old saved cell says.
+        val others = items.mapNotNull { other -> if (other.key == item.key) null else cells[other.key]?.asTile(other.resizable, subgrid) }
+        val (pw, ph) = item.size ?: (cols / subgrid / 2 to 3)
+        val w = (pw * subgrid).coerceIn(1, cols)
+        val h = (ph * subgrid).coerceIn(1, rows)
+        val step = if (item.resizable) 1 else subgrid
+        for (y in 0..rows - h step step) for (x in 0..cols - w step step) {
             val c = Cell(x, y, w, h)
             if (others.none { it.overlaps(c) }) return c
         }
@@ -325,7 +386,7 @@ class WidgetLayout(
         val (cellW, cellH, gap) =
             geometry ?: run {
                 val gap = Math.round(6 * metrics.density)
-                val cell = (metrics.widthPixels - gap) / columns.toFloat()
+                val cell = (metrics.widthPixels - gap) / (columns * subgrid).toFloat()
                 Triple(cell, cell, gap)
             }
         val (across, down) = if (turned) cells.second to cells.first else cells
@@ -335,7 +396,7 @@ class WidgetLayout(
     fun pagePx(metrics: android.util.DisplayMetrics) = pageSize ?: (metrics.widthPixels to (metrics.heightPixels * 0.8f).toInt())
 
     fun save() {
-        val data = JSONObject().put("columns", mainColumns)
+        val data = JSONObject().put("columns", mainColumns).put("subgrid", subgrid)
         for ((screen, c) in columnsBy) data.put("columns${suffix(screen)}", c.intValue)
         for (screen in Screen.entries) {
             val suffix = suffix(screen)

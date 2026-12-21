@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">rozpoznawanie mowy</string>
+    <string name="hearing_subtitle">modele mowy na telefonie dla aplikacji, które słuchają</string>
+    <string name="hearing_delete">usuń · %1$s</string>
+    <string name="hearing_language_id">Rozróżnia dwa języki, gdy każdy potrzebuje własnego modelu, na przykład rosyjski i chiński. Pobieranie %1$s.</string>
+    <string name="hearing_about">Aplikacje i widżety, które słuchają, używają pobranych tutaj modeli: dla każdego języka najdokładniejszego z tych, które go znają. Mowa zostaje na telefonie.</string>
+    <string name="hearing_count">języki: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ języków, w tym te, których nie znają inne, ale mniej dokładnie niż model stworzony dla danego języka · %1$s</string>
+    <string name="hearing_show">pokaż języki</string>
+    <string name="hearing_hide">ukryj języki</string>
+    <string name="hearing_no_model">żaden model mowy nie zna języka %1$s: pobierz go w Ustawienia → rozpoznawanie mowy</string>
+    <string name="hearing_voices">Rozróżnia głosy: aplikacje, które o to poproszą, mogą oznaczyć, kto powiedział każde zdanie, A, B, C… W dowolnym języku. Pobieranie %1$s.</string>
+    <string name="hearing_timeline">Razem z odciskami głosu ustala sekunda po sekundzie, kto mówi: zdanie wypowiedziane przez dwie osoby dzieli między nie, a głosy rozróżnia pewniej. Pobieranie %1$s.</string>
+</resources>

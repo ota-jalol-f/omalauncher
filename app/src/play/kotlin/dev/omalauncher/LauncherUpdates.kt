@@ -37,6 +37,10 @@ class LauncherUpdates(
     /** Play doesn't say the newer version's name. */
     val version: String? = null
 
+    val progress: Int? = null
+
+    val problem: String? = null
+
     /** Play answers from its own cache. */
     @Suppress("UNUSED_PARAMETER")
     fun check(force: Boolean = false) {

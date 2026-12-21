@@ -1,0 +1,34 @@
+#version 450
+layout(local_size_x = 16, local_size_y = 8) in;
+layout(constant_id = 0) const bool DEEP = false;
+layout(binding = 0) uniform sampler2D picture;
+layout(std430, binding = 1) writeonly buffer Out { uint words[]; };
+layout(push_constant) uniform Place {
+    vec2 scale;
+    ivec2 from;
+    ivec2 size;
+    uint stride, chroma;
+};
+
+uvec3 at(ivec2 p) {
+    vec3 c = textureLod(picture, (vec2(min(p, size - 1) + from) + 0.5) * scale, 0.0).rgb;
+    return uvec3(c * (DEEP ? 1023.0 : 255.0) + 0.5);
+}
+
+void main() {
+    ivec2 p = ivec2(gl_GlobalInvocationID.xy) * ivec2(DEEP ? 2 : 4, 2);
+    if (any(greaterThanEqual(p, size))) return;
+    uint x = gl_GlobalInvocationID.x;
+    uvec3 a = at(p), b = at(p + ivec2(1, 0)), e = at(p + ivec2(0, 1)), f = at(p + ivec2(1, 1));
+    uint top = uint(p.y) * stride + x, pair = chroma + uint(p.y / 2) * stride + x;
+    if (DEEP) {
+        words[top] = a.g << 6 | b.g << 22;
+        words[top + stride] = e.g << 6 | f.g << 22;
+        words[pair] = a.b << 6 | a.r << 22;
+        return;
+    }
+    uvec3 c = at(p + ivec2(2, 0)), d = at(p + ivec2(3, 0)), g = at(p + ivec2(2, 1)), h = at(p + ivec2(3, 1));
+    words[top] = a.g | b.g << 8 | c.g << 16 | d.g << 24;
+    words[top + stride] = e.g | f.g << 8 | g.g << 16 | h.g << 24;
+    words[pair] = a.b | a.r << 8 | c.b << 16 | c.r << 24;
+}

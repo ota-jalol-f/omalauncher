@@ -113,7 +113,7 @@
     <string name="linux_measuring">midiendo…</string>
     <string name="linux_remove">eliminar linux</string>
     <string name="linux_remove_ask">¿eliminar linux?</string>
-    <string name="linux_remove_body">Borra las apps de Linux, los agentes de programación, los paquetes y todo lo que hay en /root, como Downloads. Los temas, fondos, widgets y tu pantalla principal se quedan.</string>
+    <string name="linux_remove_body">Borra las apps de Linux, los agentes de programación, los paquetes y todo lo que hay en ~, como Downloads. Los temas, fondos, widgets y tu pantalla principal se quedan.</string>
     <string name="linux_remove_confirm">eliminar</string>
     <string name="linux_cancel">cancelar</string>
     <string name="linux_gpu_title">aceleración por gpu</string>
@@ -244,4 +244,27 @@
     <string name="packages_missing">faltan (%1$d)</string>
     <string name="packages_missing_about">de tu importación o que tus widgets necesitan.</string>
     <string name="packages_missing_forget">olvidar la lista</string>
+    <string name="linux_engine_title">motor de Linux</string>
+    <string name="linux_engine_proot_about">probado</string>
+    <string name="linux_engine_burrow_about">nuevo: más rápido con archivos y gasta menos batería</string>
+    <string name="linux_engine_switching">cambiando de motor, Linux se reinicia…</string>
+    <string name="linux_engine_failed">El otro motor no arrancó en este teléfono, así que se queda este.</string>
+    <string name="linux_engine_body">Linux se reinicia: sus aplicaciones, terminales y agentes se cierran y lo que hacían se interrumpe. Tus archivos y programas se quedan, y puedes volver cuando quieras.</string>
+    <string name="linux_engine_switch">cambiar a %1$s</string>
+    <string name="linux_step_secrets">Instalando el almacén de contraseñas</string>
+    <string name="linux_step_portal">Pasando el tema claro u oscuro a Linux</string>
+    <string name="linux_user_title">usuario</string>
+    <string name="linux_user_about">%1$s · los programas se ejecutan con este usuario, sudo da root</string>
+    <string name="linux_user_rename">renombrar</string>
+    <string name="linux_step_x11">Compatibilidad con programas X11 antiguos</string>
+    <string name="linux_apps_channel">Aplicaciones de Linux</string>
+    <string name="linux_media_channel">Reproducción en Linux</string>
+    <string name="linux_apps_quiet_channel">Apps de Linux, sin sonido</string>
+    <string name="linux_step_screencast">Preparando la pantalla compartida para los programas de Linux</string>
+    <string name="linux_step_theme">Preparando el tema oscuro para los programas de Linux</string>
+    <string name="linux_system">Sistema Linux</string>
+    <string name="linux_system_note">Cada uno guarda sus archivos y programas. Cambiar reinicia el launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (prueba)</string>
+    <string name="linux_step_omarchy">Instalando Omarchy</string>
 </resources>

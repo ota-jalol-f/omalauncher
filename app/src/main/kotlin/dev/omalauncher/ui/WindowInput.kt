@@ -14,7 +14,6 @@ import dev.omalauncher.wayland.AXIS_SOURCE_WHEEL
 import dev.omalauncher.wayland.BTN_LEFT
 import dev.omalauncher.wayland.BTN_MIDDLE
 import dev.omalauncher.wayland.BTN_RIGHT
-import dev.omalauncher.wayland.SurfaceHit
 import dev.omalauncher.wayland.XdgToplevel
 import kotlin.math.roundToInt
 
@@ -45,12 +44,14 @@ private suspend fun PointerInputScope.handlePointer(
         val event = awaitPointerEvent()
         val change = event.changes.firstOrNull() ?: continue
         if (change.type == PointerType.Mouse) {
+            wm.moused()
             mouseButtons = handleMouse(wm, window, event, mouseButtons)
             change.consume()
             continue
         }
         if (event.type != PointerEventType.Press || change.isConsumed) continue
 
+        wm.touched()
         val start = change.position
         val hit = window.hitTest(start.x, start.y)
         change.consume()
@@ -142,18 +143,22 @@ private fun handleMouse(
         }
         else -> Unit
     }
-    val hit: SurfaceHit? = window.hitTest(change.position.x, change.position.y)
+    val (x, y) = change.position
     val buttons =
         (if (event.buttons.isPrimaryPressed) 1 else 0) or
             (if (event.buttons.isSecondaryPressed) 2 else 0) or
             (if (event.buttons.isTertiaryPressed) 4 else 0)
     val pressed = buttons and previousButtons.inv()
-    if (pressed != 0 && !wm.onPress(window, hit)) return buttons
-    if (previousButtons == 0 || wm.server.input.pointerFocus == hit?.surface) wm.pointerMove(hit)
+    if (pressed == 0) {
+        wm.mouseMove(window, x, y)
+    } else if (!wm.mousePress(window, window.hitTest(x, y))) {
+        return buttons
+    }
     for ((bit, code) in BUTTONS) {
         if (pressed and bit != 0) wm.pointerButton(code, true)
         if (previousButtons and bit != 0 && buttons and bit == 0) wm.pointerButton(code, false)
     }
+    if (buttons == 0) wm.mouseReleased()
     return buttons
 }
 

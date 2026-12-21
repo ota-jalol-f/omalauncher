@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">KI</string>
+    <string name="ai_agents">agenten</string>
+    <string name="prompts_title">prompts</string>
+    <string name="prompts_intro">Was jeder Agent-Button dem Agenten sagt. Es sind Dateien in %1$s: Updates lassen die, die du bearbeitest, in Ruhe, und Zurücksetzen behält deine alte Version als .bak.</string>
+    <string name="prompts_new_widget">neues widget</string>
+    <string name="prompts_new_face">neues face</string>
+    <string name="prompts_new_app">neue app</string>
+    <string name="prompts_new_panel">neues panel</string>
+    <string name="prompts_new_keybar">neue tastenleiste</string>
+    <string name="prompts_new_strip">neue app-leiste</string>
+    <string name="prompts_edit_owl">bearbeiten</string>
+    <string name="prompts_fix">pakete reparieren</string>
+    <string name="prompts_edit_by_voice">per sprache bearbeiten</string>
+    <string name="prompts_publish">im store veröffentlichen</string>
+    <string name="prompts_check_secrets">auf geheimnisse prüfen</string>
+    <string name="prompts_as_authors">wie vom autor</string>
+    <string name="prompts_edited">bearbeitet</string>
+    <string name="prompts_author_newer">bearbeitet · der autor hat eine neue version</string>
+    <string name="prompts_edit">bearbeiten</string>
+    <string name="prompts_compare">vergleichen</string>
+    <string name="prompts_reset">zurücksetzen</string>
+    <string name="prompts_reset_all">alle zurücksetzen</string>
+    <string name="ai_widgets">widgets und apps</string>
+    <string name="ai_widgets_intro">was agent(\"claude\") in widgets und apps nutzt, die nicht selbst wählen</string>
+    <string name="ai_model">modell</string>
+    <string name="ai_effort">aufwand</string>
+    <string name="ai_default">standard</string>
+    <string name="ai_effort_low">niedrig</string>
+    <string name="ai_effort_medium">mittel</string>
+    <string name="ai_effort_high">hoch</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">Modell auf dem Handy</string>
+    <string name="ai_phone_model_about">Antwortet im Assistenten, wenn das Handy kein Internet hat: redet und führt Notizen in ~/notes. Braucht dabei etwa 3 GB Speicher · %1$s</string>
+    <string name="ai_phone_model_memory">Das Modell braucht ein Handy mit mindestens 8 GB Speicher.</string>
+    <string name="ai_voice_app">Sprachassistent</string>
+    <string name="ai_voice_app_assistant">Chat, Stimme und Agent, antwortet auch offline</string>
+    <string name="ai_voice_app_voice">Vom Autor</string>
+    <string name="ai_voice_app_picked">aktiv</string>
+    <string name="ai_voice_app_pick">wählen</string>
+</resources>

@@ -11,6 +11,7 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.SurfaceHolder
 import android.view.SurfaceView
+import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -31,6 +32,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,6 +47,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.graphics.createBitmap
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import dev.omalauncher.ui.ExtraKeys
 import dev.omalauncher.ui.ImagePicker
 import dev.omalauncher.ui.KeyboardSink
@@ -92,10 +97,24 @@ class LinuxWindowActivity : InstantActivity() {
                 snapshotFlow { window in runtime.wm.appWindows }.first { !it }
                 closeInstantly()
             }
+            LaunchedEffect(window.fullscreen) { showSystemBars(!window.fullscreen) }
+            val awake = window.awake > 0 || runtime.services.awake
+            LaunchedEffect(awake) { keepAwake(awake) }
             val label = runtime.displayName(window.appId, window.title)
             val appIcon = runtime.iconNamed(runtime.agentOf(window.appId, label)?.name ?: label)
             LaunchedEffect(label, appIcon, Palette.accent) { describeTask(label, appIcon?.asAndroidBitmap()) }
         }
+    }
+
+    private fun keepAwake(on: Boolean) {
+        val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+        if (on) getWindow().addFlags(flag) else getWindow().clearFlags(flag)
+    }
+
+    private fun showSystemBars(shown: Boolean) {
+        val bars = WindowCompat.getInsetsController(getWindow(), getWindow().decorView)
+        bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (shown) bars.show(WindowInsetsCompat.Type.systemBars()) else bars.hide(WindowInsetsCompat.Type.systemBars())
     }
 
     private fun createTerminal() {
@@ -230,7 +249,7 @@ class LinuxWindowActivity : InstantActivity() {
             if (isFinishing) runtime.terminalWindows.close(t)
         }
         val w = window ?: return
-        if (isFinishing && w in runtime.wm.appWindows) runtime.wm.close(w)
+        if (isFinishing && w in runtime.wm.appWindows && !runtime.desk.shows(w)) runtime.wm.close(w)
     }
 
     // Lint flags super.dispatchKeyEvent: ComponentActivity marks its override @RestrictTo, but Activity's is public API.
@@ -340,6 +359,7 @@ private fun AppWindow(
             ) {
                 // Over the SurfaceView, which Compose's pointer input doesn't reach.
                 Box(Modifier.fillMaxSize().linuxWindowInput(runtime.wm, window) { sink?.takeUnless { it.showing }?.show() })
+                FieldKeyboard(runtime, window, sink)
                 if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
             }
             // Only over a docked keyboard: a hardware keyboard's toolbar takes no height.
@@ -367,7 +387,7 @@ private fun KeyboardButton(
     }
 }
 
-private class WindowSurfaceView(
+internal class WindowSurfaceView(
     context: Context,
     private val runtime: Runtime,
     private val window: XdgToplevel,
@@ -376,6 +396,8 @@ private class WindowSurfaceView(
     private val renderer = WindowRenderer(runtime.server, window, display = ::getDisplay)
 
     var background by renderer::background
+
+    fun picture() = renderer.picture()
 
     private var surfaceWidth = 0
     private var surfaceHeight = 0
@@ -424,4 +446,35 @@ private class WindowSurfaceView(
     }
 
     override fun surfaceDestroyed(holder: SurfaceHolder) = renderer.detach()
+}
+
+@Composable
+private fun FieldKeyboard(
+    runtime: Runtime,
+    window: XdgToplevel,
+    sink: KeyboardSink?,
+) {
+    val wm = runtime.wm
+    val editing = wm.editing === window
+    var raised by remember { mutableStateOf(false) }
+    var answered by remember { mutableIntStateOf(wm.touches) }
+    fun raise(s: KeyboardSink) {
+        if (!wm.touchedLast || wm.touches == answered) return
+        answered = wm.touches
+        if (!s.showing) s.show()
+        raised = true
+    }
+    LaunchedEffect(editing, wm.fieldUpdates, sink) {
+        val s = sink ?: return@LaunchedEffect
+        if (editing) {
+            raise(s)
+        } else if (raised) {
+            s.hide()
+            raised = false
+        }
+    }
+    LaunchedEffect(wm.panelAsks, sink) {
+        val s = sink ?: return@LaunchedEffect
+        if (wm.panelAsker === window && editing) raise(s)
+    }
 }

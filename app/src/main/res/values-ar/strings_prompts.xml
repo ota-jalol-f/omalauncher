@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">الذكاء الاصطناعي</string>
+    <string name="ai_agents">الوكلاء</string>
+    <string name="prompts_title">الموجّهات</string>
+    <string name="prompts_intro">ما يقوله كل زر وكيل للوكيل. إنها ملفات في %1$s: التحديثات لا تمس ما عدّلته، وإعادة التعيين تحفظ القديم باسم .bak.</string>
+    <string name="prompts_new_widget">أداة جديدة</string>
+    <string name="prompts_new_face">واجهة جديدة</string>
+    <string name="prompts_new_app">تطبيق جديد</string>
+    <string name="prompts_new_panel">لوحة جديدة</string>
+    <string name="prompts_new_keybar">شريط مفاتيح جديد</string>
+    <string name="prompts_new_strip">شريط تطبيقات جديد</string>
+    <string name="prompts_edit_owl">تعديل</string>
+    <string name="prompts_fix">إصلاح الحزم</string>
+    <string name="prompts_edit_by_voice">تعديل بالصوت</string>
+    <string name="prompts_publish">نشر في المتجر</string>
+    <string name="prompts_check_secrets">البحث عن الأسرار</string>
+    <string name="prompts_as_authors">كما كتبه المؤلف</string>
+    <string name="prompts_edited">معدَّل</string>
+    <string name="prompts_author_newer">معدَّل · لدى المؤلف نسخة جديدة</string>
+    <string name="prompts_edit">تعديل</string>
+    <string name="prompts_compare">مقارنة</string>
+    <string name="prompts_reset">إعادة تعيين</string>
+    <string name="prompts_reset_all">إعادة تعيين الكل</string>
+    <string name="ai_widgets">الأدوات والتطبيقات</string>
+    <string name="ai_widgets_intro">ما يستخدمه agent(\"claude\") في الأدوات والتطبيقات التي لا تختار بنفسها</string>
+    <string name="ai_model">النموذج</string>
+    <string name="ai_effort">الجهد</string>
+    <string name="ai_default">الافتراضي</string>
+    <string name="ai_effort_low">منخفض</string>
+    <string name="ai_effort_medium">متوسط</string>
+    <string name="ai_effort_high">مرتفع</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">نموذج على الهاتف</string>
+    <string name="ai_phone_model_about">يجيب في المساعد عندما لا يكون الهاتف متصلاً بالإنترنت: يتحدث ويدوّن الملاحظات في ~/notes. يستخدم نحو 3 غيغابايت من الذاكرة أثناء عمله · %1$s</string>
+    <string name="ai_phone_model_memory">يحتاج النموذج إلى هاتف بذاكرة 8 غيغابايت على الأقل.</string>
+    <string name="ai_voice_app">المساعد الصوتي</string>
+    <string name="ai_voice_app_assistant">دردشة وصوت ووكيل، ويجيب دون اتصال أيضاً</string>
+    <string name="ai_voice_app_voice">من المؤلف</string>
+    <string name="ai_voice_app_picked">قيد الاستخدام</string>
+    <string name="ai_voice_app_pick">اختيار</string>
+</resources>

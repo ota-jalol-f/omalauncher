@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">YZ</string>
+    <string name="ai_agents">ajanlar</string>
+    <string name="prompts_title">istemler</string>
+    <string name="prompts_intro">Her ajan düğmesinin ajana ne söylediği. %1$s içindeki dosyalardır: güncellemeler düzenlediklerine dokunmaz, sıfırlama eskisini .bak olarak saklar.</string>
+    <string name="prompts_new_widget">yeni widget</string>
+    <string name="prompts_new_face">yeni yüz</string>
+    <string name="prompts_new_app">yeni uygulama</string>
+    <string name="prompts_new_panel">yeni panel</string>
+    <string name="prompts_new_keybar">yeni tuş çubuğu</string>
+    <string name="prompts_new_strip">yeni uygulama şeridi</string>
+    <string name="prompts_edit_owl">düzenle</string>
+    <string name="prompts_fix">paketleri onar</string>
+    <string name="prompts_edit_by_voice">sesle düzenle</string>
+    <string name="prompts_publish">mağazada yayınla</string>
+    <string name="prompts_check_secrets">gizli bilgi ara</string>
+    <string name="prompts_as_authors">yazarınki gibi</string>
+    <string name="prompts_edited">düzenlendi</string>
+    <string name="prompts_author_newer">düzenlendi · yazarın yeni bir sürümü var</string>
+    <string name="prompts_edit">düzenle</string>
+    <string name="prompts_compare">karşılaştır</string>
+    <string name="prompts_reset">sıfırla</string>
+    <string name="prompts_reset_all">tümünü sıfırla</string>
+    <string name="ai_widgets">widget\'lar ve uygulamalar</string>
+    <string name="ai_widgets_intro">kendi seçmeyen widget ve uygulamalarda agent(\"claude\") ne kullanır</string>
+    <string name="ai_model">model</string>
+    <string name="ai_effort">çaba</string>
+    <string name="ai_default">varsayılan</string>
+    <string name="ai_effort_low">düşük</string>
+    <string name="ai_effort_medium">orta</string>
+    <string name="ai_effort_high">yüksek</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">telefondaki model</string>
+    <string name="ai_phone_model_about">Telefonda internet yokken asistanda yanıt verir: sohbet eder ve ~/notes içinde not tutar. Çalışırken yaklaşık 3 GB bellek kullanır · %1$s</string>
+    <string name="ai_phone_model_memory">Model en az 8 GB belleği olan bir telefon gerektirir.</string>
+    <string name="ai_voice_app">sesli asistan</string>
+    <string name="ai_voice_app_assistant">Sohbet, ses ve ajan; çevrimdışı da yanıt verir</string>
+    <string name="ai_voice_app_voice">Yazarınki</string>
+    <string name="ai_voice_app_picked">kullanılıyor</string>
+    <string name="ai_voice_app_pick">seç</string>
+</resources>

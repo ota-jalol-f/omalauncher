@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">dịch ngoại tuyến</string>
+    <string name="translation_subtitle">mô hình dịch trên điện thoại cho các ứng dụng dịch</string>
+    <string name="translation_about">Trình dịch hoạt động không cần internet với các ngôn ngữ tải ở đây, giữa hai ngôn ngữ bất kỳ; tiếng Anh đi kèm mỗi ngôn ngữ. Trình dịch tự tải các ngôn ngữ bạn chọn qua Wi-Fi. Văn bản ở lại trên điện thoại.</string>
+    <string name="translation_pack">từ và sang mọi ngôn ngữ đã tải khác · %1$s</string>
+    <string name="translation_no_model">không có bản dịch ngoại tuyến %1$s → %2$s: tải gói ngôn ngữ trong Cài đặt → dịch ngoại tuyến</string>
+    <string name="translation_unavailable">bản launcher này không có dịch ngoại tuyến</string>
+</resources>

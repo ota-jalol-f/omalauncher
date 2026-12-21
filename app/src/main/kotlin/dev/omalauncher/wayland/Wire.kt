@@ -26,6 +26,8 @@ class Args(
 
     fun uint(): Int = int()
 
+    fun fixed(): Float = int() / 256f
+
     fun obj(): Int = int()
 
     fun newId(): Int = int()
@@ -118,6 +120,14 @@ class Event(
             int(values.size * 4)
             for (v in values) int(v)
         }
+
+    fun shorts(
+        packed: IntArray,
+        count: Int,
+    ) = apply {
+        int(count * 2)
+        for (v in packed) int(v)
+    }
 
     /** Wayland's wire format: a length-prefixed blob, a string's NUL included, padded to 4. */
     private fun bytes(

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">konuşma tanıma</string>
+    <string name="hearing_subtitle">dinleyen uygulamalar için telefondaki konuşma modelleri</string>
+    <string name="hearing_delete">sil · %1$s</string>
+    <string name="hearing_language_id">Her biri kendi modelini gerektiren iki dili, örneğin Rusça ve Çinceyi ayırt eder. %1$s indirme.</string>
+    <string name="hearing_about">Dinleyen uygulamalar ve widget\'lar burada indirilen modelleri kullanır: her dil için onu bilen en doğru model. Konuşma telefondan çıkmaz.</string>
+    <string name="hearing_count">dil sayısı: %1$d · %2$s</string>
+    <string name="hearing_universal">Diğerlerinin bilmedikleri dahil 1600+ dil, ama tek bir dil için yapılmış modelden daha az doğru · %1$s</string>
+    <string name="hearing_show">dilleri göster</string>
+    <string name="hearing_hide">dilleri gizle</string>
+    <string name="hearing_no_model">%1$s dilini bilen model yok: Ayarlar → konuşma tanıma bölümünden bir tane indir</string>
+    <string name="hearing_voices">Sesleri ayırt eder: isteyen uygulamalar her cümleyi kimin söylediğini A, B, C… diye işaretleyebilir. Her dilde. %1$s indirme.</string>
+    <string name="hearing_timeline">Ses izleriyle birlikte, kimin konuştuğunu saniye saniye anlar: iki kişinin paylaştığı bir cümle aralarında bölünür ve sesler daha güvenle ayırt edilir. %1$s indirme.</string>
+</resources>

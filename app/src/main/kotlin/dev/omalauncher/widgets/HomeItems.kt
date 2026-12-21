@@ -134,7 +134,7 @@ class Shortcuts(
     ) {
         val i = folderEntries.indexOfFirst { it.key == key }
         if (i < 0) return
-        folderEntries[i] = folderEntries[i].copy(name = name.trim().ifEmpty { null })
+        folderEntries[i] = folderEntries[i].copy(name = HomeFile.folderName(name))
         save()
     }
 

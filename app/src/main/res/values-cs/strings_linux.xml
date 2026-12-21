@@ -105,7 +105,7 @@
     <string name="linux_measuring">měří se…</string>
     <string name="linux_remove">odebrat linux</string>
     <string name="linux_remove_ask">odebrat linux?</string>
-    <string name="linux_remove_body">Smaže linuxové aplikace, programovací agenty, balíčky a vše v /root, třeba Downloads. Motivy, tapety, widgety a plocha zůstanou.</string>
+    <string name="linux_remove_body">Smaže linuxové aplikace, programovací agenty, balíčky a vše v ~, třeba Downloads. Motivy, tapety, widgety a plocha zůstanou.</string>
     <string name="linux_remove_confirm">odebrat</string>
     <string name="linux_cancel">zrušit</string>
     <string name="linux_gpu_title">akcelerace gpu</string>
@@ -233,4 +233,27 @@
     <string name="packages_missing">chybějící (%1$d)</string>
     <string name="packages_missing_about">z importu nebo je potřebují tvoje widgety.</string>
     <string name="packages_missing_forget">zapomenout seznam</string>
+    <string name="linux_engine_title">jádro pro Linux</string>
+    <string name="linux_engine_proot_about">osvědčené</string>
+    <string name="linux_engine_burrow_about">nové: rychlejší se soubory, šetří baterii</string>
+    <string name="linux_engine_switching">přepínám, Linux se restartuje…</string>
+    <string name="linux_engine_failed">Druhá varianta se na tomto telefonu nespustila, zůstává tato.</string>
+    <string name="linux_engine_body">Linux se restartuje: jeho aplikace, terminály a agenti se zavřou a jejich práce se přeruší. Soubory a programy zůstanou a kdykoli se můžete vrátit.</string>
+    <string name="linux_engine_switch">přepnout na %1$s</string>
+    <string name="linux_step_secrets">Instalace úložiště hesel</string>
+    <string name="linux_step_portal">Předání světlého nebo tmavého motivu do Linuxu</string>
+    <string name="linux_user_title">uživatel</string>
+    <string name="linux_user_about">%1$s · programy běží pod tímto uživatelem, sudo dá root</string>
+    <string name="linux_user_rename">přejmenovat</string>
+    <string name="linux_step_x11">Podpora starších programů X11</string>
+    <string name="linux_apps_channel">Aplikace Linuxu</string>
+    <string name="linux_media_channel">Přehrávání v Linuxu</string>
+    <string name="linux_apps_quiet_channel">Aplikace Linuxu, tiché</string>
+    <string name="linux_step_screencast">Příprava sdílení obrazovky pro programy Linuxu</string>
+    <string name="linux_step_theme">Připravujeme tmavý motiv pro programy Linuxu</string>
+    <string name="linux_system">Systém Linux</string>
+    <string name="linux_system_note">Každý má své soubory a programy. Přepnutí restartuje launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (test)</string>
+    <string name="linux_step_omarchy">Instalujeme Omarchy</string>
 </resources>

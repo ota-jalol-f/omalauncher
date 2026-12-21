@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">IA</string>
+    <string name="ai_agents">agentes</string>
+    <string name="prompts_title">prompts</string>
+    <string name="prompts_intro">Lo que cada botón de agente le dice al agente. Son archivos en %1$s: las actualizaciones no tocan los que editas, y restablecer guarda el anterior como .bak.</string>
+    <string name="prompts_new_widget">nuevo widget</string>
+    <string name="prompts_new_face">nueva cara</string>
+    <string name="prompts_new_app">nueva app</string>
+    <string name="prompts_new_panel">nuevo panel</string>
+    <string name="prompts_new_keybar">nueva barra de teclas</string>
+    <string name="prompts_new_strip">nueva tira de apps</string>
+    <string name="prompts_edit_owl">editar</string>
+    <string name="prompts_fix">arreglar paquetes</string>
+    <string name="prompts_edit_by_voice">editar por voz</string>
+    <string name="prompts_publish">publicar en la tienda</string>
+    <string name="prompts_check_secrets">buscar secretos</string>
+    <string name="prompts_as_authors">como el del autor</string>
+    <string name="prompts_edited">editado</string>
+    <string name="prompts_author_newer">editado · el autor tiene una versión nueva</string>
+    <string name="prompts_edit">editar</string>
+    <string name="prompts_compare">comparar</string>
+    <string name="prompts_reset">restablecer</string>
+    <string name="prompts_reset_all">restablecer todo</string>
+    <string name="ai_widgets">widgets y apps</string>
+    <string name="ai_widgets_intro">lo que usa agent(\"claude\") en widgets y apps que no eligen por sí mismos</string>
+    <string name="ai_model">modelo</string>
+    <string name="ai_effort">esfuerzo</string>
+    <string name="ai_default">predeterminado</string>
+    <string name="ai_effort_low">bajo</string>
+    <string name="ai_effort_medium">medio</string>
+    <string name="ai_effort_high">alto</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">modelo en el teléfono</string>
+    <string name="ai_phone_model_about">Responde en el asistente cuando el teléfono no tiene internet: conversa y guarda notas en ~/notes. Usa unos 3 GB de memoria mientras trabaja · %1$s</string>
+    <string name="ai_phone_model_memory">El modelo necesita un teléfono con al menos 8 GB de memoria.</string>
+    <string name="ai_voice_app">asistente de voz</string>
+    <string name="ai_voice_app_assistant">Chat, voz y agente; responde también sin conexión</string>
+    <string name="ai_voice_app_voice">El del autor</string>
+    <string name="ai_voice_app_picked">en uso</string>
+    <string name="ai_voice_app_pick">elegir</string>
+</resources>

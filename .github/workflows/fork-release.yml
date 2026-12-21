@@ -1,0 +1,117 @@
+name: fork-release
+
+# Omalauncher A: builds the signed foss APK for a fork tag (1.15.0-avalv.3) and attaches it, with its SHA-256,
+# to a GitHub release. The launcher's own updater and Obtainium take it from there. Runs only for such tags.
+on:
+  push:
+    tags: ['*-avalv.*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-release-${{ github.ref }}
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Check the tag matches the app version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "$GITHUB_REF_NAME is already released (fork/release.sh --local)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          name=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts | head -1)
+          build=${GITHUB_REF_NAME##*-avalv.}
+          if [ "$GITHUB_REF_NAME" != "$name-avalv.$build" ] || ! [[ $build =~ ^[1-9][0-9]?$ ]]; then
+            echo "Tag $GITHUB_REF_NAME isn't $name-avalv.<1-99>" >&2
+            exit 1
+          fi
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+      - name: Install the NDK and cmake
+        if: steps.version.outputs.skip != 'true'
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
+          ndk=$(sed -n 's/^NDK_VERSION=//p' scripts/fetch-proot.sh)
+          cmake=$(sed -n 's/^CMAKE_VERSION=//p' scripts/fetch-sherpa.sh)
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" "cmake;$cmake" >/dev/null
+
+      - name: Fetch proot
+        if: steps.version.outputs.skip != 'true'
+        run: scripts/fetch-proot.sh && scripts/fetch-burrow.sh
+
+      - uses: actions/cache@v6
+        if: steps.version.outputs.skip != 'true'
+        with:
+          path: |
+            build/zig
+            ~/.cache/zig
+          key: ghostty-vt-${{ runner.os }}-${{ hashFiles('scripts/fetch-ghostty-vt.sh') }}
+
+      - name: Build libghostty-vt
+        if: steps.version.outputs.skip != 'true'
+        run: HOST=0 scripts/fetch-ghostty-vt.sh
+
+      - uses: actions/cache@v6
+        if: steps.version.outputs.skip != 'true'
+        id: sherpa
+        with:
+          path: app/libs
+          key: sherpa-onnx-${{ runner.os }}-${{ hashFiles('scripts/fetch-sherpa.sh') }}
+
+      - name: Build sherpa-onnx
+        if: steps.version.outputs.skip != 'true' && steps.sherpa.outputs.cache-hit != 'true'
+        run: JAVA_HOME=$JAVA_HOME_17_X64 scripts/fetch-sherpa.sh
+
+      - name: Write the signing key
+        if: steps.version.outputs.skip != 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "The KEYSTORE_* secrets aren't set; the APK couldn't update an installed Omalauncher A" >&2
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          cat > keystore.properties <<EOF
+          storeFile=$RUNNER_TEMP/release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Build
+        if: steps.version.outputs.skip != 'true'
+        run: ./gradlew :app:assembleFossRelease -PforkBuild=${{ steps.version.outputs.build }}
+
+      - name: Release
+        if: steps.version.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="omalauncher-avalv-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          notes="$RUNNER_TEMP/notes.md"
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > "$notes"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --title "Omalauncher A $GITHUB_REF_NAME" --notes-file "$notes" --verify-tag

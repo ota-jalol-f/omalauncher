@@ -3,7 +3,11 @@ package dev.omalauncher
 import android.annotation.SuppressLint
 import android.app.ActivityManager
 import android.app.role.RoleManager
+import android.content.BroadcastReceiver
 import android.content.Intent
+import android.content.IntentFilter
+import dev.omalauncher.system.registerNotExported
+import android.content.pm.ActivityInfo
 import android.content.Context
 import android.os.Bundle
 import androidx.compose.runtime.getValue
@@ -35,6 +39,7 @@ import dev.omalauncher.ui.keyPressed
 import dev.omalauncher.ui.keysFocused
 import dev.omalauncher.ui.keysStartAgain
 import dev.omalauncher.ui.movesFocus
+import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.home.panelOf
 import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.ui.SystemBarsEffect
@@ -51,7 +56,9 @@ import dev.omalauncher.system.AppLanguage
 class MainActivity : ComponentActivity() {
     private val runtime get() = (application as App).runtime
     private val state = LauncherState()
+    private var screenOff: BroadcastReceiver? = null
     private val imagePicker = ImagePicker(this) { runtime }
+    private val photoTaker = dev.omalauncher.ui.PhotoTaker(this, { runtime.photoRequest }) { runtime.proot }
     private val asks = WidgetAsks(this)
 
     override fun attachBaseContext(newBase: Context) {
@@ -69,12 +76,18 @@ class MainActivity : ComponentActivity() {
         applySystemBars(this, Palette.isLight)
         runtime.start()
         state.onSettings = { page, homePage -> runtime.openSettings(page, homePage) }
+        screenOff = registerNotExported(IntentFilter(Intent.ACTION_SCREEN_OFF)) {
+            state.layoutUnlocked = false
+            if (LauncherStyle.layoutLock) state.editing = null
+        }
         setContent {
             KeyIndicated { LauncherDirection { LauncherRoot(runtime, state) } }
             SystemBarsEffect(this@MainActivity)
             val fullScreen by remember { derivedStateOf { state.fullScreen && runtime.widgets.openScreen == null } }
             val statusBar = LauncherStyle.style[Style.STATUS_BAR_SHOWN] && !fullScreen
             LaunchedEffect(statusBar) { showStatusBar(this@MainActivity, statusBar) }
+            val rotation = LauncherStyle.style[Style.ROTATION]
+            LaunchedEffect(rotation) { requestedOrientation = if (rotation) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_NOSENSOR }
         }
         handleDebugExec(intent)
         handleSharedWidget(intent)
@@ -121,9 +134,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        runtime.mic.keep()
         away = false
         runtime.wm.focus(null)
         runtime.keyboard.imagePicker = imagePicker
+        runtime.photos = photoTaker
         asks.resumed(runtime)
         removeStaleWindowTasks()
         // Android shows pinned shortcuts only to the default home app.
@@ -189,6 +204,11 @@ class MainActivity : ComponentActivity() {
         return super.dispatchKeyEvent(event) || escapeAsBack(event)
     }
 
+    override fun onDestroy() {
+        screenOff?.let { runCatching { unregisterReceiver(it) } }
+        super.onDestroy()
+    }
+
     override fun onStart() {
         super.onStart()
         runtime.widgets.homeStarted()
@@ -201,6 +221,7 @@ class MainActivity : ComponentActivity() {
         super.onPause()
         runtime.keyboard.releaseHeld()
         if (runtime.keyboard.imagePicker === imagePicker) runtime.keyboard.imagePicker = null
+        if (runtime.photos === photoTaker) runtime.photos = null
         asks.paused(runtime)
     }
 
@@ -223,6 +244,8 @@ class MainActivity : ComponentActivity() {
             KeyEvent.KEYCODE_DPAD_DOWN ->
                 if (state.pulled != null) {
                     state.closePull()
+                } else if (Gestures.isSystem(runtime.gestures.swipeDown)) {
+                    runtime.gestures.openSystem(runtime.gestures.swipeDown)
                 } else {
                     state.openPull(runtime.panelOf(runtime.gestures.swipeDown) ?: return false)
                 }

@@ -112,6 +112,7 @@ import dev.omalauncher.ui.BelowAnchorStart
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.ChoicePopup
 import dev.omalauncher.ui.ConfirmDialog
+import dev.omalauncher.theme.ColorSpec
 import dev.omalauncher.theme.Corners
 import dev.omalauncher.ui.EdgeGap
 import dev.omalauncher.ui.Glyph
@@ -163,6 +164,8 @@ fun StyleScreen(
     OverlayPanel(stringResource(R.string.style_title), onDismiss, scrollsUnderBars = true) {
         val style = runtime.style
         val draggedOpacity = remember { mutableStateOf<Double?>(null) }
+        val draggedFolderDim = remember { mutableStateOf<Double?>(null) }
+        val draggedFolderOpacity = remember { mutableStateOf<Double?>(null) }
         LazyColumn(contentPadding = LocalPanelScrollEnd.current) {
             item {
                 ThemeSection(
@@ -176,6 +179,9 @@ fun StyleScreen(
                 )
             }
             store.current?.let { theme -> item { WallpaperSection(runtime, theme, onAgent) } }
+            item { Heading(R.string.style_behavior) }
+            item { Flag(R.string.style_rotation, R.string.style_on, R.string.style_off, style, Style.ROTATION) }
+            item { Flag(R.string.style_layout_lock, R.string.style_on, R.string.style_off, style, Style.LAYOUT_LOCK) }
             item { Heading(R.string.style_home_screen) }
             item { Flag(R.string.style_icons, R.string.style_monochrome, R.string.style_colored, style, Style.MONOCHROME_ICONS) }
             item { IconPackOption(style) }
@@ -183,12 +189,14 @@ fun StyleScreen(
             item { Flag(R.string.style_home_apps, R.string.style_boxed, R.string.style_icon_only, style, Style.APP_TILES) }
             item { Flag(R.string.style_recent_apps, R.string.style_shown, R.string.style_hidden, style, Style.RECENT_APPS) }
             if (style.style[Style.RECENT_APPS]) item { BarFileOption(runtime, onAgent, STRIP_TEXTS) }
+            item { Flag(R.string.style_prompt_bar, R.string.style_shown, R.string.style_hidden, style, Style.PROMPT_BAR) }
             item { Flag(R.string.style_empty_page_left, R.string.style_shown, R.string.style_hidden, style, Style.EMPTY_PAGE_LEFT) }
             item { Flag(R.string.style_empty_page_right, R.string.style_shown, R.string.style_hidden, style, Style.EMPTY_PAGE_RIGHT) }
             item { Flag(R.string.style_parallax, R.string.style_on, R.string.style_off, style, Style.PARALLAX) }
             item { ChoiceOption(R.string.style_page_turn, listOf(R.string.style_page_turn_flat to "flat", R.string.style_page_turn_curl to "curl"), Style.PAGE_TURN, style) }
             item { Flag(R.string.style_app_animation, R.string.style_on, R.string.style_off, style, Style.APP_ANIMATION) }
             item { CountOption(R.string.style_columns, Style.COLUMNS, style) }
+            item { CountOption(R.string.style_subgrid, Style.SUBGRID, style) }
             item { Flag(R.string.style_pages, R.string.style_pages_one, R.string.style_pages_auto, style, Style.FORCE_SINGLE_PAGE) }
             item { Flag(R.string.style_cover_screen, R.string.style_cover_upright, R.string.style_cover_turned, style, Style.COVER_SCREEN) }
             item { Flag(R.string.style_unfolded, R.string.style_unfolded_own, R.string.style_unfolded_pages, style, Style.UNFOLDED_LAYOUT) }
@@ -203,6 +211,38 @@ fun StyleScreen(
             item { NumberSlider(R.string.style_opacity, style, Style.TILE_OPACITY, draggedOpacity) }
             item { Flag(R.string.style_frosted_glass, R.string.style_on, R.string.style_off, style, Style.TILE_FROST) }
             item { WidgetPreview(draggedOpacity.value) }
+            item { Heading(R.string.style_folders) }
+            item { ChoiceRow(R.string.style_folders_closed, listOf(Style.FolderLook.ICONS to R.string.style_folders_icons, Style.FolderLook.PLATE to R.string.style_folders_plate), Style.FOLDER_ICON, style) }
+            item { ChoiceRow(R.string.style_folders_open, listOf(Style.FolderLook.CENTER to R.string.style_folders_center, Style.FolderLook.IN_PLACE to R.string.style_folders_in_place), Style.FOLDER_OPEN, style) }
+            item { NumberSlider(R.string.style_folders_dim, style, Style.FOLDER_DIM, draggedFolderDim) }
+            item { NumberSlider(R.string.style_opacity, style, Style.FOLDER_OPACITY, draggedFolderOpacity) }
+            item { Flag(R.string.style_frosted_glass, R.string.style_on, R.string.style_off, style, Style.FOLDER_FROST) }
+            if (style.style[Style.FOLDER_BORDER] != ColorSpec.NONE) item { Stepper(R.string.style_border_width, style, Style.FOLDER_BORDER_WIDTH) }
+            item {
+                val columns = listOf(0) + (2..Style.FOLDER_COLUMNS.range.last)
+                StyleOption(
+                    R.string.style_columns,
+                    columns.map { if (it == 0) stringResource(R.string.style_pages_auto) else it.toString() },
+                    columns.indexOf(style.style[Style.FOLDER_COLUMNS]),
+                    style.style[Style.FOLDER_COLUMNS].toString(),
+                ) { i -> style.update { it.with(Style.FOLDER_COLUMNS, columns[i]) } }
+            }
+            item {
+                ChoiceRow(
+                    R.string.style_folders_labels,
+                    listOf(Style.FolderLook.AUTO to R.string.style_pages_auto, Style.FolderLook.SHOWN to R.string.style_shown, Style.FolderLook.HIDDEN to R.string.style_hidden),
+                    Style.FOLDER_LABELS,
+                    style,
+                )
+            }
+            item {
+                ChoiceRow(
+                    R.string.style_folders_apps,
+                    listOf(Style.FolderLook.AS_HOME to R.string.style_folders_as_home, Style.FolderLook.BOXED to R.string.style_boxed, Style.FolderLook.BARE to R.string.style_icon_only),
+                    Style.FOLDER_APP_TILES,
+                    style,
+                )
+            }
             item { Heading(R.string.style_screens) }
             item { Flag(R.string.style_screens_frame, R.string.style_screens_wrap, R.string.style_screens_inset, style, Style.SCREEN_WRAP) }
             if (!style.style[Style.SCREEN_WRAP]) item { Stepper(R.string.style_gaps_out, style, Style.SCREEN_GAPS_OUT) }
@@ -561,7 +601,7 @@ private fun HomePreview(
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().height(32.dp).tile())
+        if (LauncherStyle.promptBar) Box(Modifier.fillMaxWidth().height(32.dp).tile())
     }
 }
 
@@ -937,7 +977,7 @@ private fun CountOption(
 }
 
 @Composable
-private fun StyleOption(
+internal fun StyleOption(
     @StringRes label: Int,
     options: List<String>,
     selected: Int,
@@ -1065,3 +1105,14 @@ internal fun FileImage(
 }
 
 private fun String?.toColor(): Color = hexColor(this) ?: Color.Gray
+
+@Composable
+internal fun ChoiceRow(
+    @StringRes label: Int,
+    options: List<Pair<String, Int>>,
+    setting: Setting.Choice,
+    style: StyleStore,
+) {
+    val value = style.style[setting]
+    StyleOption(label, options.map { stringResource(it.second) }, options.indexOfFirst { it.first == value }, value) { i -> style.update { it.with(setting, options[i].first) } }
+}

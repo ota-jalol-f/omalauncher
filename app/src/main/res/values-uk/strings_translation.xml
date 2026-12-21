@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">офлайн-переклад</string>
+    <string name="translation_subtitle">моделі перекладу на телефоні для застосунків, які перекладають</string>
+    <string name="translation_about">Перекладачі працюють без інтернету мовами, завантаженими тут, між будь-якими двома з них; англійська входить у кожну. Перекладач сам завантажує вибрані мови через Wi-Fi. Текст лишається на телефоні.</string>
+    <string name="translation_pack">з будь-якої завантаженої мови та на неї · %1$s</string>
+    <string name="translation_no_model">немає офлайн-перекладу %1$s → %2$s: завантажте мовний пакет у Налаштування → офлайн-переклад</string>
+    <string name="translation_unavailable">у цій збірці лаунчера немає офлайн-перекладу</string>
+</resources>

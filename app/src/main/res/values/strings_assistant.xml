@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="assistant_title">Assistant</string>
+    <string name="assistant_new">New conversation</string>
+    <string name="assistant_new_chat">New conversation</string>
+    <string name="assistant_search">Search</string>
+    <string name="assistant_pinned">Pinned</string>
+    <string name="assistant_conversations">Conversations</string>
+    <string name="assistant_empty">Write, or tap the mic and talk</string>
+    <string name="assistant_message_hint">Message</string>
+    <string name="assistant_listening">Listening…</string>
+    <string name="assistant_camera">Camera</string>
+    <string name="assistant_gallery">Photos</string>
+    <string name="assistant_file">File</string>
+    <string name="assistant_agent">Agent</string>
+    <string name="assistant_no_agents">none installed</string>
+    <string name="assistant_permissions">Permissions</string>
+    <!-- A mode's name, kept in English in every language. -->
+    <string name="assistant_perm_ask">Ask</string>
+    <!-- A mode's name, kept in English in every language. -->
+    <string name="assistant_perm_auto">Auto</string>
+    <!-- A mode's name, kept in English in every language. -->
+    <string name="assistant_perm_bypass">Bypass</string>
+    <string name="assistant_perm_ask_hint">You confirm every action</string>
+    <string name="assistant_perm_auto_hint">Safe actions go ahead, risky ones ask</string>
+    <string name="assistant_perm_bypass_hint">Everything is allowed, no questions</string>
+    <string name="assistant_pin">Pin</string>
+    <string name="assistant_unpin">Unpin</string>
+    <string name="assistant_rename">Rename</string>
+    <string name="assistant_restart">Restart the agent</string>
+    <string name="assistant_restarted">The agent starts afresh with this conversation\'s session: new hooks and plugins load.</string>
+    <string name="assistant_delete">Delete</string>
+    <!-- %1$s is the conversation's title. -->
+    <string name="assistant_delete_confirm">Delete “%1$s”? The agent\'s session goes too.</string>
+    <string name="assistant_cancel">Cancel</string>
+    <string name="assistant_save">Save</string>
+    <string name="assistant_yes">Yes</string>
+    <string name="assistant_no">No</string>
+    <string name="assistant_queued">%1$d queued</string>
+    <string name="assistant_no_agent">No agent is installed. Install one in Settings › Linux.</string>
+    <string name="assistant_agent_failed">The agent stopped: %1$s</string>
+    <string name="assistant_no_hearing">Speech recognition isn\'t downloaded. Download it in the launcher\'s Settings › speech recognition.</string>
+    <string name="assistant_agent_starting">starting</string>
+    <string name="assistant_agent_exited">the agent quit</string>
+    <string name="assistant_agent_waiting">waiting for your answer</string>
+    <string name="assistant_agent_retrying">retrying</string>
+    <string name="assistant_speed">Voice speed</string>
+    <string name="assistant_settings">Settings</string>
+    <string name="assistant_talker_phone">On the phone (Qwen, offline)</string>
+    <string name="assistant_phone_failed">The model on the phone didn\'t answer.</string>
+    <string name="assistant_loading_model">loading the model on the phone…</string>
+    <string name="assistant_done_note">Saved to %1$s.</string>
+    <string name="assistant_done_failed">That didn\'t work.</string>
+</resources>

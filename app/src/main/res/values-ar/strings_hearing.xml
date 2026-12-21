@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">التعرف على الكلام</string>
+    <string name="hearing_subtitle">نماذج كلام على الهاتف للتطبيقات التي تستمع</string>
+    <string name="hearing_delete">حذف · %1$s</string>
+    <string name="hearing_language_id">يميّز بين لغتين تحتاج كل منهما إلى نموذج خاص، مثل الروسية والصينية. تنزيل بحجم %1$s.</string>
+    <string name="hearing_about">تستخدم التطبيقات والأدوات التي تستمع النماذج المنزّلة هنا: لكل لغة أدقّ نموذج يعرفها. يبقى الكلام على الهاتف.</string>
+    <string name="hearing_count">اللغات: %1$d · %2$s</string>
+    <string name="hearing_universal">أكثر من 1600 لغة، منها ما لا تعرفه النماذج الأخرى، لكن بدقة أقل من نموذج مخصّص للغة · %1$s</string>
+    <string name="hearing_show">عرض اللغات</string>
+    <string name="hearing_hide">إخفاء اللغات</string>
+    <string name="hearing_no_model">لا يعرف أي نموذج %1$s: نزّل واحدًا من الإعدادات ← التعرف على الكلام</string>
+    <string name="hearing_voices">يميّز بين الأصوات: يمكن للتطبيقات التي تطلب ذلك أن تحدد من قال كل جملة، A وB وC… بأي لغة. تنزيل بحجم %1$s.</string>
+    <string name="hearing_timeline">يعرف من يتكلم ثانية بثانية، مع بصمات الصوت: الجملة التي يتشاركها شخصان تُقسم بينهما، وتُميَّز الأصوات بدقة أكبر. تنزيل بحجم %1$s.</string>
+</resources>

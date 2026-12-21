@@ -233,6 +233,21 @@ Vulkan WSI. The patched libraries live under `/usr/local/omalauncher-mesa`,
 off the default linker path. Frames still arrive as wl_shm buffers
 (`MESA_VK_WSI_DEBUG=sw`), so the compositor is the same either way.
 
+On an Adreno phone with the Burrow engine it goes further (`linux/NativeMesa.kt`, `linux/RenderNode.kt`). The APK
+carries one whole Mesa, the stable 26.3.2 built by `scripts/mesa/native/build.sh` with one patch, unpacked to
+`/usr/local/omalauncher-gpu`. `/dev/dri/renderD128` and its PCI entry in sysfs lead to `/dev/kgsl-3d0`. Programs get
+`NativeMesa.env`, which picks zink. It's used once `NativeMesa.PROBE` passes; if it fails, programs keep the path above,
+and the next launcher version tries again.
+
+A frame is copied nowhere on this path. The compositor has a protocol of its own, `oma_hardware_buffers_v1`
+(`wayland/HardwareBuffers.kt`; its XML is in the Mesa patch), that gives out the memory of an `AHardwareBuffer`. The
+patched Mesa asks for it in its Vulkan window system and in GBM, which is how Chromium makes buffers. The memory comes
+back through `zwp_linux_dmabuf_v1` from any connection, `cpp/gpuframes.c` knows it by the dma-buf's inode, and the same
+`AHardwareBuffer` goes to an `ASurfaceControl`, one for each surface of the window. Fences travel with the dma-buf both
+ways. RGBA buffers are compressed (UBWC): bit 28 asks Qualcomm's gralloc for it (`GRALLOC_USAGE_PRIVATE_ALLOC_UBWC` in its
+`gralloc_priv.h`), and a buffer counts as compressed only if its size is exactly that layout's. The display has no
+compressed BGRA, so only RGBA is offered. A linear dma-buf a program allocated itself is copied once, on the GPU.
+
 `linux/Gpu.kt` only switches guest apps to the GPU (`Proot.graphicsEnv`)
 after a check passes (vulkaninfo finds PanVK or Turnip, eglinfo gets zink),
 and checks again after every system update; if that fails, the ICD manifest
@@ -278,6 +293,27 @@ reach existing installs without breaking them. There are four mechanisms:
   carry it. An older launcher then shows "needs a newer launcher" instead of
   failing. Bump the level with every addition a widget could depend on. The
   store's `index.json` format number only changes for incompatible changes.
+
+**The session** (`linux/SessionBus.kt`) is what a desktop's login would start: D-Bus, the Secret Service (oo7), which the
+launcher opens with a key sealed by Android's keystore, and ssh-agent. `linux/Appearance.kt` passes Android's light or dark
+theme on through gsettings, which xdg-desktop-portal-gtk hands to every toolkit.
+
+**A hardware keyboard on the desk.** Android takes Alt+Tab and Meta shortcuts before any app, so the window service
+(`desk/shell/HardwareKeys.kt`, `cpp/deskkeys.c`) grabs the keyboard from the kernel while the desk is open and gives it back
+when the desk closes or the service dies. The launcher runs the desk's shortcuts and sends the rest to the window on top:
+over Wayland with the keyboard's Android layout as a second xkb group (`wayland/KeyLayout.kt`), or, for an Android app,
+through a uinput keyboard, because Android gives injected events a US layout.
+
+**Video for Linux programs.** Firefox, mpv, ffmpeg and Electron reach the phone's decoder through VA-API.
+`assets/video/omalauncher_drv_video.so` (sources and tests in `scripts/video/`, built by `build.sh`) rebuilds the bitstream
+from VA-API's parameters and sends it over `$XDG_RUNTIME_DIR/omalauncher-video` (`wire.h`) to `cpp/videodecode.c`, which
+feeds MediaCodec and copies each picture on the GPU into the dma-buf the program already holds.
+
+**Devices the launcher plays.** A program that looks for hardware in `/dev` finds it there: a socket file bound at the
+device's path is a character device to the guest. Burrow (`patches/burrow/0003`) turns `open`, `ioctl`, `mmap` and `stat`
+into questions (`scripts/devices/device_wire.h`) to the launcher, and the descriptor is a loopback TCP pair, the one socket
+whose `poll` tells POLLIN, POLLPRI and POLLOUT apart. `cpp/videodevice.c` is the V4L2 decoder on top of `cpp/decoder.c`,
+which the VA-API path shares. `linux/DeviceList.kt` names what `/dev` lists. `notes/hardware-map.md` says what is still missing.
 
 **System updates** (`linux/SystemUpdates.kt`) are the user's own: pacman
 packages and the tools mise installed (the coding agents). The launcher

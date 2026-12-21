@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">rozpoznávání řeči</string>
+    <string name="hearing_subtitle">modely řeči v telefonu pro aplikace, které poslouchají</string>
+    <string name="hearing_delete">smazat · %1$s</string>
+    <string name="hearing_language_id">Rozliší dva jazyky, když každý potřebuje vlastní model, například ruštinu a čínštinu. Stažení %1$s.</string>
+    <string name="hearing_about">Aplikace a widgety, které poslouchají, používají modely stažené zde: pro každý jazyk ten nejpřesnější, který ho zná. Řeč zůstává v telefonu.</string>
+    <string name="hearing_count">jazyky: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ jazyků, včetně těch, které ostatní neznají, ale méně přesně než model pro konkrétní jazyk · %1$s</string>
+    <string name="hearing_show">zobrazit jazyky</string>
+    <string name="hearing_hide">skrýt jazyky</string>
+    <string name="hearing_no_model">žádný model řeči nezná jazyk %1$s: stáhněte si ho v Nastavení → rozpoznávání řeči</string>
+    <string name="hearing_voices">Rozlišuje hlasy: aplikace, které o to požádají, mohou označit, kdo řekl kterou větu, A, B, C… V jakémkoli jazyce. Stažení %1$s.</string>
+    <string name="hearing_timeline">Spolu s otisky hlasu určuje sekundu po sekundě, kdo mluví: větu, kterou řeknou dva lidé, rozdělí mezi ně a hlasy rozlišuje spolehlivěji. Stažení %1$s.</string>
+</resources>

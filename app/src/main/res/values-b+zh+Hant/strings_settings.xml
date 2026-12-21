@@ -149,4 +149,9 @@
     <string name="backup_part_linux_apps_about">你安裝過的應用程式清單。匯入後可在設定 › 套件中重新安裝。</string>
     <string name="backup_part_none">無</string>
     <string name="settings_packages_missing">缺少 %1$d 個。點一下即可安裝</string>
+    <string name="ai_voice_app">語音助理</string>
+    <string name="ai_voice_app_assistant">聊天、語音和代理，離線也能回答</string>
+    <string name="ai_voice_app_voice">原作者版</string>
+    <string name="ai_voice_app_picked">使用中</string>
+    <string name="ai_voice_app_pick">選擇</string>
 </resources>

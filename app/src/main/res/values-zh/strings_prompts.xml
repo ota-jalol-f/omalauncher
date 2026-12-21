@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI</string>
+    <string name="ai_agents">智能体</string>
+    <string name="prompts_title">提示词</string>
+    <string name="prompts_intro">每个智能体按钮对智能体说的话。它们是 %1$s 中的文件：更新不会改动你编辑过的文件，重置会把旧的保留为 .bak。</string>
+    <string name="prompts_new_widget">新小组件</string>
+    <string name="prompts_new_face">新表盘</string>
+    <string name="prompts_new_app">新应用</string>
+    <string name="prompts_new_panel">新面板</string>
+    <string name="prompts_new_keybar">新按键栏</string>
+    <string name="prompts_new_strip">新应用条</string>
+    <string name="prompts_edit_owl">编辑</string>
+    <string name="prompts_fix">修复软件包</string>
+    <string name="prompts_edit_by_voice">语音编辑</string>
+    <string name="prompts_publish">发布到商店</string>
+    <string name="prompts_check_secrets">检查机密信息</string>
+    <string name="prompts_as_authors">与作者的相同</string>
+    <string name="prompts_edited">已编辑</string>
+    <string name="prompts_author_newer">已编辑 · 作者有新版本</string>
+    <string name="prompts_edit">编辑</string>
+    <string name="prompts_compare">比较</string>
+    <string name="prompts_reset">重置</string>
+    <string name="prompts_reset_all">全部重置</string>
+    <string name="ai_widgets">小部件和应用</string>
+    <string name="ai_widgets_intro">未自行选择的小部件和应用中 agent(\"claude\") 使用的设置</string>
+    <string name="ai_model">模型</string>
+    <string name="ai_effort">思考强度</string>
+    <string name="ai_default">默认</string>
+    <string name="ai_effort_low">低</string>
+    <string name="ai_effort_medium">中</string>
+    <string name="ai_effort_high">高</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">手机上的模型</string>
+    <string name="ai_phone_model_about">手机没有网络时在助手中回答：聊天并在 ~/notes 中记笔记。工作时约占 3 GB 内存 · %1$s</string>
+    <string name="ai_phone_model_memory">该模型需要至少 8 GB 内存的手机。</string>
+    <string name="ai_voice_app">语音助手</string>
+    <string name="ai_voice_app_assistant">聊天、语音和智能体，离线也能回答</string>
+    <string name="ai_voice_app_voice">原作者版</string>
+    <string name="ai_voice_app_picked">使用中</string>
+    <string name="ai_voice_app_pick">选择</string>
+</resources>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">%1$s を開く…</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">マイク</string>
+    <string name="audio_mic_on">マイク使用中</string>
+    <string name="home_rename">名前を変更</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">ホームフォルダ</string>
+    <string name="settings_launcher_update_downloading">アップデートをダウンロード中… %1$d%%</string>
+    <string name="settings_launcher_update_installing">インストール中…</string>
+    <string name="settings_launcher_update_failed_because">アップデートできませんでした：%1$s</string>
+    <string name="style_behavior">動作</string>
+    <string name="style_layout_lock">デスクトップをロック</string>
+    <string name="style_rotation">回転</string>
+    <string name="style_prompt_bar">プロンプトバー</string>
+    <string name="style_folders">フォルダ</string>
+    <string name="style_folders_closed">閉じたフォルダ</string>
+    <string name="style_folders_icons">アイコン</string>
+    <string name="style_folders_plate">アイコン風</string>
+    <string name="style_folders_open">開き方</string>
+    <string name="style_folders_center">中央に</string>
+    <string name="style_folders_in_place">アイコンから</string>
+    <string name="style_folders_dim">暗さ</string>
+    <string name="style_folders_labels">アプリ名</string>
+    <string name="style_folders_apps">アプリ</string>
+    <string name="style_folders_as_home">ホームと同じ</string>
+    <string name="style_subgrid">サブグリッド</string>
+    <string name="pages_make_home">ホームにする</string>
+    <string name="gestures_notifications">通知</string>
+    <string name="gestures_quick_settings">クイック設定</string>
+    <string name="gestures_zones">エリア別：左・中央・右</string>
+    <string name="gestures_zone_left">左の3分の1</string>
+    <string name="gestures_zone_center">中央の3分の1</string>
+    <string name="gestures_zone_right">右の3分の1</string>
+    <string name="gestures_zone_same">ほかと同じ</string>
+</resources>

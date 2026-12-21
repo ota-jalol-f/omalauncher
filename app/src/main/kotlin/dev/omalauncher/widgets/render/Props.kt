@@ -38,6 +38,9 @@ internal class Props(
 ) {
     fun has(name: String) = name in el.props
 
+    @Composable
+    fun given(name: String) = has(name) && observe(name).let { it != null && it != dev.omalauncher.widgets.lang.Null }
+
     private val wheres = HashMap<String, String>()
 
     private fun where(name: String) = wheres.getOrPut(name) { "${el.kind}.$name" }

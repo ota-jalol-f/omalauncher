@@ -93,4 +93,13 @@ class SeedUnfoldedTest {
         assertEquals(listOf(1, 2, 3), (1..3).map(Screen.COVER::fromMain))
         assertEquals(listOf(1, 2, 3), (1..3).map(Screen.MAIN::fromMain))
     }
+
+    @Test fun aSubgridShiftsByFineColumnsAndKeepsAppsWhole() {
+        val main = listOf(Placed("w", 2, Cell(1, 0, 4, 5)), Placed("app", 2, Cell(15, 3, 3, 3)))
+        val seeded = seedUnfolded(main.map { Triple(it.key, it.page, it.cell) }, 6, 12, 3, { it == "app" }) { 1 }
+        assertEquals(1 to Cell(19, 0, 4, 5), seeded["w"])
+        assertEquals(1 to Cell(33, 3, 3, 3), seeded["app"])
+        val nine = seedUnfolded(listOf(Triple("app", 1, Cell(6, 0, 3, 3))), 9, 12, 3, { true }) { 1 }
+        assertEquals(1 to Cell(3, 0, 3, 3), nine["app"])
+    }
 }

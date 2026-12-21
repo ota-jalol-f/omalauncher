@@ -3,6 +3,7 @@ package dev.omalauncher.theme
 import androidx.annotation.WorkerThread
 import dev.omalauncher.storage.LauncherData
 import android.system.Os
+import dev.omalauncher.linux.Appearance
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.run
@@ -97,7 +98,7 @@ class GuestThemeConfig(
         seed(".config/opencode/opencode.json") { OPENCODE_JSON }
         seed(".config/opencode/tui.json") { "{\n  \"theme\": \"system\"\n}\n" }
         if (theme != null) {
-            val dark = !theme.isLight
+            val dark = Appearance.androidIsDark()
             val accent = theme.colors["accent"] ?: theme.colors["blue"]
             for (gtk in listOf("gtk-3.0", "gtk-4.0")) {
                 seed(".config/$gtk/settings.ini") {

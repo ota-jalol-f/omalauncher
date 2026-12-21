@@ -128,6 +128,32 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
        omalauncher-sync call <request>...
                                   a request to a device this phone follows, as
                                   JSON (omalauncher-sync --help lists them)
+       omalauncher desk           the desk on the monitor: {monitor, language,
+                                  size, windowSize, wallpaper, dock: {side,
+                                  size, autohide, pinned}, windows: [{id, app,
+                                  title, x, y, width, height, focused,
+                                  minimized, maximized, fullscreen}]}; monitor
+                                  is null while none is connected. Each change
+                                  below prints this again
+       omalauncher desk apps      what it can open: [{key, name, kind}]
+       omalauncher desk open <app>
+                                  opens an app by key or name
+       omalauncher desk window <id> focus|close|minimize|maximize|fullscreen
+       omalauncher desk window <id> move <x> <y>
+       omalauncher desk window <id> size <width> <height>
+                                  in the desk's pixels, without the frame
+       omalauncher desk dock side left|bottom|right
+       omalauncher desk dock size <50-150>
+       omalauncher desk dock hide on|off
+       omalauncher desk dock pin|unpin <app>
+       omalauncher desk wallpaper <picture>|theme|dusk|ocean|sunset|aurora|forest|graphite|#rrggbb
+       omalauncher desk size <70-150>
+                                  the desk's own size (bar, dock, menus), percent
+       omalauncher desk window-size <50-150>
+                                  apps' size in their windows, percent
+       omalauncher desk language <code>|phone
+                                  the desk's language (en, de, ru, zh-Hans...),
+                                  also Linux's LANG for programs started after
        omalauncher version        {version, versionCode, commands}
 
 Words that start with - are kept for options; put -- before one meant as
@@ -218,6 +244,10 @@ case $1 in
     [ $# -eq 1 ] || set -- pick "$(absolute "$2")"
     ;;
   devices) [ $# -le 5 ] || usage ;;
+  desk)
+    if [ "${2-}" = wallpaper ] && [ -f "${3-}" ]; then
+      set -- desk wallpaper "$(absolute "$3")"
+    fi
   screen)
     [ "${2-}" != shot ] || [ $# -ne 3 ] || set -- screen shot "$(absolute "$3")"
     ;;

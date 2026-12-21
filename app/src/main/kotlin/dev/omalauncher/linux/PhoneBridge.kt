@@ -1,7 +1,9 @@
 package dev.omalauncher.linux
 
+import android.Manifest
 import android.content.Context
 import android.os.FileObserver
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.AnyThread
 import dev.omalauncher.BuildConfig
@@ -17,6 +19,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import androidx.core.content.FileProvider
+import dev.omalauncher.system.hasPermission
 import dev.omalauncher.system.postLinuxNotification
 import dev.omalauncher.upgrade.Managed
 import dev.omalauncher.upgrade.Policy
@@ -39,14 +42,29 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 
 private const val TAG = "phone"
+
+internal fun allowedCall(
+    calls: MutableMap<String, Long>,
+    key: String,
+    minMs: Long,
+    now: Long,
+): Boolean {
+    val last = calls[key]
+    if (last != null && now - last < minMs) return false
+    calls[key] = now
+    return true
+}
 
 /**
  * Only what the launcher was already allowed: nothing here asks for a permission; a widget's tap does that. A
@@ -59,6 +77,7 @@ class PhoneBridge(
     private val context: Context,
     private val proot: Proot,
     private val location: PhoneLocation,
+    private val visible: () -> Boolean,
     private val calendar: PhoneCalendar,
     private val steps: StepCounter,
     private val airpods: () -> AirPods,
@@ -67,10 +86,23 @@ class PhoneBridge(
     private val link: () -> ComputerLink,
     private val deviceSync: () -> DeviceSync,
     private val screen: () -> ScreenCommands,
+    private val desk: suspend (List<String>) -> Result<Value>,
     private val scope: CoroutineScope,
 ) {
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
+
+    private val lastCall = HashMap<String, Long>()
+
+    private val activity = MutableStateFlow<List<Entry>>(emptyList())
+
+    val recentActivity = activity.asStateFlow()
+
+    data class Entry(
+        val time: Long,
+        val command: String,
+        val result: String,
+    )
 
     fun managed(): List<Managed> {
         val bin = File(proot.rootfs, "usr/local/bin")
@@ -125,31 +157,73 @@ class PhoneBridge(
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
                     "screen" -> withContext(Dispatchers.Default) { screen().run(args.drop(1)) }
+                    "desk" -> withContext(Dispatchers.Main) { desk(args.drop(1)) }.fold({ Answer.Ok(it) }, { Answer.Error(it.message ?: it.toString()) })
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "phone ${args[0]} failed", e)
                 Answer.Error("${args[0]} failed: ${e.message}")
             }
+        record(args[0], reply)
         val text = reply.text
         withContext(Dispatchers.IO) {
             if (File(inbox, "$id.ack").exists()) runCatching { writeAtomically(File(inbox, "$id.done"), (text + "\n").toByteArray()) }
         }
     }
 
+    private fun allow(
+        key: String,
+        minMs: Long,
+    ): Boolean = allowedCall(lastCall, key, minMs, SystemClock.elapsedRealtime())
+
+    private fun record(
+        command: String,
+        reply: Answer,
+    ) {
+        val result =
+            when (reply) {
+                is Answer.Ok -> "ok"
+                is Answer.Denied -> "denied"
+                is Answer.Error -> "error"
+                is Answer.Usage -> "usage"
+            }
+        activity.update { (it + Entry(System.currentTimeMillis(), command, result)).takeLast(MAX_ACTIVITY) }
+    }
+
+    private var lastLocation: Answer? = null
+    private var lastLocationAt = 0L
+
     private suspend fun location(): Answer {
+        if (!visible()) return Answer.Denied(NOT_IN_FRONT)
+        val now = SystemClock.elapsedRealtime()
+        lastLocation?.let {
+            if (now - lastLocationAt < LOCATION_EVERY_MS && (it !is Answer.Ok || context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION))) return it
+        }
         location.recheck()
         val v = location.updates().settle(LOCATION_MS) { !it.flag("granted") || it.flag("available") }
-        return when {
-            v == null || !v.flag("granted") -> Answer.Denied(NOT_ALLOWED.format("location"))
-            !v.flag("available") -> Answer.Error("no location yet; is location on, and the launcher in front?")
-            else -> Answer.Ok(v.without("granted", "available"))
-        }
+        if (!visible()) return Answer.Denied(NOT_IN_FRONT)
+        val answer =
+            when {
+                v == null || !v.flag("granted") -> Answer.Denied(NOT_ALLOWED.format("location"))
+                !v.flag("available") -> Answer.Error("no location yet; is location on?")
+                else -> Answer.Ok(v.without("granted", "available"))
+            }
+        lastLocation = answer
+        lastLocationAt = now
+        return answer
     }
 
     private suspend fun calendar(days: String?): Answer {
+        if (!visible()) return Answer.Denied(NOT_IN_FRONT)
         val n = if (days.isNullOrEmpty()) DAYS else days.toIntOrNull()?.takeIf { it in 1..MAX_DAYS } ?: return Answer.Usage("days: 1 to $MAX_DAYS")
-        val events = calendar.read(n, MAX_EVENTS) ?: return Answer.Denied(NOT_ALLOWED.format("calendar"))
+        val before = lastCall["calendar"]
+        if (!allow("calendar", CALENDAR_EVERY_MS)) return Answer.Denied(TOO_SOON.format("calendar", CALENDAR_EVERY_MS / 1000))
+        val events =
+            calendar.read(n, MAX_EVENTS) ?: run {
+                if (before == null) lastCall.remove("calendar") else lastCall["calendar"] = before
+                return Answer.Denied(NOT_ALLOWED.format("calendar"))
+            }
+        if (!visible()) return Answer.Denied(NOT_IN_FRONT)
         return Answer.Ok(Lst(events))
     }
 
@@ -338,10 +412,13 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "environment", "steps", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screen", "desk", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
+        const val NOT_IN_FRONT = "the launcher isn't on screen, so no widget could be showing this; bring it to the front and ask again"
+        const val TOO_SOON = "the %s was just read; wait at least %d seconds and ask again"
         const val LOCATION_MS = 10_000L
+        const val LOCATION_EVERY_MS = 5_000L
         const val AIRPODS_MS = 12_000L
         const val CONTROL_MS = 2_000L
         const val ENVIRONMENT_MS = 3_000L
@@ -350,6 +427,8 @@ class PhoneBridge(
         const val DAYS = 14
         const val MAX_DAYS = 366
         const val MAX_EVENTS = 1000
+        const val CALENDAR_EVERY_MS = 60_000L
+        const val MAX_ACTIVITY = 50
         val CONTROLS = Aap.MODES + listOf("next", "conversation", "oneBud", "earDetection", "adaptiveLevel")
 
         fun argument(text: String): Value =

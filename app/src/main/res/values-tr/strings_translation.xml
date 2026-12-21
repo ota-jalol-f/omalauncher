@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">çevrimdışı çeviri</string>
+    <string name="translation_subtitle">çeviri yapan uygulamalar için telefondaki çeviri modelleri</string>
+    <string name="translation_about">Çevirmenler burada indirilen dillerde, herhangi ikisi arasında internetsiz çalışır; İngilizce her biriyle gelir. Bir çevirmen seçtiğiniz dilleri Wi-Fi\'da kendisi indirir. Metin telefonda kalır.</string>
+    <string name="translation_pack">indirilen diğer her dilden ve dile · %1$s</string>
+    <string name="translation_no_model">%1$s → %2$s için çevrimdışı çeviri yok: dil paketini Ayarlar → çevrimdışı çeviri\'den indirin</string>
+    <string name="translation_unavailable">bu launcher sürümünde çevrimdışı çeviri yok</string>
+</resources>

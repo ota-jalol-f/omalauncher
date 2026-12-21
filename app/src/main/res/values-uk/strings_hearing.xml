@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">розпізнавання мовлення</string>
+    <string name="hearing_subtitle">моделі на телефоні для застосунків, що слухають</string>
+    <string name="hearing_delete">видалити · %1$s</string>
+    <string name="hearing_language_id">Розрізняє дві мови, коли кожній потрібна своя модель, наприклад українську й китайську. Завантаження %1$s.</string>
+    <string name="hearing_about">Застосунки й віджети, що слухають, використовують завантажені тут моделі: для кожної мови — найточнішу з тих, що її знають. Мовлення не залишає телефон.</string>
+    <string name="hearing_count">мов: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ мов, зокрема ті, яких не знають інші, але менш точно, ніж модель для конкретної мови · %1$s</string>
+    <string name="hearing_show">показати мови</string>
+    <string name="hearing_hide">сховати мови</string>
+    <string name="hearing_no_model">жодна модель не знає %1$s: завантаж потрібну в Налаштування → розпізнавання мовлення</string>
+    <string name="hearing_voices">Розрізняє голоси: застосунки, які просять, можуть підписати, хто сказав кожну фразу — A, B, C… Будь-якою мовою. Завантаження %1$s.</string>
+    <string name="hearing_timeline">Разом із відбитками голосу посекундно розуміє, хто говорить: фраза, яку сказали двоє, ділиться між ними, а голоси розрізняються надійніше. Завантаження %1$s.</string>
+</resources>

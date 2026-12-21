@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">nhận dạng giọng nói</string>
+    <string name="hearing_subtitle">mô hình giọng nói trên điện thoại cho ứng dụng biết lắng nghe</string>
+    <string name="hearing_delete">xóa · %1$s</string>
+    <string name="hearing_language_id">Phân biệt hai ngôn ngữ khi mỗi ngôn ngữ cần mô hình riêng, như tiếng Nga và tiếng Trung. Tải xuống %1$s.</string>
+    <string name="hearing_about">Ứng dụng và widget biết lắng nghe dùng các mô hình tải ở đây: với mỗi ngôn ngữ, mô hình chính xác nhất biết ngôn ngữ đó. Giọng nói không rời khỏi điện thoại.</string>
+    <string name="hearing_count">ngôn ngữ: %1$d · %2$s</string>
+    <string name="hearing_universal">Hơn 1600 ngôn ngữ, kể cả những ngôn ngữ các mô hình khác không biết, nhưng kém chính xác hơn mô hình dành riêng cho một ngôn ngữ · %1$s</string>
+    <string name="hearing_show">hiện ngôn ngữ</string>
+    <string name="hearing_hide">ẩn ngôn ngữ</string>
+    <string name="hearing_no_model">không mô hình nào biết %1$s: hãy tải một mô hình trong Cài đặt → nhận dạng giọng nói</string>
+    <string name="hearing_voices">Phân biệt giọng nói: ứng dụng yêu cầu có thể ghi ai đã nói mỗi câu, A, B, C… Với mọi ngôn ngữ. Tải xuống %1$s.</string>
+    <string name="hearing_timeline">Cùng với dấu giọng nói, biết ai đang nói theo từng giây: một câu hai người cùng nói được tách ra cho từng người, và giọng nói được phân biệt chắc chắn hơn. Tải xuống %1$s.</string>
+</resources>

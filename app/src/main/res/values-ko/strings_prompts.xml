@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI</string>
+    <string name="ai_agents">에이전트</string>
+    <string name="prompts_title">프롬프트</string>
+    <string name="prompts_intro">각 에이전트 버튼이 에이전트에게 전달하는 내용입니다. %1$s에 있는 파일이며, 업데이트는 직접 수정한 파일을 건드리지 않고, 초기화하면 이전 파일을 .bak으로 보관합니다.</string>
+    <string name="prompts_new_widget">새 위젯</string>
+    <string name="prompts_new_face">새 전체 화면 위젯</string>
+    <string name="prompts_new_app">새 앱</string>
+    <string name="prompts_new_panel">새 패널</string>
+    <string name="prompts_new_keybar">새 키 바</string>
+    <string name="prompts_new_strip">새 최근 앱 바</string>
+    <string name="prompts_edit_owl">수정</string>
+    <string name="prompts_fix">패키지 수정</string>
+    <string name="prompts_edit_by_voice">음성으로 수정</string>
+    <string name="prompts_publish">스토어에 게시</string>
+    <string name="prompts_check_secrets">비밀 정보 확인</string>
+    <string name="prompts_as_authors">작성자 버전대로</string>
+    <string name="prompts_edited">수정됨</string>
+    <string name="prompts_author_newer">수정됨 · 작성자의 새 버전이 있음</string>
+    <string name="prompts_edit">수정</string>
+    <string name="prompts_compare">비교</string>
+    <string name="prompts_reset">초기화</string>
+    <string name="prompts_reset_all">모두 초기화</string>
+    <string name="ai_widgets">위젯 및 앱</string>
+    <string name="ai_widgets_intro">스스로 선택하지 않는 위젯과 앱에서 agent(\"claude\")가 사용하는 것</string>
+    <string name="ai_model">모델</string>
+    <string name="ai_effort">노력 수준</string>
+    <string name="ai_default">기본값</string>
+    <string name="ai_effort_low">낮음</string>
+    <string name="ai_effort_medium">보통</string>
+    <string name="ai_effort_high">높음</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">휴대전화의 모델</string>
+    <string name="ai_phone_model_about">휴대폰이 인터넷에 연결되지 않았을 때 어시스턴트에서 답합니다. 대화하고 ~/notes에 메모를 남깁니다. 작동하는 동안 약 3GB의 메모리를 사용합니다 · %1$s</string>
+    <string name="ai_phone_model_memory">이 모델은 메모리가 8GB 이상인 휴대전화가 필요합니다.</string>
+    <string name="ai_voice_app">음성 비서</string>
+    <string name="ai_voice_app_assistant">채팅, 음성, 에이전트. 오프라인에서도 응답</string>
+    <string name="ai_voice_app_voice">원작자 버전</string>
+    <string name="ai_voice_app_picked">사용 중</string>
+    <string name="ai_voice_app_pick">선택</string>
+</resources>

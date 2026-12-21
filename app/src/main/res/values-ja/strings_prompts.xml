@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI</string>
+    <string name="ai_agents">エージェント</string>
+    <string name="prompts_title">プロンプト</string>
+    <string name="prompts_intro">各エージェントボタンがエージェントに伝える内容。%1$s のファイルです。編集したものは更新で上書きされず、リセットすると古いものを .bak として残します。</string>
+    <string name="prompts_new_widget">新しいウィジェット</string>
+    <string name="prompts_new_face">新しいフェイス</string>
+    <string name="prompts_new_app">新しいアプリ</string>
+    <string name="prompts_new_panel">新しいパネル</string>
+    <string name="prompts_new_keybar">新しいキーバー</string>
+    <string name="prompts_new_strip">新しいアプリストリップ</string>
+    <string name="prompts_edit_owl">編集</string>
+    <string name="prompts_fix">パッケージを修復</string>
+    <string name="prompts_edit_by_voice">音声で編集</string>
+    <string name="prompts_publish">ストアに公開</string>
+    <string name="prompts_check_secrets">秘密情報を確認</string>
+    <string name="prompts_as_authors">作者のまま</string>
+    <string name="prompts_edited">編集済み</string>
+    <string name="prompts_author_newer">編集済み · 作者の新しい版あり</string>
+    <string name="prompts_edit">編集</string>
+    <string name="prompts_compare">比較</string>
+    <string name="prompts_reset">リセット</string>
+    <string name="prompts_reset_all">すべてリセット</string>
+    <string name="ai_widgets">ウィジェットとアプリ</string>
+    <string name="ai_widgets_intro">自分で選ばないウィジェットとアプリで agent(\"claude\") が使う設定</string>
+    <string name="ai_model">モデル</string>
+    <string name="ai_effort">思考量</string>
+    <string name="ai_default">既定</string>
+    <string name="ai_effort_low">低</string>
+    <string name="ai_effort_medium">中</string>
+    <string name="ai_effort_high">高</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">スマホ上のモデル</string>
+    <string name="ai_phone_model_about">スマホがインターネットにつながっていないときにアシスタントで答えます：会話し、~/notes にメモを取ります。動作中は約 3 GB のメモリを使います · %1$s</string>
+    <string name="ai_phone_model_memory">このモデルには 8 GB 以上のメモリを持つスマホが必要です。</string>
+    <string name="ai_voice_app">音声アシスタント</string>
+    <string name="ai_voice_app_assistant">チャット、音声、エージェント。オフラインでも応答</string>
+    <string name="ai_voice_app_voice">作者版</string>
+    <string name="ai_voice_app_picked">使用中</string>
+    <string name="ai_voice_app_pick">選ぶ</string>
+</resources>

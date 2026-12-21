@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">tłumaczenie offline</string>
+    <string name="translation_subtitle">modele tłumaczenia na telefonie dla aplikacji, które tłumaczą</string>
+    <string name="translation_about">Tłumacze działają bez internetu w pobranych tutaj językach, między dowolnymi dwoma z nich; angielski jest w każdym. Wybrane języki tłumacz pobiera sam przez Wi-Fi. Tekst zostaje na telefonie.</string>
+    <string name="translation_pack">z i na każdy inny pobrany język · %1$s</string>
+    <string name="translation_no_model">brak tłumaczenia offline %1$s → %2$s: pobierz pakiet językowy w Ustawienia → tłumaczenie offline</string>
+    <string name="translation_unavailable">ta wersja launchera nie ma tłumaczenia offline</string>
+</resources>

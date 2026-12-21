@@ -1,0 +1,114 @@
+AT_EXECFN is the file as execve() was given it, as the kernel's
+
+The kernel sets AT_EXECFN to the filename execve() was called with, a symlink's own path; Burrow
+set the program it resolved to. Programs that tell how they were called from it broke: mise 2026.12
+reads it for its shims, so `claude` (a symlink to mise) ran mise itself ("unexpected argument -p").
+The path is kept as given and passed in the state; /proc/self/exe stays the resolved program.
+
+diff --git a/src/burrow.h b/src/burrow.h
+index 61b9990..b156894 100644
+--- a/src/burrow.h
++++ b/src/burrow.h
+@@ -205,6 +205,7 @@ struct config {
+     uint32_t groups[MAX_GROUPS]; /* its supplementary groups, emulated */
+     int group_count;
+     char exe[PATH_MAX];      /* the guest program, as a guest path */
++    char execfn[PATH_MAX];   /* the file as execve() was given it, AT_EXECFN: a symlink's own path, as the kernel's */
+     char host_exe[PATH_MAX]; /* and as a host path */
+     char name[16];           /* its process name: the file execve() was given */
+     uint16_t dns_port;       /* the app's DNS proxy on 127.0.0.1, 0 if none */
+@@ -264,7 +265,7 @@ __attribute__((noreturn)) void die(const char* a, const char* b);
+ /* config.c */
+ void set_root_alias(void);
+ /* The state for a new program @exe (guest path), @host_exe, named @name. */
+-long encode_config(char* to, long size, const char* exe, const char* host_exe, const char* name);
++long encode_config(char* to, long size, const char* exe, const char* host_exe, const char* name, const char* execfn);
+ int decode_config(const char* s);
+ 
+ /* path.c */
+diff --git a/src/config.c b/src/config.c
+index 06015bd..67e52e5 100644
+--- a/src/config.c
++++ b/src/config.c
+@@ -41,9 +41,9 @@ static char* put_number(char* at, char* end, unsigned long value) {
+     return put(at, end, digits);
+ }
+ 
+-long encode_config(char* to, long size, const char* exe, const char* host_exe, const char* name) {
++long encode_config(char* to, long size, const char* exe, const char* host_exe, const char* name, const char* execfn) {
+     char* end = to + size;
+-    char* at = put(to, end, "11");
++    char* at = put(to, end, "12");
+     at = put_number(at, end, cfg.kgsl_rdev);
+     at = put(at, end, cfg.root);
+     at = put(at, end, cfg.self);
+@@ -53,6 +53,7 @@ long encode_config(char* to, long size, const char* exe, const char* host_exe, c
+     at = put(at, end, exe);
+     at = put(at, end, host_exe);
+     at = put(at, end, name);
++    at = put(at, end, execfn);
+     at = put_number(at, end, cfg.dns_port);
+     at = put(at, end, cfg.stats);
+     at = put(at, end, cfg.ipc);
+@@ -106,7 +107,7 @@ static int take_number(const char** s, unsigned long* value) {
+ int decode_config(const char* s) {
+     char version[8];
+     unsigned long v;
+-    if (!take(&s, version, sizeof(version)) || !same(version, "11")) return 0;
++    if (!take(&s, version, sizeof(version)) || !same(version, "12")) return 0;
+     if (!take_number(&s, &v)) return 0;
+     cfg.kgsl_rdev = v;
+     if (!take(&s, cfg.root, sizeof(cfg.root)) || !take(&s, cfg.self, sizeof(cfg.self))) return 0;
+@@ -119,7 +120,7 @@ int decode_config(const char* s) {
+         cfg.ids[i] = (uint32_t) v;
+     }
+     if (!take(&s, cfg.exe, sizeof(cfg.exe)) || !take(&s, cfg.host_exe, sizeof(cfg.host_exe)) ||
+-        !take(&s, cfg.name, sizeof(cfg.name)))
++        !take(&s, cfg.name, sizeof(cfg.name)) || !take(&s, cfg.execfn, sizeof(cfg.execfn)))
+         return 0;
+     if (!take_number(&s, &v) || v > 65535) return 0;
+     cfg.dns_port = (uint16_t) v;
+diff --git a/src/elf.c b/src/elf.c
+index 902b5c6..e7b9ef6 100644
+--- a/src/elf.c
++++ b/src/elf.c
+@@ -152,7 +152,7 @@ void load_and_run(long* sp) {
+         case AT_PHNUM: a[1] = program.phnum; break;
+         case AT_BASE: a[1] = interpreter.base; break;
+         case AT_ENTRY: a[1] = program.entry; break;
+-        case AT_EXECFN: a[1] = (uint64_t) cfg.exe; break;
++        case AT_EXECFN: a[1] = (uint64_t) (cfg.execfn[0] ? cfg.execfn : cfg.exe); break;
+         }
+     }
+     sys(NR_prctl, 15 /* PR_SET_NAME */, cfg.name, 0, 0);
+diff --git a/src/trap.c b/src/trap.c
+index 1918ade..e209879 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -1021,6 +1021,8 @@ long emulate_execve(long dirfd, const char* path, char* const* argv, char* const
+         r = guest_absolute(dirfd, path, guest);
+     }
+     if (r < 0) return r;
++    char given[PATH_MAX];
++    if (copy(given, sizeof(given), empty(path) ? guest : path) < 0) return -ENAMETOOLONG;
+     /* The process name: the base name of the file execve() was given. */
+     char name[16];
+     const char* b = guest;
+@@ -1092,7 +1094,7 @@ long emulate_execve(long dirfd, const char* path, char* const* argv, char* const
+     while (envp != 0 && envp[envc] != 0) envc++;
+ 
+     long words = head_count + argc + envc + 3;
+-    long state_size = 3 * PATH_MAX + MAX_BINDS * 800;
++    long state_size = 4 * PATH_MAX + MAX_BINDS * 800;
+     long size = words * 8 + state_size;
+     char** block = map(size);
+     if (block == 0) return -ENOMEM;
+@@ -1107,7 +1109,7 @@ long emulate_execve(long dirfd, const char* path, char* const* argv, char* const
+     if (set_ids_mode & S_ISGID) set_id(EGID, 0), set_id(SGID, 0), set_id(FSGID, 0);
+     long exec_fd = x86_host[0] ? sys(NR_openat, AT_FDCWD, x86_host, O_RDONLY, 0) : -1;
+     cfg.exec_fd = exec_fd;
+-    r = x86_host[0] && exec_fd < 0 ? exec_fd : encode_config(state + 7, state_size - 7, resolved, host, name);
++    r = x86_host[0] && exec_fd < 0 ? exec_fd : encode_config(state + 7, state_size - 7, resolved, host, name, given);
+     cfg.exec_fd = -1;
+     for (int i = 0; i < ID_COUNT; i++) set_id(i, old_ids[i]);
+     if (r < 0) {

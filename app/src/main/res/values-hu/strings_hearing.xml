@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">beszédfelismerés</string>
+    <string name="hearing_subtitle">beszédmodellek a telefonon a figyelő alkalmazásoknak</string>
+    <string name="hearing_delete">törlés · %1$s</string>
+    <string name="hearing_language_id">Megkülönböztet két nyelvet, ha mindegyiknek saját modell kell, például az oroszt és a kínait. %1$s letöltés.</string>
+    <string name="hearing_about">A figyelő alkalmazások és widgetek az itt letöltött modelleket használják: minden nyelvhez a legpontosabbat, amely ismeri. A beszéd a telefonon marad.</string>
+    <string name="hearing_count">nyelvek: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ nyelv, köztük azok is, amelyeket a többi nem ismer, de kevésbé pontosan, mint egy adott nyelvre készült modell · %1$s</string>
+    <string name="hearing_show">nyelvek megjelenítése</string>
+    <string name="hearing_hide">nyelvek elrejtése</string>
+    <string name="hearing_no_model">egyik beszédmodell sem ismeri ezt a nyelvet: %1$s; töltsön le egyet a Beállítások → beszédfelismerés menüben</string>
+    <string name="hearing_voices">Megkülönbözteti a hangokat: a kérő alkalmazások jelölhetik, ki mondta az egyes mondatokat, A, B, C… Bármely nyelven. %1$s letöltés.</string>
+    <string name="hearing_timeline">A hangujjlenyomatokkal másodpercről másodpercre megállapítja, ki beszél: a két ember közös mondatát szétosztja köztük, és a hangokat biztosabban különbözteti meg. %1$s letöltés.</string>
+</resources>

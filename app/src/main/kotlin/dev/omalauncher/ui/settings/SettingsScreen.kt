@@ -1,6 +1,7 @@
 package dev.omalauncher.ui.settings
 
 import dev.omalauncher.ui.LocalPanelScrollEnd
+import android.os.Build
 import android.app.role.RoleManager
 import android.content.Intent
 import android.provider.Settings
@@ -94,8 +95,11 @@ fun SettingsScreen(
     onGestures: () -> Unit,
     onPermissions: () -> Unit,
     onComputers: () -> Unit,
+    onHearing: () -> Unit,
+    onTranslation: () -> Unit,
     onHallOfFame: () -> Unit,
     onBackup: () -> Unit,
+    onDesk: () -> Unit,
 ) {
     val context = LocalContext.current
     val linux by runtime.bootstrap.state.collectAsState()
@@ -146,15 +150,18 @@ fun SettingsScreen(
                 SettingsRow(R.string.settings_linux, linuxStatus, onLinux),
                 if (installed) {
                     SettingsRow(
-                        R.string.settings_agents,
+                        R.string.ai_title,
                         runtime.agents.default?.let { stringResource(R.string.settings_agents_default, it.name) } ?: stringResource(R.string.settings_agents_install),
                         onAgents,
                     )
                 } else {
-                    SettingsRow(R.string.settings_agents, needsLinux, onLinux)
+                    SettingsRow(R.string.ai_title, needsLinux, onLinux)
                 },
                 SettingsRow(R.string.settings_packages, if (!installed) needsLinux else if (missingApps > 0) stringResource(R.string.settings_packages_missing, missingApps) else stringResource(R.string.settings_packages_subtitle), if (installed) onPackages else onLinux),
                 SettingsRow(R.string.link_computers_title, linkedComputersStatus(runtime), onComputers),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) SettingsRow(R.string.desk_service_title, deskServiceStatus(runtime), onDesk) else null,
+                SettingsRow(R.string.hearing_title, stringResource(R.string.hearing_subtitle), onHearing),
+                SettingsRow(R.string.translation_title, stringResource(R.string.translation_subtitle), onTranslation),
                 if (notHome) {
                     SettingsRow(R.string.settings_home_app, stringResource(R.string.settings_home_app_subtitle)) {
                         askHome.launch(roles.createRequestRoleIntent(RoleManager.ROLE_HOME))
@@ -318,8 +325,15 @@ private fun UpdatesBox(
             // Play restarts the launcher, which would cut a running system or widget update off halfway.
             val launcherReady = launcher.available && !busy
             val line = launcher.version?.let { stringResource(R.string.settings_launcher_update_github, BuildConfig.VERSION_NAME, it) } ?: stringResource(R.string.settings_launcher_update_available)
-            if (launcher.available) UpdateLines(listOf(line), launcherReady) { launcher.start(playScreen) }
-            if (launcher.failed) BasicText(stringResource(R.string.settings_launcher_update_failed), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+            if (launcher.available) UpdateLines(listOf(line), launcherReady, maxLinesEach = 3) { launcher.start(playScreen) }
+            launcher.progress?.let { p ->
+                val text = if (p >= 100) stringResource(R.string.settings_launcher_update_installing) else stringResource(R.string.settings_launcher_update_downloading, p)
+                BasicText(text, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            }
+            if (launcher.failed) {
+                val text = launcher.problem?.let { stringResource(R.string.settings_launcher_update_failed_because, it) } ?: stringResource(R.string.settings_launcher_update_failed)
+                BasicText(text, style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+            }
         }
     }
 }
@@ -380,7 +394,7 @@ private fun WidgetUpdatesRows(
             markets.any { it.refreshedAt == 0L } -> listOf(stringResource(R.string.settings_not_checked))
             else -> listOf(stringResource(R.string.settings_up_to_date, ago(markets.minOf { it.refreshedAt })))
         }
-    UpdateLines(lines, ready.isNotEmpty() && !engine.updating && !checking, engine::updateAll)
+    UpdateLines(lines, ready.isNotEmpty() && !engine.updating && !checking, onUpdate = engine::updateAll)
     if (!engine.updating && !checking && held.isNotEmpty()) {
         val names = held.joinToString { it.line }
         BasicText(stringResource(R.string.settings_updates_held, names), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
@@ -392,13 +406,14 @@ private fun WidgetUpdatesRows(
 private fun UpdateLines(
     lines: List<String>,
     ready: Boolean,
+    maxLinesEach: Int = 1,
     onUpdate: () -> Unit,
 ) {
     val shown = if (lines.size > MAX_LINES) lines.take(MAX_LINES - 1) + stringResource(R.string.settings_more_lines, lines.size - MAX_LINES + 1) else lines
     val style = Mono.copy(color = if (ready) Palette.accent else Palette.muted, fontSize = TextSize.Small)
     Row {
         Column(Modifier.weight(1f).padding(top = 4.dp)) {
-            for (line in shown) BasicText(line, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            for (line in shown) BasicText(line, style = style, maxLines = maxLinesEach, overflow = TextOverflow.Ellipsis)
         }
         if (ready) BracketAction(stringResource(R.string.settings_update), Palette.accent, onClick = onUpdate)
     }

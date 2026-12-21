@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">%1$s öffnen mit</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">mikrofon</string>
+    <string name="audio_mic_on">mikrofon an</string>
+    <string name="home_rename">umbenennen</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">home-ordner</string>
+    <string name="settings_launcher_update_downloading">update wird geladen… %1$d %%</string>
+    <string name="settings_launcher_update_installing">wird installiert…</string>
+    <string name="settings_launcher_update_failed_because">update fehlgeschlagen: %1$s</string>
+    <string name="style_behavior">verhalten</string>
+    <string name="style_layout_lock">desktop sperren</string>
+    <string name="style_rotation">drehen</string>
+    <string name="style_prompt_bar">eingabeleiste</string>
+    <string name="style_folders">ordner</string>
+    <string name="style_folders_closed">geschlossener ordner</string>
+    <string name="style_folders_icons">symbole</string>
+    <string name="style_folders_plate">wie ein symbol</string>
+    <string name="style_folders_open">öffnet</string>
+    <string name="style_folders_center">in der mitte</string>
+    <string name="style_folders_in_place">aus seinem symbol</string>
+    <string name="style_folders_dim">abdunkeln</string>
+    <string name="style_folders_labels">app-namen</string>
+    <string name="style_folders_apps">apps</string>
+    <string name="style_folders_as_home">wie auf dem startbildschirm</string>
+    <string name="style_subgrid">feinraster</string>
+    <string name="pages_make_home">zum start machen</string>
+    <string name="gestures_notifications">benachrichtigungen</string>
+    <string name="gestures_quick_settings">schnelleinstellungen</string>
+    <string name="gestures_zones">nach bereich: links, mitte, rechts</string>
+    <string name="gestures_zone_left">linkes drittel</string>
+    <string name="gestures_zone_center">mittleres drittel</string>
+    <string name="gestures_zone_right">rechtes drittel</string>
+    <string name="gestures_zone_same">wie überall</string>
+</resources>

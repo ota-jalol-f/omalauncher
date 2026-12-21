@@ -98,6 +98,15 @@ class ManagedFiles(
     fun records(file: File) = file.relativeTo(base).path in load()
 
     fun isUntouched(file: File) = load()[file.relativeTo(base).path]?.let { it == hash(file) } == true
+    fun recorded(file: File): String? = load()[file.relativeTo(base).path]
+
+    fun replace(
+        file: File,
+        bytes: ByteArray,
+    ) {
+        writeAtomically(file, bytes)
+        save(load() + (file.relativeTo(base).path to sha256Hex(bytes)))
+    }
 
     private fun load(): Map<String, String> {
         val json = Versioned.readFile(manifest, VERSION) ?: return emptyMap()

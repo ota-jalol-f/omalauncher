@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">เปิด %1$s ด้วย</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">ไมโครโฟน</string>
+    <string name="audio_mic_on">เปิดไมโครโฟนอยู่</string>
+    <string name="home_rename">เปลี่ยนชื่อ</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">โฟลเดอร์โฮม</string>
+    <string name="settings_launcher_update_downloading">กำลังดาวน์โหลดอัปเดต… %1$d%%</string>
+    <string name="settings_launcher_update_installing">กำลังติดตั้ง…</string>
+    <string name="settings_launcher_update_failed_because">อัปเดตไม่ได้: %1$s</string>
+    <string name="style_behavior">การทำงาน</string>
+    <string name="style_layout_lock">ล็อกการจัดวางหน้าจอหลัก</string>
+    <string name="style_rotation">การหมุน</string>
+    <string name="style_prompt_bar">แถบพรอมต์</string>
+    <string name="style_folders">โฟลเดอร์</string>
+    <string name="style_folders_closed">โฟลเดอร์ที่ปิดอยู่</string>
+    <string name="style_folders_icons">ไอคอน</string>
+    <string name="style_folders_plate">เป็นไอคอน</string>
+    <string name="style_folders_open">การเปิด</string>
+    <string name="style_folders_center">ตรงกลาง</string>
+    <string name="style_folders_in_place">จากไอคอน</string>
+    <string name="style_folders_dim">หรี่พื้นหลัง</string>
+    <string name="style_folders_labels">ชื่อแอป</string>
+    <string name="style_folders_apps">แอป</string>
+    <string name="style_folders_as_home">เหมือนหน้าจอหลัก</string>
+    <string name="style_subgrid">กริดย่อย</string>
+    <string name="pages_make_home">ตั้งเป็นหน้าหลัก</string>
+    <string name="gestures_notifications">การแจ้งเตือน</string>
+    <string name="gestures_quick_settings">การตั้งค่าด่วน</string>
+    <string name="gestures_zones">ตามโซน: ซ้าย กลาง ขวา</string>
+    <string name="gestures_zone_left">หนึ่งในสามด้านซ้าย</string>
+    <string name="gestures_zone_center">หนึ่งในสามตรงกลาง</string>
+    <string name="gestures_zone_right">หนึ่งในสามด้านขวา</string>
+    <string name="gestures_zone_same">เหมือนที่อื่น</string>
+</resources>

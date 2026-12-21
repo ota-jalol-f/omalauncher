@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">オフライン翻訳</string>
+    <string name="translation_subtitle">翻訳するアプリのためのスマホ上の翻訳モデル</string>
+    <string name="translation_about">翻訳はここでダウンロードした言語どうしなら、インターネットなしで動きます。英語はどの言語にも含まれます。翻訳アプリは選んだ言語をWi-Fiで自動的にダウンロードします。テキストはスマホから出ません。</string>
+    <string name="translation_pack">ダウンロード済みの他の言語と双方向 · %1$s</string>
+    <string name="translation_no_model">%1$s → %2$s のオフライン翻訳がありません：設定 → オフライン翻訳 で言語パックをダウンロードしてください</string>
+    <string name="translation_unavailable">このランチャーのビルドにはオフライン翻訳がありません</string>
+</resources>

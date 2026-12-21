@@ -13,6 +13,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.ui.Icons
+import dev.omalauncher.theme.Style
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -79,6 +86,7 @@ internal fun PagesScreen(
 ) {
     val engine = runtime.widgets
     val pages = engine.pages
+    val home = if (pages.isEmpty()) null else homePageIn(pages, LauncherStyle.homePage)
     // One state for good: the handles' gestures outlive compositions.
     var order by remember { mutableStateOf(pages) }
     var dragged by remember { mutableStateOf<Int?>(null) }
@@ -122,6 +130,8 @@ internal fun PagesScreen(
                         items = engine.itemsOn(page),
                         owner = engine.layout.owner(engine.itemsOn(page)) as? WidgetItem,
                         lifted = lifted,
+                        home = page == home,
+                        onMakeHome = { runtime.style.update { it.with(Style.HOME_PAGE, page) } },
                         onAgent = onAgent,
                         onShare = onShare,
                         onRemove = { removing = page },
@@ -233,6 +243,8 @@ private fun PageRow(
     items: List<HomeItem>,
     owner: WidgetItem?,
     lifted: Boolean,
+    home: Boolean,
+    onMakeHome: () -> Unit,
     onAgent: (title: String, command: (bin: String) -> String) -> Unit,
     onShare: (WidgetSpec) -> Unit,
     onRemove: () -> Unit,
@@ -258,10 +270,19 @@ private fun PageRow(
                     when {
                         spec?.error != null -> stringResource(R.string.pages_doesnt_compile)
                         spec != null -> stringResource(R.string.pages_face)
-                        page == 1 -> stringResource(R.string.pages_home)
                         else -> ""
                     },
                     style = Mono.copy(color = if (spec?.error != null) Palette.red else Palette.muted, fontSize = TextSize.Small),
+                )
+                Image(
+                    Icons.Home,
+                    stringResource(if (home) R.string.pages_home else R.string.pages_make_home),
+                    Modifier
+                        .offset(x = 8.dp, y = (-8).dp)
+                        .then(if (home) Modifier else Modifier.clickable(onClick = onMakeHome))
+                        .padding(8.dp)
+                        .size(20.dp),
+                    colorFilter = ColorFilter.tint(if (home) Palette.accent else Palette.muted),
                 )
             }
             FlowRow(Modifier.offset(x = (-8).dp)) {

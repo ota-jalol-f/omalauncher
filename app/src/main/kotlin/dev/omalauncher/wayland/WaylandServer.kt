@@ -8,6 +8,7 @@ import android.view.Choreographer
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
+import kotlin.math.ceil
 
 private const val TAG = "wl.server"
 
@@ -18,32 +19,61 @@ internal const val MAX_CLIENTS = 256
 data class OutputInfo(
     val widthPx: Int,
     val heightPx: Int,
-    val scale: Int,
+    val factor: Float,
     val physicalWidthMm: Int,
     val physicalHeightMm: Int,
-)
+) {
+    val scale = ceil(factor - 0.01f).toInt().coerceAtLeast(1)
+}
 
 interface WindowManagerHooks {
     fun toplevelCreated(toplevel: XdgToplevel)
 
     fun toplevelDestroyed(toplevel: XdgToplevel)
+
+    fun toplevelAsked(
+        toplevel: XdgToplevel,
+        what: WindowAsk,
+    )
+
+    fun toplevelActivated(toplevel: XdgToplevel)
+
+    fun textFieldChanged(editing: Boolean)
+
+    fun inputPanelAsked()
 }
 
 class WaylandServer(
     private val socketPath: String,
     val windowManager: WindowManagerHooks,
+    private val takesGpuFrames: () -> Boolean = { false },
 ) {
     val globals =
         listOf(
             Global("wl_compositor", 4, ::CompositorResource),
             Global("wl_subcompositor", 1, ::SubcompositorResource),
             Global("wl_shm", 1, ::ShmResource),
-            Global("wl_output", 3, ::OutputResource),
+            Global("zwp_linux_dmabuf_v1", 4, ::DmabufResource) { takesGpuFrames() && GpuFrames.ready },
+            Global(HardwareBuffers.IFACE, 1, ::HardwareBuffers) { takesGpuFrames() && GpuFrames.ready },
+            Global("wl_output", 4, ::OutputResource),
             Global("wl_seat", 5, ::SeatResource),
             Global("wl_data_device_manager", 3, ::DataDeviceManager),
             Global("xdg_wm_base", 3, ::XdgWmBase),
             Global("zxdg_decoration_manager_v1", 1, ::DecorationManager),
             Global("zwp_text_input_manager_v3", 1, ::TextInputManager),
+            Global("zwp_text_input_manager_v1", 1, ::TextInputManagerV1),
+            Global("wp_cursor_shape_manager_v1", 1, ::CursorShapeManager),
+            Global("wp_viewporter", 1, ::Viewporter),
+            Global("wp_fractional_scale_manager_v1", 1, ::FractionalScaleManager),
+            Global("wp_single_pixel_buffer_manager_v1", 1, ::SinglePixelManager),
+            Global("wp_presentation", 1, ::Presentation),
+            Global("zwp_primary_selection_device_manager_v1", 1, ::PrimaryDeviceManager),
+            Global("zwp_pointer_constraints_v1", 1, ::PointerConstraints),
+            Global("zwp_relative_pointer_manager_v1", 1, ::RelativePointerManager),
+            Global("xdg_activation_v1", 1, ::Activation),
+            Global("zwp_idle_inhibit_manager_v1", 1, ::IdleInhibitManager),
+            Global("zwp_keyboard_shortcuts_inhibit_manager_v1", 1, ::ShortcutsInhibitManager),
+            Global("zxdg_output_manager_v1", 3, ::XdgOutputManager),
             Global("org_kde_kwin_server_decoration_manager", 1, ::ServerDecorationManager),
         )
 
@@ -52,9 +82,11 @@ class WaylandServer(
     val popups = mutableListOf<XdgPopup>()
     val input = Input(this)
     val selection = Selection(this)
+    val primary = PrimarySelection(this)
+    val tokens = LinkedHashSet<String>()
 
     @Volatile
-    var output = OutputInfo(1080, 1920, 2, 70, 150)
+    var output = OutputInfo(1080, 1920, 2f, 70, 150)
         private set
 
     private val inputThread = Executors.newSingleThreadExecutor { Thread(it, "wl-input") }
@@ -100,7 +132,11 @@ class WaylandServer(
     fun updateOutput(info: OutputInfo) {
         if (info == output) return
         output = info
-        clients.forEach { c -> outputsOf(c).forEach { it.sendState() } }
+        clients.forEach { c ->
+            outputsOf(c).forEach { it.sendState() }
+            c.all(XdgOutput::class.java).forEach(XdgOutput::tell)
+            c.all(FractionalScale::class.java).forEach(FractionalScale::tell)
+        }
     }
 
     fun toplevelOf(surface: Surface): XdgToplevel? {
@@ -129,6 +165,8 @@ class WaylandServer(
     }
 
     fun contentChanged(surface: Surface) {
+        val cursor = synchronized(this) { surface.role as? CursorSurface }
+        cursor?.onCommit()
         synchronized(this) { toplevelOf(surface)?.renderer }?.requestFrame()
     }
 

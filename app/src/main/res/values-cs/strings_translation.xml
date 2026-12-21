@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">offline překlad</string>
+    <string name="translation_subtitle">modely překladu v telefonu pro aplikace, které překládají</string>
+    <string name="translation_about">Překladače fungují bez internetu v jazycích stažených zde, mezi libovolnými dvěma z nich; angličtina je součástí každého. Jazyky, které vyberete, si překladač stáhne sám přes Wi-Fi. Text zůstává v telefonu.</string>
+    <string name="translation_pack">z a do jakéhokoli jiného staženého jazyka · %1$s</string>
+    <string name="translation_no_model">žádný offline překlad %1$s → %2$s: stáhněte jeho jazykový balíček v Nastavení → offline překlad</string>
+    <string name="translation_unavailable">tato verze launcheru nemá offline překlad</string>
+</resources>

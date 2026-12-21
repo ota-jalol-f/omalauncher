@@ -113,7 +113,7 @@
     <string name="linux_measuring">calcolo…</string>
     <string name="linux_remove">rimuovi linux</string>
     <string name="linux_remove_ask">rimuovere linux?</string>
-    <string name="linux_remove_body">Elimina app Linux, agenti di programmazione, pacchetti e tutto ciò che c’è in /root, come Downloads. Temi, sfondi, widget e la tua schermata home restano.</string>
+    <string name="linux_remove_body">Elimina app Linux, agenti di programmazione, pacchetti e tutto ciò che c’è in ~, come Downloads. Temi, sfondi, widget e la tua schermata home restano.</string>
     <string name="linux_remove_confirm">rimuovi</string>
     <string name="linux_cancel">annulla</string>
     <string name="linux_gpu_title">accelerazione gpu</string>
@@ -243,4 +243,27 @@
     <string name="packages_missing">mancanti (%1$d)</string>
     <string name="packages_missing_about">dalla tua importazione o richiesti dai tuoi widget.</string>
     <string name="packages_missing_forget">dimentica l\'elenco</string>
+    <string name="linux_engine_title">motore Linux</string>
+    <string name="linux_engine_proot_about">collaudato</string>
+    <string name="linux_engine_burrow_about">nuovo: più veloce con i file, consuma meno batteria</string>
+    <string name="linux_engine_switching">cambio motore, Linux si riavvia…</string>
+    <string name="linux_engine_failed">L\'altro motore non si è avviato su questo telefono, quindi resta questo.</string>
+    <string name="linux_engine_body">Linux si riavvia: le sue app, i terminali e gli agenti si chiudono e il loro lavoro si interrompe. File e programmi restano, e puoi tornare indietro quando vuoi.</string>
+    <string name="linux_engine_switch">passa a %1$s</string>
+    <string name="linux_step_secrets">Installazione del portachiavi</string>
+    <string name="linux_step_portal">Passaggio del tema chiaro o scuro a Linux</string>
+    <string name="linux_user_title">utente</string>
+    <string name="linux_user_about">%1$s · i programmi girano con questo utente, sudo dà root</string>
+    <string name="linux_user_rename">rinomina</string>
+    <string name="linux_step_x11">Supporto ai vecchi programmi X11</string>
+    <string name="linux_apps_channel">App Linux</string>
+    <string name="linux_media_channel">Riproduzione in Linux</string>
+    <string name="linux_apps_quiet_channel">App Linux, silenziose</string>
+    <string name="linux_step_screencast">Preparazione della condivisione dello schermo per i programmi Linux</string>
+    <string name="linux_step_theme">Preparazione del tema scuro per i programmi Linux</string>
+    <string name="linux_system">Sistema Linux</string>
+    <string name="linux_system_note">Ognuno ha i suoi file e programmi. Cambiare riavvia il launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (prova)</string>
+    <string name="linux_step_omarchy">Installazione di Omarchy</string>
 </resources>

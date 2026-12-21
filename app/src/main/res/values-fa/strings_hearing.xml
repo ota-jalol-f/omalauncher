@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">تشخیص گفتار</string>
+    <string name="hearing_subtitle">مدل‌های گفتار روی گوشی برای برنامه‌هایی که گوش می‌دهند</string>
+    <string name="hearing_delete">حذف · %1$s</string>
+    <string name="hearing_language_id">دو زبانی را که هر کدام مدل خودش را لازم دارد، مثل روسی و چینی، از هم تشخیص می‌دهد. دانلود %1$s.</string>
+    <string name="hearing_about">برنامه‌ها و ابزارک‌هایی که گوش می‌دهند از مدل‌های دانلودشده در اینجا استفاده می‌کنند: برای هر زبان دقیق‌ترین مدلی که آن را می‌شناسد. گفتار از گوشی خارج نمی‌شود.</string>
+    <string name="hearing_count">زبان‌ها: %1$d · %2$s</string>
+    <string name="hearing_universal">بیش از ۱۶۰۰ زبان، از جمله زبان‌هایی که بقیه نمی‌شناسند، اما با دقت کمتر از مدلی که برای یک زبان ساخته شده · %1$s</string>
+    <string name="hearing_show">نمایش زبان‌ها</string>
+    <string name="hearing_hide">پنهان کردن زبان‌ها</string>
+    <string name="hearing_no_model">هیچ مدلی %1$s را نمی‌شناسد: یکی را از تنظیمات ← تشخیص گفتار دانلود کن</string>
+    <string name="hearing_voices">صداها را از هم تشخیص می‌دهد: برنامه‌هایی که بخواهند می‌توانند مشخص کنند هر جمله را چه کسی گفته، A، B، C… به هر زبانی. دانلود %1$s.</string>
+    <string name="hearing_timeline">ثانیه به ثانیه می‌فهمد چه کسی حرف می‌زند، همراه با اثر صدا: جمله‌ای که دو نفر با هم گفته‌اند بین آن‌ها تقسیم می‌شود و صداها مطمئن‌تر از هم تشخیص داده می‌شوند. دانلود %1$s.</string>
+</resources>

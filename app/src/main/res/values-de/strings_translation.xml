@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">offline-übersetzung</string>
+    <string name="translation_subtitle">übersetzungsmodelle auf dem handy für apps, die übersetzen</string>
+    <string name="translation_about">Übersetzer funktionieren ohne Internet in den hier geladenen Sprachen, zwischen je zwei davon; Englisch ist bei jeder dabei. Ein Übersetzer lädt die gewählten Sprachen im WLAN von selbst. Der Text bleibt auf dem Handy.</string>
+    <string name="translation_pack">von und zu jeder anderen geladenen sprache · %1$s</string>
+    <string name="translation_no_model">keine offline-übersetzung für %1$s → %2$s: lade das sprachpaket unter einstellungen → offline-übersetzung</string>
+    <string name="translation_unavailable">dieser launcher-build hat keine offline-übersetzung</string>
+</resources>

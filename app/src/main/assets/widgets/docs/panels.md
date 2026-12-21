@@ -15,6 +15,22 @@ swipe-down = "controls.owl"    # "none" by default: nothing until one is picked
 double-tap = "voice.owl"       # "none" by default; "lock" locks the screen (GitHub and F-Droid builds)
 ```
 
+Besides a panel or "none", a swipe can open Android's own: `"notifications"`, the notification shade, or
+`"quick-settings"`, its quick settings. The left, center and right thirds of home can each do something else:
+`swipe-up-left`, `swipe-up-center`, `swipe-up-right`, `swipe-down-left`, `swipe-down-center` and `swipe-down-right` take
+the same choices, and a third left unset does what `swipe-up` or `swipe-down` says (settings › gestures, "by zone").
+The thirds are the screen's own, so left stays left in right-to-left languages:
+
+```toml
+[gestures]
+swipe-down-left = "notifications"
+swipe-down-right = "quick-settings"
+swipe-up-right = "work-drawer.owl"
+```
+
+A panel on a third of swipe up takes the drawer's place above the bar: the keyboard comes up for it and what's typed in
+the bar goes to it, as in the drawer, so give it `keyboard: false` to keep the keyboard down.
+
 The store has a section of panels too (settings › gestures › more panels in the store): installing one asks which
 gesture opens it. A store panel is `market-panel-<author>-<name>.owl`; docs/sharing.md says how to submit one.
 An app drawer goes in the store with `category: "drawer"` in its `meta`.
@@ -26,6 +42,9 @@ launcher ships it, which it keeps that way. So a drawer that's removed or stops 
 their apps (a panel picked for swiping down that's broken opens nothing). Home's banner says which, and settings list it
 with "(has errors)". Compare `drawer.owl` with `.stock-drawer.owl` to see what changed in the stock drawer since. With
 nothing on swipe up, tapping the bar still opens the drawer.
+
+`home.prompt-bar = false` in style.toml (style › prompt bar) takes the bar off home, and the pages get its room. It then
+shows only with the drawer, as its search: swiping up brings both, and with nothing on swipe up nothing opens the drawer.
 
 Behind a panel the launcher draws the theme's background, as opaque as the panel's `opacity` says: from 0, home shows
 through, to 1, solid; without one 0.97, so home barely shows (owl 13). `drawer.owl` and `controls.owl` both have 0.97. Leave

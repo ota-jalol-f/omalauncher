@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI</string>
+    <string name="ai_agents">เอเจนต์</string>
+    <string name="prompts_title">พรอมต์</string>
+    <string name="prompts_intro">สิ่งที่ปุ่มเอเจนต์แต่ละปุ่มบอกเอเจนต์ เป็นไฟล์ใน %1$s การอัปเดตจะไม่แตะไฟล์ที่คุณแก้ไข และการรีเซ็ตจะเก็บไฟล์เดิมไว้เป็น .bak</string>
+    <string name="prompts_new_widget">วิดเจ็ตใหม่</string>
+    <string name="prompts_new_face">วิดเจ็ตเต็มหน้าจอใหม่</string>
+    <string name="prompts_new_app">แอปใหม่</string>
+    <string name="prompts_new_panel">แผงใหม่</string>
+    <string name="prompts_new_keybar">แถบปุ่มใหม่</string>
+    <string name="prompts_new_strip">แถบแอปใหม่</string>
+    <string name="prompts_edit_owl">แก้ไข</string>
+    <string name="prompts_fix">ซ่อมแพ็กเกจ</string>
+    <string name="prompts_edit_by_voice">แก้ไขด้วยเสียง</string>
+    <string name="prompts_publish">เผยแพร่ในร้าน</string>
+    <string name="prompts_check_secrets">ตรวจหาข้อมูลลับ</string>
+    <string name="prompts_as_authors">ตามต้นฉบับของผู้เขียน</string>
+    <string name="prompts_edited">แก้ไขแล้ว</string>
+    <string name="prompts_author_newer">แก้ไขแล้ว · ผู้เขียนมีเวอร์ชันใหม่</string>
+    <string name="prompts_edit">แก้ไข</string>
+    <string name="prompts_compare">เปรียบเทียบ</string>
+    <string name="prompts_reset">รีเซ็ต</string>
+    <string name="prompts_reset_all">รีเซ็ตทั้งหมด</string>
+    <string name="ai_widgets">วิดเจ็ตและแอป</string>
+    <string name="ai_widgets_intro">สิ่งที่ agent(\"claude\") ใช้ในวิดเจ็ตและแอปที่ไม่ได้เลือกเอง</string>
+    <string name="ai_model">โมเดล</string>
+    <string name="ai_effort">ระดับความพยายาม</string>
+    <string name="ai_default">ค่าเริ่มต้น</string>
+    <string name="ai_effort_low">ต่ำ</string>
+    <string name="ai_effort_medium">กลาง</string>
+    <string name="ai_effort_high">สูง</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">โมเดลในโทรศัพท์</string>
+    <string name="ai_phone_model_about">ตอบในผู้ช่วยเมื่อโทรศัพท์ไม่มีอินเทอร์เน็ต: พูดคุยและจดโน้ตไว้ใน ~/notes ใช้หน่วยความจำประมาณ 3 GB ขณะทำงาน · %1$s</string>
+    <string name="ai_phone_model_memory">โมเดลนี้ต้องใช้โทรศัพท์ที่มีหน่วยความจำอย่างน้อย 8 GB</string>
+    <string name="ai_voice_app">ผู้ช่วยเสียง</string>
+    <string name="ai_voice_app_assistant">แชต เสียง และเอเจนต์ ตอบได้แม้ออฟไลน์</string>
+    <string name="ai_voice_app_voice">ของผู้สร้าง</string>
+    <string name="ai_voice_app_picked">ใช้อยู่</string>
+    <string name="ai_voice_app_pick">เลือก</string>
+</resources>

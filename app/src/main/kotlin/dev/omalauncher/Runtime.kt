@@ -6,6 +6,8 @@ import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
 import android.content.Intent
+import android.net.Uri
+import android.util.DisplayMetrics
 import android.util.Log
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
@@ -19,16 +21,25 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import android.widget.Toast
+import dev.omalauncher.linux.LinuxSystems
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.Appearance
 import dev.omalauncher.linux.Agent
 import dev.omalauncher.linux.AgentStore
 import dev.omalauncher.linux.AppRemoval
 import dev.omalauncher.linux.AudioBridge
+import dev.omalauncher.linux.BatteryFiles
+import dev.omalauncher.linux.MicBridge
 import dev.omalauncher.linux.Bootstrap
+import dev.omalauncher.linux.ChildProcesses
+import dev.omalauncher.linux.LinuxServices
+import dev.omalauncher.linux.SoundCard
+import dev.omalauncher.linux.VideoDecoder
 import dev.omalauncher.linux.EDIT_COMMAND
 import dev.omalauncher.linux.FILES_COMMAND
 import dev.omalauncher.linux.OMATERMINAL_COMMAND
 import dev.omalauncher.linux.TERMINAL_COMMAND
+import dev.omalauncher.linux.ASSISTANT_COMMAND
 import dev.omalauncher.linux.VOICE_COMMAND
 import dev.omalauncher.linux.Gpu
 import dev.omalauncher.linux.LinuxApp
@@ -48,21 +59,37 @@ import dev.omalauncher.linux.Proot
 import dev.omalauncher.linux.SessionBus
 import dev.omalauncher.linux.SystemUpdates
 import dev.omalauncher.linux.LauncherFont
+import dev.omalauncher.linux.guestSymbolFont
 import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.bundledIcons
 import dev.omalauncher.linux.defaultApps
-import dev.omalauncher.linux.rootFlags
+import dev.omalauncher.linux.LinuxAccount
+import dev.omalauncher.linux.LinuxCamera
+import dev.omalauncher.linux.appFlags
 import dev.omalauncher.linux.matches
 import dev.omalauncher.linux.run
 import dev.omalauncher.linux.shellQuote
+import dev.omalauncher.linux.ReturningLink
+import dev.omalauncher.linux.ownSchemes
+import dev.omalauncher.linux.returningLink
+import dev.omalauncher.system.openUrl
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.theme.ThemeStore
 import dev.omalauncher.theme.WallpaperFile
-import dev.omalauncher.theme.outputScale
+import dev.omalauncher.theme.windowScale
 import dev.omalauncher.theme.wallpaperProblems
 import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.KeyboardBridge
+import dev.omalauncher.assistant.Assistant
+import dev.omalauncher.assistant.PhoneModel
+import dev.omalauncher.hearing.Diarize
+import dev.omalauncher.hearing.Voices
+import dev.omalauncher.hearing.LanguageId
+import dev.omalauncher.voice.SupertonicModel
+import dev.omalauncher.voice.ParakeetModel
+import dev.omalauncher.hearing.LocalModel
+import dev.omalauncher.net.ResumeDownloads
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.VoiceSession
 import dev.omalauncher.ui.home.TerminalTiles
@@ -89,6 +116,8 @@ import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.app
 import dev.omalauncher.widgets.lang.Program
 import dev.omalauncher.widgets.runtime.Dictation
+import dev.omalauncher.widgets.runtime.WidgetSpeaker
+import dev.omalauncher.widgets.runtime.WidgetTranslator
 import dev.omalauncher.widgets.runtime.PhoneLocation
 import dev.omalauncher.widgets.runtime.StepCounter
 import dev.omalauncher.widgets.runtime.PhoneCalendar
@@ -108,6 +137,7 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.concurrent.thread
+import dev.omalauncher.audio.AudioBus
 import dev.omalauncher.apps.AndroidAppCatalog
 import dev.omalauncher.apps.AppUsage
 import dev.omalauncher.apps.androidAppKey
@@ -124,8 +154,12 @@ class Runtime(
     private val context: Context,
 ) {
     val proot = Proot(context)
+
+    var photos: dev.omalauncher.ui.PhotoTaker? = null
+
+    val photoRequest = dev.omalauncher.ui.PhotoRequest()
     val wm = WindowManager()
-    val server = WaylandServer(proot.waylandSocket.path, wm).also { wm.server = it }
+    val server = WaylandServer(proot.waylandSocket.path, wm) { proot.showsGpu }.also { wm.server = it }
     private val guestImages = GuestImages(context, File(proot.tmpDir, "clipboard"), proot::guestPath)
     val keyboard = KeyboardBridge(wm, guestImages)
     val terminals = TerminalTiles(this)
@@ -138,12 +172,28 @@ class Runtime(
     val usage = AppUsage(context)
     val themes = ThemeStore(context, proot, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
     private val audio = AudioBridge(proot)
+
+    val mic = AudioBus(context)
+
+    private val micBridge = MicBridge(proot, mic)
+    private val batteryFiles = BatteryFiles(context, proot.sysDir)
     private val sessionBus = SessionBus(proot)
-    private val openBridge =
-        OpenBridge(
+    val screenShare = dev.omalauncher.linux.ScreenShare(proot)
+    val services =
+        LinuxServices(
             context,
             proot,
+            nameOf = { entry, app -> linuxApps.apps.firstOrNull { it.matches(entry ?: app) }?.name ?: app.ifEmpty { entry.orEmpty() } },
+            openApp = { entry, app -> focusLinux(entry ?: app) },
+            screenShare = screenShare,
+        )
+    private val appearance = Appearance(proot)
+    private val openBridge =
+        OpenBridge(
+            proot,
+            onOpenLink = ::openLink,
             onOpenFiles = ::openFiles,
+            onOpenFile = ::openFile,
             onOpenVoice = ::openVoice,
             onOpenTerminal = { scope.launch { openOmaterminal() } },
             onEdit = ::edit,
@@ -155,7 +205,11 @@ class Runtime(
 
     internal val shaderGuard by lazy { ShaderGuard.of(context) }
 
-    val dictation = Dictation(context)
+    val widgetSpeaker = WidgetSpeaker(context, mic)
+
+    val dictation = Dictation(context, mic, widgetSpeaker::spokeSince).also { d -> widgetSpeaker.onSpokenOver = d::cut }
+
+    val widgetTranslator = WidgetTranslator(context)
 
     val location = PhoneLocation(context)
 
@@ -178,7 +232,7 @@ class Runtime(
         })
     }
 
-    private val phoneBridge by lazy { PhoneBridge(context, proot, location, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, { screenCommands }, scope) }
+    private val phoneBridge by lazy { PhoneBridge(context, proot, location, { widgets.visible }, calendar, steps, { widgets.airpods }, { widgets.surroundings }, phoneFolders, { computerLink }, { deviceSync }, { screenCommands }, { desk.agent.run(it) }, scope) }
 
     /** Computers linked through the Omarchy plugin, over SSH to the guest. */
     val computerLink: ComputerLink by lazy { ComputerLink(context, proot, widgets, themes, scope, { deviceSync.devices.isNotEmpty() }).also { it.onPauseChanged = { deviceSync.pauseChanged() } } }
@@ -189,6 +243,12 @@ class Runtime(
 
     private val voiceSession = lazy { VoiceSession(context, proot, agents, speaker) }
     val voice by voiceSession
+    val assistant by lazy { Assistant(context, proot, agents, speaker, mic) { Triple(voice.language, voice.voice, voice.rate) } }
+
+    private val resumeDownloads =
+        ResumeDownloads(context) {
+            LocalModel.ALL.map { it.files } + listOf(ParakeetModel.files, SupertonicModel.files, LanguageId.files, Voices.files, Diarize.files, PhoneModel.files)
+        }.also { it.start() }
 
     init {
         agents.release = { agent -> voiceSession.isInitialized() && voice.release(agent.bin) }
@@ -206,14 +266,15 @@ class Runtime(
 
     private val launcherFiles = Provisioner(proot.filesDir, LauncherData.LAUNCHER_MANIFEST, listOf(widgets::managed, style::managed))
 
-    private val provisioner: Provisioner =
+    val provisioner: Provisioner =
         Provisioner(
             proot.filesDir,
-            LauncherData.GUEST_MANIFEST,
+            proot.own(LauncherData.GUEST_MANIFEST).name,
             listOf(
                 { defaultApps(proot.applications, omaterminal = TerminalLibrary.available) },
-                { rootFlags(proot.home) },
+                { appFlags(proot.home, asRoot = proot.user == null) },
                 { bundledIcons(context, proot.home) },
+                { guestSymbolFont(context, proot.rootfs) },
                 openBridge::managed,
                 { phoneBridge.managed() },
                 { computerLink.managed() },
@@ -221,6 +282,7 @@ class Runtime(
                 proot::managed,
                 pacman::managed,
                 agents::managed,
+                sessionBus::managed,
                 themes::managed,
                 widgets::guestManaged,
             ),
@@ -241,6 +303,10 @@ class Runtime(
         private set
 
     private var linux by mutableStateOf(false)
+
+    val linuxReady get() = linux
+
+    val desk by lazy { dev.omalauncher.ui.desk.DeskHost(context, this) }
 
     val linuxRunning get() = linux
 
@@ -326,6 +392,7 @@ class Runtime(
         agent: Agent?,
         uri: String,
     ) {
+        if (desk.openWindow(uri)) return
         val activity =
             when (name) {
                 "Terminal" -> "TerminalWindow"
@@ -346,6 +413,7 @@ class Runtime(
         if (started) return
         started = true
         if (ScreenAgent.declared(context) && !ScreenAgent.enabled(context)) screenApps.forget()
+        desk
         scope.launch {
             withContext(Dispatchers.IO) {
                 launcherFiles.sync()
@@ -417,14 +485,66 @@ class Runtime(
         linuxJob =
             scope.launch {
                 before?.join()
-                linux = false
-                widgets.linuxChanged(false)
-                audio.stop()
-                sessionBus.stop()
-                computerLink.linuxChanged(false)
-                deviceSync.linuxChanged(false)
-                withContext(Dispatchers.IO) { proot.stop() }
+                haltLinux()
                 setService(false)
+            }
+    }
+
+    fun switchSystem(system: String) {
+        if (system == proot.system) return
+        val before = linuxJob
+        linuxJob =
+            scope.launch {
+                before?.join()
+                if (linux) haltLinux()
+                setService(false)
+                LinuxSystems.choose(context, system)
+                val home = context.packageManager.getLaunchIntentForPackage(context.packageName)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                if (home != null) context.startActivity(home)
+                android.os.Process.killProcess(android.os.Process.myPid())
+            }
+    }
+
+    private suspend fun haltLinux() {
+        linux = false
+        widgets.linuxChanged(false)
+        audio.stop()
+        micBridge.stop()
+        sessionBus.stop()
+        services.stop()
+        computerLink.linuxChanged(false)
+        deviceSync.linuxChanged(false)
+        withContext(Dispatchers.IO) { proot.stop() }
+    }
+
+    var switchingEngine by mutableStateOf(false)
+        private set
+
+    fun switchEngine(toBurrow: Boolean) {
+        if (!linux || switchingEngine || linuxStopped || toBurrow == proot.burrow) return
+        switchingEngine = true
+        val before = linuxJob
+        linuxJob =
+            scope.launch {
+                before?.join()
+                haltLinux()
+                proot.stopped = false
+                withContext(Dispatchers.IO) { proot.switchEngine(toBurrow) }
+                switchingEngine = false
+                withService { bootstrap.run() }
+            }
+    }
+
+    fun renameLinuxUser(name: String) {
+        if (!linux || switchingEngine || linuxStopped || name == proot.account.name || !LinuxAccount.valid(name)) return
+        val before = linuxJob
+        linuxJob =
+            scope.launch {
+                before?.join()
+                haltLinux()
+                proot.stopped = false
+                withContext(Dispatchers.IO) { runCatching { proot.account.create(name) } }.onFailure { Log.e(TAG, "the user keeps the name", it) }
+                withService { bootstrap.run() }
             }
     }
 
@@ -448,11 +568,14 @@ class Runtime(
                 launcherFont.forget()
                 widgets.linuxChanged(false)
                 audio.stop()
+                micBridge.stop()
                 sessionBus.stop()
+                services.stop()
                 computerLink.linuxChanged(false)
                 deviceSync.linuxChanged(false)
                 withContext(Dispatchers.IO) { proot.killAll() }
                 bootstrap.remove()
+                proot.forgetEngine()
                 withContext(Dispatchers.IO) {
                     updates.forget()
                     agents.load()
@@ -485,13 +608,24 @@ class Runtime(
             synchronized(server) { server.selection.system = clipboard }
             context.registerComponentCallbacks(
                 object : ComponentCallbacks {
-                    override fun onConfigurationChanged(newConfig: Configuration) = updateOutput()
+                    private var night = context.resources.configuration.uiMode
+
+                    override fun onConfigurationChanged(newConfig: Configuration) {
+                        updateOutput()
+                        if (newConfig.uiMode == night) return
+                        night = newConfig.uiMode
+                        followAndroidTheme()
+                    }
 
                     @Deprecated("Deprecated in Java")
                     override fun onLowMemory() = Unit
                 },
             )
             withContext(Dispatchers.IO) {
+                VideoDecoder.start(proot.runtimeDir)
+                SoundCard.start(proot.runtimeDir)
+                LinuxCamera.start(context, proot.runtimeDir)
+                proot.showDevices(LinuxCamera.lenses.map { it.device })
                 server.start()
                 proot.procShim.start()
                 openBridge.start()
@@ -502,13 +636,17 @@ class Runtime(
             terminalFont.write()
         }
         linux = true
+        ChildProcesses.unlimit(context)
         scope.launch { launcherFont.apply() }
         scope.launch { refreshApps() }
         themes.renderGuest()
         withContext(Dispatchers.IO) {
             provisioner.sync()
             audio.start()
+            micBridge.start()
+            batteryFiles.start()
             sessionBus.start()
+            services.start()
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }
             agents.load()
         }
@@ -519,9 +657,34 @@ class Runtime(
         withContext(Dispatchers.IO) { updates.load() }
         scope.launch {
             bootstrap.runBacklog()
+            followLanguage()
+            sessionBus.start()
+            if (gpuKnown) sessionBus.startWindows()
+            followAndroidTheme()
             updates.check()
         }
-        scope.launch { gpu.recheck() }
+        scope.launch {
+            gpuKnown = false
+            gpu.recheck()
+            gpuKnown = true
+            sessionBus.startWindows()
+        }
+    }
+
+    private var gpuKnown = false
+
+    fun followLanguage() {
+        if (!linux) return
+        val wanted = dev.omalauncher.ui.desk.DeskPrefs(context).language.takeIf { it.isNotEmpty() }?.let(java.util.Locale::forLanguageTag) ?: android.os.LocaleList.getDefault()[0]
+        scope.launch(Dispatchers.IO) { runCatching { proot.locale.follow(wanted.toLanguageTag(), wanted.country) } }
+    }
+
+    private fun followAndroidTheme() {
+        if (!linux) return
+        scope.launch(Dispatchers.IO) {
+            syncGuest()
+            appearance.apply()
+        }
     }
 
     fun setGpu(on: Boolean) {
@@ -545,25 +708,46 @@ class Runtime(
         snapshotFlow { style.style[Style.WINDOW_SCALE] }.drop(1).collect {
             if (servicesStarted) {
                 updateOutput()
-                wm.reconfigure()
             }
         }
 
+    var monitor: DisplayMetrics? = null
+        @MainThread
+        set(value) {
+            field = value
+            if (servicesStarted) updateOutput()
+        }
+
     private fun updateOutput() {
-        val metrics = context.resources.displayMetrics
+        val phone = context.resources.displayMetrics
+        val metrics = monitor ?: phone
         val mmPerPx = 25.4f / metrics.xdpi
-        val scale = outputScale(metrics.density, style.style[Style.WINDOW_SCALE])
+        val factor = if (monitor == null) windowScale(metrics.density, style.style[Style.WINDOW_SCALE]) else outputScale(metrics) * monitorZoom
         server.updateOutput(
             OutputInfo(
                 metrics.widthPixels,
                 metrics.heightPixels,
-                scale,
+                factor,
                 (metrics.widthPixels * mmPerPx).toInt(),
                 (metrics.heightPixels * mmPerPx).toInt(),
             ),
         )
-        terminalFont.update(metrics.density, context.resources.configuration.fontScale, scale, metrics.widthPixels)
+        wm.outputChanged()
+        terminalFont.update(phone.density, context.resources.configuration.fontScale, if (monitor == null) server.output.scale else outputScale(phone), phone.widthPixels)
     }
+
+    var monitorZoom = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            if (servicesStarted) updateOutput()
+        }
+
+    /** wl_output scales are integers. */
+    private fun outputScale(metrics: DisplayMetrics) =
+        metrics.density
+            .toInt()
+            .coerceIn(1, 4)
 
     fun retryUpdates() {
         if (linux) scope.launch { bootstrap.runBacklog() }
@@ -781,7 +965,8 @@ class Runtime(
     fun launch(app: LinuxApp) {
         if (app.exec == FILES_COMMAND) return openFiles()
         if (app.exec == EDIT_COMMAND) return edit()
-        if (app.exec == VOICE_COMMAND) return openVoice()
+        if (app.exec == VOICE_COMMAND) return openAuthorVoice()
+        if (app.exec == ASSISTANT_COMMAND) return openAssistant()
         if (app.exec == OMATERMINAL_COMMAND) return openOmaterminal()
         if (app.terminal) return terminal(app.exec, app.name)
         if (app.exec == TERMINAL_COMMAND && builtInTerminal) return terminal(null, app.name)
@@ -789,17 +974,31 @@ class Runtime(
         // app_id org.quickshell; their window title is their name.
         wm.appWindows
             .firstOrNull { (it.appId.isNotEmpty() && app.matches(it.appId)) || it.title.equals(app.name, ignoreCase = true) }
-            ?.let { if (bringToFront(it)) return }
+            ?.let { if (bringToFront(it) || showAgain(it)) return }
         launchApp(app.exec)
     }
 
-    private fun bringToFront(window: XdgToplevel): Boolean {
-        val handle = wm.handleOf(window) ?: return false
-        val task =
-            context.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
-                runCatching { it.taskInfo?.baseIntent?.data?.lastPathSegment }.getOrNull() == handle
-            } ?: return false
-        return runCatching { task.moveToFront() }.isSuccess
+    private fun taskOf(window: XdgToplevel): ActivityManager.AppTask? {
+        val handle = wm.handleOf(window) ?: return null
+        return context.getSystemService(ActivityManager::class.java).appTasks.firstOrNull {
+            runCatching { it.taskInfo?.baseIntent?.data?.lastPathSegment }.getOrNull() == handle
+        }
+    }
+
+    private fun bringToFront(window: XdgToplevel): Boolean = taskOf(window)?.let { task -> runCatching { task.moveToFront() }.isSuccess } ?: false
+
+    private fun showAgain(window: XdgToplevel): Boolean {
+        wm.openAppWindow(wm.handleOf(window) ?: return false)
+        return true
+    }
+
+    fun leavePhone(window: XdgToplevel) {
+        taskOf(window)?.let { task -> runCatching { task.finishAndRemoveTask() } }
+    }
+
+    private fun focusLinux(app: String) {
+        val window = wm.appWindows.lastOrNull { linuxApps.apps.firstOrNull { a -> a.matches(app) }?.matches(it.appId) ?: it.appId.equals(app, true) } ?: return
+        if (desk.shows(window)) wm.activated(window) else taskOf(window)?.moveToFront()
     }
 
     fun displayName(
@@ -831,21 +1030,56 @@ class Runtime(
         if (widgets.isApp(name)) InstantActivity.startInstantly(context, OwlAppActivity.intent(context, name))
     }
 
-    fun openVoice() {
-        InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
-    }
+    fun openVoice() = if (assistant.replacesVoice) openAssistant() else openAuthorVoice()
+
+    val voiceActivity: Class<*> get() = if (assistant.replacesVoice) AssistantActivity::class.java else VoiceActivity::class.java
+
+    private fun openAuthorVoice() = InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
+
+    private fun openAssistant() = InstantActivity.startInstantly(context, Intent(context, AssistantActivity::class.java))
 
     fun backToVoice() {
         InstantActivity.startInstantly(context, VoiceActivity.back(context))
     }
 
     fun editByVoice(spec: WidgetSpec) {
-        InstantActivity.startInstantly(context, VoiceActivity.edit(context, spec.file.name))
+        val intent = if (assistant.replacesVoice) AssistantActivity.edit(context, spec.file.name) else VoiceActivity.edit(context, spec.file.name)
+        InstantActivity.startInstantly(context, intent)
     }
 
     fun openFiles(path: String? = null) {
+        if (desk.openFiles(path)) return
         InstantActivity.startInstantly(context, Intent(context, FilesActivity::class.java).putExtra(FilesActivity.EXTRA_PATH, path))
     }
+
+    fun openFile(
+        path: String,
+        file: File,
+    ) {
+        InstantActivity.startInstantly(context, OpenFileActivity.intent(context, path, file))
+    }
+
+    var returningLink: ReturningLink? = null
+        private set
+
+    private fun openLink(
+        url: String,
+        openedBy: List<Int>,
+    ) {
+        scope.launch {
+            val from = openedBy.firstNotNullOfOrNull { pid -> wm.appWindows.firstOrNull { it.client.pid == pid } }?.appId
+            val link = from?.let { withContext(Dispatchers.IO) { returningLink(url, ownSchemes(it, proot.rootfs, proot.applications)) } }
+            val browser = link?.let { AuthTabActivity.browser(context) }
+            if (browser != null) {
+                returningLink = link
+                if (!desk.openAuthTab(browser, url)) context.startActivity(Intent(context, AuthTabActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } else if (!desk.openLink(url) && !context.openUrl(url)) {
+                Log.w(TAG, "no browser for ${LogText.url(url)}")
+            }
+        }
+    }
+
+    fun linkReturned(answer: Uri) = launchApp("xdg-open " + shellQuote(answer.toString()))
 
     fun edit(
         path: String? = null,
@@ -878,7 +1112,7 @@ class Runtime(
             var lines = 0
             val code =
                 runCatching {
-                    proot.run("exec $command", keepChildren) {
+                    proot.run("exec $command", keepChildren, localized = true) {
                         lines++
                         if (BuildConfig.DEBUG) Log.i(TAG, "[${command.take(24)}] $it")
                     }

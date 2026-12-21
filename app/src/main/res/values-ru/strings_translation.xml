@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">офлайн-перевод</string>
+    <string name="translation_subtitle">модели перевода на телефоне для приложений, которые переводят</string>
+    <string name="translation_about">Переводчики работают без интернета на скачанных здесь языках, между любыми двумя из них; английский входит в каждый. Переводчик сам скачивает выбранные языки по Wi-Fi. Текст остаётся на телефоне.</string>
+    <string name="translation_pack">с любого скачанного языка и на него · %1$s</string>
+    <string name="translation_no_model">нет офлайн-перевода %1$s → %2$s: скачайте языковой пакет в Настройки → офлайн-перевод</string>
+    <string name="translation_unavailable">в этой сборке лаунчера нет офлайн-перевода</string>
+</resources>

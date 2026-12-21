@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">باز کردن %1$s با</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">میکروفون</string>
+    <string name="audio_mic_on">میکروفون روشن است</string>
+    <string name="home_rename">تغییر نام</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">پوشه خانه</string>
+    <string name="settings_launcher_update_downloading">در حال دانلود به‌روزرسانی… ⁨%1$d⁩٪</string>
+    <string name="settings_launcher_update_installing">در حال نصب…</string>
+    <string name="settings_launcher_update_failed_because">به‌روزرسانی انجام نشد: ⁨%1$s⁩</string>
+    <string name="style_behavior">رفتار</string>
+    <string name="style_layout_lock">قفل دسکتاپ</string>
+    <string name="style_rotation">چرخش</string>
+    <string name="style_prompt_bar">نوار ورودی</string>
+    <string name="style_folders">پوشه‌ها</string>
+    <string name="style_folders_closed">پوشه بسته</string>
+    <string name="style_folders_icons">آیکون‌ها</string>
+    <string name="style_folders_plate">مثل یک آیکون</string>
+    <string name="style_folders_open">باز شدن</string>
+    <string name="style_folders_center">در وسط</string>
+    <string name="style_folders_in_place">از نماد خودش</string>
+    <string name="style_folders_dim">تیرگی</string>
+    <string name="style_folders_labels">نام برنامه‌ها</string>
+    <string name="style_folders_apps">برنامه‌ها</string>
+    <string name="style_folders_as_home">مثل صفحه اصلی</string>
+    <string name="style_subgrid">زیرشبکه</string>
+    <string name="pages_make_home">اصلی کن</string>
+    <string name="gestures_notifications">اعلان‌ها</string>
+    <string name="gestures_quick_settings">تنظیمات سریع</string>
+    <string name="gestures_zones">بر اساس ناحیه: چپ، وسط، راست</string>
+    <string name="gestures_zone_left">یک‌سوم چپ</string>
+    <string name="gestures_zone_center">یک‌سوم وسط</string>
+    <string name="gestures_zone_right">یک‌سوم راست</string>
+    <string name="gestures_zone_same">مثل بقیه‌ی صفحه</string>
+</resources>

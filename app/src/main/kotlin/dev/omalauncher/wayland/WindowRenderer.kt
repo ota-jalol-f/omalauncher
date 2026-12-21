@@ -13,13 +13,27 @@ import kotlin.math.roundToInt
 data class Layer(
     val surface: Surface,
     val store: PixelStore?,
+    val gpu: GpuStore?,
     val x: Int,
     val y: Int,
     val width: Int,
     val height: Int,
     val scale: Float,
     val inPopup: Boolean,
+    val source: SourceRect? = null,
 )
+
+private val NO_VIEW = ViewState()
+
+internal fun Layer.sourceIn(
+    storeWidth: Int,
+    storeHeight: Int,
+): IntArray {
+    val s = source ?: return intArrayOf(0, 0, storeWidth, storeHeight)
+    val x = s.x.toInt().coerceIn(0, storeWidth - 1)
+    val y = s.y.toInt().coerceIn(0, storeHeight - 1)
+    return intArrayOf(x, y, s.width.roundToInt().coerceIn(1, storeWidth - x), s.height.roundToInt().coerceIn(1, storeHeight - y))
+}
 
 data class SurfaceHit(
     val surface: Surface,
@@ -36,6 +50,26 @@ internal fun fitScale(
     viewW: Int,
     viewH: Int,
 ): Float = if (w <= 0 || h <= 0 || viewW <= 0 || viewH <= 0) 1f else minOf(1f, viewW.toFloat() / w, viewH.toFloat() / h)
+
+internal fun cropped(
+    x: Int,
+    y: Int,
+    w: Int,
+    h: Int,
+    storeWidth: Int,
+    storeHeight: Int,
+    viewWidth: Int,
+    viewHeight: Int,
+): IntArray? {
+    val left = maxOf(x, 0)
+    val top = maxOf(y, 0)
+    val right = minOf(x + w, viewWidth)
+    val bottom = minOf(y + h, viewHeight)
+    if (left >= right || top >= bottom) return null
+    fun across(at: Int) = ((at - x).toLong() * storeWidth / w).toInt()
+    fun down(at: Int) = ((at - y).toLong() * storeHeight / h).toInt()
+    return intArrayOf(across(left), down(top), across(right), down(bottom), left, top, right, bottom)
+}
 
 private fun whole(
     rect: IntArray,
@@ -98,6 +132,9 @@ class WindowRenderer(
 
     private val lock = ReentrantLock()
     private var native = 0L
+    private var onScreen: android.view.Surface? = null
+    private var gpuLayers = 0L
+    private val uploads = HashMap<PixelStore, GpuStore>()
     private var width = 0
     private var height = 0
 
@@ -138,6 +175,8 @@ class WindowRenderer(
             width = w
             height = h
             buffers = BufferDamage()
+            leaveGpu()
+            onScreen = surface
             redrawAll = true
         }
         requestFrame()
@@ -146,6 +185,8 @@ class WindowRenderer(
     /** SurfaceHolder requires that no frame uses the surface once this returns. */
     fun detach() =
         lock.withLock {
+            leaveGpu()
+            onScreen = null
             if (native != 0L) Native.windowRelease(native)
             native = 0L
         }
@@ -177,15 +218,87 @@ class WindowRenderer(
         lock.withLock {
             if (native == 0L) return
             val layers = synchronized(server) { buildScene() }
-            redrawAll = collectDirty(layers) && !draw(layers)
+            if (layers.any { it.gpu != null }) {
+                showOnGpu(layers)
+            } else {
+                if (gpuLayers != 0L) {
+                    leaveGpu()
+                    redrawAll = true
+                }
+                redrawAll = collectDirty(layers) && !draw(layers)
+            }
             drawn = layers
             scene = layers
         }
         synchronized(server) {
             val time = (nanos / 1_000_000).toInt()
-            for (l in scene) l.surface.flushFrames(time)
+            for (l in scene) {
+                l.surface.flushFrames(time)
+                l.surface.presented(nanos + vsyncPeriod, vsyncPeriod)
+            }
         }
     }
+
+    private fun showOnGpu(layers: List<Layer>) {
+        if (gpuLayers == 0L) {
+            gpuLayers = onScreen?.let(GpuFrames::layersCreate) ?: 0L
+            redrawAll = true
+        }
+        if (redrawAll) {
+            collectDirty(emptyList())
+            redrawAll = !draw(emptyList())
+        }
+        uploads.keys.retainAll { pixels -> layers.any { it.store === pixels }.also { if (!it) uploads[pixels]?.free() } }
+        val shown =
+            layers
+                .filter { it.x < width && it.y < height && it.x + it.width > 0 && it.y + it.height > 0 && it.width > 0 && it.height > 0 }
+                .mapNotNull { layer -> (layer.gpu ?: layer.store?.let(::uploaded))?.let { layer to it } }
+        val places = IntArray(shown.size * 8)
+        shown.forEachIndexed { i, (l, store) ->
+            val (sx, sy, sw, sh) = l.sourceIn(store.width, store.height)
+            cropped(l.x, l.y, l.width, l.height, sw, sh, width, height)?.let {
+                it[0] += sx
+                it[1] += sy
+                it[2] += sx
+                it[3] += sy
+                it.copyInto(places, i * 8)
+            }
+        }
+        holding(shown.map { it.second }) { stores -> GpuFrames.layersShow(gpuLayers, stores, places, stores.size) }
+    }
+
+    private fun holding(
+        stores: List<GpuStore>,
+        block: (LongArray) -> Unit,
+    ) {
+        val ptrs = LongArray(stores.size)
+        fun hold(i: Int) {
+            if (i == stores.size) return if (ptrs.all { it != 0L }) block(ptrs) else Unit
+            synchronized(stores[i]) {
+                ptrs[i] = stores[i].ptr
+                hold(i + 1)
+            }
+        }
+        hold(0)
+    }
+
+    private fun uploaded(pixels: PixelStore): GpuStore? =
+        synchronized(pixels) {
+            if (pixels.ptr == 0L) return null
+            val known = uploads[pixels]
+            val store = known ?: GpuStore(pixels.width, pixels.height, pixels.opaque, mapped = true).also { uploads[pixels] = it }
+            if (pixels.takeDamage() != null || known == null) GpuFrames.storePixels(store.ptr, pixels.ptr)
+            store
+        }
+
+    private fun leaveGpu() {
+        if (gpuLayers != 0L) GpuFrames.layersFree(gpuLayers)
+        gpuLayers = 0L
+        uploads.values.forEach(GpuStore::free)
+        uploads.clear()
+    }
+
+    fun picture() = scene.firstOrNull { it.surface === window.surface }?.gpu?.picture()
 
     private fun collectDirty(layers: List<Layer>): Boolean {
         var l = Int.MAX_VALUE
@@ -195,12 +308,13 @@ class WindowRenderer(
         for (layer in layers) {
             val store = layer.store ?: continue
             val d = synchronized(store) { store.takeDamage() } ?: continue
-            val sx = layer.width.toFloat() / store.width
-            val sy = layer.height.toFloat() / store.height
-            l = minOf(l, layer.x + (d[0] * sx).toInt())
-            t = minOf(t, layer.y + (d[1] * sy).toInt())
-            r = maxOf(r, layer.x + kotlin.math.ceil(d[2] * sx).toInt())
-            b = maxOf(b, layer.y + kotlin.math.ceil(d[3] * sy).toInt())
+            val (left, top, w, h) = layer.sourceIn(store.width, store.height)
+            val sx = layer.width.toFloat() / w
+            val sy = layer.height.toFloat() / h
+            l = minOf(l, layer.x + ((d[0] - left) * sx).toInt())
+            t = minOf(t, layer.y + ((d[1] - top) * sy).toInt())
+            r = maxOf(r, layer.x + kotlin.math.ceil((d[2] - left) * sx).toInt())
+            b = maxOf(b, layer.y + kotlin.math.ceil((d[3] - top) * sy).toInt())
         }
         if (redrawAll || layers != drawn) {
             l = 0
@@ -230,7 +344,7 @@ class WindowRenderer(
                     Native.windowClear(native, dirty, fills, n, background)
                     cleared = true
                 }
-                if (live) Native.windowBlit(native, store.ptr, layer.x, layer.y, layer.width, layer.height, store.opaque)
+                if (live) Native.windowBlit(native, store.ptr, layer.x, layer.y, layer.width, layer.height, layer.sourceIn(store.width, store.height), store.opaque)
             }
         }
         if (!cleared) Native.windowClear(native, dirty, fills, whole(dirty, fills), background)
@@ -241,8 +355,8 @@ class WindowRenderer(
 
     private fun buildScene(): List<Layer> {
         val g = window.xdg.effectiveGeometry
-        val output = server.output.scale
-        val scale = output * fitScale(g.width * output, g.height * output, width, visibleBottom())
+        val output = server.output.factor
+        val scale = output * fitScale((g.width * output).roundToInt(), (g.height * output).roundToInt(), width, visibleBottom())
         val layers = ArrayList<Layer>()
         addTree(layers, window.surface, -g.x * scale, -g.y * scale, scale, inPopup = false)
         for (popup in server.popups) {
@@ -264,9 +378,16 @@ class WindowRenderer(
     ) {
         for (sub in surface.children) if (sub.below) addTree(layers, sub.surface, x + sub.x * scale, y + sub.y * scale, scale, inPopup)
         val store = surface.store
-        val w = ((store?.width ?: surface.bufferWidth) * scale / surface.bufferScale).roundToInt()
-        val h = ((store?.height ?: surface.bufferHeight) * scale / surface.bufferScale).roundToInt()
-        layers += Layer(surface, store, x.roundToInt(), y.roundToInt(), w, h, scale, inPopup)
+        val gpu = surface.gpu
+        val view = surface.view
+        val plain = view == NO_VIEW
+        val w = if (plain) (store?.width ?: gpu?.width ?: surface.bufferWidth) * scale / surface.bufferScale else surface.width * scale
+        val h = if (plain) (store?.height ?: gpu?.height ?: surface.bufferHeight) * scale / surface.bufferScale else surface.height * scale
+        val left = x.roundToInt()
+        val top = y.roundToInt()
+        val b = surface.bufferScale
+        val source = view.source?.let { if (b == 1) it else SourceRect(it.x * b, it.y * b, it.width * b, it.height * b) }
+        layers += Layer(surface, store, gpu, left, top, (x + w).roundToInt() - left, (y + h).roundToInt() - top, scale, inPopup, source)
         for (sub in surface.children) if (!sub.below) addTree(layers, sub.surface, x + sub.x * scale, y + sub.y * scale, scale, inPopup)
     }
 
@@ -293,7 +414,7 @@ class WindowRenderer(
     ): SurfaceHit? {
         val layers = scene
         for (l in layers.asReversed()) {
-            if (l.store == null || l.surface.destroyed || x < l.x || y < l.y || x >= l.x + l.width || y >= l.y + l.height) continue
+            if ((l.store == null && l.gpu == null) || l.surface.destroyed || x < l.x || y < l.y || x >= l.x + l.width || y >= l.y + l.height) continue
             val lx = (x - l.x) / l.scale
             val ly = (y - l.y) / l.scale
             if (!l.surface.takesInput(lx, ly)) continue
@@ -303,7 +424,11 @@ class WindowRenderer(
         return SurfaceHit(base.surface, (x - base.x) / base.scale, (y - base.y) / base.scale, scale = base.scale)
     }
 
-    val hasPopups get() = scene.any { it.inPopup }
+    fun hitOn(
+        surface: Surface,
+        x: Float,
+        y: Float,
+    ): SurfaceHit? = scene.firstOrNull { it.surface === surface }?.let { SurfaceHit(surface, (x - it.x) / it.scale, (y - it.y) / it.scale, it.inPopup, it.scale) }
 
     private companion object {
         /** Linux apps draw in software under proot: following a 120 Hz screen took twice the CPU and battery. */

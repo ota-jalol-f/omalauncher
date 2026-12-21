@@ -145,7 +145,17 @@ fun applySystemBars(
 @Composable
 fun SystemBarsEffect(activity: androidx.activity.ComponentActivity) {
     val configuration = LocalConfiguration.current
-    LaunchedEffect(Palette.isLight, configuration) { applySystemBars(activity, Palette.isLight) }
+    val light = Palette.isLight
+    LaunchedEffect(activity, light, configuration) { updateSystemBarAppearance(activity, light) }
+}
+
+private fun updateSystemBarAppearance(
+    activity: androidx.activity.ComponentActivity,
+    light: Boolean,
+) {
+    val bars = androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+    bars.isAppearanceLightStatusBars = light
+    bars.isAppearanceLightNavigationBars = light
 }
 
 /** A swipe down from the top edge still brings a hidden status bar back for a moment, and the shade. */

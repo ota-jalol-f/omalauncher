@@ -111,7 +111,7 @@
     <string name="linux_measuring">misst…</string>
     <string name="linux_remove">linux entfernen</string>
     <string name="linux_remove_ask">linux entfernen?</string>
-    <string name="linux_remove_body">Löscht Linux-Apps, Coding-Agenten, Pakete und alles in /root, etwa Downloads. Themes, Hintergründe, Widgets und dein Startbildschirm bleiben.</string>
+    <string name="linux_remove_body">Löscht Linux-Apps, Coding-Agenten, Pakete und alles in ~, etwa Downloads. Themes, Hintergründe, Widgets und dein Startbildschirm bleiben.</string>
     <string name="linux_remove_confirm">entfernen</string>
     <string name="linux_cancel">abbrechen</string>
     <string name="linux_gpu_title">gpu-beschleunigung</string>
@@ -239,4 +239,27 @@
     <string name="packages_missing">fehlen (%1$d)</string>
     <string name="packages_missing_about">aus deinem import oder von deinen widgets gebraucht.</string>
     <string name="packages_missing_forget">liste vergessen</string>
+    <string name="linux_engine_title">Linux-Engine</string>
+    <string name="linux_engine_proot_about">bewährt</string>
+    <string name="linux_engine_burrow_about">neu: schneller mit Dateien, braucht weniger Akku</string>
+    <string name="linux_engine_switching">Engine wird gewechselt, Linux startet neu…</string>
+    <string name="linux_engine_failed">Die andere Engine ist auf diesem Handy nicht gestartet, also bleibt diese.</string>
+    <string name="linux_engine_body">Linux startet neu: Seine Apps, Terminals und Coding-Agenten schließen sich, und ihre Arbeit bricht ab. Deine Dateien und Programme bleiben, und du kannst jederzeit zurückwechseln.</string>
+    <string name="linux_engine_switch">zu %1$s wechseln</string>
+    <string name="linux_step_secrets">Passwortspeicher wird installiert</string>
+    <string name="linux_step_portal">Helles oder dunkles Thema an Linux weitergeben</string>
+    <string name="linux_user_title">benutzer</string>
+    <string name="linux_user_about">%1$s · programme laufen als dieser benutzer, sudo macht root</string>
+    <string name="linux_user_rename">umbenennen</string>
+    <string name="linux_step_x11">unterstützung für ältere X11-programme</string>
+    <string name="linux_apps_channel">Linux-apps</string>
+    <string name="linux_media_channel">Wiedergabe in Linux</string>
+    <string name="linux_apps_quiet_channel">Linux-Programme, lautlos</string>
+    <string name="linux_step_screencast">Bildschirmfreigabe für Linux-Programme vorbereiten</string>
+    <string name="linux_step_theme">Bereite das dunkle Design für Linux-Programme vor</string>
+    <string name="linux_system">Linux-System</string>
+    <string name="linux_system_note">Jedes hat eigene Dateien und Programme. Der Wechsel startet den Launcher neu.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (Test)</string>
+    <string name="linux_step_omarchy">Omarchy wird installiert</string>
 </resources>

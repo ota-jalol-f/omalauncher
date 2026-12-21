@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">mở %1$s bằng</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">micrô</string>
+    <string name="audio_mic_on">micrô đang bật</string>
+    <string name="home_rename">đổi tên</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">thư mục home</string>
+    <string name="settings_launcher_update_downloading">đang tải bản cập nhật… %1$d%%</string>
+    <string name="settings_launcher_update_installing">đang cài đặt…</string>
+    <string name="settings_launcher_update_failed_because">không thể cập nhật: %1$s</string>
+    <string name="style_behavior">hành vi</string>
+    <string name="style_layout_lock">khóa màn hình chính</string>
+    <string name="style_rotation">xoay</string>
+    <string name="style_prompt_bar">thanh nhập</string>
+    <string name="style_folders">thư mục</string>
+    <string name="style_folders_closed">thư mục đóng</string>
+    <string name="style_folders_icons">biểu tượng</string>
+    <string name="style_folders_plate">như một biểu tượng</string>
+    <string name="style_folders_open">mở ra</string>
+    <string name="style_folders_center">ở giữa</string>
+    <string name="style_folders_in_place">từ biểu tượng</string>
+    <string name="style_folders_dim">làm tối</string>
+    <string name="style_folders_labels">tên ứng dụng</string>
+    <string name="style_folders_apps">ứng dụng</string>
+    <string name="style_folders_as_home">như màn hình chính</string>
+    <string name="style_subgrid">lưới phụ</string>
+    <string name="pages_make_home">đặt làm màn hình chính</string>
+    <string name="gestures_notifications">thông báo</string>
+    <string name="gestures_quick_settings">cài đặt nhanh</string>
+    <string name="gestures_zones">theo vùng: trái, giữa, phải</string>
+    <string name="gestures_zone_left">một phần ba bên trái</string>
+    <string name="gestures_zone_center">một phần ba ở giữa</string>
+    <string name="gestures_zone_right">một phần ba bên phải</string>
+    <string name="gestures_zone_same">giống mọi chỗ khác</string>
+</resources>

@@ -1,23 +1,33 @@
 package dev.omalauncher.linux
 
-import android.media.AudioAttributes
-import android.media.AudioFormat
+import dev.omalauncher.audio.FullRecording
 import android.media.AudioTrack
+import android.os.Build
+import android.os.Process
 import android.os.SystemClock
+import android.system.Os
 import android.util.Log
 import java.io.File
+import java.io.FileDescriptor
+import java.io.FileInputStream
+import java.nio.ByteBuffer
+import java.util.concurrent.locks.LockSupport
 import kotlin.concurrent.thread
 
 private const val TAG = "audio"
 private const val RATE = 48000
-private const val FRAME_BYTES = 4
+private const val FRAME_BYTES = TRACK_FRAME_BYTES
+
+/** PulseAudio's module-pipe-sink renders PIPE_BUF bytes at a time, each time the pipe has room for them. */
+private const val CHUNK_BYTES = 4096
+private const val CHUNK_FRAMES = CHUNK_BYTES / FRAME_BYTES
+private const val F_SETPIPE_SZ = 1031
 
 private const val MAX_BACKOFF_MS = 60_000L
 
 /**
  * Plays guest audio: PulseAudio in the guest renders into a FIFO in the shared
  * runtime dir (module-pipe-sink) and we copy that stream into an AudioTrack.
- * Blocking AudioTrack writes pace the pipe, and so PulseAudio's clock.
  */
 class AudioBridge(
     private val proot: Proot,
@@ -25,12 +35,35 @@ class AudioBridge(
     private val fifo = File(proot.runtimeDir, "audio.fifo")
     private val runtimeDir = Proot.GUEST_RUNTIME_DIR
 
-    private val config =
+    private val devices get() =
+        if (proot.hasSoundCard) {
+            """
+            load-module module-alsa-sink device=hw:0,0 sink_name=android tsched=1 tsched_buffer_size=${RATE * FRAME_BYTES / 5} format=float32le rate=$RATE channels=2 sink_properties=device.description=Android
+            load-module module-alsa-source device=hw:0,0 source_name=${MicBridge.SOURCE} tsched=1 tsched_buffer_size=${FullRecording.RATE / 5 * 2} format=s16le rate=${FullRecording.RATE} channels=1 source_properties=device.description=Microphone
+            """
+        } else {
+            """
+            load-module module-pipe-sink file=$runtimeDir/${fifo.name} format=float32le rate=$RATE channels=2 sink_name=android sink_properties=device.description=Android
+            load-module module-pipe-source file=$runtimeDir/${MicBridge.FIFO} format=s16le rate=${FullRecording.RATE} channels=1 source_name=${MicBridge.SOURCE} source_properties=device.description=Microphone
+            """
+        }
+
+    private val config get() =
+        listOf(
+            "load-module module-native-protocol-unix auth-anonymous=1 socket=$runtimeDir/pulse/native",
+            devices.trimIndent().trim(),
+            "load-module module-suspend-on-idle timeout=1",
+            "set-default-sink android",
+            "set-default-source ${MicBridge.SOURCE}",
+        ).joinToString("\n", postfix = "\n")
+
+    private val daemon =
         """
-        load-module module-native-protocol-unix auth-anonymous=1 socket=$runtimeDir/pulse/native
-        load-module module-pipe-sink file=$runtimeDir/${fifo.name} format=s16le rate=$RATE channels=2 sink_name=android sink_properties=device.description=Android
-        load-module module-suspend-on-idle timeout=1
-        set-default-sink android
+        default-sample-format = float32le
+        default-sample-rate = $RATE
+        resample-method = speex-float-5
+        high-priority = yes
+        nice-level = -16
         """.trimIndent() + "\n"
 
     private val lock = Object()
@@ -39,44 +72,27 @@ class AudioBridge(
     @Volatile
     private var lastData = 0L
 
-    private val track by lazy {
-        val minBuffer = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_16BIT)
-        AudioTrack
-            .Builder()
-            .setAudioAttributes(
-                AudioAttributes
-                    .Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build(),
-            ).setAudioFormat(
-                AudioFormat
-                    .Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                    .setSampleRate(RATE)
-                    .setChannelMask(AudioFormat.CHANNEL_OUT_STEREO)
-                    .build(),
-            ).setBufferSizeInBytes(maxOf(minBuffer, RATE * FRAME_BYTES / 10))
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-    }
+    private val track by lazy { mediaTrack(RATE) }
 
     private var running = false
     private val runLock = Object()
     private var started = false
+    private var pumping = false
 
     fun start() {
         synchronized(runLock) {
             running = true
             runLock.notify()
         }
+        if (!proot.hasSoundCard && !pumping) {
+            pumping = true
+            thread(name = "audio-bridge", isDaemon = true) { pump() }
+            thread(name = "audio-idle", isDaemon = true) { pauseWhenIdle() }
+        }
         if (started) return
         started = true
-        proot.hostFile("/tmp/pulse.pa").writeText(config)
         File(proot.runtimeDir, "pulse").mkdirs()
         thread(name = "pulseaudio", isDaemon = true) { superviseDaemon() }
-        thread(name = "audio-bridge", isDaemon = true) { pump() }
-        thread(name = "audio-idle", isDaemon = true) { pauseWhenIdle() }
     }
 
     fun stop() = synchronized(runLock) { running = false }
@@ -86,10 +102,12 @@ class AudioBridge(
         var backoff = 1000L
         while (true) {
             synchronized(runLock) { while (!running) runLock.wait() }
+            proot.hostFile("/tmp/pulse.pa").writeText(config)
+            proot.hostFile("/tmp/pulse.conf").writeText(daemon)
             val started = SystemClock.elapsedRealtime()
             val code =
                 runCatching {
-                    proot.run("exec pulseaudio -n -F /tmp/pulse.pa --daemonize=no --use-pid-file=no --exit-idle-time=-1 --disable-shm=yes") {
+                    proot.run("PULSE_CONFIG=/tmp/pulse.conf exec pulseaudio -n -F /tmp/pulse.pa --daemonize=no --use-pid-file=no --exit-idle-time=-1 --disable-shm=yes") {
                         Log.i(TAG, "[pulseaudio] $it")
                     }
                 }.getOrElse { -1 }
@@ -102,7 +120,8 @@ class AudioBridge(
 
     /** Copies the sink's FIFO into the track; PulseAudio (re)creates the FIFO when it loads the sink. */
     private fun pump() {
-        val buf = ByteArray(RATE * FRAME_BYTES / 50)
+        Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
+        val chunk = ByteBuffer.allocateDirect(CHUNK_BYTES)
         while (true) {
             if (!fifo.exists()) {
                 Thread.sleep(500)
@@ -110,26 +129,38 @@ class AudioBridge(
             }
             try {
                 // Opening a FIFO for reading blocks until PulseAudio opens it for writing.
-                fifo.inputStream().use { input ->
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        if (n == 0) continue
-                        lastData = SystemClock.uptimeMillis()
-                        synchronized(lock) {
-                            if (!playing) {
-                                track.play()
-                                playing = true
-                                lock.notify()
-                            }
-                        }
-                        track.write(buf, 0, n - n % FRAME_BYTES)
-                    }
+                FileInputStream(fifo).use { input ->
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Os.fcntlInt(input.fd, F_SETPIPE_SZ, 2 * CHUNK_BYTES)
+                    play(input.fd, chunk)
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "audio pipe failed", e)
                 Thread.sleep(1000)
             }
+        }
+    }
+
+    private fun play(
+        pipe: FileDescriptor,
+        chunk: ByteBuffer,
+    ) {
+        val pace = SoundPace(RATE, CHUNK_FRAMES)
+        while (true) {
+            chunk.clear()
+            while (chunk.hasRemaining()) if (Os.read(pipe, chunk) <= 0) return
+            chunk.flip()
+            lastData = SystemClock.uptimeMillis()
+            synchronized(lock) {
+                if (!playing) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) track.startThresholdInFrames = pace.target
+                    track.play()
+                    playing = true
+                    lock.notify()
+                }
+            }
+            track.write(chunk, CHUNK_BYTES, AudioTrack.WRITE_BLOCKING)
+            val wait = pace.next(System.nanoTime(), track.playbackHeadPosition, track.underrunCount)
+            if (wait > 0) LockSupport.parkNanos(wait)
         }
     }
 

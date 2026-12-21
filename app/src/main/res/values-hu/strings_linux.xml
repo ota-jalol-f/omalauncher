@@ -101,7 +101,7 @@
     <string name="linux_measuring">mérés…</string>
     <string name="linux_remove">a linux eltávolítása</string>
     <string name="linux_remove_ask">eltávolítja a linuxot?</string>
-    <string name="linux_remove_body">Törli a linuxos alkalmazásokat, a kódolóügynököket, a csomagokat és mindent a /root mappából, például a letöltéseket. A témák, a háttérképek, a widgetek és a kezdőképernyő megmaradnak.</string>
+    <string name="linux_remove_body">Törli a linuxos alkalmazásokat, a kódolóügynököket, a csomagokat és mindent a ~ mappából, például a letöltéseket. A témák, a háttérképek, a widgetek és a kezdőképernyő megmaradnak.</string>
     <string name="linux_remove_confirm">eltávolítás</string>
     <string name="linux_cancel">mégse</string>
     <string name="linux_gpu_title">gpu-gyorsítás</string>
@@ -223,4 +223,27 @@
     <string name="packages_missing">hiányzik (%1$d)</string>
     <string name="packages_missing_about">az importodból, vagy a widgetjeidnek kell.</string>
     <string name="packages_missing_forget">lista elvetése</string>
+    <string name="linux_engine_title">Linux-motor</string>
+    <string name="linux_engine_proot_about">bevált</string>
+    <string name="linux_engine_burrow_about">új: gyorsabb a fájlokkal, kevesebb akkut használ</string>
+    <string name="linux_engine_switching">motorváltás, a Linux újraindul…</string>
+    <string name="linux_engine_failed">A másik motor nem indult el ezen a telefonon, ezért ez marad.</string>
+    <string name="linux_engine_body">A Linux újraindul: az alkalmazásai, termináljai és ügynökei bezáródnak, a munkájuk megszakad. A fájlok és programok megmaradnak, bármikor visszaválthatsz.</string>
+    <string name="linux_engine_switch">váltás erre: %1$s</string>
+    <string name="linux_step_secrets">Jelszótároló telepítése</string>
+    <string name="linux_step_portal">Világos vagy sötét téma átadása a Linuxnak</string>
+    <string name="linux_user_title">felhasználó</string>
+    <string name="linux_user_about">%1$s · a programok ezzel a felhasználóval futnak, a sudo ad rootot</string>
+    <string name="linux_user_rename">átnevezés</string>
+    <string name="linux_step_x11">Régebbi X11-programok támogatása</string>
+    <string name="linux_apps_channel">Linux-alkalmazások</string>
+    <string name="linux_media_channel">Lejátszás Linuxban</string>
+    <string name="linux_apps_quiet_channel">Linux-alkalmazások, némán</string>
+    <string name="linux_step_screencast">Képernyőmegosztás előkészítése a Linux-programokhoz</string>
+    <string name="linux_step_theme">Sötét téma előkészítése a Linux-programokhoz</string>
+    <string name="linux_system">Linux-rendszer</string>
+    <string name="linux_system_note">Mindegyiknek saját fájljai és programjai vannak. A váltás újraindítja az indítót.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (teszt)</string>
+    <string name="linux_step_omarchy">Omarchy telepítése</string>
 </resources>

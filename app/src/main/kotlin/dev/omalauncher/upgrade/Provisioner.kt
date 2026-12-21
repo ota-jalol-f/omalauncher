@@ -20,4 +20,13 @@ class Provisioner(
     /** A new rootfs holds none of the recorded files; forget them rather than treat them as deleted by the user. */
     @Synchronized
     fun forgetAll() = files.forgetAll()
+
+    @Synchronized
+    fun recorded(file: File) = files.recorded(file)
+
+    @Synchronized
+    fun replace(
+        file: File,
+        bytes: ByteArray,
+    ) = files.replace(file, bytes)
 }

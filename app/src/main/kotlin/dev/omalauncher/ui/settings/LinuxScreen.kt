@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import dev.omalauncher.Runtime
 import dev.omalauncher.R
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.LinuxAccount
+import dev.omalauncher.ui.home.SearchField
 import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.LinuxState
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +68,8 @@ fun LinuxScreen(
     val state by runtime.bootstrap.state.collectAsState()
     OverlayPanel(stringResource(R.string.linux_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current).padding(horizontal = 4.dp)) {
+            SystemPicker(runtime)
+            Spacer(Modifier.height(12.dp))
             when (val s = state) {
                 LinuxState.Checking -> BasicText(stringResource(R.string.settings_checking), style = Mono.copy(color = Palette.muted))
                 LinuxState.NotInstalled -> InstallOffer(runtime)
@@ -91,6 +95,21 @@ fun rememberLinuxInstall(runtime: Runtime): (List<String>) -> Unit {
             !context.hasPermission(Manifest.permission.POST_NOTIFICATIONS)
         ) {
             ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
+@Composable
+private fun SystemPicker(runtime: Runtime) {
+    val names = mapOf(dev.omalauncher.linux.LinuxSystems.MAIN to R.string.linux_system_arch, dev.omalauncher.linux.LinuxSystems.OMARCHY to R.string.linux_system_omarchy)
+    Column(Modifier.card()) {
+        BasicText(stringResource(R.string.linux_system), style = Mono.copy(fontSize = TextSize.Item))
+        BasicText(stringResource(R.string.linux_system_note), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Row {
+            for ((system, label) in names) {
+                val current = system == runtime.proot.system
+                BracketAction(stringResource(label), if (current) Palette.accent else Palette.muted) { if (!current) runtime.switchSystem(system) }
+            }
         }
     }
 }
@@ -132,12 +151,22 @@ private fun Installed(runtime: Runtime) {
     }
     Spacer(Modifier.height(8.dp))
     RunningRow(runtime)
+    if (runtime.proot.user != null && !runtime.linuxStopped) {
+        Spacer(Modifier.height(8.dp))
+        AccountRow(runtime)
+    }
     if (runtime.gpu.supported && !runtime.linuxStopped) {
         Spacer(Modifier.height(8.dp))
         GpuRow(runtime)
     }
-    Spacer(Modifier.height(8.dp))
-    CpuPinningRow(runtime)
+    if (!runtime.proot.burrow) {
+        Spacer(Modifier.height(8.dp))
+        CpuPinningRow(runtime)
+    }
+    if (runtime.proot.burrowOffered && !runtime.linuxStopped) {
+        Spacer(Modifier.height(8.dp))
+        EngineRow(runtime)
+    }
     Spacer(Modifier.height(16.dp))
     val ask = remember { FocusRequester() }
     val cancel = remember { FocusRequester() }
@@ -206,6 +235,34 @@ private fun RunningRow(runtime: Runtime) {
 }
 
 @Composable
+private fun AccountRow(runtime: Runtime) {
+    val name = runtime.proot.user.orEmpty()
+    var editing by remember(name, runtime.linuxRunning) { mutableStateOf(false) }
+    var typed by remember(name, editing) { mutableStateOf(name) }
+    val rename = {
+        editing = false
+        runtime.renameLinuxUser(typed)
+    }
+    Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(stringResource(R.string.linux_user_title), style = Mono.copy(fontSize = TextSize.Item))
+                BasicText(stringResource(R.string.linux_user_about, name), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            }
+            if (runtime.linuxRunning && !editing) BracketAction(stringResource(R.string.linux_user_rename), Palette.accent, Modifier.takesPassedKeys().passesKeys()) { editing = true }
+        }
+        if (editing) {
+            SearchField(typed, onChange = { typed = it.lowercase() }, onGo = { if (LinuxAccount.valid(typed)) rename() }, placeholder = name)
+            BasicText(stringResource(R.string.linux_engine_body), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            Row {
+                if (typed != name && LinuxAccount.valid(typed)) BracketAction(stringResource(R.string.linux_user_rename), Palette.red, Modifier.passesKeys(), rename)
+                BracketAction(stringResource(R.string.linux_cancel), Palette.muted, Modifier.passesKeys()) { editing = false }
+            }
+        }
+    }
+}
+
+@Composable
 private fun GpuRow(runtime: Runtime) {
     val gpu = runtime.gpu
     val state = gpu.state
@@ -238,6 +295,40 @@ private fun GpuRow(runtime: Runtime) {
             }
         }
         JobLog(state)
+    }
+}
+
+@Composable
+private fun EngineRow(runtime: Runtime) {
+    val proot = runtime.proot
+    val other = stringResource(if (proot.burrow) R.string.linux_engine_proot else R.string.linux_engine_burrow)
+    var asked by remember { mutableStateOf(false) }
+    val confirm = asked && runtime.linuxRunning
+    Column(Modifier.card(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                BasicText(stringResource(R.string.linux_engine_title), style = Mono.copy(fontSize = TextSize.Item))
+                val status =
+                    when {
+                        runtime.switchingEngine -> stringResource(R.string.linux_engine_switching)
+                        proot.burrow -> stringResource(R.string.linux_engine_burrow) + " · " + stringResource(R.string.linux_engine_burrow_about)
+                        else -> stringResource(R.string.linux_engine_proot) + " · " + stringResource(R.string.linux_engine_proot_about)
+                    }
+                BasicText(status, style = Mono.copy(color = if (proot.burrow) Palette.green else Palette.muted, fontSize = TextSize.Small))
+                if (proot.engineFailed) BasicText(stringResource(R.string.linux_engine_failed), style = Mono.copy(color = Palette.red, fontSize = TextSize.Small))
+            }
+            if (runtime.linuxRunning && !confirm) BracketAction(other, Palette.accent, Modifier.takesPassedKeys().passesKeys()) { asked = true }
+        }
+        if (confirm) {
+            BasicText(stringResource(R.string.linux_engine_body), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+            Row {
+                BracketAction(stringResource(R.string.linux_engine_switch, other), Palette.red, Modifier.takesPassedKeys().passesKeys()) {
+                    asked = false
+                    runtime.switchEngine(!proot.burrow)
+                }
+                BracketAction(stringResource(R.string.linux_cancel), Palette.muted, Modifier.passesKeys()) { asked = false }
+            }
+        }
     }
 }
 

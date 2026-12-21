@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.BaseInputConnection
 import android.view.inputmethod.EditorInfo
@@ -27,6 +28,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import dev.omalauncher.theme.Style
 import dev.omalauncher.wayland.GuestImages
+import dev.omalauncher.wayland.KeyLayout
 import dev.omalauncher.wayland.Keys
 import dev.omalauncher.widgets.lang.KeyNames
 import kotlin.concurrent.thread
@@ -48,6 +50,8 @@ interface KeyTarget {
 
     fun typeCodePoint(cp: Int)
 
+    fun typeText(text: String) = text.codePoints().forEach(::typeCodePoint)
+
     fun paste(text: String)
 
     fun composing(text: CharSequence) = Unit
@@ -60,6 +64,8 @@ class KeyboardBridge(
     var onShortcut: (Int) -> Boolean = { false }
 
     var flush: () -> Unit = {}
+
+    var intercept: ((Int, Boolean) -> Boolean)? = null
 
     var target: KeyTarget? = null
         set(value) {
@@ -80,11 +86,16 @@ class KeyboardBridge(
 
     fun handle(event: KeyEvent): Boolean {
         if (event.isMetaPressed && event.action == KeyEvent.ACTION_DOWN && onShortcut(event.keyCode)) return true
-        // Volume buttons stay Android's; their scancodes would otherwise reach the window as KEY_VOLUMEUP/DOWN. So do
+        // Volume and media keys stay Android's: it sends them to the playing session, Linux players included (MPRIS). So do
         // Back and a gamepad's buttons: B is Back once nothing takes it, the way out of a window or a terminal tile.
-        if (event.keyCode in volumeKeys || event.keyCode == KeyEvent.KEYCODE_BACK || KeyEvent.isGamepadButton(event.keyCode)) return false
-        val code = Keys.evdev(event) ?: event.scanCode.takeIf { it > 0 } ?: return false
+        if (event.keyCode in systemKeys || event.keyCode == KeyEvent.KEYCODE_BACK || KeyEvent.isGamepadButton(event.keyCode)) return false
+        val layout = hardware.layoutOf(event)
+        val placed = event.scanCode.takeIf { target == null && layout != null && it in layout.keys }
+        val code = placed ?: Keys.evdev(event) ?: event.scanCode.takeIf { it > 0 } ?: return false
         if (wm.focused == null && target == null) return false
+        val isLock = code == Keys.KEY_CAPSLOCK || code == Keys.KEY_NUMLOCK
+        if (!isLock) tellWindows(event, layout)
+        hardware.text(event, layout)?.takeIf { target != null && !latched }?.let { return typed(it) }
         if (!Keys.isModifier(code)) {
             holdImplied(event.metaState)
         } else if (event.action == KeyEvent.ACTION_DOWN) {
@@ -92,6 +103,22 @@ class KeyboardBridge(
         }
         forward(event, code)
         if (event.action == KeyEvent.ACTION_UP) liftImplied()
+        if (isLock) tellWindows(event, layout)
+        return true
+    }
+
+    private val hardware = HardwareLayout()
+
+    private fun tellWindows(
+        event: KeyEvent,
+        layout: KeyLayout?,
+    ) {
+        if (event.device?.isVirtual != false) return
+        wm.server.postInput { hardware(layout, event.isCapsLockOn, event.isNumLockOn) }
+    }
+
+    private fun typed(text: String): Boolean {
+        for (cp in text.codePoints().toArray()) target?.typeCodePoint(cp)
         return true
     }
 
@@ -104,7 +131,7 @@ class KeyboardBridge(
             return
         }
         if (event.action == KeyEvent.ACTION_UP && code !in down) return
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && latched() && !Keys.isModifier(code)) {
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0 && latched && !Keys.isModifier(code)) {
             tap(code)
             swallowUp = code
             return
@@ -125,18 +152,29 @@ class KeyboardBridge(
 
     fun type(text: CharSequence) {
         liftImplied()
+        val loose = StringBuilder()
         for (cp in text.codePoints().toArray()) {
-            val mapped = if (cp <= 0xffff) KeyNames.forChar(cp.toChar()) else null
+            val mapped = if (cp <= 0xffff) KeyNames.forChar(cp.toChar()) ?: cyrillicKey(cp.toChar()).takeIf { latched } else null
             if (mapped == null) {
-                if (!Character.isISOControl(cp)) target?.typeCodePoint(cp) ?: wm.server.postInput { typeCodePoint(cp) }
+                if (!Character.isISOControl(cp)) loose.appendCodePoint(cp)
                 continue
             }
+            commitLoose(loose)
             val (code, shift) = mapped
             val heldShifts = down.filter { it == Keys.KEY_LEFTSHIFT || it == Keys.KEY_RIGHTSHIFT }
             withLatched {
                 for ((k, pressed) in typingKeys(code, shift, heldShifts)) key(k, pressed)
             }
         }
+        commitLoose(loose)
+    }
+
+    private fun commitLoose(loose: StringBuilder) {
+        if (loose.isEmpty()) return
+        val text = loose.toString()
+        loose.setLength(0)
+        val into = target
+        if (into != null) into.typeText(text) else wm.server.postInput { commitText(text) }
     }
 
     /** Agents attach an image's path only when it comes as a paste. */
@@ -209,7 +247,7 @@ class KeyboardBridge(
 
     fun clearLatches() = sticky.forEach { it.latch = Latch.Off }
 
-    private fun latched() = sticky.any { it.latch != Latch.Off }
+    val latched get() = sticky.any { it.latch != Latch.Off }
 
     private inline fun withLatched(block: () -> Unit) {
         val held = sticky.filter { it.latch != Latch.Off }
@@ -241,6 +279,8 @@ class KeyboardBridge(
 
     private val down = mutableSetOf<Int>()
 
+    val metaState get() = Keys.metaState(down)
+
     private fun key(
         code: Int,
         pressed: Boolean,
@@ -251,6 +291,7 @@ class KeyboardBridge(
             down -= code
             implied -= code
         }
+        if (intercept?.invoke(code, pressed) == true) return
         target?.key(code, pressed) ?: wm.server.postInput { key(code, pressed) }
     }
 
@@ -282,6 +323,35 @@ class KeyboardSink(
 
     private var cjk = false
 
+    private var typedBefore = ""
+
+    private var lastTyped = ""
+        set(value) {
+            if (field == value) return
+            typedBefore = field
+            field = value
+            sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED)
+        }
+
+    override fun onInitializeAccessibilityEvent(event: AccessibilityEvent) {
+        super.onInitializeAccessibilityEvent(event)
+        if (event.eventType != AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) return
+        event.beforeText = typedBefore
+        event.text.add(lastTyped)
+        event.fromIndex = 0
+        event.removedCount = typedBefore.length
+        event.addedCount = lastTyped.length
+    }
+
+    override fun getAccessibilityClassName(): CharSequence = EditText::class.java.name
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.isEditable = softKeyboard
+        info.text = lastTyped
+        info.setTextSelection(lastTyped.length, lastTyped.length)
+    }
+
     private val subtypeObserver =
         object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
@@ -301,6 +371,7 @@ class KeyboardSink(
         if (text.isNotEmpty()) {
             composing = ""
             bridge.type(text)
+            lastTyped = text.toString()
             imm().restartInput(this)
         }
     }
@@ -369,6 +440,7 @@ class KeyboardSink(
 
             override fun finishComposingText(): Boolean {
                 bridge.type(composing)
+                if (composing.isNotEmpty()) lastTyped = composing.toString()
                 composing = ""
                 return true
             }
@@ -379,14 +451,21 @@ class KeyboardSink(
             ): Boolean {
                 composing = ""
                 bridge.type(text)
+                lastTyped = text.toString()
                 return true
             }
+
+            override fun getTextBeforeCursor(
+                length: Int,
+                flags: Int,
+            ): CharSequence? = null
 
             override fun deleteSurroundingText(
                 beforeLength: Int,
                 afterLength: Int,
             ): Boolean {
                 repeat(beforeLength.coerceAtLeast(1)) { bridge.tap(Keys.KEY_BACKSPACE) }
+                lastTyped = ""
                 return true
             }
 
@@ -405,6 +484,7 @@ class KeyboardSink(
                 composing = ""
                 repeat(end - start) { bridge.tap(Keys.KEY_BACKSPACE) }
                 bridge.type(text)
+                lastTyped = text.toString()
                 return true
             }
 
@@ -426,9 +506,13 @@ class KeyboardSink(
             override fun sendKeyEvent(event: KeyEvent): Boolean {
                 // Text with no key code, which some IMEs send as one event.
                 if (event.action == KeyEvent.ACTION_MULTIPLE && event.keyCode == KeyEvent.KEYCODE_UNKNOWN) {
-                    event.characters?.let(bridge::type)
+                    event.characters?.let {
+                        bridge.type(it)
+                        lastTyped = it
+                    }
                 } else {
                     bridge.handle(event)
+                    if (event.action == KeyEvent.ACTION_DOWN) lastTyped = ""
                 }
                 return true
             }
@@ -449,6 +533,7 @@ class KeyboardSink(
     fun show() {
         val imm = imm()
         softKeyboard = true
+        lastTyped = ""
         isFocusable = true
         isFocusableInTouchMode = true
         requestFocus()
@@ -461,6 +546,7 @@ class KeyboardSink(
         val imm = imm()
         imm.hideSoftInputFromWindow(windowToken, 0)
         softKeyboard = false
+        lastTyped = ""
         bridge.clearLatches()
         imm.restartInput(this)
         clearFocus()
@@ -469,6 +555,12 @@ class KeyboardSink(
 }
 
 /** The terminal input's type: plain text, or a password field that hides suggestions and takes raw keys. */
+internal fun cyrillicKey(c: Char): Pair<Int, Boolean>? {
+    val at = "йцукенгшщзхъфывапролджэячсмитьбюёі".indexOf(c.lowercaseChar())
+    if (at < 0) return null
+    return KeyNames.forChar("qwertyuiop[]asdfghjkl;'zxcvbnm,.`s"[at])?.copy(second = c.isUpperCase())
+}
+
 internal fun terminalInputType(plain: Boolean) =
     if (plain) {
         InputType.TYPE_CLASS_TEXT
@@ -505,4 +597,10 @@ private val impliedModifiers =
         Triple(KeyEvent.META_ALT_ON, Keys.KEY_LEFTALT, Keys.KEY_RIGHTALT),
     )
 
-private val volumeKeys = setOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE)
+val systemKeys =
+    setOf(
+        KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN, KeyEvent.KEYCODE_VOLUME_MUTE,
+        KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP,
+        KeyEvent.KEYCODE_MEDIA_NEXT, KeyEvent.KEYCODE_MEDIA_PREVIOUS, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_REWIND,
+        KeyEvent.KEYCODE_HEADSETHOOK,
+    )

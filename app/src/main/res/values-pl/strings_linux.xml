@@ -151,7 +151,7 @@
     <string name="linux_measuring">mierzenie…</string>
     <string name="linux_remove">usuń linux</string>
     <string name="linux_remove_ask">usunąć linux?</string>
-    <string name="linux_remove_body">Usuwa aplikacje Linuksa, agentów kodujących, pakiety i wszystko w /root, np. Downloads. Motywy, tapety, widżety i twój ekran główny zostają.</string>
+    <string name="linux_remove_body">Usuwa aplikacje Linuksa, agentów kodujących, pakiety i wszystko w ~, np. Downloads. Motywy, tapety, widżety i twój ekran główny zostają.</string>
     <string name="linux_remove_confirm">usuń</string>
     <string name="linux_cancel">anuluj</string>
     <string name="linux_gpu_title">akceleracja gpu</string>
@@ -300,4 +300,27 @@
     <string name="packages_missing">brakujące (%1$d)</string>
     <string name="packages_missing_about">z importu albo potrzebne twoim widżetom.</string>
     <string name="packages_missing_forget">zapomnij listę</string>
+    <string name="linux_engine_title">silnik Linuksa</string>
+    <string name="linux_engine_proot_about">sprawdzony</string>
+    <string name="linux_engine_burrow_about">nowy: szybszy przy plikach, zużywa mniej baterii</string>
+    <string name="linux_engine_switching">zmiana silnika, Linux uruchamia się ponownie…</string>
+    <string name="linux_engine_failed">Drugi silnik nie uruchomił się na tym telefonie, więc zostaje obecny.</string>
+    <string name="linux_engine_body">Linux uruchomi się ponownie: jego aplikacje, terminale i agenci zamkną się, a ich praca zostanie przerwana. Pliki i programy zostaną, w każdej chwili możesz wrócić.</string>
+    <string name="linux_engine_switch">przełącz na %1$s</string>
+    <string name="linux_step_secrets">Instalowanie magazynu haseł</string>
+    <string name="linux_step_portal">Przekazywanie jasnego lub ciemnego motywu do Linuksa</string>
+    <string name="linux_user_title">użytkownik</string>
+    <string name="linux_user_about">%1$s · programy działają jako ten użytkownik, sudo daje roota</string>
+    <string name="linux_user_rename">zmień nazwę</string>
+    <string name="linux_step_x11">Obsługa starszych programów X11</string>
+    <string name="linux_apps_channel">Aplikacje Linux</string>
+    <string name="linux_media_channel">Odtwarzanie w Linuksie</string>
+    <string name="linux_apps_quiet_channel">Aplikacje Linux, bez dźwięku</string>
+    <string name="linux_step_screencast">Przygotowanie udostępniania ekranu dla programów Linux</string>
+    <string name="linux_step_theme">Przygotowujemy ciemny motyw dla programów Linuksa</string>
+    <string name="linux_system">System Linux</string>
+    <string name="linux_system_note">Każdy ma własne pliki i programy. Przełączenie uruchamia launcher ponownie.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (test)</string>
+    <string name="linux_step_omarchy">Instalujemy Omarchy</string>
 </resources>

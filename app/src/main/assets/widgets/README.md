@@ -79,7 +79,7 @@ A file holds declarations, then the nodes it shows:
   `Column`, `Row`, `Box`, `Grid` and `Flow` lay out; `Text`, `Button`, `Image`, `Progress`, `Ring`, `Sparkline`,
   `Slider`, `Input`, `Canvas`, `Shader`, `Terminal` and `Spacer` show things. Every node takes `width`, `height`,
   `weight`, `fill`, `padding`, `background`, `radius`, `visible` and more.
-- Handlers, like `onTap: count = count + 1`, set state and run actions: `terminal("btop")`, `run("cmd")`,
+- Handlers, like `onTap: count = count + 1` (and `onLongPress` on a tile while home's layout is locked, see docs/nodes.md), set state and run actions: `terminal("btop")`, `run("cmd")`,
   `url("https://...")`, `notify("title", "text")`, `post(url, body)`. An API key or a token is a
   `state key = null secret`, typed in on the phone.
 - Text interpolates (`"${round(pct)}%"`). What's missing is `null`, never an error, and shows as `…`; `a ?? b` is b

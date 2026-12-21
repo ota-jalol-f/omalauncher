@@ -70,8 +70,20 @@ class LangTest {
         override fun send(
             slot: Int,
             message: Value,
+            id: Value,
         ) {
-            actions += "send $slot $message"
+            actions += "send $slot $message" + (if (id != Null) " id $id" else "")
+        }
+
+        override fun interrupt(slot: Int) {
+            actions += "interrupt $slot"
+        }
+
+        override fun photoInto(
+            slot: Int,
+            gallery: Boolean,
+        ) {
+            actions += "photo $slot" + (if (gallery) " gallery" else "")
         }
 
         var clipboard = ""
@@ -511,8 +523,8 @@ class LangTest {
         val w = "widget {\n meta { owl: 17 }\n"
         compileError(w + " source s = ws(\"https://x.test/\")\n Text { text: s } }").let { assertTrue(it, it.contains("ws:// or wss://")) }
         compileError(w + " source s = ws(\"wss://x.test/\") every 5s\n Text { text: s } }").let { assertTrue(it, it.contains("no every or timeout")) }
-        compileError(w + " source s = http(\"https://x.test/\")\n Text { text: 1; onTap: send(s, 1) } }").let { assertTrue(it, it.contains("send's first value is a ws(...) source")) }
-        compileError(w + " source s = ws(\"wss://x.test/\")\n Text { text: 1; onTap: send(s) } }").let { assertTrue(it, it.contains("takes a ws(...) source and a message")) }
+        compileError(w + " source s = http(\"https://x.test/\")\n Text { text: 1; onTap: send(s, 1) } }").let { assertTrue(it, it.contains("send's first value is a ws(...) or agent(...) source")) }
+        compileError(w + " source s = ws(\"wss://x.test/\")\n Text { text: 1; onTap: send(s) } }").let { assertTrue(it, it.contains("takes a ws(...) or agent(...) source and a message")) }
         compileError(w + " source s = ws(\"ws://x.test/\", {}, pin: \"$pin\")\n Text { text: s } }").let { assertTrue(it, it.contains("pin: needs an https:// or wss:// URL")) }
         compileError(w + " source s = ws(\"wss://x.test/\")\n Text { text: send(s, 1) } }").let { assertTrue(it, it.contains("is an action")) }
         compileError(w + " state k = null secret\n source s = ws(\"ws://x.test/\")\n Text { text: 1; onTap: send(s, {k: k}) } }").let { assertTrue(it, it.contains("only to a wss:// server")) }
@@ -1516,6 +1528,87 @@ class LangTest {
         assertFalse(Compiler.compile(other).triggers.single().dictation)
     }
 
+    @Test fun speechListensInTheLanguagesAsked() {
+        val src = "widget {\n meta { owl: 30.1 }\n source said = android.speech\n state last = \"\"\n on said.phrases { if len(value) > 0 { last = value[len(value) - 1].text } }\n Text { text: said.language ?? \"\"; onTap: speech(\"toggle\", \"zh-TW\") } }"
+        val p = Compiler.compile(src)
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("speech toggle, zh-TW"), host.actions)
+        Compiler.compile(src.replace("\"zh-TW\"", "[\"ru-RU\", \"en-US\"]"))
+        Compiler.compile(src.replace("\"zh-TW\"", "\"ru\""))
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1"))
+        assertTrue(compileError(src.replace("\"zh-TW\"", "\"chinese\"")).contains("a language is a tag like"))
+        assertTrue(compileError(src.replace("speech(\"toggle\", \"zh-TW\")", "speech(\"stop\", \"zh-TW\")")).contains("takes no language"))
+        Compiler.compile(src.replace("speech(\"toggle\", \"zh-TW\")", "speech(\"download\", [\"ru-RU\", \"zh-TW\"])"))
+        Compiler.compile(src.replace("\"zh-TW\"", "{languages: [\"ru-RU\", \"zh-TW\"], engine: \"parakeet\"}"))
+        assertTrue(compileError(src.replace("\"zh-TW\"", "{engine: \"whisper\"}")).contains("the engines are"))
+        Compiler.compile(src.replace("\"zh-TW\"", "{languages: [\"ru-RU\", \"en-US\"], pause: 900, speakers: true}"))
+        assertTrue(compileError(src.replace("\"zh-TW\"", "{pause: 10}")).contains("pause is from 200 to 3000 ms"))
+        assertTrue(compileError(src.replace("\"zh-TW\"", "{lang: \"ru\"}")).contains("the options are"))
+        assertTrue(compileError(src.replace("\"zh-TW\"", "{language: \"russian\"}")).contains("a language is a tag like"))
+        Compiler.compile(src.replace("owl: 30.1", "owl: 15").replace(", \"zh-TW\"", "").replace("on said.phrases { if len(value) > 0 { last = value[len(value) - 1].text } }", ""))
+    }
+
+    @Test fun speakReadsAloud() {
+        val src = "widget {\n meta { owl: 30.1 }\n source talk = android.speak\n Text { text: talk.speaking ? \"…\" : \"say\"; onTap: speak(\"你好\", \"zh-TW\"); onLongPress: stopSpeaking() } }"
+        val p = Compiler.compile(src)
+        assertEquals("android.speak", (p.globals.single() as Global.Source).kind)
+        assertTrue(p.commands.contains("read text aloud with the phone's voice"))
+        val host = TestHost(p)
+        val text = p.root.single() as WNode.Element
+        text.handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        text.handlers["onLongPress"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("speak 你好, zh-TW", "stopSpeaking "), host.actions)
+        Compiler.compile(src.replace("\"zh-TW\"", "{language: \"zh-TW\", rate: 1.2}"))
+        Compiler.compile(src.replace(", \"zh-TW\"", ""))
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1"))
+        assertTrue(compileError(src.replace("\"zh-TW\"", "\"chinese\"")).contains("a language is a tag like"))
+        assertTrue(compileError(src.replace("\"zh-TW\"", "{language: \"chinese\"}")).contains("a language is a tag like"))
+        assertTrue(compileError(src.replace("text: talk.speaking", "text: speak(\"a\") ")).contains("is an action"))
+    }
+
+    @Test fun translateAsksTheOfflineModels() {
+        val src = "widget {\n meta { owl: 30.1 }\n source tl = android.translate\n Text { text: tl.last == null ? \"…\" : tl.last.text; onTap: translate(\"привет\", {from: \"ru-RU\", to: \"zh-TW\", id: 1}) } }"
+        val p = Compiler.compile(src)
+        assertEquals("android.translate", (p.globals.single() as Global.Source).kind)
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(1, host.actions.size)
+        assertTrue(host.actions.single(), host.actions.single().startsWith("translate привет"))
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1"))
+        assertTrue(compileError(src.replace("to: \"zh-TW\"", "to: \"chinese\"")).contains("a language is a tag like"))
+        assertTrue(compileError(src.replace("id: 1", "speed: 1")).contains("the options are"))
+        assertTrue(compileError(src.replace("tl.last.text", "translate(\"a\", {from: \"en\", to: \"ru\"})")).contains("gives nothing back"))
+        Compiler.compile(src.replace("translate(\"привет\", {from: \"ru-RU\", to: \"zh-TW\", id: 1})", "translation(\"download\", \"zh-TW\")"))
+        assertTrue(compileError(src.replace("translate(\"привет\", {from: \"ru-RU\", to: \"zh-TW\", id: 1})", "translation(\"fetch\", \"zh-TW\")")).contains("translation takes download"))
+    }
+
+    @Test fun anAgentAnswersWhatsSent() {
+        val src = "widget {\n meta { owl: 30.1 }\n source tr = agent(\"claude\", {model: \"haiku\", system: \"translate\"})\n state got = \"\"\n on tr each { got = value }\n Text { text: tr.busy ? tr.text : got; onTap: send(tr, \"hi\"); onLongPress: send(tr, null) } }"
+        val p = Compiler.compile(src)
+        val g = p.globals.first() as Global.Source
+        assertEquals("agent", g.kind)
+        assertTrue(p.commands.any { it.startsWith("talk with Claude Code") })
+        assertEquals(0, p.triggers.single().each)
+        Compiler.compile(src.replace(", {model: \"haiku\", system: \"translate\"}", ""))
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1"))
+        assertTrue(compileError(src.replace("agent(\"claude\"", "agent(\"bash\"")).contains("agent(...) takes \"claude\""))
+        assertTrue(compileError(src.replace("source tr = agent(\"claude\", {model: \"haiku\", system: \"translate\"})", "source tr = agent(\"claude\") every 5s")).contains("takes no every"))
+        assertTrue(compileError(src.replace("text: tr.busy ? tr.text : got", "text: agent(\"claude\")")).contains("is a source"))
+        assertTrue(compileError(src.replace("send(tr, \"hi\")", "send(got, \"hi\")")).contains("ws(...) or agent(...) source"))
+    }
+
+    @Test fun aReplyComesBackWithItsIdAndCanBeInterrupted() {
+        val src = "widget {\n meta { owl: 30.1 }\n source tr = agent(\"claude\", {session: \"menu\"})\n state n = 7\n on n { send(tr, \"hi\", {bubble: n})\n interrupt(tr) }\n Text { text: tr.id } }"
+        val p = Compiler.compile(src)
+        val host = TestHost(p)
+        p.triggers.forEach { it.action.run(Env.root(host), emptyList()) }
+        assertEquals(listOf("send 0 hi id {bubble: 7}", "interrupt 0"), host.actions)
+        assertTrue(compileError(src.replace("interrupt(tr)", "interrupt(n)")).contains("interrupt's value is an agent(...) source"))
+        assertTrue(compileError(src.replace("interrupt(tr)", "interrupt()")).contains("interrupt(source) takes an agent"))
+        assertTrue(compileError("widget {\n meta { owl: 17 }\n source s = ws(\"wss://x.test/\")\n Text { text: 1; onTap: send(s, 1, 2) } }").contains("takes no id"))
+    }
+
     @Test fun androidLocationAskedForOnATap() {
         val src = "widget {\n meta { owl: 18 }\n source here = android.location\n Text { text: here.available ? fixed(here.lat, 2) + \",\" + fixed(here.lon, 2) : \"where?\"; onTap: location(\"request\") } }"
         val p = Compiler.compile(src)
@@ -1532,6 +1625,20 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 18 }\n Text { text: \"where?\"; onTap: location(\"request\") } }").contains("declare it"))
         Compiler.compile("widget {\n meta { owl: 18 }\n let location = \"home\"\n Text { text: location } }")
         assertEquals(listOf("knows roughly where the phone is; check where it sends that"), Review.risks(p.commands).map { it.removePrefix("command ").substringBefore(": ") })
+    }
+
+    @Test fun preciseLocationAskedForOnATap() {
+        val src = "widget {\n meta { owl: 30.1 }\n source here = android.location\n Text { text: here.precise ? \"exact\" : \"rough\"; onTap: location(\"precise\") } }"
+        val p = Compiler.compile(src)
+        assertEquals(listOf("read the phone's approximate location, once you allow it", "read the phone's precise location, once you allow it"), p.commands)
+        val host = TestHost(p)
+        (p.root.single() as WNode.Element).handlers["onTap"]!!.run(Env.root(host), listOf(Num(0.0), Num(0.0)))
+        assertEquals(listOf("location precise"), host.actions)
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1"))
+        assertTrue(compileError(src.replace(" Text {", " every 1m { location(\"precise\") }\n Text {")).contains("not in a trigger"))
+        assertTrue(compileError(src.replace("onTap", "onPress")).contains("put it in onTap"))
+        assertTrue(compileError("widget {\n meta { owl: 30.1 }\n Text { text: \"where?\"; onTap: location(\"precise\") } }").contains("declare it"))
+        assertEquals(listOf("can know exactly where the phone is; check where it sends that"), Review.risks(p.commands.drop(1)).map { it.removePrefix("command ").substringBefore(": ") })
     }
 
     @Test fun reviewFlagsThePhonesStorage() {
@@ -1768,6 +1875,15 @@ class LangTest {
         assertTrue(compileError("widget {\n meta { owl: 12 }\n Text { text: 1 }\n screen { Text { text: screenTop } } }").contains("screenTop is for apps"))
     }
 
+    @Test fun aWidgetCanDoWithoutItsTile() {
+        assertFalse(Compiler.compile("widget {\n meta { owl: 30.1 }\n tile: false\n padding: 0\n Box { radius: 16; background: accent\n Text { text: 1 } } }").tile)
+        assertTrue(Compiler.compile("widget {\n meta { owl: 30.1 }\n tile: true\n Text { text: 1 } }").tile)
+        assertTrue(Compiler.compile("widget {\n Text { text: 1 } }").tile)
+        assertTrue(compileError("widget {\n meta { owl: 30 }\n tile: false\n Text { text: 1 } }").contains("needs owl 30.1"))
+        assertTrue(compileError("widget {\n meta { owl: 30.1 }\n state t = false\n tile: t\n Text { text: 1 } }").contains("tile is true or false"))
+        assertTrue(compileError("face {\n meta { owl: 30.1 }\n tile: false\n Text { text: 1 } }").contains("unknown face property 'tile'"))
+    }
+
     @Test fun edgeFacesDrawUnderTheStatusBar() {
         val face = Compiler.compile("face {\n meta { owl: 14 }\n edge: true\n Column { padding: [12, screenTop, 12, 0]\n Text { text: 1 } } }")
         assertTrue(face.edge)
@@ -1787,7 +1903,8 @@ class LangTest {
         Compiler.compile("app {\n meta { owl: 10 }\n state n = 0\n Text { text: n; onLongPress: n = x } }")
         Compiler.compile("widget {\n meta { owl: 10 }\n Text { text: 1; onTap: screen() }\n screen { Text { text: 2; onLongPress: close() } } }")
         Compiler.compile("widget {\n meta { owl: 10 }\n component Hold() { Text { text: 1; onLongPress: run(\"true\") } }\n Hold { } }")
-        assertTrue(compileError("widget {\n meta { owl: 10 }\n Text { text: 1; onLongPress: run(\"true\") } }").contains("long-press on a tile belongs to the home screen"))
+        assertTrue(compileError("widget {\n meta { owl: 10 }\n Text { text: 1; onLongPress: run(\"true\") } }").contains("needs owl 30.1"))
+        Compiler.compile("widget {\n meta { owl: 30.1 }\n Column { onLongPress: run(\"true\")\n Text { text: 1 } } }")
         assertTrue(compileError("app {\n meta { owl: 9 }\n Text { text: 1; onLongPress: close() } }").contains("onLongPress needs owl 10"))
     }
 
@@ -2642,5 +2759,43 @@ class LangTest {
         assertEquals(Str("https://a.test/next"), host.slots[0])
         assertTrue(browserError("Browser { url: \"https://a.test/\"; onTap: web(\"sideways\") }").contains("web takes back, forward, reload, stop"))
         assertTrue(browserError("Browser { url: \"https://a.test/\"; onTap: web(\"back\", 2) }").contains("web takes 1-1 values"))
+    }
+
+    @Test fun theForksLevelsComeAfterTheAuthors() {
+        val src = "widget {\n meta { owl: 30.1 }\n source talk = android.speak\n Text { text: \"say\"; onTap: speak(\"hi\") } }"
+        assertEquals(30.1, Compiler.compile(src).owl, 1e-9)
+        assertEquals(30, Compiler.compile(src).level)
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1: add meta { owl: 30.1 }"))
+        assertEquals(33.1, Compiler.compile(src.replace("owl: 30.1", "owl: 33.1")).owl, 1e-9)
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 33.2")).contains("supports up to 33.1"))
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 34")).contains("update the launcher"))
+    }
+
+    @Test fun aWidgetTakesAPhotoAndSendsItToTheAgent() {
+        val src = "widget {\n meta { owl: 30.1 }\n source ag = agent(\"claude\")\n state shot = null\n Column {\n Text { text: \"📷\"; onTap: shot = photo() }\n Text { text: \"🖼\"; onLongPress: shot = photo(\"gallery\") }\n Text { text: \"ask\"; onTap: send(ag, {text: \"what is it?\", images: [shot]}) } } }"
+        val p = Compiler.compile(src)
+        assertEquals(listOf("talk with Claude Code", "take a photo with the phone's camera when you tap", "pick a photo from the phone's gallery when you tap").map { c -> p.commands.any { it.startsWith(c) } }, listOf(true, true, true))
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1"))
+        assertTrue(compileError(src.replace("shot = photo()", "photo()")).contains("puts the path of the photo taken into a state"))
+        assertTrue(compileError(src.replace("photo(\"gallery\")", "photo(\"front\")")).contains("or \"gallery\""))
+        assertTrue(compileError(src.replace("Text { text: \"ask\"", "Text { text: photo()")).contains("puts the path of the photo taken into a state"))
+        assertTrue(compileError(src.replace("state shot = null\n", "state shot = null\n on ag each { shot = photo() }\n")).contains("works only in onTap or onLongPress"))
+    }
+
+    @Test fun aChatDrawsMarkdownAndFollowsTheNewest() {
+        val src = "widget {\n meta { owl: 30.1 }\n Column { scroll: true; follow: true\n Markdown { text: \"**hi**\"; fontSize: 14 } } }"
+        Compiler.compile(src)
+        assertTrue(compileError(src.replace("owl: 30.1", "owl: 30")).contains("needs owl 30.1"))
+        assertTrue(compileError(src.replace("fontSize: 14", "bold: true")).contains("bold"))
+    }
+
+    @Test fun aHandlersOwnValueMayNotHideALoopValue() {
+        val src = "widget {\n meta { owl: 30.1 }\n state pick = \"\"\n Column { for x in [{tag: \"en-US\"}] { Text { text: x.tag; onTap: pick = x.tag } } } }"
+        val error = compileError(src)
+        assertTrue(error, error.contains("onTap gives its own 'x' (where the touch is)") && error.contains("for item in"))
+        Compiler.compile(src.replace("owl: 30.1", "owl: 30"))
+        Compiler.compile(src.replace("for x in", "for lang in").replace("x.tag", "lang.tag"))
+        val component = "widget {\n meta { owl: 30.1 }\n state text = \"\"\n component Field(value) { Input { text: value; onChange: text = value } }\n Field(\"a\") }"
+        assertTrue(compileError(component).contains("onChange gives its own 'value' (the new value)"))
     }
 }

@@ -31,4 +31,12 @@ class ProcessTreeTest {
         assertFalse(untracedGuest(loader, null))
         assertFalse(untracedGuest(loader, "Name:\tbash\n"))
     }
+
+    @Test
+    fun aBurrowGuestIsLeftOverOnceItsSupervisorIsGone() {
+        val burrow = "/data/app/~~x==/dev.omalauncher-y==/lib/arm64/libburrow.so"
+        assertTrue(orphanedGuest(burrow, "Name:\tbash\nPPid:\t1\n"))
+        assertFalse(orphanedGuest(burrow, "Name:\tbash\nPPid:\t4242\n"))
+        assertFalse(orphanedGuest(loader, "Name:\tbash\nPPid:\t1\n"))
+    }
 }

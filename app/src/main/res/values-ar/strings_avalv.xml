@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">فتح %1$s باستخدام</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">الميكروفون</string>
+    <string name="audio_mic_on">الميكروفون قيد التشغيل</string>
+    <string name="home_rename">إعادة التسمية</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">المجلد الرئيسي</string>
+    <string name="settings_launcher_update_downloading">جارٍ تنزيل التحديث… ⁨%1$d⁩%%</string>
+    <string name="settings_launcher_update_installing">جارٍ التثبيت…</string>
+    <string name="settings_launcher_update_failed_because">تعذّر التحديث: ⁨%1$s⁩</string>
+    <string name="style_behavior">السلوك</string>
+    <string name="style_layout_lock">قفل سطح المكتب</string>
+    <string name="style_rotation">التدوير</string>
+    <string name="style_prompt_bar">شريط الإدخال</string>
+    <string name="style_folders">المجلدات</string>
+    <string name="style_folders_closed">المجلد المغلق</string>
+    <string name="style_folders_icons">أيقونات</string>
+    <string name="style_folders_plate">كأيقونة</string>
+    <string name="style_folders_open">يفتح</string>
+    <string name="style_folders_center">في المنتصف</string>
+    <string name="style_folders_in_place">من أيقونته</string>
+    <string name="style_folders_dim">تعتيم</string>
+    <string name="style_folders_labels">أسماء التطبيقات</string>
+    <string name="style_folders_apps">التطبيقات</string>
+    <string name="style_folders_as_home">كما في الرئيسية</string>
+    <string name="style_subgrid">الشبكة الفرعية</string>
+    <string name="pages_make_home">اجعلها الرئيسية</string>
+    <string name="gestures_notifications">الإشعارات</string>
+    <string name="gestures_quick_settings">الإعدادات السريعة</string>
+    <string name="gestures_zones">حسب المنطقة: يسار، وسط، يمين</string>
+    <string name="gestures_zone_left">الثلث الأيسر</string>
+    <string name="gestures_zone_center">الثلث الأوسط</string>
+    <string name="gestures_zone_right">الثلث الأيمن</string>
+    <string name="gestures_zone_same">مثل باقي الشاشة</string>
+</resources>

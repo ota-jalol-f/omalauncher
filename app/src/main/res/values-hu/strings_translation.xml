@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">offline fordítás</string>
+    <string name="translation_subtitle">fordítási modellek a telefonon a fordító alkalmazásoknak</string>
+    <string name="translation_about">A fordítók internet nélkül működnek az itt letöltött nyelveken, bármely kettő között; az angol mindegyikhez jár. A kiválasztott nyelveket a fordító magától tölti le Wi-Fi-n. A szöveg a telefonon marad.</string>
+    <string name="translation_pack">bármely más letöltött nyelvről és nyelvre · %1$s</string>
+    <string name="translation_no_model">nincs offline fordítás: %1$s → %2$s; töltse le a nyelvi csomagot a Beállítások → offline fordítás menüben</string>
+    <string name="translation_unavailable">ebben a launcherverzióban nincs offline fordítás</string>
+</resources>

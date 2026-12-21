@@ -211,7 +211,10 @@ class Compiler private constructor(
 
     private var reviewing = false
 
-    private var needs: Triple<Int, String, Int>? = null
+    private var needs: Triple<Double, String, Int>? = null
+
+    private var owl = 1.0
+
 
     private var watched: String? = null
 
@@ -219,8 +222,8 @@ class Compiler private constructor(
         feature: String,
         pos: Int,
     ) {
-        val v = SINCE[feature] ?: return
-        if (v > (needs?.first ?: 1)) needs = Triple(v, feature, pos)
+        val v = SINCE[feature]?.toDouble() ?: Fork.SINCE[feature] ?: return
+        if (v > (needs?.first ?: 1.0)) needs = Triple(v, feature, pos)
     }
 
     private fun <T> chancy(f: () -> T): T = setting(::chance, f)
@@ -233,8 +236,9 @@ class Compiler private constructor(
     private fun program(): Program {
         val body = ast.body
         val levelField = body.decls.filterIsInstance<Decl.Meta>().flatMap { it.fields }.firstOrNull { it.name == "owl" }
-        val level = levelField?.let { constant(it.value, "meta values").num()?.toInt() ?: fail("owl: takes a number, like owl: 1", it.pos) } ?: 1
-        if (level > LEVEL) fail("this widget needs owl $level; the launcher supports up to $LEVEL, so update the launcher", levelField!!.pos)
+        owl = (levelField?.let { constant(it.value, "meta values").num() ?: fail("owl: takes a number, like owl: 1", it.pos) } ?: 1.0)
+        val level = owl.toInt()
+        if (owl > Fork.LEVEL + 1e-9) fail("this widget needs owl ${Fork.name(owl)}; the launcher supports up to ${Fork.name(Fork.LEVEL)}, so update the launcher", levelField!!.pos)
         if (body.animations.isNotEmpty()) fail("animate belongs inside a node", body.animations[0].pos)
         if (ast.kind == OwlKind.Wallpaper) checkWallpaper(body)
         if (ast.kind == OwlKind.Widget || isFace) {
@@ -318,18 +322,25 @@ class Compiler private constructor(
                 since(FACE_EDGE, p.pos)
                 ((p.value as? Expr.Lit)?.value as? Bool)?.v ?: fail("edge is true or false, not an expression", p.pos)
             } ?: false
+        val tile =
+            props["tile"]?.let { p ->
+                since(WIDGET_TILE, p.pos)
+                ((p.value as? Expr.Lit)?.value as? Bool)?.v ?: fail("tile is true or false, not an expression", p.pos)
+            } ?: true
         finish(level)
 
         return Program(
             name = ast.name ?: "widget",
             meta = meta,
             level = level,
+            owl = owl,
             rtl = level >= RTL_LEVEL && textsRtl,
             size = props["size"]?.let { cells(it) },
             statusBar = statusBar,
             lock = lock,
             fps = fps,
             edge = edge,
+            tile = tile,
             kind = ast.kind,
             minSize = props["minSize"]?.let { cells(it) } ?: (1 to 1),
             page = props["page"]?.let { constInt(it) }?.let { if (isFace) it.coerceIn(-MAX_PAGE, MAX_PAGE) else it.coerceIn(1, MAX_PAGE) } ?: if (isFace) 0 else 1,
@@ -357,7 +368,7 @@ class Compiler private constructor(
     }
 
     private fun finish(level: Int) {
-        needs?.let { (v, feature, pos) -> if (level < v) fail("$feature needs owl $v: add meta { owl: $v }", pos) }
+        needs?.let { (v, feature, pos) -> if (owl + 1e-9 < v) fail("$feature needs owl ${Fork.name(v)}: add meta { owl: ${Fork.name(v)} }", pos) }
         webAt?.let { if (!browser) fail("web(...) steers this file's Browser, and it has none: add Browser { url: \"https://host/page\" }", it) }
     }
 
@@ -420,6 +431,7 @@ class Compiler private constructor(
             name = ast.name ?: "app",
             meta = meta,
             level = level,
+            owl = owl,
             rtl = level >= RTL_LEVEL && textsRtl,
             globals = globals,
             screen = tree,
@@ -491,6 +503,7 @@ class Compiler private constructor(
             name = ast.name ?: "panel",
             meta = meta,
             level = level,
+            owl = owl,
             rtl = level >= RTL_LEVEL && textsRtl,
             globals = globals,
             screen = tree,
@@ -545,6 +558,7 @@ class Compiler private constructor(
             name = ast.name ?: ast.kind.word,
             meta = meta,
             level = level,
+            owl = owl,
             rtl = level >= RTL_LEVEL && textsRtl,
             globals = globals,
             screen = tree,
@@ -852,6 +866,16 @@ class Compiler private constructor(
                     Global.Source(d.name, "ws", url, 0.0, d.json, 0, d.status, headers, pin = pin(e, url, root))
                 }
             }
+            e is Expr.Call && e.name == "agent" -> {
+                if (e.args.size !in 1..2 || e.named.isNotEmpty()) fail("agent(\"claude\") takes the agent and optionally {model, effort, system, session}", e.pos)
+                if (d.every != null || d.timeout != null || d.json || d.status || d.optional) fail("agent(...) answers what you send it; it takes no every, timeout, json, status or optional", d.pos)
+                since("agent", e.pos)
+                val agent = ((e.args[0] as? Expr.Lit)?.value as? Str)?.v
+                if (agent !in AGENTS) fail("agent(...) takes ${AGENTS.joinToString { "\"$it\"" }}", e.args[0].pos)
+                guest = true
+                commands += AGENT_COMMAND
+                Global.Source(d.name, "agent", ex(e.args[0], root), 0.0, false, 0, options = e.args.getOrNull(1)?.let { ex(it, root) })
+            }
             e is Expr.Call && e.name in setOf("cmd", "stream") -> {
                 if (e.args.size != 1 || e.named.isNotEmpty()) fail("${e.name}(\"command\") takes one command", e.pos)
                 val arg = whole { ex(e.args[0], root) }
@@ -878,6 +902,7 @@ class Compiler private constructor(
                 if (e.name == "recent" || e.name == "strip") commands += "read the recently opened apps"
                 if (e.name == "drawer") commands += "read the launcher's apps (names and icons)"
                 if (e.name == "speech") commands += "listen through the microphone after a tap, and read what you say"
+                if (e.name == "speak") commands += SPEAK_COMMAND
                 if (e.name == "location") commands += "read the phone's approximate location, once you allow it"
                 if (e.name == "calendar") commands += "read events in the phone's calendars, once you allow it"
                 if (e.name == "calls") commands += CALLS_COMMAND
@@ -890,7 +915,7 @@ class Compiler private constructor(
                 if (e.name == "environment") commands += "read the phone's air pressure, light, temperature and humidity sensors while it shows"
                 Global.Source(d.name, "android.${e.name}", null, (every ?: 60.0).coerceAtLeast(1.0), false, 0)
             }
-            else -> fail("a source is cmd(\"...\"), stream(\"...\"), http(\"...\"), file(\"...\"), clock, or android.${ANDROID.joinToString("/")}", e.pos)
+            else -> fail("a source is cmd(\"...\"), stream(\"...\"), http(\"...\"), file(\"...\"), agent(\"claude\"), clock, or android.${ANDROID.joinToString("/")}", e.pos)
         }
     }
 
@@ -999,7 +1024,7 @@ class Compiler private constructor(
         val each =
             if (d.each) {
                 since(ON_EACH, d.pos)
-                wsSlot(d.expr, root) ?: fail("on … each runs for every message of a ws(...) source, by its name: on feed each { ... }", d.expr.pos)
+                messageSlot(d.expr, root) ?: fail("on … each runs for every message of a ws(...) source or reply of an agent(...), by its name: on feed each { ... }", d.expr.pos)
             } else {
                 null
             }
@@ -1204,9 +1229,7 @@ class Compiler private constructor(
                 if (h.name == "onPull" && body.props.none { it.name == "lazy" || n.type == "Column" && it.name == "scroll" }) {
                     fail("onPull runs when a list is pulled down past its top: add ${if (n.type == "Column") "scroll: true or " else ""}lazy: true", h.pos)
                 }
-                if (h.name == "onLongPress" && inScreen == false && !isFace) {
-                    fail("long-press on a tile belongs to the home screen, which lifts it to move and resize it; onLongPress works in faces, apps and a screen { }", h.pos)
-                }
+                if (h.name == "onLongPress" && inScreen == false && !isFace) since(TILE_LONG_PRESS, h.pos)
                 since(h.name, h.pos)
                 h.name to handler(h, scope)
             }
@@ -1313,6 +1336,11 @@ class Compiler private constructor(
         scope: Scope,
         params: List<String> = HANDLER_PARAMS[h.name].orEmpty(),
     ): Action {
+        if (Fork.isForkLevel(owl)) {
+            params.firstOrNull { lookup(it, scope) is Ref.Local }?.let { p ->
+                fail("${h.name} gives its own '$p' (${HANDLER_PARAM_MEANING[p] ?: "its value"}), which hides the '$p' of the for, let or component around it; give that one a name that says what it is, like 'for item in …'", h.pos)
+            }
+        }
         val inner = Scope(scope, params)
         val outer = handlerName
         handlerName = h.name
@@ -1402,6 +1430,16 @@ class Compiler private constructor(
                     commands += "read an app's shortcuts (the actions its long-press menu offers)"
                     val run: (Env) -> Unit = { env -> env.host.shortcutsInto(key(env).toString(), slot) }
                     run
+                } else if (call?.name == "photo") {
+                    if (call.args.size > 1 || call.named.isNotEmpty()) fail("photo takes nothing for the camera, or \"gallery\": shot = photo()", call.pos)
+                    val from = call.args.getOrNull(0)?.let { ((it as? Expr.Lit)?.value as? Str)?.v ?: fail("photo's value is \"gallery\", written out: shot = photo(\"gallery\")", it.pos) }
+                    if (from != null && from != "gallery") fail("photo takes nothing for the camera, or \"gallery\" for a photo already taken", call.args[0].pos)
+                    since("photo", call.pos)
+                    if (handlerName !in PASTE_HANDLERS) fail("photo() opens the camera, so it works only in onTap or onLongPress, where you ask for it", call.pos)
+                    commands += if (from == null) "take a photo with the phone's camera when you tap" else "pick a photo from the phone's gallery when you tap"
+                    val gallery = from != null
+                    val run: (Env) -> Unit = { env -> env.host.photoInto(slot, gallery) }
+                    run
                 } else if (call?.name == "paste") {
                     if (call.args.isNotEmpty() || call.named.isNotEmpty()) fail("paste takes no values: x = paste()", call.pos)
                     since("paste", call.pos)
@@ -1427,7 +1465,9 @@ class Compiler private constructor(
                 val call = s.call as Expr.Call
                 if (call.name == "post") return post(call, scope, null)
                 if (call.name == "send") return send(call, scope)
+                if (call.name == "interrupt") return interrupt(call, scope)
                 if (call.name == "paste") fail("paste() puts the clipboard's text into a state: pasted = paste()", call.pos)
+                if (call.name == "photo") fail("photo() puts the path of the photo taken into a state: shot = photo()", call.pos)
                 if (call.name == "pickImage") fail("pickImage() puts the photo picked into a state, once it's picked: photo = pickImage()", call.pos)
                 if (call.name == "shortcuts") fail("shortcuts(...) puts an app's shortcuts into a state, when they've loaded: menuShortcuts = shortcuts(a.key)", call.pos)
                 val arity = Builtins.actions[call.name] ?: fail("'${call.name}' isn't an action (${Builtins.actions.keys.joinToString()})", call.pos)
@@ -1438,7 +1478,7 @@ class Compiler private constructor(
                     if (c != null && c !in w.words && !(w.numbers && c.toDoubleOrNull() != null)) fail(w.message, call.pos)
                     w.forms[c]?.let { (arity, usage) -> if (call.args.size !in arity) fail("it's $usage", call.pos) }
                 }
-                if (c != null && "${call.name}(\"$c\")" in SINCE) since("${call.name}(\"$c\")", call.pos)
+                if (c != null && ("${call.name}(\"$c\")" in SINCE || Fork.known("${call.name}(\"$c\")"))) since("${call.name}(\"$c\")", call.pos)
                 since(call.name, call.pos)
                 if (call.name == "web" && webAt == null) webAt = call.pos
                 if (call.name == "notification" && call.args.size != 2) since("notification(\"action\")", call.pos)
@@ -1470,10 +1510,35 @@ class Compiler private constructor(
                         fail("speech(...) needs a source to hear with: source said = android.speech, then said.text, or on said.final { ... }", call.pos)
                     }
                     val word = (args[0].const as? Str)?.v
+                    if (args.size == 2) {
+                        since(SPEECH_LANGUAGE, call.pos)
+                        if (word == "stop" || word == "cancel") fail("speech(\"$word\") takes no language: start, toggle, prepare and download do", call.pos)
+                        (args[1].const as? Str)?.v?.let { if (!isLanguageTag(it)) fail("speech(\"${word ?: "…"}\", \"$it\"): a language is a tag like ru-RU, en-US or zh-TW, or a list of them", call.pos) }
+                        (args[1].const as? Obj)?.fields?.let { o ->
+                            o.keys.firstOrNull { it !in SPEECH_OPTIONS }?.let { fail("speech(\"${word ?: "…"}\", {$it: …}): the options are ${SPEECH_OPTIONS.joinToString()}", call.pos) }
+                            (o["pause"] as? Num)?.v?.let { if (it.toInt() !in SPEECH_PAUSE_MS) fail("speech(…, {pause: ${it.toInt()}}): pause is from ${SPEECH_PAUSE_MS.first} to ${SPEECH_PAUSE_MS.last} ms", call.pos) }
+                            (o["engine"] as? Str)?.v?.let { if (it !in SPEECH_ENGINES) fail("speech(…, {engine: \"$it\"}): the engines are ${SPEECH_ENGINES.joinToString()}", call.pos) }
+                            ((o["language"] as? Str)?.let(::listOf) ?: (o["languages"] as? Lst)?.items.orEmpty()).mapNotNull { (it as? Str)?.v }.firstOrNull { !isLanguageTag(it) }?.let { fail("speech(…, {language: \"$it\"}): a language is a tag like ru-RU, en-US or zh-TW", call.pos) }
+                        }
+                    }
                     if ((handlerName == "onPress" || handlerName == "onRelease") && word !in SPEECH_ANYWHERE) {
                         fail("speech(\"${word ?: "…"}\") may ask for the microphone over the widget before the finger lifts: start it in onTap", call.pos)
                     }
                     if (TriggerKind.entries.any { it.word == handlerName } && word != null && word !in SPEECH_ANYWHERE) fail("speech(\"$word\") works in onTap, not in a trigger; stop and cancel work anywhere", call.pos)
+                }
+                if (call.name == "speak") {
+                    commands += SPEAK_COMMAND
+                    val how = args.getOrNull(1)?.const
+                    val language = (how as? Str)?.v ?: ((how as? Obj)?.fields?.get("language") as? Str)?.v
+                    if (language != null && !isLanguageTag(language)) fail("speak(…, \"$language\"): a language is a tag like ru-RU, en-US or zh-TW", call.pos)
+                }
+                if (call.name == "translate") {
+                    val how = args.getOrNull(1)?.const as? Obj
+                    how?.fields?.keys?.firstOrNull { it !in TRANSLATE_OPTIONS }?.let { fail("translate(…, {$it: …}): the options are ${TRANSLATE_OPTIONS.joinToString()}", call.pos) }
+                    for (k in listOf("from", "to")) {
+                        val tag = (how?.fields?.get(k) as? Str)?.v ?: continue
+                        if (!isLanguageTag(tag)) fail("translate(…, {$k: \"$tag\"}): a language is a tag like ru-RU, en-US or zh-TW", call.pos)
+                    }
                 }
                 if (call.name == "airpods") commands += AIRPODS_COMMAND
                 if (call.name == "calls" && (args[0].const as? Str)?.v.let { it == "call" || it == null }) {
@@ -1497,8 +1562,10 @@ class Compiler private constructor(
                     }
                 }
                 if (call.name == "calls" && (callsWord == "delete" || callsWord == null)) commands += "delete calls from the call log when you swipe or tap"
-                if (call.name in ASKS && (args.getOrNull(0)?.const as? Str)?.v == "request") {
-                    val ask = "${call.name}(\"request\")"
+                val askWord = (args.getOrNull(0)?.const as? Str)?.v
+                if (call.name == "location" && askWord == "precise") commands += "read the phone's precise location, once you allow it"
+                if (call.name in ASKS && (askWord == "request" || (call.name == "location" && askWord == "precise"))) {
+                    val ask = "${call.name}(\"$askWord\")"
                     val granted = if (call.name == "volume") "x.output.granted" else "x.granted"
                     if (androidSources(call.name).isEmpty()) fail("$ask asks for what source x = android.${call.name} reads: declare it, then $granted says whether it's allowed", call.pos)
                     if (handlerName == "onPress" || handlerName == "onRelease") fail("$ask opens Android's permission dialog over the widget before the finger lifts: put it in onTap", call.pos)
@@ -1557,21 +1624,37 @@ class Compiler private constructor(
         call: Expr.Call,
         scope: Scope,
     ): (Env) -> Unit {
-        if (call.args.size != 2 || call.named.isNotEmpty()) fail("send(source, message) takes a ws(...) source and a message", call.pos)
+        if (call.args.size !in 2..3 || call.named.isNotEmpty()) fail("send(source, message) takes a ws(...) or agent(...) source and a message", call.pos)
         since("send", call.pos)
-        val slot = wsSlot(call.args[0], scope) ?: fail("send's first value is a ws(...) source, by its name: send(feed, {type: \"hello\"})", call.args[0].pos)
+        val slot = messageSlot(call.args[0], scope) ?: fail("send's first value is a ws(...) or agent(...) source, by its name: send(feed, {type: \"hello\"})", call.args[0].pos)
+        if ((globals[slot] as Global.Source).kind == "agent") {
+            val message = ex(call.args[1], scope)
+            val id = call.args.getOrNull(2)?.let { ex(it, scope) }
+            return { env -> env.host.send(slot, message(env), id?.invoke(env) ?: Null) }
+        }
+        if (call.args.size == 3) fail("send(feed, message) takes no id: an id comes back only from an agent(...) source", call.args[2].pos)
         val url = wsUrl(slot)
         val message = request(url, root) { withSecrets { ex(call.args[1], scope) } }
         return { env -> env.host.send(slot, message(env)) }
     }
 
-    private fun wsSlot(
+    private fun interrupt(
+        call: Expr.Call,
+        scope: Scope,
+    ): (Env) -> Unit {
+        if (call.args.size != 1 || call.named.isNotEmpty()) fail("interrupt(source) takes an agent(...) source: interrupt(tr)", call.pos)
+        val slot = messageSlot(call.args[0], scope)?.takeIf { (globals[it] as Global.Source).kind == "agent" }
+            ?: fail("interrupt's value is an agent(...) source, by its name: interrupt(tr)", call.args[0].pos)
+        return { env -> env.host.interrupt(slot) }
+    }
+
+    private fun messageSlot(
         e: Expr,
         scope: Scope,
     ): Int? {
         val name = (e as? Expr.Name)?.name ?: return null
         val ref = lookup(name, scope) as? Ref.Slot ?: return null
-        return ref.index.takeIf { (globals[it] as? Global.Source)?.kind == "ws" }
+        return ref.index.takeIf { (globals[it] as? Global.Source)?.kind in setOf("ws", "agent") }
     }
 
     private fun wsUrl(slot: Int): Expr {
@@ -1929,11 +2012,13 @@ class Compiler private constructor(
     ): Ev {
         if (e.args.isNotEmpty() && isTexts(e.args[0], s) && (e.name in texts!! || e.name !in Builtins.all)) return textCall(e, s)
         if (e.name == "paste") fail("paste() puts the clipboard's text into a state, in onTap or onLongPress: pasted = paste()", e.pos)
+        if (e.name == "photo") fail("photo() puts the path of the photo taken into a state, in onTap or onLongPress: shot = photo()", e.pos)
         if (e.name == "pickImage") fail("pickImage() puts the photo picked into a state, in onTap: photo = pickImage()", e.pos)
         if (e.name == "speech") fail("speech(...) is an action and gives nothing back: tap with onTap: speech(\"toggle\"), and read what's heard from source said = android.speech", e.pos)
+        if (e.name == "translate") fail("translate(...) is an action and gives nothing back: translate(text, {from: \"ru-RU\", to: \"zh-TW\"}), and read the translation from source t = android.translate, t.last", e.pos)
         if (e.name in Builtins.actions) fail("${e.name}(...) is an action; use it in a handler like onTap", e.pos)
         if (e.name in setOf("history", "prev")) fail("${e.name}(...) keeps samples over time, so it only works as: let x = ${e.name}(...)", e.pos)
-        if (e.name in setOf("cmd", "stream", "http", "file")) fail("${e.name}(...) is a source: source x = ${e.name}(\"...\")", e.pos)
+        if (e.name in setOf("cmd", "stream", "http", "file", "agent")) fail("${e.name}(...) is a source: source x = ${e.name}(\"...\")", e.pos)
         val b =
             Builtins.all[e.name] ?: run {
                 val isLet = ast.body.decls.any { it is Decl.Let && it.name == e.name } || e.name in nodeLets || lookup(e.name, s) is Ref.Local

@@ -109,7 +109,7 @@
     <string name="linux_measuring">計測中…</string>
     <string name="linux_remove">linux を削除</string>
     <string name="linux_remove_ask">linux を削除しますか？</string>
-    <string name="linux_remove_body">Linux アプリ、コーディングエージェント、パッケージのほか、Downloads など /root 内のすべてが削除されます。テーマ、壁紙、ウィジェット、ホーム画面は残ります。</string>
+    <string name="linux_remove_body">Linux アプリ、コーディングエージェント、パッケージのほか、Downloads など ~ 内のすべてが削除されます。テーマ、壁紙、ウィジェット、ホーム画面は残ります。</string>
     <string name="linux_remove_confirm">削除</string>
     <string name="linux_cancel">キャンセル</string>
     <string name="linux_gpu_title">gpu アクセラレーション</string>
@@ -233,4 +233,27 @@
     <string name="packages_missing">未インストール (%1$d)</string>
     <string name="packages_missing_about">読み込んだもの、またはウィジェットに必要なもの。</string>
     <string name="packages_missing_forget">リストを破棄</string>
+    <string name="linux_engine_title">Linux エンジン</string>
+    <string name="linux_engine_proot_about">実績あり</string>
+    <string name="linux_engine_burrow_about">新しい：ファイル処理が速く、電池の消費が少ない</string>
+    <string name="linux_engine_switching">エンジンを切り替え中、Linux を再起動します…</string>
+    <string name="linux_engine_failed">もう一方のエンジンはこのスマホで起動しなかったため、現在のものを使い続けます。</string>
+    <string name="linux_engine_body">Linux が再起動します：Linux のアプリ、ターミナル、エージェントが閉じ、実行中の作業は中断されます。ファイルとプログラムは残り、いつでも戻せます。</string>
+    <string name="linux_engine_switch">%1$s に切り替え</string>
+    <string name="linux_step_secrets">パスワード保管庫をインストール中</string>
+    <string name="linux_step_portal">ライト／ダークテーマを Linux に反映中</string>
+    <string name="linux_user_title">ユーザー</string>
+    <string name="linux_user_about">%1$s · プログラムはこのユーザーで動作し、sudo で root になります</string>
+    <string name="linux_user_rename">名前を変更</string>
+    <string name="linux_step_x11">古い X11 プログラムへの対応を追加</string>
+    <string name="linux_apps_channel">Linux アプリ</string>
+    <string name="linux_media_channel">Linux で再生中</string>
+    <string name="linux_apps_quiet_channel">Linux アプリ（サイレント）</string>
+    <string name="linux_step_screencast">Linux プログラムの画面共有を準備中</string>
+    <string name="linux_step_theme">Linuxプログラムのダークテーマを準備中</string>
+    <string name="linux_system">Linuxシステム</string>
+    <string name="linux_system_note">それぞれ独自のファイルとプログラムを持ちます。切り替えるとランチャーが再起動します。</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy（テスト）</string>
+    <string name="linux_step_omarchy">Omarchyをインストール中</string>
 </resources>

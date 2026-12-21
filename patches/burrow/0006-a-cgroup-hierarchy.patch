@@ -1,0 +1,876 @@
+diff --git a/README.md b/README.md
+index a87887e..8e44a3b 100644
+--- a/README.md
++++ b/README.md
+@@ -132,6 +132,9 @@ burrow -r ROOTFS [-b HOST[:GUEST]]... [-B HOST[:GUEST]]... [-k GUEST]... [-w GUE
+ - `-d DNS_PORT`: send DNS queries to 127.0.0.53 to `127.0.0.1:DNS_PORT`.
+ - `-s STATS_FILE`: count the traps and the handler's time per syscall, for all
+   the guest's processes; `tools/stats.py STATS_FILE` prints them.
++- `--cgroup`: a cgroup2 hierarchy at `/sys/fs/cgroup` (no controllers), kept in the rootfs's
++  `/tmp/.burrow-cgroup`, so that systemd's managers (`systemd --user`) track their units' processes.
++  The guest starts in `/init.scope`; see `src/cgroup.c`.
+ - `-x X86_INTERPRETER`: run x86 and x86-64 programs with this guest program,
+   as binfmt_misc with flags `POC` would (FEX: `-x /usr/bin/FEX`).
+ 
+diff --git a/src/burrow.h b/src/burrow.h
+index db94e50..8fea1cf 100644
+--- a/src/burrow.h
++++ b/src/burrow.h
+@@ -217,6 +217,7 @@ struct config {
+     long exec_fd;            /* the program's open file for the interpreter (AT_EXECFD), -1 if none */
+     char hostname[65];       /* the guest's /etc/hostname at launch, uname()'s nodename; empty for the kernel's */
+     int allow_app_ports;     /* a guest may connect to the app's own loopback servers (--allow-app-ports) */
++    char cgroup[512];        /* the cgroup hierarchy's state directory (--cgroup), a host path; empty if none */
+ };
+ 
+ extern struct config cfg;
+@@ -335,6 +336,17 @@ enum { STATS_PROBE = 500, STATS_WALK = 501, STATS_OPEN = 502 };
+ uint64_t stats_start(void);
+ void stats_step(int step, uint64_t start);
+ 
++/* cgroup.c: a cgroup2 hierarchy at /sys/fs/cgroup (--cgroup). */
++#define CGROUP_KERNEL (-512) /* cgroup_open(): not made up, the real file is opened */
++void cgroup_setup(void);
++void cgroup_supervise(void);
++void cgroup_exec(void); /* before an execve() */
++int cgroup_file(const char* host); /* the kind of a made-up file, -1 if none */
++long cgroup_open(const char* host, int kind, long flags);
++int cgroup_in_tree(const char* host); /* a cgroup's directory or file, not the root */
++long cgroup_mkdir(const char* host, long mode);
++long cgroup_unlink(const char* host, long flags);
++
+ /* sysv.c */
+ long emulate_sysv(long nr, const uint64_t* x);
+ 
+diff --git a/src/cgroup.c b/src/cgroup.c
+new file mode 100644
+index 0000000..cf780ba
+--- /dev/null
++++ b/src/cgroup.c
+@@ -0,0 +1,699 @@
++/*
++ * A cgroup2 hierarchy for the guest (--cgroup), which an app cannot have:
++ * systemd's managers track their units' processes by it. The guest's
++ * /sys/fs/cgroup is the directory tree/ of a state directory in the rootfs's
++ * /tmp/.burrow-cgroup, shown as cgroup2 by statfs(); its control files are
++ * real files, so stat(), access(), readdir() and inotify work on them.
++ *
++ * - Membership: procs/<pid> is a symlink "<start time>:<flag><cgroup>" (start
++ *   time from /proc/<pid>/stat, against reused pids). A process without one
++ *   is in its nearest recorded ancestor's cgroup, as fork() inherits it.
++ *   Flags: '+' a member, '-' the launcher (its children are members, not
++ *   itself), 'x' the supervisor below (neither).
++ * - cgroup.procs, cgroup.threads and cgroup.events are made when read;
++ *   /proc/<pid>/cgroup gives a guest process's cgroup.
++ * - A write to cgroup.procs or cgroup.kill goes to a new file in moves/,
++ *   whose first line says what was opened: the write is not trapped. It is
++ *   applied in order of opening, by the next guest that reads the hierarchy
++ *   and by the supervisor, which wakes on IN_CLOSE_WRITE. Before a move the
++ *   processes started before the write get their own record, so children
++ *   forked earlier stay where they were; execve() records the process too,
++ *   before its parent can die and leave it to the subreaper.
++ * - clone3() is ENOSYS (trap.c): systemd's posix_spawn() falls back from
++ *   CLONE_INTO_CGROUP and writes the child's pid (posix_spawn_wrapper()).
++ * - cgroup.events: the supervisor (a child of the launcher) holds a pidfd of
++ *   every member; when one exits, or a move is applied, the files whose
++ *   "populated" changed are rewritten, which is the IN_MODIFY systemd's
++ *   on_cgroup_inotify_event() waits for.
++ * - No controllers: cgroup.controllers is empty, so systemd's
++ *   cg_mask_supported_subtree() enables none and writes no limits.
++ * All of it under an flock() of lock, across the guest's processes.
++ */
++
++#include "burrow.h"
++
++#define NR_inotify_init1 26
++#define NR_flock 32
++#define NR_ftruncate 46
++#define NR_pwrite64 68
++#define NR_clock_gettime 113
++#define NR_kill 129
++#define NR_memfd_create 279
++#define NR_pidfd_open 434
++#define LOCK_EX 2
++#define SIGKILL 9
++#define O_WRONLY 1
++#define O_RDWR 2
++#define O_TRUNC 01000
++#define O_APPEND 02000
++#define AT_REMOVEDIR 0x200
++#define IN_CLOSE_WRITE 0x8
++#define IN_MOVED_TO 0x80
++#define IN_NONBLOCK 04000
++#define POLLIN 1
++#define EBUSY 16
++#define EOPNOTSUPP 95
++#define DT_DIR 4
++
++#define MAX_PROCS 1024
++#define CG_MAX 256 /* a cgroup's path */
++#define MAX_MOVES 64
++#define WATCHED 512 /* pidfds the supervisor polls at once */
++
++/* The control files of a cgroup; the root has the first ROOT_FILES. */
++static const char* const files[] = {
++    "cgroup.procs", "cgroup.threads", "cgroup.controllers", "cgroup.subtree_control", "cgroup.max.depth",
++    "cgroup.max.descendants", "cgroup.stat", "cgroup.events", "cgroup.type", "cgroup.freeze", "cgroup.kill",
++};
++static const char* const initial[] = {
++    "", "", "", "", "max\n", "max\n", "nr_descendants 0\nnr_dying_descendants 0\n", "populated 0\nfrozen 0\n",
++    "domain\n", "0\n", "",
++};
++enum { PROCS, THREADS, EVENTS = 7, KILL = 10, N_FILES = 11, ROOT_FILES = 7, PROC_CGROUP = 100 };
++
++static char* append(char* to, const char* s) {
++    while (*s) *to++ = *s++;
++    *to = 0;
++    return to;
++}
++
++/* @out = the state directory, then @sub. */
++static long state(char* out, const char* sub) {
++    long n = length_of(cfg.cgroup);
++    if (n + length_of(sub) + 1 >= PATH_MAX) return -ENAMETOOLONG;
++    append(append(out, cfg.cgroup), sub);
++    return 0;
++}
++
++/* The cgroup of the host path @host in the tree ("" for the root), or 0. */
++static const char* in_tree(const char* host) {
++    long n = length_of(cfg.cgroup);
++    if (n == 0 || !starts_with(host, cfg.cgroup) || !starts_with(host + n, "/tree")) return 0;
++    const char* rest = host + n + 5;
++    return *rest == 0 || *rest == '/' ? rest : 0;
++}
++
++/* -- Processes ------------------------------------------------------------------------ */
++
++struct proc {
++    int pid, ppid;
++    unsigned long start;
++    char flag; /* its own record's, or what it inherits; 0: not the guest's */
++    char own;  /* the record is its own */
++    char cg[CG_MAX];
++};
++
++static struct proc procs[MAX_PROCS];
++static int proc_count;
++
++/* The parent, start time and state of process @pid, from /proc/<pid>/stat. */
++static int read_stat(long pid, int* ppid, unsigned long* start, char* status) {
++    char path[48] = "/proc/", buf[1024];
++    append(format_unsigned(path + 6, (unsigned long) pid), "/stat");
++    long fd = sys(NR_openat, AT_FDCWD, path, O_RDONLY | O_CLOEXEC, 0);
++    if (fd < 0) return 0;
++    long n = sys(NR_read, fd, buf, sizeof(buf) - 1, 0);
++    sys(NR_close, fd, 0, 0, 0);
++    if (n <= 0) return 0;
++    buf[n] = 0;
++    const char* p = 0;
++    for (long i = 0; i < n; i++)
++        if (buf[i] == ')') p = buf + i + 1; /* comm may hold anything */
++    if (p == 0) return 0;
++    for (int field = 3; *p && field <= 22; field++) {
++        while (*p == ' ') p++;
++        if (field == 3) *status = *p;
++        if (field == 4) *ppid = (int) parse_unsigned(&p);
++        if (field == 22) {
++            *start = parse_unsigned(&p);
++            return 1;
++        }
++        while (*p && *p != ' ') p++;
++    }
++    return 0;
++}
++
++static void record_path(char* out, long pid) {
++    state(out, "/procs/");
++    format_unsigned(out + length_of(out), (unsigned long) pid);
++}
++
++/* Process @pid's own record, if it is for this start time: its flag, @cg its cgroup. */
++static char read_record(long pid, unsigned long start, char* cg) {
++    char path[PATH_MAX], link[CG_MAX + 32];
++    record_path(path, pid);
++    long n = sys(NR_readlinkat, AT_FDCWD, path, link, sizeof(link) - 1);
++    if (n <= 0) return 0;
++    link[n] = 0;
++    const char* p = link;
++    if (parse_unsigned(&p) != start || *p != ':' || p[1] == 0) return 0;
++    copy(cg, CG_MAX, p + 2);
++    return p[1];
++}
++
++static void write_record(long pid, unsigned long start, char flag, const char* cg) {
++    char path[PATH_MAX], link[CG_MAX + 32];
++    record_path(path, pid);
++    char* at = format_unsigned(link, start);
++    *at++ = ':';
++    *at++ = flag;
++    copy(at, CG_MAX, cg);
++    sys(NR_unlinkat, AT_FDCWD, path, 0, 0);
++    sys(NR_symlinkat, link, AT_FDCWD, path, 0);
++}
++
++static struct proc* find(int pid) {
++    for (int i = 0; i < proc_count; i++)
++        if (procs[i].pid == pid) return &procs[i];
++    return 0;
++}
++
++/* Every live process of the app's user, with its cgroup. */
++static void scan(void) {
++    proc_count = 0;
++    long dir = sys(NR_openat, AT_FDCWD, "/proc", O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
++    if (dir < 0) return;
++    char entries[4096];
++    long n;
++    while ((n = sys(NR_getdents64, dir, entries, sizeof(entries), 0)) > 0) {
++        for (long at = 0; at < n;) {
++            uint16_t length = *(uint16_t*) (entries + at + 16);
++            const char* name = entries + at + 19;
++            at += length;
++            if (name[0] < '1' || name[0] > '9' || proc_count == MAX_PROCS) continue;
++            long pid = (long) parse_unsigned(&name);
++            char path[48] = "/proc/";
++            format_unsigned(path + 6, (unsigned long) pid);
++            struct kstat st;
++            if (sys(NR_newfstatat, AT_FDCWD, path, &st, 0) < 0 || st.uid != cfg.real_uid) continue;
++            struct proc* p = &procs[proc_count];
++            char status = 0;
++            if (!read_stat(pid, &p->ppid, &p->start, &status) || status == 'Z') continue;
++            p->pid = (int) pid;
++            p->flag = read_record(pid, p->start, p->cg);
++            p->own = p->flag != 0;
++            proc_count++;
++        }
++    }
++    sys(NR_close, dir, 0, 0, 0);
++    for (int i = 0; i < proc_count; i++) {
++        struct proc* p = &procs[i];
++        const struct proc* a = p;
++        for (int depth = 0; a && !a->own && depth < MAX_PROCS; depth++) a = find(a->ppid);
++        if (p->own || !a) continue;
++        p->flag = a->flag == 'x' ? 'x' : '+';
++        copy(p->cg, CG_MAX, a->cg);
++    }
++}
++
++/* The cgroup of @pid, walking up to its nearest record; 0 if it is not the guest's. */
++static int cgroup_of(long pid, char* cg) {
++    for (int depth = 0; pid > 0 && depth < 64; depth++) {
++        int ppid = 0;
++        unsigned long start = 0;
++        char status = 0;
++        if (!read_stat(pid, &ppid, &start, &status)) return 0;
++        char flag = read_record(pid, start, cg);
++        if (flag) return depth == 0 ? flag == '+' : flag != 'x';
++        pid = ppid;
++    }
++    return 0;
++}
++
++static int below(const char* cg, const char* top) {
++    long n = length_of(top);
++    return starts_with(cg, top) && (cg[n] == 0 || cg[n] == '/' || (n == 1 && top[0] == '/'));
++}
++
++/* -- The lock, moves and events ---------------------------------------------------------- */
++
++static long lock(void) {
++    char path[PATH_MAX];
++    if (state(path, "/lock") < 0) return -1;
++    long fd = sys(NR_openat, AT_FDCWD, path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
++    if (fd >= 0) sys(NR_flock, fd, LOCK_EX, 0, 0);
++    return fd;
++}
++
++static void unlock(long fd) {
++    if (fd >= 0) sys(NR_close, fd, 0, 0, 0); /* drops the flock */
++}
++
++/* Each process started before @ticks (the opening of a write) its own record: a move
++ * then leaves the children forked before it where they are, and those forked after
++ * the write follow their parent, as if the write had moved it at once. */
++static void materialize(unsigned long ticks) {
++    for (int i = 0; i < proc_count; i++) {
++        struct proc* p = &procs[i];
++        if (p->flag == '+' && !p->own && p->start < ticks) write_record(p->pid, p->start, '+', p->cg), p->own = 1;
++    }
++}
++
++/* Now in the clock ticks (USER_HZ, 100) of /proc/<pid>/stat's start time, which counts from boot. */
++static unsigned long boot_ticks(void) {
++    long ts[2] = {0, 0};
++    sys(NR_clock_gettime, 7 /* CLOCK_BOOTTIME */, ts, 0, 0);
++    return (unsigned long) ts[0] * 100 + (unsigned long) ts[1] / 10000000;
++}
++
++/* cgroup.kill: SIGKILL to each process of @cg and below, again for what they forked meanwhile. */
++static void kill_all(const char* cg) {
++    for (int round = 0; round < 16; round++) {
++        int killed = 0;
++        for (int i = 0; i < proc_count; i++)
++            if (procs[i].flag == '+' && below(procs[i].cg, cg) && sys(NR_kill, procs[i].pid, SIGKILL, 0, 0) == 0) killed++;
++        if (!killed) return;
++        scan();
++    }
++}
++
++/* Applies the writes in moves/, in the order they were opened; 1 if any was. Under the lock. */
++static int apply_moves(void) {
++    static char names[MAX_MOVES][40];
++    char dir_path[PATH_MAX], path[PATH_MAX], entries[2048];
++    if (state(dir_path, "/moves") < 0) return 0;
++    long dir = sys(NR_openat, AT_FDCWD, dir_path, O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
++    if (dir < 0) return 0;
++    int count = 0;
++    long n;
++    while ((n = sys(NR_getdents64, dir, entries, sizeof(entries), 0)) > 0)
++        for (long at = 0; at < n;) {
++            uint16_t length = *(uint16_t*) (entries + at + 16);
++            const char* name = entries + at + 19;
++            at += length;
++            if (name[0] < '0' || name[0] > '9' || count == MAX_MOVES || copy(names[count], 40, name) < 0) continue;
++            int k = count++; /* insertion sort: the names start with the time of opening */
++            while (k > 0 && memcmp(names[k - 1], names[k], 40) > 0) {
++                char t[40];
++                memcpy(t, names[k], 40), memcpy(names[k], names[k - 1], 40), memcpy(names[k - 1], t, 40);
++                k--;
++            }
++        }
++    sys(NR_close, dir, 0, 0, 0);
++    int applied = 0, scanned = 0;
++    for (int m = 0; m < count; m++) {
++        append(append(append(path, dir_path), "/"), names[m]);
++        char buf[1024];
++        long fd = sys(NR_openat, AT_FDCWD, path, O_RDONLY | O_CLOEXEC, 0);
++        if (fd < 0) continue;
++        long size = sys(NR_read, fd, buf, sizeof(buf) - 1, 0);
++        struct kstat st;
++        if (sys(NR_fstat, fd, &st, 0, 0) < 0) st.times[2] = 0;
++        sys(NR_close, fd, 0, 0, 0);
++        if (size < 0) continue;
++        buf[size] = 0;
++        /* "procs <cgroup> <opener> <ticks>\n" or "kill ...", then what the guest wrote. */
++        char* body = buf;
++        while (*body && *body != '\n') body++;
++        if (*body == 0) continue;
++        *body++ = 0;
++        if (*body == 0) {
++            /* Opened, not written yet; or never written: dropped after a minute. */
++            long ts[2] = {0, 0};
++            sys(NR_clock_gettime, 0 /* CLOCK_REALTIME */, ts, 0, 0);
++            if (ts[0] - st.times[2] > 60) sys(NR_unlinkat, AT_FDCWD, path, 0, 0);
++            continue;
++        }
++        char* cg = buf;
++        while (*cg && *cg != ' ') cg++;
++        if (*cg) *cg++ = 0;
++        char* opener = cg;
++        while (*opener && *opener != ' ') opener++;
++        if (*opener) *opener++ = 0;
++        const char* o = opener;
++        long opener_pid = (long) parse_unsigned(&o);
++        while (*o == ' ') o++;
++        unsigned long ticks = parse_unsigned(&o);
++        if (!scanned) scan(), scanned = 1;
++        materialize(ticks);
++        if (same(buf, "kill")) {
++            if (body[0] == '1') kill_all(cg);
++        } else {
++            for (const char* p = body; *p;) {
++                while (*p == ' ' || *p == '\n') p++;
++                if (*p < '0' || *p > '9') break;
++                long pid = (long) parse_unsigned(&p);
++                if (pid == 0) pid = opener_pid;
++                if (pid == 1 && cfg.init_pid) pid = cfg.init_pid;
++                struct proc* target = find((int) pid);
++                if (target && target->flag == '+') {
++                    write_record(pid, target->start, '+', cg);
++                    copy(target->cg, CG_MAX, cg);
++                    target->own = 1;
++                }
++            }
++        }
++        sys(NR_unlinkat, AT_FDCWD, path, 0, 0);
++        applied = 1;
++    }
++    return applied;
++}
++
++/* Rewrites cgroup.events in @dir (host path, cgroup @cg) and below where "populated" changed. */
++static void refresh_dir(char* dir, long dn, char* cg, long cn, int depth) {
++    if (cn > 0) {
++        int populated = 0;
++        for (int i = 0; i < proc_count && !populated; i++) populated = procs[i].flag == '+' && below(procs[i].cg, cg);
++        char path[PATH_MAX], old[64];
++        if (dn + 16 >= PATH_MAX) return;
++        append(append(path, dir), "/cgroup.events");
++        long fd = sys(NR_openat, AT_FDCWD, path, O_RDWR | O_CLOEXEC, 0);
++        if (fd >= 0) {
++            long n = sys(NR_read, fd, old, sizeof(old) - 1, 0);
++            if (n < 11 || old[10] != '0' + populated) {
++                const char* text = populated ? "populated 1\nfrozen 0\n" : "populated 0\nfrozen 0\n";
++                sys(NR_ftruncate, fd, 0, 0, 0);
++                sys6(NR_pwrite64, fd, (long) text, length_of(text), 0, 0, 0); /* IN_MODIFY */
++            }
++            sys(NR_close, fd, 0, 0, 0);
++        }
++    }
++    if (depth > 32) return;
++    long d = sys(NR_openat, AT_FDCWD, dir, O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
++    if (d < 0) return;
++    char entries[2048];
++    long n;
++    while ((n = sys(NR_getdents64, d, entries, sizeof(entries), 0)) > 0)
++        for (long at = 0; at < n;) {
++            uint16_t length = *(uint16_t*) (entries + at + 16);
++            unsigned char type = (unsigned char) entries[at + 18];
++            const char* name = entries + at + 19;
++            at += length;
++            if (type != DT_DIR || name[0] == '.') continue;
++            long l = length_of(name);
++            if (dn + l + 2 >= PATH_MAX || cn + l + 2 >= CG_MAX) continue;
++            dir[dn] = '/', memcpy(dir + dn + 1, name, l + 1);
++            cg[cn] = '/', memcpy(cg + cn + 1, name, l + 1);
++            refresh_dir(dir, dn + 1 + l, cg, cn + 1 + l, depth + 1);
++            dir[dn] = 0, cg[cn] = 0;
++        }
++    sys(NR_close, d, 0, 0, 0);
++}
++
++static void refresh_events(void) {
++    static char dir[PATH_MAX], cg[CG_MAX];
++    if (state(dir, "/tree") < 0) return;
++    cg[0] = 0;
++    refresh_dir(dir, length_of(dir), cg, 0, 0);
++}
++
++/* What a guest does before it reads the hierarchy: the writes done so far take effect. */
++static long sync_moves(void) {
++    long l = lock();
++    if (apply_moves()) refresh_events();
++    return l;
++}
++
++/* -- The guest's calls ------------------------------------------------------------------- */
++
++static long made_file(const char* text, long length, long flags) {
++    long fd = sys(NR_memfd_create, "burrow-cgroup", (flags & O_CLOEXEC) ? 1 /* MFD_CLOEXEC */ : 0, 0, 0);
++    if (fd < 0) return fd;
++    sys(NR_write, fd, text, length, 0);
++    sys(NR_lseek, fd, 0, 0 /* SEEK_SET */, 0);
++    return fd;
++}
++
++/* The pid of a /proc/<pid>/cgroup path (self, thread-self, task/<tid>), or 0. */
++static long proc_cgroup_pid(const char* host) {
++    if (!starts_with(host, "/proc/")) return 0;
++    const char* p = host + 6;
++    long pid;
++    if (starts_with(p, "self/")) pid = sys(NR_getpid, 0, 0, 0, 0), p += 5;
++    else if (starts_with(p, "thread-self/")) pid = sys(NR_getpid, 0, 0, 0, 0), p += 12;
++    else {
++        const char* digits = p;
++        pid = (long) parse_unsigned(&p);
++        if (p == digits || *p++ != '/') return 0;
++        if (pid == 1 && cfg.init_pid) pid = cfg.init_pid;
++    }
++    if (starts_with(p, "task/")) {
++        p += 5;
++        while (*p >= '0' && *p <= '9') p++;
++        if (*p++ != '/') return 0;
++    }
++    return same(p, "cgroup") ? pid : 0;
++}
++
++int cgroup_file(const char* host) {
++    if (!cfg.cgroup[0]) return -1;
++    if (proc_cgroup_pid(host)) return PROC_CGROUP;
++    const char* rest = in_tree(host);
++    if (!rest) return -1;
++    const char* name = rest;
++    for (const char* p = rest; *p; p++)
++        if (*p == '/') name = p + 1;
++    for (int i = 0; i < N_FILES; i++)
++        if (same(name, files[i])) return i;
++    return -1;
++}
++
++long cgroup_open(const char* host, int kind, long flags) {
++    static char text[MAX_PROCS * 12];
++    char cg[CG_MAX];
++    int writing = (flags & 3) != O_RDONLY;
++    if (kind == PROC_CGROUP) {
++        if (writing) return CGROUP_KERNEL;
++        long pid = proc_cgroup_pid(host);
++        long l = sync_moves();
++        int guest = cgroup_of(pid, cg);
++        unlock(l);
++        /* Process 1 of a system that is not the guest's: in the root's init.scope, as systemd's is. */
++        if (!guest && pid != 1) return CGROUP_KERNEL;
++        char line[CG_MAX + 8];
++        char* at = append(append(append(line, "0::"), guest ? (cg[0] ? cg : "/") : "/init.scope"), "\n");
++        return made_file(line, at - line, flags);
++    }
++    if (kind != PROCS && kind != THREADS && kind != EVENTS && kind != KILL) return CGROUP_KERNEL;
++    const char* rest = in_tree(host);
++    long dn = length_of(rest);
++    while (dn > 0 && rest[dn] != '/') dn--;
++    if (dn + 1 >= CG_MAX) return -ENAMETOOLONG;
++    memcpy(cg, rest, dn);
++    cg[dn] = 0;
++    if (cg[0] == 0) cg[0] = '/', cg[1] = 0;
++    if (writing) {
++        if (kind == EVENTS) return -EACCES;
++        /* moves/<opening time>-<pid>, with what was opened as its first line. */
++        long ts[2] = {0, 0};
++        sys(NR_clock_gettime, 1 /* CLOCK_MONOTONIC */, ts, 0, 0);
++        char path[PATH_MAX], name[64], line[CG_MAX + 48];
++        char* at = name;
++        for (int shift = 60; shift >= 0; shift -= 4) *at++ = "0123456789abcdef"[((unsigned long) ts[0] >> shift) & 15];
++        for (int shift = 28; shift >= 0; shift -= 4) *at++ = "0123456789abcdef"[((unsigned long) ts[1] >> shift) & 15];
++        *at++ = '-';
++        long self = sys(NR_getpid, 0, 0, 0, 0);
++        format_unsigned(at, (unsigned long) self);
++        state(path, "/moves/");
++        append(path + length_of(path), name);
++        long fd = sys(NR_openat, AT_FDCWD, path, O_WRONLY | O_CREAT | O_EXCL | O_APPEND | (flags & O_CLOEXEC), 0600);
++        if (fd < 0) return fd;
++        at = append(append(append(line, kind == KILL ? "kill " : "procs "), cg), " ");
++        at = append(format_unsigned(at, (unsigned long) self), " ");
++        at = append(format_unsigned(at, boot_ticks()), "\n");
++        sys(NR_write, fd, line, at - line, 0);
++        return fd;
++    }
++    if (kind == KILL) return CGROUP_KERNEL; /* the empty file */
++    long l = sync_moves();
++    scan();
++    char* at = text;
++    if (kind == EVENTS) {
++        int populated = 0;
++        for (int i = 0; i < proc_count && !populated; i++) populated = procs[i].flag == '+' && below(procs[i].cg, cg);
++        at = append(text, populated ? "populated 1\nfrozen 0\n" : "populated 0\nfrozen 0\n");
++    } else {
++        for (int i = 0; i < proc_count && at < text + sizeof(text) - 24; i++)
++            if (procs[i].flag == '+' && same(procs[i].cg, cg)) {
++                long pid = procs[i].pid == (int) cfg.init_pid ? 1 : procs[i].pid;
++                at = append(format_unsigned(at, (unsigned long) pid), "\n");
++            }
++    }
++    long fd = made_file(text, at - text, flags);
++    unlock(l);
++    return fd;
++}
++
++static void make_files(const char* dir, int root) {
++    char path[PATH_MAX];
++    long n = length_of(dir);
++    if (n + 32 >= PATH_MAX) return;
++    for (int i = 0; i < (root ? ROOT_FILES : N_FILES); i++) {
++        append(append(append(path, dir), "/"), files[i]);
++        long fd = sys(NR_openat, AT_FDCWD, path, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, i == KILL ? 0200 : 0644);
++        if (fd < 0) continue;
++        sys(NR_write, fd, initial[i], length_of(initial[i]), 0);
++        sys(NR_close, fd, 0, 0, 0);
++    }
++}
++
++/* Whether @host is a cgroup's directory (not the root) or a file in one. */
++int cgroup_in_tree(const char* host) {
++    const char* rest = cfg.cgroup[0] ? in_tree(host) : 0;
++    return rest && rest[0] == '/';
++}
++
++long cgroup_mkdir(const char* host, long mode) {
++    const char* rest = in_tree(host);
++    const char* name = rest;
++    for (const char* p = rest; *p; p++)
++        if (*p == '/') name = p + 1;
++    if (starts_with(name, "cgroup.")) return -EEXIST;
++    long r = sys(NR_mkdirat, AT_FDCWD, host, mode | 0700, 0);
++    if (r == 0) make_files(host, 0);
++    return r;
++}
++
++/* rmdir() of a cgroup: EBUSY while it has processes or children, as the kernel's
++ * cgroup_destroy_locked(); its control files go with it. unlink() of a file: EPERM. */
++long cgroup_unlink(const char* host, long flags) {
++    if (!(flags & AT_REMOVEDIR)) return -EPERM;
++    char path[PATH_MAX], cg[CG_MAX], entries[2048];
++    copy(cg, CG_MAX, in_tree(host));
++    long l = sync_moves();
++    scan();
++    long r = 0;
++    for (int i = 0; i < proc_count && r == 0; i++)
++        if (procs[i].flag == '+' && same(procs[i].cg, cg)) r = -EBUSY;
++    long d = r ? -1 : sys(NR_openat, AT_FDCWD, host, O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
++    if (r == 0 && d < 0) r = d;
++    long n;
++    while (d >= 0 && r == 0 && (n = sys(NR_getdents64, d, entries, sizeof(entries), 0)) > 0)
++        for (long at = 0; at < n;) {
++            uint16_t length = *(uint16_t*) (entries + at + 16);
++            unsigned char type = (unsigned char) entries[at + 18];
++            const char* name = entries + at + 19;
++            at += length;
++            if (type == DT_DIR && name[0] != '.') r = -EBUSY;
++        }
++    if (d >= 0) sys(NR_close, d, 0, 0, 0);
++    if (r == 0) {
++        for (int i = 0; i < N_FILES; i++) {
++            if (length_of(host) + 32 >= PATH_MAX) break;
++            append(append(append(path, host), "/"), files[i]);
++            sys(NR_unlinkat, AT_FDCWD, path, 0, 0);
++        }
++        r = sys(NR_unlinkat, AT_FDCWD, host, AT_REMOVEDIR, 0);
++    }
++    unlock(l);
++    return r;
++}
++
++/* An execve(): the process gets its own record, while its parent, whose cgroup it
++ * inherited at fork(), is most likely still there. An orphan's parent is the
++ * subreaper (systemd), which would put it in another cgroup. */
++void cgroup_exec(void) {
++    if (!cfg.cgroup[0]) return;
++    long self = sys(NR_getpid, 0, 0, 0, 0);
++    int ppid;
++    unsigned long start;
++    char status, cg[CG_MAX];
++    long l = lock();
++    if (read_stat(self, &ppid, &start, &status) && !read_record(self, start, cg) && cgroup_of(ppid, cg))
++        write_record(self, start, '+', cg);
++    unlock(l);
++}
++
++/* -- The launcher's part ------------------------------------------------------------------ */
++
++/* The state directory, the root cgroup and its init.scope, where the guest starts, as
++ * processes that are not systemd's start in the root's; /sys/fs/cgroup bound to the tree. */
++void cgroup_setup(void) {
++    char path[PATH_MAX];
++    if (cfg.root_length + 24 >= (long) sizeof(cfg.cgroup)) die("the rootfs path is too long", 0);
++    append(append(cfg.cgroup, cfg.root), "/tmp/.burrow-cgroup");
++    static const char* const dirs[] = {"", "/tree", "/procs", "/moves", "/tree/init.scope"};
++    for (unsigned i = 0; i < sizeof(dirs) / sizeof(*dirs); i++) {
++        state(path, dirs[i]);
++        sys(NR_mkdirat, AT_FDCWD, path, 0755, 0);
++    }
++    state(path, "/tree");
++    make_files(path, 1);
++    state(path, "/tree/init.scope");
++    make_files(path, 0);
++    if (cfg.bind_count == MAX_BINDS) die("too many bindings", 0);
++    struct bind* b = &cfg.binds[cfg.bind_count++];
++    copy(b->guest, sizeof(b->guest), "/sys/fs/cgroup");
++    b->guest_length = length_of(b->guest);
++    b->host_length = state(b->host, "/tree") < 0 ? 0 : length_of(b->host);
++    b->walked = 0;
++    long self = sys(NR_getpid, 0, 0, 0, 0);
++    int ppid;
++    unsigned long start;
++    char status;
++    long l = lock();
++    if (read_stat(self, &ppid, &start, &status)) write_record(self, start, '-', "/init.scope");
++    unlock(l);
++}
++
++/* The supervisor: a child of the launcher, out of the hierarchy. Each time a
++ * member exits or a write to moves/ is closed, it applies the moves and rewrites
++ * the cgroup.events whose "populated" changed. It exits with the last member. */
++void cgroup_supervise(void) {
++    long self = sys(NR_getpid, 0, 0, 0, 0);
++    int ppid;
++    unsigned long start;
++    char status;
++    if (read_stat(self, &ppid, &start, &status)) write_record(self, start, 'x', "");
++    char path[PATH_MAX];
++    long inotify = sys(NR_inotify_init1, IN_NONBLOCK | O_CLOEXEC, 0, 0, 0);
++    if (inotify >= 0 && state(path, "/moves") == 0)
++        sys(NR_inotify_add_watch, inotify, path, IN_CLOSE_WRITE | IN_MOVED_TO, 0);
++    static struct {
++        int fd;
++        short events, revents;
++    } polled[WATCHED + 1];
++    int idle = 0;
++    for (;;) {
++        long l = lock();
++        apply_moves();
++        scan();
++        materialize(~0ul); /* what forked without exec() */
++        /* Records of processes gone. */
++        if (state(path, "/procs") == 0) {
++            long d = sys(NR_openat, AT_FDCWD, path, O_RDONLY | O_DIRECTORY | O_CLOEXEC, 0);
++            char entries[2048], record[PATH_MAX];
++            long n;
++            while (d >= 0 && (n = sys(NR_getdents64, d, entries, sizeof(entries), 0)) > 0)
++                for (long at = 0; at < n;) {
++                    uint16_t length = *(uint16_t*) (entries + at + 16);
++                    const char* name = entries + at + 19;
++                    at += length;
++                    if (name[0] < '1' || name[0] > '9') continue;
++                    long pid = (long) parse_unsigned(&name);
++                    int pp;
++                    unsigned long st;
++                    char s, cg[CG_MAX];
++                    if (read_stat(pid, &pp, &st, &s) && s != 'Z' && read_record(pid, st, cg)) continue;
++                    record_path(record, pid);
++                    sys(NR_unlinkat, AT_FDCWD, record, 0, 0);
++                }
++            if (d >= 0) sys(NR_close, d, 0, 0, 0);
++        }
++        refresh_events();
++        int count = 0, lost = 0;
++        for (int i = 0; i < proc_count && count < WATCHED; i++) {
++            if (procs[i].flag != '+') continue;
++            long fd = sys(NR_pidfd_open, procs[i].pid, 0, 0, 0);
++            if (fd < 0) {
++                lost = 1; /* gone since the scan */
++                continue;
++            }
++            polled[count].fd = (int) fd;
++            polled[count].events = POLLIN;
++            polled[count].revents = 0;
++            count++;
++        }
++        unlock(l);
++        if (count == 0 && !lost && ++idle > 1) sys(NR_exit_group, 0, 0, 0, 0);
++        if (count > 0) idle = 0;
++        polled[count].fd = (int) inotify;
++        polled[count].events = POLLIN;
++        polled[count].revents = 0;
++        long timeout[2] = {lost || count == 0 ? 0 : 30, lost || count == 0 ? 200000000 : 0};
++        sys6(NR_ppoll, (long) polled, count + 1, (long) timeout, 0, 8, 0);
++        for (int i = 0; i < count; i++) sys(NR_close, polled[i].fd, 0, 0, 0);
++        char drain[4096];
++        while (inotify >= 0 && sys(NR_read, inotify, drain, sizeof(drain), 0) > 0) {}
++    }
++}
+diff --git a/src/config.c b/src/config.c
+index 506b602..8ebc2c6 100644
+--- a/src/config.c
++++ b/src/config.c
+@@ -43,7 +43,7 @@ static char* put_number(char* at, char* end, unsigned long value) {
+ 
+ long encode_config(char* to, long size, const char* exe, const char* host_exe, const char* name, const char* execfn) {
+     char* end = to + size;
+-    char* at = put(to, end, "13");
++    char* at = put(to, end, "14");
+     at = put_number(at, end, cfg.kgsl_rdev);
+     at = put(at, end, cfg.root);
+     at = put(at, end, cfg.self);
+@@ -61,6 +61,7 @@ long encode_config(char* to, long size, const char* exe, const char* host_exe, c
+     at = put_number(at, end, (unsigned long) (cfg.exec_fd + 1));
+     at = put(at, end, cfg.hostname);
+     at = put_number(at, end, (unsigned long) cfg.allow_app_ports);
++    at = put(at, end, cfg.cgroup);
+     at = put_number(at, end, (unsigned long) cfg.group_count);
+     for (int i = 0; i < cfg.group_count; i++) at = put_number(at, end, cfg.groups[i]);
+     at = put_number(at, end, cfg.owner_uid);
+@@ -110,7 +111,7 @@ static int take_number(const char** s, unsigned long* value) {
+ int decode_config(const char* s) {
+     char version[8];
+     unsigned long v;
+-    if (!take(&s, version, sizeof(version)) || !same(version, "13")) return 0;
++    if (!take(&s, version, sizeof(version)) || !same(version, "14")) return 0;
+     if (!take_number(&s, &v)) return 0;
+     cfg.kgsl_rdev = v;
+     if (!take(&s, cfg.root, sizeof(cfg.root)) || !take(&s, cfg.self, sizeof(cfg.self))) return 0;
+@@ -134,6 +135,7 @@ int decode_config(const char* s) {
+     if (!take(&s, cfg.hostname, sizeof(cfg.hostname))) return 0;
+     if (!take_number(&s, &v)) return 0;
+     cfg.allow_app_ports = (int) v;
++    if (!take(&s, cfg.cgroup, sizeof(cfg.cgroup))) return 0;
+     if (!take_number(&s, &v) || v > MAX_GROUPS) return 0;
+     cfg.group_count = (int) v;
+     for (int i = 0; i < cfg.group_count; i++) {
+diff --git a/src/main.c b/src/main.c
+index 34590b7..870aa6d 100644
+--- a/src/main.c
++++ b/src/main.c
+@@ -188,7 +188,7 @@ static __attribute__((noreturn)) void supervise(long child) {
+ static void launch(long argc, char** argv, char** envp) {
+     const char* root = 0;
+     const char* workdir = "/";
+-    int robust_requested = 0;
++    int robust_requested = 0, cgroup_requested = 0;
+     long i = 1;
+     const char* keep[MAX_KEEPS];
+     int keep_count = 0;
+@@ -202,6 +202,7 @@ static void launch(long argc, char** argv, char** envp) {
+         if (same(a, "--robust")) { robust_requested = 1; continue; }
+         if (same(a, "--keep-children")) { keep_children = 1; continue; }
+         if (same(a, "--allow-app-ports")) { cfg.allow_app_ports = 1; continue; }
++        if (same(a, "--cgroup")) { cgroup_requested = 1; continue; }
+         if (i + 1 >= argc) die("missing value for ", a);
+         if (same(a, "-r")) root = argv[++i];
+         else if (same(a, "-b")) add_bind(argv[++i]);
+@@ -241,7 +242,7 @@ static void launch(long argc, char** argv, char** envp) {
+         else die("unknown option ", a);
+     }
+     if (root == 0 || i >= argc)
+-        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-u UID[:GID[,GROUP]...]] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--keep-children] [--allow-app-ports] PROGRAM [ARG]...", 0);
++        die("usage: burrow -r ROOTFS [-b HOST[:GUEST]]... [-k GUEST]... [-w DIR] [-u UID[:GID[,GROUP]...]] [-d DNS_PORT] [-s STATS_FILE] [-x X86_INTERPRETER] [--robust] [--keep-children] [--allow-app-ports] [--cgroup] PROGRAM [ARG]...", 0);
+     cfg.exec_fd = -1;
+ 
+     long fd = sys(NR_openat, AT_FDCWD, root, O_PATH | O_DIRECTORY | O_CLOEXEC, 0);
+@@ -280,6 +281,8 @@ static void launch(long argc, char** argv, char** envp) {
+         cfg.keep_count++;
+     }
+ 
++    if (cgroup_requested) cgroup_setup();
++
+     char host[PATH_MAX];
+     long r = host_path(AT_FDCWD, workdir, 1, host);
+     if (r < 0 || sys(NR_chdir, host, 0, 0, 0) < 0) die("cannot enter ", workdir);
+@@ -296,6 +299,10 @@ static void launch(long argc, char** argv, char** envp) {
+     cfg.robust = robust_requested;
+     long child = sys6(NR_clone, SIGCHLD, 0, 0, 0, 0, 0);
+     if (child < 0) die("cannot fork", 0);
++    if (child > 0 && cgroup_requested) {
++        long helper = sys6(NR_clone, SIGCHLD, 0, 0, 0, 0, 0);
++        if (helper == 0) cgroup_supervise();
++    }
+     if (child > 0) supervise(child);
+     if (robust_requested) managed_pool_guest();
+     struct ksigaction dfl = {0, 0, 0, 0};
+diff --git a/src/trap.c b/src/trap.c
+index a09bf3c..5546a82 100644
+--- a/src/trap.c
++++ b/src/trap.c
+@@ -1262,6 +1262,7 @@ long emulate_execve(long dirfd, const char* path, char* const* argv, char* const
+         if (!starts_with(envp[i], "BURROW=")) new_envp[e++] = envp[i];
+     new_envp[e++] = state;
+     new_envp[e] = 0;
++    cgroup_exec();
+     r = sys(NR_execve, cfg.self, new_argv, new_envp, 0);
+     if (x86_host[0]) sys(NR_close, exec_fd, 0, 0, 0);
+     sys(NR_munmap, block, size, 0, 0);
+@@ -1371,6 +1372,11 @@ static int id_map(const char* host) {
+ }
+ 
+ static long open_as_root(long nr, const char* host, long flags, long a, long b) {
++    int cgroup = flags & O_PATH ? -1 : cgroup_file(host);
++    if (cgroup >= 0) {
++        long r = cgroup_open(host, cgroup, flags);
++        if (r != CGROUP_KERNEL) return r;
++    }
+     if (!(flags & O_PATH) && proc_maps(host)) return proc_maps_open(host, flags);
+     if (!(flags & O_PATH) && proc_status(host)) return proc_status_open(host, flags);
+     if (!(flags & O_PATH) && own_mountinfo(host)) return mountinfo_open(flags);
+@@ -2019,12 +2025,13 @@ static long emulate(long nr, const uint64_t* x) {
+             long r=managed_vm_call(nr,x);
+             return r==-EACCES && (x[2]&PROT_EXEC) ? managed_exec_private(x) : r;
+         }
+-    case NR_mkdirat: ON_HOST(0, IN_LOCKED_DIR(host, sys(NR_mkdirat, AT_FDCWD, host, x[2], 0)));
++    case NR_mkdirat: ON_HOST(0, cgroup_in_tree(host) ? cgroup_mkdir(host, (long) x[2]) : IN_LOCKED_DIR(host, sys(NR_mkdirat, AT_FDCWD, host, x[2], 0)));
+     case NR_mknodat: ON_HOST(0, IN_LOCKED_DIR(host, sys(NR_mknodat, AT_FDCWD, host, x[2], x[3])));
+     case NR_unlinkat: {
+         char host[PATH_MAX];
+         long r = host_path(dirfd, path, 0, host);
+         if (r < 0) return r;
++        if (cgroup_in_tree(host)) return cgroup_unlink(host, (long) x[2]);
+         if (!(x[2] & 0x200 /* AT_REMOVEDIR */) && (r = l2s_unlinked(host)) < 0) return r;
+         /* Root removes from read-only directories too (rm -rf of Go's module cache). */
+         return IN_LOCKED_DIR(host, sys(NR_unlinkat, AT_FDCWD, host, x[2], 0));

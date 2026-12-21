@@ -13,6 +13,7 @@ object Keys {
     const val KEY_INSERT = 110
     const val KEY_RIGHTSHIFT = 54
     const val KEY_CAPSLOCK = 58
+    const val KEY_NUMLOCK = 69
     const val KEY_RIGHTCTRL = 97
     const val KEY_RIGHTALT = 100
     const val KEY_LEFTMETA = 125
@@ -65,11 +66,40 @@ object Keys {
             put(KeyEvent.KEYCODE_PAGE_DOWN, 109)
             put(KeyEvent.KEYCODE_INSERT, 110)
             put(KeyEvent.KEYCODE_FORWARD_DEL, 111)
+            val numpad = listOf(KeyEvent.KEYCODE_NUMPAD_7 to 71, KeyEvent.KEYCODE_NUMPAD_4 to 75, KeyEvent.KEYCODE_NUMPAD_1 to 79)
+            for ((first, code) in numpad) for (i in 0..2) put(first + i, code + i)
+            put(KeyEvent.KEYCODE_NUMPAD_0, 82)
+            put(KeyEvent.KEYCODE_NUMPAD_DOT, 83)
+            put(KeyEvent.KEYCODE_NUMPAD_MULTIPLY, 55)
+            put(KeyEvent.KEYCODE_NUMPAD_DIVIDE, 98)
+            put(KeyEvent.KEYCODE_NUMPAD_SUBTRACT, 74)
+            put(KeyEvent.KEYCODE_NUMPAD_ADD, 78)
+            put(KeyEvent.KEYCODE_NUM_LOCK, 69)
+            put(KeyEvent.KEYCODE_SYSRQ, 99)
+            put(KeyEvent.KEYCODE_MENU, 127)
             put(KeyEvent.KEYCODE_META_LEFT, 125)
             put(KeyEvent.KEYCODE_META_RIGHT, 126)
         }
 
+    private val byEvdev = byKeyCode.entries.associate { (keyCode, code) -> code to keyCode }
+
     fun evdev(event: KeyEvent): Int? = byKeyCode[event.keyCode]
+
+    fun keyCode(evdev: Int): Int? = byEvdev[evdev]
+
+    fun metaState(down: Set<Int>): Int = down.fold(0) { state, code -> state or (metaOf[code] ?: 0) }
+
+    private val metaOf =
+        mapOf(
+            KEY_LEFTSHIFT to (KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON),
+            KEY_RIGHTSHIFT to (KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_RIGHT_ON),
+            KEY_LEFTCTRL to (KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON),
+            KEY_RIGHTCTRL to (KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_RIGHT_ON),
+            KEY_LEFTALT to (KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON),
+            KEY_RIGHTALT to (KeyEvent.META_ALT_ON or KeyEvent.META_ALT_RIGHT_ON),
+            KEY_LEFTMETA to (KeyEvent.META_META_ON or KeyEvent.META_META_LEFT_ON),
+            KEY_RIGHTMETA to (KeyEvent.META_META_ON or KeyEvent.META_META_RIGHT_ON),
+        )
 
     fun isModifier(code: Int) = modifierBit(code) != 0
 

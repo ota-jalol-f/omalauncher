@@ -44,7 +44,7 @@ class SystemUpdates(
     private val pacman: Pacman,
     private val agents: AgentStore,
 ) {
-    private val file = File(proot.filesDir, "updates.json")
+    private val file = proot.own("updates.json")
 
     var pending by mutableStateOf<PendingUpdates?>(null)
         private set
@@ -134,7 +134,7 @@ class SystemUpdates(
         if (job is JobState.Working) return false
         // mise's too, as agents install and remove with it: mise's first, as agent jobs never take pacman's.
         job = JobState.Working(R.string.linux_job_waiting, emptyList())
-        val (ok, _) = agents.lock.withLock { proot.trackedJob(R.string.linux_job_updating, UPDATE_SCRIPT, pacman.lock) { job = it } }
+        val (ok, _) = agents.lock.withLock { proot.trackedJob(R.string.linux_job_updating, UPDATE_SCRIPT, pacman.lock, root = true) { job = it } }
         withContext(Dispatchers.IO) { agents.load() }
         check(force = true)
         return ok

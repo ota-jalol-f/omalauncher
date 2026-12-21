@@ -40,28 +40,36 @@ class PhoneLocation(
 ) {
     private val manager = context.getSystemService(LocationManager::class.java)
 
-    var ask: ((granted: (Boolean) -> Unit) -> Unit)? = null
+    var ask: ((precise: Boolean, granted: (Boolean) -> Unit) -> Unit)? = null
 
     private var granted by mutableStateOf(check())
 
+    private var precise by mutableStateOf(checkPrecise())
+
     private fun check() = context.hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+
+    private fun checkPrecise() = context.hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)
 
     fun recheck() {
         granted = check()
+        precise = checkPrecise()
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun updates(): Flow<Value> = snapshotFlow { granted }.flatMapLatest { if (it) fixes() else flowOf(value(false, null)) }.distinctUntilChanged()
+    fun updates(): Flow<Value> =
+        snapshotFlow { granted to precise }
+            .flatMapLatest { (granted, precise) -> if (granted) fixes(precise) else flowOf(value(false, false, null)) }
+            .distinctUntilChanged()
 
-    fun request() {
+    fun request(precise: Boolean = false) {
         recheck()
-        if (granted) return
-        ask?.invoke { recheck() }
+        if (if (precise) this.precise else granted) return
+        ask?.invoke(precise) { recheck() }
     }
 
     /** Android's calls throw once the grant is taken back. */
     @SuppressLint("MissingPermission")
-    private fun fixes(): Flow<Value> =
+    private fun fixes(precise: Boolean): Flow<Value> =
         callbackFlow {
             var last: Location? = null
 
@@ -69,7 +77,7 @@ class PhoneLocation(
                 synchronized(this) {
                     // A provider's cached fix can be older than one already sent.
                     if (fix != null && (last == null || fix.time >= last!!.time)) last = fix
-                    trySend(value(true, last?.takeIf { manager.isLocationEnabled }))
+                    trySend(value(true, precise, last?.takeIf { manager.isLocationEnabled }))
                 }
             }
 
@@ -94,7 +102,7 @@ class PhoneLocation(
             send(lastKnown())
             if (provider != null) {
                 // Coarse fixes move in steps of a kilometre or so.
-                runCatching { manager.requestLocationUpdates(provider, EVERY_MS, 0f, listener, Looper.getMainLooper()) }
+                runCatching { manager.requestLocationUpdates(provider, if (precise) PRECISE_EVERY_MS else EVERY_MS, 0f, listener, Looper.getMainLooper()) }
             }
             // The phone's location switch, which hides the fix while it's off and brings it back as it's turned on.
             val receiver = context.registerNotExported(IntentFilter(LocationManager.MODE_CHANGED_ACTION)) { send(lastKnown()) }
@@ -122,11 +130,13 @@ class PhoneLocation(
 
     private fun value(
         granted: Boolean,
+        precise: Boolean,
         fix: Location?,
     ): Value =
         Obj(
             mapOf(
                 "granted" to bool(granted),
+                "precise" to bool(precise),
                 "available" to bool(fix != null),
                 "lat" to (fix?.let { Num(it.latitude) } ?: Null),
                 "lon" to (fix?.let { Num(it.longitude) } ?: Null),
@@ -138,5 +148,7 @@ class PhoneLocation(
 
     private companion object {
         const val EVERY_MS = 5 * 60_000L
+
+        const val PRECISE_EVERY_MS = 5_000L
     }
 }

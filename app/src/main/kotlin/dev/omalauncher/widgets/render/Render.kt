@@ -36,7 +36,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.ui.input.pointer.isOutOfBounds
+import androidx.compose.ui.input.pointer.PointerEventPass
 import dev.omalauncher.ui.RepeatDelay
 import dev.omalauncher.ui.RepeatInterval
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,6 +56,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -221,7 +223,7 @@ fun WidgetContent(
                 .then(if (insets != null) Modifier.windowInsetsPadding(insets) else Modifier)
                 .padding(inset(program.padding)),
         ) {
-            CompositionLocalProvider(LocalLongPress provides program.isFace, LocalRipple provides program.isFace) {
+            CompositionLocalProvider(LocalLongPress provides (program.isFace || LocalLayoutLocked.current), LocalRipple provides program.isFace) {
                 Nodes(program.root, inst.root, inst, this)
             }
         }
@@ -249,6 +251,8 @@ private fun OwnDirection(
 ) = CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr, content = content)
 
 val LocalLongPress = staticCompositionLocalOf { false }
+
+val LocalLayoutLocked = compositionLocalOf { false }
 
 private val LocalRipple = staticCompositionLocalOf { false }
 
@@ -597,7 +601,7 @@ private fun Element(
     val p = remember(el, env) { Props(el, env, inst) }
     if (p.has("visible") && p.observe("visible")?.truthy == false) return
     val mod = common(p, if (el.kind == "Popup") null else parent)
-    val sized = SIZING.any { p.has(it) }
+    val sized = SIZING.map { p.given(it) }.any { it }
     val pull = el.handlers["onPull"]?.let { pullToRefresh(it, env, inst) } ?: Modifier
     when (el.kind) {
         "Column" -> {
@@ -616,12 +620,22 @@ private fun Element(
                 )
             } else {
                 val hug = columnHugs(inst.program.level, sized, parent is RowScope, parent is ColumnScope && LocalHug.current)
+                val scrolls = p.observe("scroll")?.truthy == true
+                val follows = scrolls && p.observe("follow")?.truthy == true
                 HoldingPopups(el, mod, env, inst) { m, children ->
-                    Column(
-                        m.then(pull).then(if (p.observe("scroll")?.truthy == true) Modifier.scrolls(rememberScrollState()) else Modifier),
-                        verticalArrangement = arrangement,
-                        horizontalAlignment = alignment,
-                    ) { CompositionLocalProvider(LocalHug provides hug) { Nodes(children, env, inst, this) } }
+                    if (follows) {
+                        FollowEnd(m.then(pull)) { state ->
+                            Column(Modifier.fillMaxWidth().scrolls(state), verticalArrangement = arrangement, horizontalAlignment = alignment) {
+                                CompositionLocalProvider(LocalHug provides hug) { Nodes(children, env, inst, this) }
+                            }
+                        }
+                    } else {
+                        Column(
+                            m.then(pull).then(if (scrolls) Modifier.scrolls(rememberScrollState()) else Modifier),
+                            verticalArrangement = arrangement,
+                            horizontalAlignment = alignment,
+                        ) { CompositionLocalProvider(LocalHug provides hug) { Nodes(children, env, inst, this) } }
+                    }
                 }
             }
         }
@@ -656,6 +670,16 @@ private fun Element(
                 Grid(mod, columns, gap) { Nodes(el.children, env, inst, null) }
             }
         }
+        "Markdown" ->
+            MarkdownNode(
+                p.observe("text")?.text().orEmpty(),
+                TextStyle(
+                    fontFamily = fontFamily(null, p.inst),
+                    fontSize = textUnit(p.observe("fontSize")) ?: WIDGET_TEXT_SIZE,
+                    color = p.color("color") { Palette.foreground }(),
+                ),
+                mod.fillMaxWidth(),
+            )
         "Text" -> TextNode(p, mod, parent is RowScope && inst.program.level >= 10 || parent is ColumnScope && LocalHug.current)
         "Button" -> {
             val color = p.color("color") { Palette.accent }
@@ -1027,7 +1051,10 @@ private fun handlers(
     fun fire(
         a: Action,
         vararg v: Float,
-    ) = a.run(p.env, v.map { Num((it / density).toDouble()) })
+    ): Unit {
+        (p.env.host as? WidgetInstance)?.touched()
+        a.run(p.env, v.map { Num((it / density).toDouble()) })
+    }
     val tap = el.handlers["onTap"]
     val long = el.handlers["onLongPress"]?.takeIf { LocalLongPress.current }
     val haptics = LocalHapticFeedback.current
@@ -1142,7 +1169,8 @@ private fun handlers(
                 coroutineScope {
                     val scope = this
                     awaitEachGesture {
-                        val at = awaitFirstDown(requireUnconsumed = false).position
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        val at = down.position
                         val repeating =
                             press?.let { a ->
                                 fun run(n: Int) = a.run(p.env, listOf(Num((at.x / density).toDouble()), Num((at.y / density).toDouble()), Num(n.toDouble())))
@@ -1158,7 +1186,13 @@ private fun handlers(
                                 }
                             }
                         try {
-                            waitForUpOrCancellation()
+                            fun taken(c: PointerInputChange) = c.isConsumed && (claim == null || claim.at < down.uptimeMillis)
+                            while (true) {
+                                val c = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                                if (!c.pressed || c.isOutOfBounds(size, extendedTouchPadding) || taken(c)) break
+                                val after = awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == down.id } ?: break
+                                if (taken(after)) break
+                            }
                         } finally {
                             repeating?.cancel()
                             release?.run(p.env, emptyList())
@@ -1345,7 +1379,7 @@ private fun TextNode(
     val maxLines = p.observe("maxLines")?.num()?.toInt()?.coerceAtLeast(1) ?: if (style == "huge" || style == "title") 1 else Int.MAX_VALUE
     BasicText(
         if (pieces != null) spans(pieces, p.inst) else AnnotatedString(p.observe("text")?.text().orEmpty()),
-        if (p.has("width") || p.has("weight") || p.has("fill") || hug) mod else mod.fillMaxWidth(),
+        if (listOf(p.given("width"), p.given("weight"), p.given("fill")).any { it } || hug) mod else mod.fillMaxWidth(),
         style = textStyle,
         maxLines = maxLines,
         minLines = p.observe("minLines")?.num()?.toInt()?.coerceIn(1, maxLines) ?: 1,

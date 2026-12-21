@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">%1$s megnyitása ezzel</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">mikrofon</string>
+    <string name="audio_mic_on">mikrofon bekapcsolva</string>
+    <string name="home_rename">átnevezés</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">saját mappa</string>
+    <string name="settings_launcher_update_downloading">frissítés letöltése… %1$d%%</string>
+    <string name="settings_launcher_update_installing">telepítés…</string>
+    <string name="settings_launcher_update_failed_because">nem sikerült frissíteni: %1$s</string>
+    <string name="style_behavior">viselkedés</string>
+    <string name="style_layout_lock">kezdőképernyő zárolása</string>
+    <string name="style_rotation">forgatás</string>
+    <string name="style_prompt_bar">parancssor</string>
+    <string name="style_folders">mappák</string>
+    <string name="style_folders_closed">zárt mappa</string>
+    <string name="style_folders_icons">ikonok</string>
+    <string name="style_folders_plate">ikonként</string>
+    <string name="style_folders_open">nyílik</string>
+    <string name="style_folders_center">középen</string>
+    <string name="style_folders_in_place">az ikonjából</string>
+    <string name="style_folders_dim">elsötétítés</string>
+    <string name="style_folders_labels">alkalmazásnevek</string>
+    <string name="style_folders_apps">alkalmazások</string>
+    <string name="style_folders_as_home">mint a kezdőképernyőn</string>
+    <string name="style_subgrid">részrács</string>
+    <string name="pages_make_home">legyen ez a kezdőoldal</string>
+    <string name="gestures_notifications">értesítések</string>
+    <string name="gestures_quick_settings">gyorsbeállítások</string>
+    <string name="gestures_zones">zónánként: bal, közép, jobb</string>
+    <string name="gestures_zone_left">bal harmad</string>
+    <string name="gestures_zone_center">középső harmad</string>
+    <string name="gestures_zone_right">jobb harmad</string>
+    <string name="gestures_zone_same">mint mindenhol</string>
+</resources>

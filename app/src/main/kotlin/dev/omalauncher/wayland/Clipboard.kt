@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.PersistableBundle
 import android.util.Log
 import android.webkit.MimeTypeMap
 import dev.omalauncher.system.readUpTo
@@ -12,6 +13,7 @@ import java.io.File
 import java.io.IOException
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.UUID
 import kotlin.concurrent.thread
 
 private const val TAG = "wl.clipboard"
@@ -25,11 +27,13 @@ private val TEXT_MIMES = listOf("text/plain;charset=utf-8", "UTF8_STRING", "text
 private const val MAX_MIRROR_BYTES = 256 * 1024
 
 interface SystemClipboard {
+    data class Stamp(val timestamp: Long, val owner: String? = null)
+
     fun text(): String?
 
-    fun setText(text: String)
+    fun setText(text: String): Stamp?
 
-    fun stamp(): Long
+    fun stamp(): Stamp?
 }
 
 class Selection(
@@ -41,14 +45,14 @@ class Selection(
 
     private var once: String? = null
 
-    private var stamp = 0L
+    private var stamp: SystemClipboard.Stamp? = null
 
     fun set(source: DataSource?) {
         if (source === this.source) return
         once = null
         this.source?.cancel()
         this.source = source
-        stamp = system?.stamp() ?: 0L
+        stamp = system?.stamp()
         if (source != null) mirror(source)
         offerToFocus()
     }
@@ -71,9 +75,10 @@ class Selection(
 
     private fun refresh(): Boolean {
         val src = source ?: return false
-        if (system?.stamp() == stamp) return true
+        val system = system ?: return true
+        if (system.stamp() == stamp) return true
         source = null
-        src.cancel()
+        src.cancel(supersededBySystem = true)
         return false
     }
 
@@ -132,15 +137,46 @@ class Selection(
             if (bytes.isEmpty() || bytes.size > MAX_MIRROR_BYTES) return@thread
             synchronized(server) {
                 if (this.source !== source) return@thread
-                // A transaction too large for a busy binder buffer throws here.
-                try {
-                    system.setText(String(bytes, Charsets.UTF_8))
-                } catch (e: RuntimeException) {
-                    Log.w(TAG, "the selection didn't fit Android's clipboard", e)
+                if (!runCatching { refresh() }.getOrDefault(false)) {
+                    dropSuperseded(source)
                     return@thread
                 }
-                stamp = system.stamp()
+                // A transaction too large for a busy binder buffer throws here.
+                val written =
+                    try {
+                        system.setText(String(bytes, Charsets.UTF_8))
+                    } catch (e: RuntimeException) {
+                        Log.w(TAG, "the selection didn't fit Android's clipboard", e)
+                        return@thread
+                    }
+                if (written == null) dropSuperseded(source) else stamp = written
             }
+        }
+    }
+
+    private fun dropSuperseded(source: DataSource) {
+        source.cancel(supersededBySystem = true)
+        if (this.source === source) this.source = null
+        offerToFocus()
+    }
+
+    fun receive(
+        offered: DataSource?,
+        mime: String?,
+        fd: Int,
+    ) {
+        val previous = source
+        val unchanged =
+            runCatching { refresh() }.getOrElse {
+                Native.close(fd)
+                return
+            }
+        if (previous != null && !unchanged) offerToFocus()
+        when {
+            offered == null -> paste(fd)
+            !offered.cancelled -> offered.send(offered.event(1).string(mime).fd(fd, close = true))
+            source == null && offered.supersededBySystem && mime in TEXT_MIMES -> paste(fd)
+            else -> Native.close(fd)
         }
     }
 
@@ -193,6 +229,12 @@ class DataSource(
     var cancelled = false
         private set
 
+    var supersededBySystem = false
+        private set
+
+    var actions = COPY
+        private set
+
     override fun request(
         opcode: Int,
         args: Args,
@@ -200,18 +242,39 @@ class DataSource(
         when (opcode) {
             0 -> args.string()?.let { mimes += it }
             1 -> destroy()
+            2 -> actions = args.uint()
         }
     }
 
-    fun cancel() {
+    fun target(mime: String?) = send(event(0).string(mime))
+
+    fun action(chosen: Int) {
+        if (version >= 3) send(event(5).uint(chosen))
+    }
+
+    fun dropped() {
+        if (version >= 3) send(event(3))
+    }
+
+    fun finished() {
+        if (version >= 3) send(event(4))
+    }
+
+    fun cancel(supersededBySystem: Boolean = false) {
         if (cancelled) return
         cancelled = true
+        this.supersededBySystem = supersededBySystem
         send(event(2))
     }
 
     override fun onDestroy() {
         cancelled = true
         client.server.selection.sourceDestroyed(this)
+        client.server.input.sourceDestroyed(this)
+    }
+
+    private companion object {
+        const val COPY = 1
     }
 }
 
@@ -227,7 +290,12 @@ class DataDevice(
         args: Args,
     ) {
         when (opcode) {
-            0 -> client.get<DataSource>(args.obj())?.cancel()
+            0 -> {
+                val source = client.get<DataSource>(args.obj())
+                val origin = client.get<Surface>(args.obj()) ?: return source?.cancel() ?: Unit
+                val icon = client.get<Surface>(args.obj())
+                client.server.input.startDrag(source, origin, icon)
+            }
             1 -> {
                 val source = args.obj().takeIf { it != 0 }?.let { client.get<DataSource>(it) ?: return }
                 client.server.selection.set(source)
@@ -256,14 +324,11 @@ class DataOffer(
                 val mime = args.string()
                 val fd = args.fd()
                 if (fd < 0) return
-                when {
-                    text != null -> {
-                        selection.paste(fd, text)
-                        selection.inserted()
-                    }
-                    source == null -> selection.paste(fd)
-                    source.cancelled -> Native.close(fd)
-                    else -> source.send(source.event(1).string(mime).fd(fd, close = true))
+                if (text != null) {
+                    selection.paste(fd, text)
+                    selection.inserted()
+                } else {
+                    selection.receive(source, mime, fd)
                 }
             }
             2 -> destroy()
@@ -319,22 +384,35 @@ class AndroidClipboard(
     }
 
     override fun text(): String? {
-        val item = manager.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0) ?: return null
-        return imagePath(item) ?: item.coerceToText(context)?.toString()
+        val clip = manager.primaryClip?.takeIf { it.itemCount > 0 } ?: return null
+        val item = clip.getItemAt(0)
+        return imagePath(item, clip.description.timestamp) ?: item.coerceToText(context)?.toString()
     }
 
     @Synchronized
-    private fun imagePath(item: ClipData.Item): String? {
+    private fun imagePath(
+        item: ClipData.Item,
+        stamp: Long,
+    ): String? {
         val uri = item.uri ?: return null
         val mime = runCatching { context.contentResolver.getType(uri) }.getOrNull()?.takeIf { it.startsWith("image/") } ?: return null
-        val stamp = stamp()
         val file = saved?.takeIf { stamp == savedStamp && it.exists() } ?: images.save(uri, mime) ?: return null
         savedStamp = stamp
         saved = file
         return images.guestPath(file)
     }
 
-    override fun setText(text: String) = manager.setPrimaryClip(ClipData.newPlainText("Linux", text))
+    override fun setText(text: String): SystemClipboard.Stamp? {
+        val owner = UUID.randomUUID().toString()
+        val clip = ClipData.newPlainText("Linux", text)
+        clip.description.extras = PersistableBundle().apply { putString(OWNER_KEY, owner) }
+        manager.setPrimaryClip(clip)
+        return stamp()?.takeIf { it.owner == owner }
+    }
 
-    override fun stamp() = manager.primaryClipDescription?.timestamp ?: 0L
+    override fun stamp(): SystemClipboard.Stamp? = manager.primaryClipDescription?.let { SystemClipboard.Stamp(it.timestamp, it.extras?.getString(OWNER_KEY)) }
+
+    private companion object {
+        const val OWNER_KEY = "dev.omalauncher.clipboard.owner"
+    }
 }

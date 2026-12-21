@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">ШІ</string>
+    <string name="ai_agents">агенти</string>
+    <string name="prompts_title">промпти</string>
+    <string name="prompts_intro">Що кожна кнопка агента каже агенту. Це файли в %1$s: оновлення не чіпають ті, що ви змінили, а скидання зберігає старий як .bak.</string>
+    <string name="prompts_new_widget">новий віджет</string>
+    <string name="prompts_new_face">новий фейс</string>
+    <string name="prompts_new_app">новий застосунок</string>
+    <string name="prompts_new_panel">нова панель</string>
+    <string name="prompts_new_keybar">нова панель клавіш</string>
+    <string name="prompts_new_strip">нова стрічка застосунків</string>
+    <string name="prompts_edit_owl">змінити</string>
+    <string name="prompts_fix">полагодити пакети</string>
+    <string name="prompts_edit_by_voice">змінити голосом</string>
+    <string name="prompts_publish">опублікувати в магазині</string>
+    <string name="prompts_check_secrets">перевірити на секрети</string>
+    <string name="prompts_as_authors">як в автора</string>
+    <string name="prompts_edited">змінено</string>
+    <string name="prompts_author_newer">змінено · в автора нова версія</string>
+    <string name="prompts_edit">змінити</string>
+    <string name="prompts_compare">порівняти</string>
+    <string name="prompts_reset">скинути</string>
+    <string name="prompts_reset_all">скинути все</string>
+    <string name="ai_widgets">віджети й застосунки</string>
+    <string name="ai_widgets_intro">що використовує agent(\"claude\") у віджетах і застосунках, які не обирають самі</string>
+    <string name="ai_model">модель</string>
+    <string name="ai_effort">зусилля</string>
+    <string name="ai_default">типово</string>
+    <string name="ai_effort_low">низьке</string>
+    <string name="ai_effort_medium">середнє</string>
+    <string name="ai_effort_high">високе</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">модель на телефоні</string>
+    <string name="ai_phone_model_about">Відповідає в асистенті, коли немає інтернету: розмовляє і веде нотатки в ~/notes. Поки працює, займає близько 3 ГБ пам\'яті · %1$s</string>
+    <string name="ai_phone_model_memory">Моделі потрібен телефон із пам\'яттю від 8 ГБ.</string>
+    <string name="ai_voice_app">голосовий помічник</string>
+    <string name="ai_voice_app_assistant">Чат, голос і агент, відповідає й без інтернету</string>
+    <string name="ai_voice_app_voice">Авторський</string>
+    <string name="ai_voice_app_picked">вибрано</string>
+    <string name="ai_voice_app_pick">вибрати</string>
+</resources>

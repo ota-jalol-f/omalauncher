@@ -38,7 +38,16 @@ private fun killUntracedGuests() {
         val exe = runCatching { Os.readlink(File(dir, "exe").path) }.getOrNull()
         val status = runCatching { File(dir, "status").readText() }.getOrNull()
         if (untracedGuest(exe, status)) runCatching { Os.kill(pid, OsConstants.SIGKILL) }
+        if (orphanedGuest(exe, status)) (descendants(pid) + pid).forEach { p -> runCatching { Os.kill(p, OsConstants.SIGKILL) } }
     }
+}
+
+internal fun orphanedGuest(
+    exe: String?,
+    status: String?,
+): Boolean {
+    if (exe == null || status == null || !exe.endsWith("/libburrow.so")) return false
+    return status.lineSequence().firstOrNull { it.startsWith("PPid:") }?.substringAfter(':')?.trim() == "1"
 }
 
 internal fun untracedGuest(

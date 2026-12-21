@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">การแปลแบบออฟไลน์</string>
+    <string name="translation_subtitle">โมเดลแปลภาษาในโทรศัพท์สำหรับแอปที่แปลภาษา</string>
+    <string name="translation_about">ตัวแปลทำงานได้โดยไม่ต้องใช้อินเทอร์เน็ตในภาษาที่ดาวน์โหลดไว้ที่นี่ ระหว่างสองภาษาใดก็ได้ โดยมีภาษาอังกฤษมาด้วยทุกครั้ง ตัวแปลจะดาวน์โหลดภาษาที่คุณเลือกเองผ่าน Wi-Fi ข้อความจะอยู่ในโทรศัพท์เท่านั้น</string>
+    <string name="translation_pack">แปลไปและกลับจากภาษาอื่นที่ดาวน์โหลดไว้ · %1$s</string>
+    <string name="translation_no_model">ไม่มีการแปลแบบออฟไลน์ %1$s → %2$s: ดาวน์โหลดชุดภาษาได้ใน การตั้งค่า → การแปลแบบออฟไลน์</string>
+    <string name="translation_unavailable">ลอนเชอร์บิลด์นี้ไม่มีการแปลแบบออฟไลน์</string>
+</resources>

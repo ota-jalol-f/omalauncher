@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI</string>
+    <string name="ai_agents">agen</string>
+    <string name="prompts_title">prompt</string>
+    <string name="prompts_intro">Apa yang dikatakan setiap tombol agen kepada agen. Ini file di %1$s: pembaruan tidak menyentuh yang kamu ubah, dan atur ulang menyimpan yang lama sebagai .bak.</string>
+    <string name="prompts_new_widget">widget baru</string>
+    <string name="prompts_new_face">face baru</string>
+    <string name="prompts_new_app">aplikasi baru</string>
+    <string name="prompts_new_panel">panel baru</string>
+    <string name="prompts_new_keybar">bilah tombol baru</string>
+    <string name="prompts_new_strip">strip aplikasi baru</string>
+    <string name="prompts_edit_owl">edit</string>
+    <string name="prompts_fix">perbaiki paket</string>
+    <string name="prompts_edit_by_voice">edit dengan suara</string>
+    <string name="prompts_publish">terbitkan di toko</string>
+    <string name="prompts_check_secrets">periksa rahasia</string>
+    <string name="prompts_as_authors">seperti milik pembuat</string>
+    <string name="prompts_edited">diedit</string>
+    <string name="prompts_author_newer">diedit · pembuat punya versi baru</string>
+    <string name="prompts_edit">edit</string>
+    <string name="prompts_compare">bandingkan</string>
+    <string name="prompts_reset">atur ulang</string>
+    <string name="prompts_reset_all">atur ulang semua</string>
+    <string name="ai_widgets">widget dan aplikasi</string>
+    <string name="ai_widgets_intro">yang dipakai agent(\"claude\") di widget dan aplikasi yang tidak memilih sendiri</string>
+    <string name="ai_model">model</string>
+    <string name="ai_effort">upaya</string>
+    <string name="ai_default">bawaan</string>
+    <string name="ai_effort_low">rendah</string>
+    <string name="ai_effort_medium">sedang</string>
+    <string name="ai_effort_high">tinggi</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">model di ponsel</string>
+    <string name="ai_phone_model_about">Menjawab di asisten saat ponsel tidak ada internet: mengobrol dan mencatat di ~/notes. Memakai sekitar 3 GB memori selama bekerja · %1$s</string>
+    <string name="ai_phone_model_memory">Model ini butuh ponsel dengan memori minimal 8 GB.</string>
+    <string name="ai_voice_app">asisten suara</string>
+    <string name="ai_voice_app_assistant">Obrolan, suara, dan agen; menjawab juga saat offline</string>
+    <string name="ai_voice_app_voice">Milik pembuatnya</string>
+    <string name="ai_voice_app_picked">dipakai</string>
+    <string name="ai_voice_app_pick">pilih</string>
+</resources>

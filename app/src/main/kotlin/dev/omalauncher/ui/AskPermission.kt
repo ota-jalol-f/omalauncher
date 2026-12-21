@@ -27,12 +27,14 @@ class AskPermission(
     activity: ComponentActivity,
     private val permission: String,
     orSettings: Boolean = false,
+    private val with: List<String> = emptyList(),
 ) {
     private var then: ((Boolean) -> Unit)? = null
     private val refusals = Refusals(activity, permission) { if (orSettings) appDetails(activity) else null }
 
     private val launcher =
-        activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+            val granted = results[permission] == true
             val then = then
             this.then = null
             then?.invoke(granted)
@@ -42,7 +44,7 @@ class AskPermission(
     fun ask(then: (Boolean) -> Unit) {
         this.then = then
         refusals.asking()
-        launcher.launch(permission)
+        launcher.launch((listOf(permission) + with).toTypedArray())
     }
 }
 
@@ -144,7 +146,10 @@ class WidgetAsks(
     activity: ComponentActivity,
 ) {
     private val mic = AskPermission(activity, Manifest.permission.RECORD_AUDIO)
+    private val camera = AskPermission(activity, Manifest.permission.CAMERA)
     private val place = AskPermission(activity, Manifest.permission.ACCESS_COARSE_LOCATION, orSettings = true)
+
+    private val precisePlace = AskPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION, orSettings = true, with = listOf(Manifest.permission.ACCESS_COARSE_LOCATION))
     private val calendar = AskPermission(activity, Manifest.permission.READ_CALENDAR, orSettings = true)
     private val activityRecognition = AskPermission(activity, Manifest.permission.ACTIVITY_RECOGNITION, orSettings = true)
 
@@ -163,7 +168,8 @@ class WidgetAsks(
 
     fun resumed(runtime: Runtime) {
         runtime.dictation.askMic = mic::ask
-        runtime.location.ask = place::ask
+        dev.omalauncher.linux.LinuxCamera.ask = camera::ask
+        runtime.location.ask = { precise, then -> if (precise) precisePlace.ask(then) else place.ask(then) }
         runtime.location.recheck()
         runtime.calendar.ask = calendar::ask
         runtime.calendar.recheck()
@@ -202,6 +208,7 @@ class WidgetAsks(
 
     fun paused(runtime: Runtime) {
         runtime.dictation.askMic = null
+        dev.omalauncher.linux.LinuxCamera.ask = { it(false) }
         runtime.location.ask = null
         runtime.calendar.ask = null
         runtime.steps.ask = null

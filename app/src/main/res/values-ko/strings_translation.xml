@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">오프라인 번역</string>
+    <string name="translation_subtitle">번역하는 앱을 위한 휴대전화의 번역 모델</string>
+    <string name="translation_about">번역기는 여기서 다운로드한 언어 중 어느 두 언어 사이에서든 인터넷 없이 작동합니다. 영어는 모든 언어에 포함됩니다. 선택한 언어는 번역기가 Wi-Fi에서 알아서 다운로드합니다. 텍스트는 휴대전화 밖으로 나가지 않습니다.</string>
+    <string name="translation_pack">다운로드한 다른 모든 언어와 상호 번역 · %1$s</string>
+    <string name="translation_no_model">%1$s → %2$s 오프라인 번역이 없습니다. 설정 → 오프라인 번역에서 언어 팩을 다운로드하세요</string>
+    <string name="translation_unavailable">이 런처 빌드에는 오프라인 번역이 없습니다</string>
+</resources>

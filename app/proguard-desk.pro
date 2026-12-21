@@ -1,0 +1,9 @@
+-keep class dev.omalauncher.desk.shell.DeskShell { public static void main(java.lang.String[]); }
+-keepnames class dev.omalauncher.desk.shell.DeskShell
+-keep class io.github.muntashirakon.** { *; }
+-keep class org.bouncycastle.jcajce.provider.** { *; }
+-keep class org.bouncycastle.jce.provider.** { *; }
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn javax.naming.**
+-keep class org.lsposed.hiddenapibypass.** { *; }

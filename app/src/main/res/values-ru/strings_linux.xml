@@ -115,7 +115,7 @@
     <string name="linux_measuring">подсчёт…</string>
     <string name="linux_remove">удалить linux</string>
     <string name="linux_remove_ask">удалить linux?</string>
-    <string name="linux_remove_body">Будут удалены Linux-приложения, ИИ-агенты, пакеты и всё в /root, например Downloads. Темы, обои, виджеты и главный экран останутся.</string>
+    <string name="linux_remove_body">Будут удалены Linux-приложения, ИИ-агенты, пакеты и всё в ~, например Downloads. Темы, обои, виджеты и главный экран останутся.</string>
     <string name="linux_remove_confirm">удалить</string>
     <string name="linux_cancel">отмена</string>
     <string name="linux_gpu_title">ускорение gpu</string>
@@ -249,4 +249,27 @@
     <string name="packages_missing">не хватает (%1$d)</string>
     <string name="packages_missing_about">из импорта или нужны вашим виджетам.</string>
     <string name="packages_missing_forget">забыть список</string>
+    <string name="linux_engine_title">движок Linux</string>
+    <string name="linux_engine_proot_about">проверенный</string>
+    <string name="linux_engine_burrow_about">новый: быстрее работает с файлами и меньше тратит батарею</string>
+    <string name="linux_engine_switching">меняю движок, Linux перезапускается…</string>
+    <string name="linux_engine_failed">Другой движок на этом телефоне не запустился, остаётся текущий.</string>
+    <string name="linux_engine_body">Linux перезапустится: его приложения, терминалы и ИИ-агенты закроются, их работа прервётся. Файлы и программы останутся, вернуться можно в любой момент.</string>
+    <string name="linux_engine_switch">перейти на %1$s</string>
+    <string name="linux_step_secrets">Установка хранилища паролей</string>
+    <string name="linux_step_portal">Передача светлой и тёмной темы в Linux</string>
+    <string name="linux_user_title">пользователь</string>
+    <string name="linux_user_about">%1$s · программы работают от него, root через sudo</string>
+    <string name="linux_user_rename">переименовать</string>
+    <string name="linux_step_x11">Поддержка старых программ X11</string>
+    <string name="linux_apps_channel">Программы Linux</string>
+    <string name="linux_media_channel">Воспроизведение в Linux</string>
+    <string name="linux_apps_quiet_channel">Программы Linux, без звука</string>
+    <string name="linux_step_screencast">Готовим показ экрана для программ Linux</string>
+    <string name="linux_step_theme">Готовим тёмную тему для программ Linux</string>
+    <string name="linux_system">Система Linux</string>
+    <string name="linux_system_note">У каждой свои файлы и программы. Переключение перезапускает лаунчер.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (проверка)</string>
+    <string name="linux_step_omarchy">Устанавливаем Omarchy</string>
 </resources>

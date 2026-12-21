@@ -2,7 +2,13 @@ package dev.omalauncher.ui.home
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import android.annotation.SuppressLint
 import android.content.Context
+import android.util.Log
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalWindowInfo
+import dev.omalauncher.theme.SwipeZone
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -31,6 +37,7 @@ import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.ui.ScreenAccessRow
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
+import dev.omalauncher.theme.Setting
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.widgets.WidgetEngine
@@ -77,6 +84,37 @@ class Gestures(
         if (swipeUp == panel) swipeUp = Style.SWIPE_UP.default
         if (swipeDown == panel) swipeDown = Style.SWIPE_DOWN.default
         if (doubleTap == panel) doubleTap = Style.DOUBLE_TAP.default
+        for (zones in listOf(Style.SWIPE_UP_ZONES, Style.SWIPE_DOWN_ZONES)) for (z in SwipeZone.entries) if (zone(zones, z) == panel) setZone(zones, z, null)
+    }
+
+    fun zone(
+        zones: Map<SwipeZone, Setting.Name>,
+        zone: SwipeZone,
+    ): String? = LauncherStyle.style[zones.getValue(zone)]
+
+    fun setZone(
+        zones: Map<SwipeZone, Setting.Name>,
+        zone: SwipeZone,
+        choice: String?,
+    ) = style.update { it.with(zones.getValue(zone), choice) }
+
+    fun up(zone: SwipeZone) = LauncherStyle.style.swipe(Style.SWIPE_UP, Style.SWIPE_UP_ZONES, zone)
+
+    fun down(zone: SwipeZone) = LauncherStyle.style.swipe(Style.SWIPE_DOWN, Style.SWIPE_DOWN_ZONES, zone)
+
+    /** Android's StatusBarManager has no public way to pull its panels down; launchers call these hidden methods. */
+    @SuppressLint("WrongConstant", "PrivateApi")
+    fun openSystem(choice: String) {
+        val method =
+            when (choice) {
+                NOTIFICATIONS -> "expandNotificationsPanel"
+                QUICK_SETTINGS -> "expandSettingsPanel"
+                else -> return
+            }
+        runCatching {
+            val statusBar = context.getSystemService("statusbar")
+            Class.forName("android.app.StatusBarManager").getMethod(method).invoke(statusBar)
+        }.onFailure { Log.w(TAG, "can't open $choice", it) }
     }
 
     init {
@@ -90,17 +128,26 @@ class Gestures(
 
     companion object {
         const val NONE = "none"
+        const val NOTIFICATIONS = "notifications"
+        const val QUICK_SETTINGS = "quick-settings"
+        private const val TAG = "gestures"
+
+        fun isSystem(choice: String) = choice == NOTIFICATIONS || choice == QUICK_SETTINGS
         const val LOCK = "lock"
         private const val OLD_SWIPE_UP = "gesture_swipe_up"
         private const val MOVED = "gestures_in_style"
     }
 }
 
-internal fun Runtime.panelOf(choice: String) = choice.takeIf { it != Gestures.NONE }?.takeIf { widgets.panelInstance(it) != null }
+internal fun Runtime.panelOf(choice: String) = choice.takeIf { it != Gestures.NONE && !Gestures.isSystem(it) }?.takeIf { widgets.panelInstance(it) != null }
+
+internal fun Runtime.upPanel(state: LauncherState) = state.upPanel?.let(::panelOf) ?: widgets.drawerPanel()
 
 internal fun Runtime.gestureLabel(choice: String) =
     when {
         choice == Gestures.NONE -> gestures.context.getString(R.string.gestures_nothing)
+        choice == Gestures.NOTIFICATIONS -> gestures.context.getString(R.string.gestures_notifications)
+        choice == Gestures.QUICK_SETTINGS -> gestures.context.getString(R.string.gestures_quick_settings)
         choice == Gestures.LOCK && gestures.canLock -> gestures.context.getString(R.string.gestures_lock)
         else -> widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName) ?: choice.removeSuffix(".owl")
     }
@@ -130,9 +177,11 @@ internal fun Runtime.gestureProblems(): List<Pair<String, List<String>>> {
         widgets.drawerPanel()?.let { if (it == WidgetEngine.STOCK_DRAWER) context.getString(R.string.gestures_stock_drawer) else gestureLabel(it) }
             ?: context.getString(R.string.gestures_nothing)
     val drawerShows = context.getString(R.string.gestures_drawer_shows, drawer)
+    val opensNothing = context.getString(R.string.gestures_swipe_down_nothing)
     val meanwhile =
         linkedMapOf(gestures.swipeUp to drawerShows, WidgetEngine.DRAWER to drawerShows) +
-            (gestures.swipeDown to context.getString(R.string.gestures_swipe_down_nothing)) +
+            SwipeZone.entries.mapNotNull { gestures.zone(Style.SWIPE_UP_ZONES, it) }.associateWith { drawerShows } +
+            (listOf(gestures.swipeDown) + SwipeZone.entries.mapNotNull { gestures.zone(Style.SWIPE_DOWN_ZONES, it) }).associateWith { opensNothing } +
             (gestures.doubleTap to context.getString(R.string.gestures_double_tap_nothing))
     val panels =
         meanwhile.mapNotNull { (choice, what) ->
@@ -164,7 +213,14 @@ private enum class HomeDrag { Undecided, Drawer, Pull, Ignored }
 
 private class DragTrack {
     var kind = HomeDrag.Undecided
+    var zone = SwipeZone.CENTER
+    var left = 0f
 }
+
+internal fun swipeZone(
+    x: Float,
+    width: Int,
+) = if (width <= 0) SwipeZone.CENTER else SwipeZone.entries[(x / width * 3).toInt().coerceIn(0, 2)]
 
 @Composable
 internal fun Modifier.homeSwipe(
@@ -175,21 +231,36 @@ internal fun Modifier.homeSwipe(
     val gestures = runtime.gestures
     val drawerShown by remember(state) { derivedStateOf { state.drawer.value > 0f } }
     // Box is inline in Compose: reading whether the drawer shows here would recompose all of home each time it opens or closes.
-    val drags = gestures.swipeUp != Gestures.NONE || gestures.swipeDown != Gestures.NONE || drawerShown
+    val drags = SwipeZone.entries.any { gestures.up(it) != Gestures.NONE || gestures.down(it) != Gestures.NONE } || drawerShown
     val screenHeight = with(LocalDensity.current) { LocalConfiguration.current.screenHeightDp.dp.toPx() }
+    val window = LocalWindowInfo.current
     val drag = remember { DragTrack() }
     // Compose drops a drag under way when its handler is replaced.
-    return draggable(
+    return onGloballyPositioned { drag.left = it.positionInWindow().x }.draggable(
         orientation = Orientation.Vertical,
         enabled = enabled && drags,
         state =
             rememberDraggableState { dy ->
                 if (drag.kind == HomeDrag.Undecided && dy != 0f) {
+                    val up = gestures.up(drag.zone)
+                    val down = gestures.down(drag.zone)
                     drag.kind =
                         when {
                             state.drawer.value > 0f -> HomeDrag.Drawer
-                            dy < 0f && gestures.swipeUp != Gestures.NONE -> HomeDrag.Drawer
-                            dy > 0f -> runtime.panelOf(gestures.swipeDown)?.let { name -> state.pulled = name; HomeDrag.Pull } ?: HomeDrag.Ignored
+                            dy < 0f && up == Gestures.NONE -> HomeDrag.Ignored
+                            dy < 0f && Gestures.isSystem(up) -> {
+                                gestures.openSystem(up)
+                                HomeDrag.Ignored
+                            }
+                            dy < 0f -> {
+                                state.upPanel = up
+                                HomeDrag.Drawer
+                            }
+                            dy > 0f && Gestures.isSystem(down) -> {
+                                gestures.openSystem(down)
+                                HomeDrag.Ignored
+                            }
+                            dy > 0f -> runtime.panelOf(down)?.let { name -> state.pulled = name; HomeDrag.Pull } ?: HomeDrag.Ignored
                             else -> HomeDrag.Ignored
                         }
                 }
@@ -199,8 +270,9 @@ internal fun Modifier.homeSwipe(
                     else -> {}
                 }
             },
-        onDragStarted = {
+        onDragStarted = { start ->
             drag.kind = HomeDrag.Undecided
+            drag.zone = swipeZone(drag.left + start.x, window.containerSize.width)
             state.startPull()
         },
         onDragStopped = { velocity ->
@@ -266,12 +338,21 @@ fun GesturesScreen(
     val gestures = runtime.gestures
     val panels = runtime.widgets.panels().map { it.file.name to runtime.panelName(it).let { name -> if (it.program == null) stringResource(R.string.gestures_has_errors, name) else name } }
     val nothing = Gestures.NONE to stringResource(R.string.gestures_nothing)
+    val system =
+        listOf(
+            Gestures.NOTIFICATIONS to stringResource(R.string.gestures_notifications),
+            Gestures.QUICK_SETTINGS to stringResource(R.string.gestures_quick_settings),
+        )
+    val upChoices = panels + listOf(nothing) + system
+    val downChoices = listOf(nothing) + system + panels
     OverlayPanel(stringResource(R.string.gestures_title), onDismiss, contentWidth = ReadingWidth) {
-        GestureRow(stringResource(R.string.gestures_swipe_up), panels + listOf(nothing), gestures.swipeUp) { gestures.swipeUp = it }
+        GestureRow(stringResource(R.string.gestures_swipe_up), upChoices, gestures.swipeUp) { gestures.swipeUp = it }
         EditPanel(runtime, gestures.swipeUp, onAgent, onShare)
+        ZoneRows(runtime, upChoices, Style.SWIPE_UP_ZONES, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
-        GestureRow(stringResource(R.string.gestures_swipe_down), listOf(nothing) + panels, gestures.swipeDown) { gestures.swipeDown = it }
+        GestureRow(stringResource(R.string.gestures_swipe_down), downChoices, gestures.swipeDown) { gestures.swipeDown = it }
         EditPanel(runtime, gestures.swipeDown, onAgent, onShare)
+        ZoneRows(runtime, downChoices, Style.SWIPE_DOWN_ZONES, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
         val lock = if (gestures.canLock) listOf(Gestures.LOCK to stringResource(R.string.gestures_lock)) else emptyList()
         GestureRow(stringResource(R.string.gestures_double_tap), listOf(nothing) + lock + panels, gestures.doubleTap) { gestures.doubleTap = it }
@@ -291,6 +372,44 @@ fun GesturesScreen(
             Modifier.padding(top = 12.dp, start = 14.dp, end = 14.dp),
             style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
         )
+    }
+}
+
+@Composable
+private fun ZoneRows(
+    runtime: Runtime,
+    choices: List<Pair<String, String>>,
+    zones: Map<SwipeZone, Setting.Name>,
+    onAgent: (title: String, command: (bin: String) -> String) -> Unit,
+    onShare: (WidgetSpec) -> Unit,
+) {
+    val gestures = runtime.gestures
+    var open by remember { mutableStateOf(SwipeZone.entries.any { gestures.zone(zones, it) != null }) }
+    Row(
+        Modifier
+            .padding(start = 6.dp, top = 2.dp)
+            .fillMaxWidth()
+            .clickable { open = !open }
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(stringResource(R.string.gestures_zones), Modifier.weight(1f), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Symbol(if (open) Glyph.ChevronUp else Glyph.ChevronDown, Palette.muted)
+    }
+    if (!open) return
+    val same = "" to stringResource(R.string.gestures_zone_same)
+    for (zone in SwipeZone.entries) {
+        val choice = gestures.zone(zones, zone)
+        val label =
+            when (zone) {
+                SwipeZone.LEFT -> R.string.gestures_zone_left
+                SwipeZone.CENTER -> R.string.gestures_zone_center
+                SwipeZone.RIGHT -> R.string.gestures_zone_right
+            }
+        Box(Modifier.padding(start = 16.dp)) {
+            GestureRow(stringResource(label), listOf(same) + choices, choice ?: "") { gestures.setZone(zones, zone, it.ifEmpty { null }) }
+        }
+        choice?.let { EditPanel(runtime, it, onAgent, onShare) }
     }
 }
 

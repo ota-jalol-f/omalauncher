@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">распознавание речи</string>
+    <string name="hearing_subtitle">модели на телефоне для приложений, которые слушают</string>
+    <string name="hearing_delete">удалить · %1$s</string>
+    <string name="hearing_language_id">Различает два языка, когда каждому нужна своя модель, например русский и китайский. Загрузка %1$s.</string>
+    <string name="hearing_about">Приложения и виджеты, которые слушают, используют скачанные здесь модели: для каждого языка — самую точную из тех, что его знают. Речь не покидает телефон.</string>
+    <string name="hearing_count">языков: %1$d · %2$s</string>
+    <string name="hearing_universal">1600+ языков, включая те, которых не знают остальные, но менее точно, чем модель для конкретного языка · %1$s</string>
+    <string name="hearing_show">показать языки</string>
+    <string name="hearing_hide">скрыть языки</string>
+    <string name="hearing_no_model">ни одна модель не знает %1$s: скачай подходящую в Настройки → распознавание речи</string>
+    <string name="hearing_voices">Различает голоса: приложения, которые просят, могут подписать, кто сказал каждую фразу — A, B, C… На любом языке. Загрузка %1$s.</string>
+    <string name="hearing_timeline">Вместе с отпечатками голоса посекундно понимает, кто говорит: фраза, которую сказали двое, делится между ними, а голоса различаются надёжнее. Загрузка %1$s.</string>
+</resources>

@@ -28,7 +28,8 @@ widget "weather" {
 ```
 
 - It opens in the launcher's window frame, titled with `title` (default: the widget's name),
-  with a ✕. Back, Home and the ✕ close it; so does `close()`.
+  with a ✕. Back, Home and the ✕ close it; so does `close()`. With `title: ""` it opens without
+  the frame, over the whole screen like an app, and Back, Home or `close()` close it (owl 30.1).
 - It's the same widget: it reads the same sources, state, lets and components as the tile,
   and a tap that changes state there changes the tile too. While it's open its sources keep
   running, whichever page the tile is on.

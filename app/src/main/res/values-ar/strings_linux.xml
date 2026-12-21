@@ -155,7 +155,7 @@
     <string name="linux_measuring">جارٍ قياس الحجم…</string>
     <string name="linux_remove">حذف linux</string>
     <string name="linux_remove_ask">حذف linux؟</string>
-    <string name="linux_remove_body">يحذف تطبيقات Linux ووكلاء البرمجة والحزم وكل ما في ⁨/root⁩، مثل Downloads. تبقى السمات والخلفيات والأدوات وشاشتك الرئيسية.</string>
+    <string name="linux_remove_body">يحذف تطبيقات Linux ووكلاء البرمجة والحزم وكل ما في ⁨~⁩، مثل Downloads. تبقى السمات والخلفيات والأدوات وشاشتك الرئيسية.</string>
     <string name="linux_remove_confirm">حذف</string>
     <string name="linux_cancel">إلغاء</string>
     <string name="linux_gpu_title">تسريع gpu</string>
@@ -310,4 +310,27 @@
     <string name="packages_missing">ناقصة (%1$d)</string>
     <string name="packages_missing_about">من الاستيراد أو تحتاجها أدواتك.</string>
     <string name="packages_missing_forget">تجاهل القائمة</string>
+    <string name="linux_engine_title">محرك Linux</string>
+    <string name="linux_engine_proot_about">مجرَّب</string>
+    <string name="linux_engine_burrow_about">جديد: أسرع مع الملفات وأقل استهلاكاً للبطارية</string>
+    <string name="linux_engine_switching">جارٍ تبديل المحرك، وسيُعاد تشغيل Linux…</string>
+    <string name="linux_engine_failed">لم يعمل المحرك الآخر على هذا الهاتف، لذا يبقى الحالي.</string>
+    <string name="linux_engine_body">سيُعاد تشغيل Linux: ستُغلق تطبيقاته وطرفياته ووكلاؤه ويتوقف ما كانت تفعله. تبقى ملفاتك وبرامجك، ويمكنك الرجوع في أي وقت.</string>
+    <string name="linux_engine_switch">التبديل إلى %1$s</string>
+    <string name="linux_step_secrets">تثبيت مخزن كلمات المرور</string>
+    <string name="linux_step_portal">تمرير السمة الفاتحة أو الداكنة إلى Linux</string>
+    <string name="linux_user_title">المستخدم</string>
+    <string name="linux_user_about">%1$s · تعمل البرامج بهذا المستخدم، وsudo يمنح root</string>
+    <string name="linux_user_rename">إعادة تسمية</string>
+    <string name="linux_step_x11">إضافة دعم برامج X11 القديمة</string>
+    <string name="linux_apps_channel">تطبيقات Linux</string>
+    <string name="linux_media_channel">التشغيل في Linux</string>
+    <string name="linux_apps_quiet_channel">تطبيقات Linux، بلا صوت</string>
+    <string name="linux_step_screencast">تجهيز مشاركة الشاشة لبرامج Linux</string>
+    <string name="linux_step_theme">جارٍ تجهيز السمة الداكنة لبرامج Linux</string>
+    <string name="linux_system">نظام Linux</string>
+    <string name="linux_system_note">لكل نظام ملفاته وبرامجه. التبديل يعيد تشغيل المشغل.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (تجربة)</string>
+    <string name="linux_step_omarchy">جارٍ تثبيت Omarchy</string>
 </resources>

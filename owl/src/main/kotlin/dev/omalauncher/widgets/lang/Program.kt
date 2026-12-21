@@ -34,6 +34,11 @@ interface Host {
 
     fun pasteInto(slot: Int) {}
 
+    fun photoInto(
+        slot: Int,
+        gallery: Boolean,
+    ) {}
+
     fun pickImagesInto(
         slot: Int,
         many: Boolean,
@@ -51,7 +56,10 @@ interface Host {
     fun send(
         slot: Int,
         message: Value,
+        id: Value = Null,
     ) {}
+
+    fun interrupt(slot: Int) {}
 
     val budget: Budget
 
@@ -243,6 +251,7 @@ sealed interface Global {
         val headers: Ev? = null,
         val optional: Boolean = false,
         val pin: Ev? = null,
+        val options: Ev? = null,
     ) : Global
 
     class State(
@@ -308,6 +317,7 @@ class Program(
     val name: String,
     val meta: Map<String, Value>,
     val level: Int,
+    val owl: Double = level.toDouble(),
     /** Only owl 27 or later: an older file stays left to right on every phone, as it was made. */
     val rtl: Boolean = false,
     val size: Pair<Int, Int>? = null,
@@ -326,6 +336,7 @@ class Program(
     val back: Ev? = null,
     val onBack: Action? = null,
     val edge: Boolean = false,
+    val tile: Boolean = true,
     val onSubmit: Action? = null,
     val onKey: Action? = null,
     val enter: Ev? = null,

@@ -109,7 +109,7 @@
     <string name="linux_measuring">正在計算…</string>
     <string name="linux_remove">移除 linux</string>
     <string name="linux_remove_ask">移除 linux？</string>
-    <string name="linux_remove_body">會刪除 Linux 應用程式、程式開發代理、套件，以及 /root 中的所有內容，比如 Downloads。主題、桌布、小工具和主畫面都會保留。</string>
+    <string name="linux_remove_body">會刪除 Linux 應用程式、程式開發代理、套件，以及 ~ 中的所有內容，比如 Downloads。主題、桌布、小工具和主畫面都會保留。</string>
     <string name="linux_remove_confirm">移除</string>
     <string name="linux_cancel">取消</string>
     <string name="linux_gpu_title">GPU 加速</string>
@@ -233,4 +233,27 @@
     <string name="packages_missing">缺少 (%1$d)</string>
     <string name="packages_missing_about">來自你的匯入，或你的小工具需要。</string>
     <string name="packages_missing_forget">捨棄清單</string>
+    <string name="linux_engine_title">Linux 引擎</string>
+    <string name="linux_engine_proot_about">久經驗證</string>
+    <string name="linux_engine_burrow_about">新引擎：處理檔案更快，更省電</string>
+    <string name="linux_engine_switching">正在切換引擎，Linux 將重新啟動…</string>
+    <string name="linux_engine_failed">另一個引擎無法在這支手機上啟動，因此保留目前的引擎。</string>
+    <string name="linux_engine_body">Linux 會重新啟動：其應用程式、終端機和程式代理會關閉，進行中的工作會中斷。檔案和程式會保留，隨時可以切換回來。</string>
+    <string name="linux_engine_switch">切換到 %1$s</string>
+    <string name="linux_step_secrets">正在安裝密碼儲存庫</string>
+    <string name="linux_step_portal">正在將淺色或深色主題傳給 Linux</string>
+    <string name="linux_user_title">使用者</string>
+    <string name="linux_user_about">%1$s · 程式以此使用者執行，sudo 取得 root</string>
+    <string name="linux_user_rename">重新命名</string>
+    <string name="linux_step_x11">加入對舊版 X11 程式的支援</string>
+    <string name="linux_apps_channel">Linux 應用程式</string>
+    <string name="linux_media_channel">正在 Linux 中播放</string>
+    <string name="linux_apps_quiet_channel">Linux 應用程式（靜音）</string>
+    <string name="linux_step_screencast">正在為 Linux 程式準備螢幕分享</string>
+    <string name="linux_step_theme">正在為 Linux 程式準備深色主題</string>
+    <string name="linux_system">Linux 系統</string>
+    <string name="linux_system_note">每個系統有自己的檔案和程式。切換會重新啟動啟動器。</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy（測試）</string>
+    <string name="linux_step_omarchy">正在安裝 Omarchy</string>
 </resources>

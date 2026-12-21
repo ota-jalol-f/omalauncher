@@ -14,6 +14,8 @@ object Native {
 
     @JvmStatic external fun accept(fd: Int): Int
 
+    @JvmStatic external fun peerPid(fd: Int): Int
+
     @JvmStatic external fun recv(fd: Int, buf: ByteBuffer, off: Int, fds: IntArray): Int
 
     @JvmStatic external fun send(fd: Int, buf: ByteBuffer, len: Int, fds: IntArray, nfds: Int): Int
@@ -48,7 +50,11 @@ object Native {
 
     @JvmStatic external fun storeOpaque(store: Long): Boolean
 
-    @JvmStatic external fun windowBlit(window: Long, store: Long, x: Int, y: Int, width: Int, height: Int, opaque: Boolean)
+    @JvmStatic external fun windowBlit(window: Long, store: Long, x: Int, y: Int, width: Int, height: Int, source: IntArray, opaque: Boolean)
+
+    @JvmStatic external fun storeFill(store: Long, pixel: Int)
+
+    @JvmStatic external fun storeRead(store: Long, into: ByteBuffer)
 
     @JvmStatic external fun windowEnd(window: Long)
 }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">MI</string>
+    <string name="ai_agents">ügynökök</string>
+    <string name="prompts_title">promptok</string>
+    <string name="prompts_intro">Mit mondanak az ügynökgombok az ügynöknek. Ezek fájlok itt: %1$s; a frissítések nem nyúlnak az Ön által szerkesztettekhez, a visszaállítás pedig .bak néven megőrzi a régit.</string>
+    <string name="prompts_new_widget">új widget</string>
+    <string name="prompts_new_face">új teljes képernyős widget</string>
+    <string name="prompts_new_app">új alkalmazás</string>
+    <string name="prompts_new_panel">új panel</string>
+    <string name="prompts_new_keybar">új billentyűsáv</string>
+    <string name="prompts_new_strip">új sáv</string>
+    <string name="prompts_edit_owl">szerkesztés</string>
+    <string name="prompts_fix">csomagok javítása</string>
+    <string name="prompts_edit_by_voice">szerkesztés hanggal</string>
+    <string name="prompts_publish">közzététel az áruházban</string>
+    <string name="prompts_check_secrets">titkos adatok keresése</string>
+    <string name="prompts_as_authors">ahogy a szerzőnél</string>
+    <string name="prompts_edited">szerkesztve</string>
+    <string name="prompts_author_newer">szerkesztve · a szerzőnek új verziója van</string>
+    <string name="prompts_edit">szerkesztés</string>
+    <string name="prompts_compare">összehasonlítás</string>
+    <string name="prompts_reset">visszaállítás</string>
+    <string name="prompts_reset_all">összes visszaállítása</string>
+    <string name="ai_widgets">widgetek és alkalmazások</string>
+    <string name="ai_widgets_intro">mit használ az agent(\"claude\") azokban a widgetekben és alkalmazásokban, amelyek nem választanak maguk</string>
+    <string name="ai_model">modell</string>
+    <string name="ai_effort">erőfeszítés</string>
+    <string name="ai_default">alapértelmezett</string>
+    <string name="ai_effort_low">alacsony</string>
+    <string name="ai_effort_medium">közepes</string>
+    <string name="ai_effort_high">magas</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">modell a telefonon</string>
+    <string name="ai_phone_model_about">Ez válaszol az asszisztensben, amikor a telefonnak nincs internete: beszélget, és jegyzeteket vezet a ~/notes mappában. Működés közben kb. 3 GB memóriát használ · %1$s</string>
+    <string name="ai_phone_model_memory">A modellhez legalább 8 GB memóriájú telefon kell.</string>
+    <string name="ai_voice_app">hangasszisztens</string>
+    <string name="ai_voice_app_assistant">Csevegés, hang és ügynök, offline is válaszol</string>
+    <string name="ai_voice_app_voice">A szerzőé</string>
+    <string name="ai_voice_app_picked">használatban</string>
+    <string name="ai_voice_app_pick">kiválaszt</string>
+</resources>

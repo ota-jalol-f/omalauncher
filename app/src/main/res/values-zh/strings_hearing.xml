@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">语音识别</string>
+    <string name="hearing_subtitle">供会听的应用使用的手机本地语音模型</string>
+    <string name="hearing_delete">删除 · %1$s</string>
+    <string name="hearing_language_id">在两种语言各需不同模型时（如俄语和中文）分辨说的是哪种。需下载 %1$s。</string>
+    <string name="hearing_about">会听的应用和小组件使用这里下载的模型：每种语言用认识它的最准确的那个。语音不会离开手机。</string>
+    <string name="hearing_count">语言数：%1$d · %2$s</string>
+    <string name="hearing_universal">1600 多种语言，包括其他模型不认识的，但不如专门针对某种语言的模型准确 · %1$s</string>
+    <string name="hearing_show">显示语言</string>
+    <string name="hearing_hide">隐藏语言</string>
+    <string name="hearing_no_model">没有模型认识%1$s：请在 设置 → 语音识别 中下载一个</string>
+    <string name="hearing_voices">区分说话的人：需要的应用可以标出每句话是谁说的——A、B、C……任何语言都可以。需下载 %1$s。</string>
+    <string name="hearing_timeline">与声纹一起逐秒判断谁在说话：两个人接着说的一句话会按人分开，区分声音也更可靠。需下载 %1$s。</string>
+</resources>

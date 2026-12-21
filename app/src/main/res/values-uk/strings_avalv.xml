@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="files_open_title">чим відкрити %1$s</string>
+    <string name="files_open_linux">Files</string>
+    <string name="files_open_android">Android</string>
+    <string name="audio_mic_channel">мікрофон</string>
+    <string name="audio_mic_on">мікрофон увімкнено</string>
+    <string name="home_rename">перейменувати</string>
+    <string name="linux_documents_title">Linux</string>
+    <string name="linux_documents_home">домашня тека</string>
+    <string name="settings_launcher_update_downloading">завантаження оновлення… %1$d%%</string>
+    <string name="settings_launcher_update_installing">встановлення…</string>
+    <string name="settings_launcher_update_failed_because">не вдалося оновити: %1$s</string>
+    <string name="style_behavior">поведінка</string>
+    <string name="style_layout_lock">блокування робочого столу</string>
+    <string name="style_rotation">поворот екрана</string>
+    <string name="style_prompt_bar">рядок запиту</string>
+    <string name="style_folders">папки</string>
+    <string name="style_folders_closed">закрита папка</string>
+    <string name="style_folders_icons">значки</string>
+    <string name="style_folders_plate">як значок</string>
+    <string name="style_folders_open">відкривається</string>
+    <string name="style_folders_center">по центру</string>
+    <string name="style_folders_in_place">зі значка</string>
+    <string name="style_folders_dim">затемнення</string>
+    <string name="style_folders_labels">назви додатків</string>
+    <string name="style_folders_apps">додатки</string>
+    <string name="style_folders_as_home">як на головному</string>
+    <string name="style_subgrid">підсітка</string>
+    <string name="pages_make_home">зробити головною</string>
+    <string name="gestures_notifications">сповіщення</string>
+    <string name="gestures_quick_settings">швидкі налаштування</string>
+    <string name="gestures_zones">за зонами: ліворуч, по центру, праворуч</string>
+    <string name="gestures_zone_left">ліва третина</string>
+    <string name="gestures_zone_center">центральна третина</string>
+    <string name="gestures_zone_right">права третина</string>
+    <string name="gestures_zone_same">як усюди</string>
+</resources>

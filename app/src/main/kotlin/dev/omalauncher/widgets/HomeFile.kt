@@ -34,30 +34,44 @@ data class TilePage(
 data class HomeLayout(
     val columns: Int,
     val pages: List<PageEntry>,
+    val subgrid: Int = 1,
 )
 
 /** Agents and the user edit layout.toml too: keys it doesn't know at the top are kept, as in style.toml. */
 object HomeFile {
+    fun folderName(typed: String): String? = if (typed.isEmpty()) null else typed.trim().ifEmpty { " " }
+
+    fun shownName(name: String?): String? = name?.takeUnless { it.all(::invisible) }
+
+    private fun invisible(c: Char) =
+        c.isWhitespace() || c.isISOControl() || Character.getType(c) == Character.FORMAT.toInt() || c in "\u00A0\u115F\u1160\u2800\u3164\uFFA0"
+
     const val VERSION = 1
+
+    private const val SUBGRID_VERSION = 2
     private const val VERSION_KEY = "version"
     private const val COLUMNS = "columns"
+    private const val SUBGRID = "subgrid"
     private const val PAGE = "page"
 
     private fun columnsKey(screen: Screen) = if (screen == Screen.MAIN) COLUMNS else "${screen.key}.$COLUMNS"
 
     private fun pageKey(screen: Screen) = if (screen == Screen.MAIN) PAGE else "${screen.key}.$PAGE"
 
-    private val OWN = listOf(VERSION_KEY) + Screen.entries.flatMap { listOf(columnsKey(it), pageKey(it)) }
+    private val OWN = listOf(VERSION_KEY, SUBGRID) + Screen.entries.flatMap { listOf(columnsKey(it), pageKey(it)) }
 
     /** Wider than [dev.omalauncher.theme.Style.COLUMNS] takes: a newer launcher's file may say more. */
     private val COLUMN_RANGE = 1..20
+
+    private val SUBGRID_RANGE = 1..10
 
     val HEADER =
         """
         |# Home's pages, left to right: a face, or tiles on a grid of `columns` columns (home.columns in
         |# ../style/style.toml sets the grid). Moving things on the phone rewrites this file, and home
         |# follows edits to it. A tile is { widget = "file.owl" }, { app = "…" } or { folder = "name", apps = [...] },
-        |# at x, y (cells from the top left) and w, h wide and tall; without x and y it takes the first free spot.
+        |# at x, y (cells from the top left; with `subgrid`, its finer cells) and w, h wide and tall; without x and y
+        |# it takes the first free spot.
         |# A widget file left out stays where it is, and a new one goes by its own page:, order: and size:;
         |# an app left out comes off home. An app is a package, "pkg/activity" (with "@profile" for a work
         |# profile's), "linux:<desktop id>", "owl:<file>" or "launcher:store", the app store.
@@ -89,8 +103,9 @@ object HomeFile {
         screens: Map<Screen, HomeLayout> = emptyMap(),
     ): LinkedHashMap<String, Any> {
         val out = LinkedHashMap<String, Any>()
-        out[VERSION_KEY] = VERSION.toDouble()
+        out[VERSION_KEY] = (if (layout.subgrid != 1) SUBGRID_VERSION else VERSION).toDouble()
         out[COLUMNS] = layout.columns.toDouble()
+        if (layout.subgrid != 1) out[SUBGRID] = layout.subgrid.toDouble()
         for ((k, v) in table) if (k !in OWN) out[k] = v
         out[PAGE] = encodePages(layout)
         for ((screen, l) in screens) {
@@ -131,13 +146,21 @@ object HomeFile {
     fun decode(
         table: Map<String, Any>,
         columns: Int,
+        subgrid: Int = 1,
         columnsOf: (Screen) -> Int = { columns },
     ): Decoded {
         val problems = ArrayList<String>()
+        val version = table[VERSION_KEY]?.let(::whole) ?: VERSION
+        val sub =
+            when (val v = table[SUBGRID]) {
+                null -> 1
+                else if (version < SUBGRID_VERSION) -> 1.also { problems += "$SUBGRID: counts only with version = $SUBGRID_VERSION; reading the cells as whole cells" }
+                else -> whole(v)?.takeIf { it in SUBGRID_RANGE } ?: subgrid.also { problems += "$SUBGRID: takes a whole number from 1 to ${SUBGRID_RANGE.last}; reading the cells as on $subgrid" }
+            }
         val screens = LinkedHashMap<Screen, HomeLayout>()
         for (screen in Screen.entries) {
             if (screen != Screen.MAIN && pageKey(screen) !in table && columnsKey(screen) !in table) continue
-            screens[screen] = decodeScreen(table, screen, columnsOf(screen), problems)
+            screens[screen] = decodeScreen(table, screen, columnsOf(screen), sub, problems)
         }
         return Decoded(screens.getValue(Screen.MAIN), screens, problems)
     }
@@ -146,6 +169,7 @@ object HomeFile {
         table: Map<String, Any>,
         screen: Screen,
         columns: Int,
+        subgrid: Int,
         problems: MutableList<String>,
     ): HomeLayout {
         val prefix = if (screen == Screen.MAIN) "" else "${screen.key}."
@@ -184,7 +208,7 @@ object HomeFile {
                 }
             }
         }
-        return HomeLayout(cols, pages)
+        return HomeLayout(cols, pages, subgrid)
     }
 
     private fun tile(
@@ -216,7 +240,7 @@ object HomeFile {
             else -> {
                 val apps = (t["apps"] as? List<*>)?.filterIsInstance<String>()?.filter { it.isNotBlank() }.orEmpty()
                 if (t["apps"] !is List<*> || apps.size != (t["apps"] as List<*>).size) problems += "$where: apps takes a list of apps in quotes"
-                FolderTile(name.trim().ifEmpty { null }, apps, cell)
+                FolderTile(folderName(name), apps, cell)
             }
         }
     }

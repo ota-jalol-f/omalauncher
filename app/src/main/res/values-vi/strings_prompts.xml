@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ai_title">AI</string>
+    <string name="ai_agents">tác tử</string>
+    <string name="prompts_title">lời nhắc</string>
+    <string name="prompts_intro">Điều mỗi nút tác tử nói với tác tử. Đó là các tệp trong %1$s: bản cập nhật không đụng đến tệp bạn đã sửa, và đặt lại giữ bản cũ dưới dạng .bak.</string>
+    <string name="prompts_new_widget">widget mới</string>
+    <string name="prompts_new_face">mặt mới</string>
+    <string name="prompts_new_app">ứng dụng mới</string>
+    <string name="prompts_new_panel">bảng mới</string>
+    <string name="prompts_new_keybar">thanh phím mới</string>
+    <string name="prompts_new_strip">dải ứng dụng mới</string>
+    <string name="prompts_edit_owl">sửa</string>
+    <string name="prompts_fix">sửa gói</string>
+    <string name="prompts_edit_by_voice">sửa bằng giọng nói</string>
+    <string name="prompts_publish">đăng lên cửa hàng</string>
+    <string name="prompts_check_secrets">kiểm tra bí mật</string>
+    <string name="prompts_as_authors">như của tác giả</string>
+    <string name="prompts_edited">đã sửa</string>
+    <string name="prompts_author_newer">đã sửa · tác giả có phiên bản mới</string>
+    <string name="prompts_edit">sửa</string>
+    <string name="prompts_compare">so sánh</string>
+    <string name="prompts_reset">đặt lại</string>
+    <string name="prompts_reset_all">đặt lại tất cả</string>
+    <string name="ai_widgets">widget và ứng dụng</string>
+    <string name="ai_widgets_intro">agent(\"claude\") dùng gì trong widget và ứng dụng không tự chọn</string>
+    <string name="ai_model">mô hình</string>
+    <string name="ai_effort">mức nỗ lực</string>
+    <string name="ai_default">mặc định</string>
+    <string name="ai_effort_low">thấp</string>
+    <string name="ai_effort_medium">vừa</string>
+    <string name="ai_effort_high">cao</string>
+    <string name="ai_model_opus">Opus</string>
+    <string name="ai_model_sonnet">Sonnet</string>
+    <string name="ai_model_haiku">Haiku</string>
+    <string name="ai_phone_model">mô hình trên điện thoại</string>
+    <string name="ai_phone_model_about">Trả lời trong trợ lý khi điện thoại không có internet: trò chuyện và ghi chú trong ~/notes. Dùng khoảng 3 GB bộ nhớ khi hoạt động · %1$s</string>
+    <string name="ai_phone_model_memory">Mô hình cần điện thoại có ít nhất 8 GB bộ nhớ.</string>
+    <string name="ai_voice_app">trợ lý giọng nói</string>
+    <string name="ai_voice_app_assistant">Trò chuyện, giọng nói và tác tử; trả lời cả khi ngoại tuyến</string>
+    <string name="ai_voice_app_voice">Của tác giả</string>
+    <string name="ai_voice_app_picked">đang dùng</string>
+    <string name="ai_voice_app_pick">chọn</string>
+</resources>

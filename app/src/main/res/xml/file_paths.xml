@@ -11,4 +11,6 @@
     <external-path name="phone" path="." />
     <!-- QR codes of widgets, for sharing as an image. -->
     <cache-path name="share" path="share/" />
+    <!-- The launcher's own update, handed to Android's package installer (the foss build's LauncherUpdates). -->
+    <cache-path name="update" path="update/" />
 </paths>

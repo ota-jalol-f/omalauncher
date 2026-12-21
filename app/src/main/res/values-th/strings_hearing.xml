@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_title">การจดจำคำพูด</string>
+    <string name="hearing_subtitle">โมเดลเสียงพูดในโทรศัพท์สำหรับแอปที่ฟังเสียง</string>
+    <string name="hearing_delete">ลบ · %1$s</string>
+    <string name="hearing_language_id">แยกสองภาษาออกจากกันเมื่อแต่ละภาษาต้องใช้โมเดลของตัวเอง เช่น รัสเซียกับจีน ดาวน์โหลด %1$s</string>
+    <string name="hearing_about">แอปและวิดเจ็ตที่ฟังเสียงจะใช้โมเดลที่ดาวน์โหลดไว้ที่นี่ โดยเลือกโมเดลที่แม่นยำที่สุดที่รู้จักแต่ละภาษา เสียงพูดจะอยู่ในโทรศัพท์เท่านั้น</string>
+    <string name="hearing_count">ภาษา: %1$d · %2$s</string>
+    <string name="hearing_universal">กว่า 1600 ภาษา รวมถึงภาษาที่โมเดลอื่นไม่รู้จัก แต่แม่นยำน้อยกว่าโมเดลเฉพาะภาษา · %1$s</string>
+    <string name="hearing_show">แสดงภาษา</string>
+    <string name="hearing_hide">ซ่อนภาษา</string>
+    <string name="hearing_no_model">ไม่มีโมเดลเสียงพูดที่รู้จัก %1$s: ดาวน์โหลดได้ใน การตั้งค่า → การจดจำคำพูด</string>
+    <string name="hearing_voices">แยกเสียงของแต่ละคน: แอปที่ขอใช้สามารถระบุได้ว่าใครพูดแต่ละประโยค A, B, C… ใช้ได้ทุกภาษา ดาวน์โหลด %1$s</string>
+    <string name="hearing_timeline">ใช้ลายเสียงระบุทีละวินาทีว่าใครกำลังพูด ประโยคที่สองคนพูดร่วมกันจะถูกแบ่งให้แต่ละคน และแยกเสียงได้แม่นยำขึ้น ดาวน์โหลด %1$s</string>
+</resources>

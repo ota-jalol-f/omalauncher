@@ -1,6 +1,9 @@
 package dev.omalauncher.linux
 
 import android.content.Context
+import android.icu.text.Transliterator
+import android.os.Build
+import android.provider.Settings
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
@@ -31,6 +34,7 @@ import kotlin.concurrent.thread
 
 private const val TAG = "bootstrap"
 private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
+private const val IMAGE_HOSTNAME = "alarm"
 private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
 
 private const val NETWORK_TRIES = 3
@@ -67,6 +71,45 @@ private val PACKAGES =
 private const val NO_EXTRACT = "NoExtract = usr/lib/firmware/* usr/lib/modules/*"
 
 val CORE_PACKAGES = PACKAGES.toSet()
+
+private val SECRETS_PACKAGES = listOf("oo7", "openssh")
+
+private const val PORTAL_PACKAGE = "xdg-desktop-portal-gtk"
+private const val THEME_PACKAGE = "gnome-themes-extra"
+
+private const val OMARCHY_KEY = "40DFB630FF42BCFFB047046CF0134EE680CAC571"
+
+private const val OMARCHY_KEYS =
+    "pacman -S --noconfirm --needed archlinuxarm-keyring && " +
+        "pacman-key --recv-keys $OMARCHY_KEY --keyserver hkps://keys.openpgp.org && pacman-key --lsign-key $OMARCHY_KEY"
+
+private const val OMARCHY_ARM_MIRROR = "https://arm-stable-mirror.omarchy.org/\$arch/\$repo"
+
+private const val OMARCHY_REPO =
+    "{ grep -q '^\\[omarchy\\]' /etc/pacman.conf || sed -i 's|^\\[core\\]|[omarchy]\\nServer = https://pkgs.omarchy.org/stable/\$arch\\n\\n[core]|' /etc/pacman.conf; } && " +
+        "printf 'Server = $OMARCHY_ARM_MIRROR\\n' > /etc/pacman.d/mirrorlist && " +
+        "pacman -Syyuu --noconfirm --needed omarchy-keyring"
+
+private const val OMARCHY_PACKAGES = "pacman -S --noconfirm --needed omarchy && $CLEAN_PACMAN_CACHE"
+
+private const val OMARCHY_ENV = "export OMARCHY_PATH=/usr/share/omarchy &&"
+
+private const val OMARCHY_DEFAULTS = "$OMARCHY_ENV pacman -S --noconfirm --needed --ask 4 \$(omarchy-pkg-defaults) && $CLEAN_PACMAN_CACHE"
+
+private const val OMARCHY_SYSTEM = "/usr/local/libexec/omalauncher/omarchy-system"
+
+private const val OMARCHY_USER = "$OMARCHY_ENV SYSTEMD_OFFLINE=1 omarchy-provision-user --first-install"
+
+internal fun intact(
+    step: String,
+    script: String,
+) = "( $script ); code=\$?; home=\$(getent passwd 1000 | cut -d: -f6); " +
+    "if [ ! -x /usr/bin/pacman ] || [ ! -d \"\${home:-/root}\" ]; then echo 'the system lost its files in $step'; ls / 2>&1 | tr '\\n' ' '; exit 99; fi; exit \$code"
+
+
+private val SCREENCAST_PACKAGES = listOf("wireplumber", "gst-plugin-pipewire", "gst-plugins-base")
+
+private val X11_PACKAGES = listOf("xwayland-satellite", "xorg-xwayland")
 
 enum class Stage(
     @StringRes val label: Int,
@@ -129,9 +172,9 @@ class Bootstrap(
     val updates = _updates.asStateFlow()
 
     private val log = OutputTail(200)
-    private val journal = StepJournal(File(proot.filesDir, "rootfs-steps.json"))
+    private val journal = StepJournal(proot.own("rootfs-steps.json"))
 
-    private val choiceFile get() = File(proot.filesDir, "setup-agents")
+    private val choiceFile get() = proot.own("setup-agents")
 
     val chosenAgents: List<Agent>
         get() = runCatching { choiceFile.readLines() }.getOrDefault(emptyList()).mapNotNull { bin -> AGENTS.find { it.bin == bin } }
@@ -152,6 +195,7 @@ class Bootstrap(
                 checkForks()
             },
             Step("machine-id-1", Stage.Configure, R.string.linux_step_configure, network = false) { writeMachineId() },
+            Step("account-1", Stage.Configure, R.string.linux_step_configure, network = false, isDone = { proot.account.name != null }) { makeAccount() },
             Step("keyring-1", Stage.Configure, R.string.linux_step_keyring, network = false) {
                 guest("pacman-key --init && pacman-key --populate archlinuxarm")
             },
@@ -171,8 +215,45 @@ class Bootstrap(
                 }
             },
             Step("opencode-npm-options-1", Stage.Configure, R.string.linux_step_configure, network = false) { dropOpenCodeNpmOptions() },
+            Step("secrets-1", Stage.Packages, R.string.linux_step_secrets, network = true, isDone = { "secrets-1" in journal || SECRETS_PACKAGES.all(pacman::has) }) {
+                guest(pacmanInstall(SECRETS_PACKAGES))
+            },
+            Step("portal-1", Stage.Packages, R.string.linux_step_portal, network = true, isDone = { "portal-1" in journal || !pacman.has("gtk3") || pacman.has(PORTAL_PACKAGE) }) {
+                guest(pacmanInstall(listOf(PORTAL_PACKAGE)))
+            },
+            Step("screencast-1", Stage.Packages, R.string.linux_step_screencast, network = true, isDone = { "screencast-1" in journal || !pacman.has("gtk3") || SCREENCAST_PACKAGES.all(pacman::has) }) {
+                guest(pacmanInstall(SCREENCAST_PACKAGES))
+            },
+            Step("theme-1", Stage.Packages, R.string.linux_step_theme, network = true, isDone = { "theme-1" in journal || !pacman.has("gtk3") || pacman.has(THEME_PACKAGE) }) {
+                guest(pacmanInstall(listOf(THEME_PACKAGE)))
+            },
+            Step("x11-1", Stage.Packages, R.string.linux_step_x11, network = true, isDone = { "x11-1" in journal || X11_PACKAGES.all(pacman::has) }) {
+                guest(pacmanInstall(X11_PACKAGES))
+            },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
+            omarchyStep("omarchy-keys-1", OMARCHY_KEYS),
+            omarchyStep("omarchy-repo-2", OMARCHY_REPO),
+            omarchyStep("omarchy-1", OMARCHY_PACKAGES),
+            omarchyStep("omarchy-defaults-1", OMARCHY_DEFAULTS),
+            omarchyStep("omarchy-system-1", OMARCHY_SYSTEM, asset = "omarchy-system.sh"),
+            omarchyStep("omarchy-user-1", OMARCHY_USER, root = false),
         )
+
+    private fun omarchyStep(
+        id: String,
+        script: String,
+        root: Boolean = true,
+        asset: String? = null,
+    ) = Step(id, Stage.Packages, R.string.linux_step_omarchy, network = true, isDone = { proot.system != LinuxSystems.OMARCHY || id in journal }) {
+        if (asset != null) {
+            File(proot.rootfs, script.removePrefix("/")).apply {
+                parentFile?.mkdirs()
+                context.assets.open(asset).use { input -> outputStream().use(input::copyTo) }
+                setExecutable(true, false)
+            }
+        }
+        guest(intact(id, script), root = root)
+    }
 
     private fun Step.done() = isDone?.invoke() ?: (id in journal)
 
@@ -209,6 +290,8 @@ class Bootstrap(
                 }
                 Log.e(TAG, "setup failed", e)
                 _state.value = LinuxState.Failed(stage, e.message ?: e.toString(), log.toList())
+            } finally {
+                LinuxDocumentsProvider.rootsChanged(context)
             }
         }
 
@@ -267,6 +350,7 @@ class Bootstrap(
                 cancelled = false
             }
             _state.value = LinuxState.NotInstalled
+            LinuxDocumentsProvider.rootsChanged(context)
         }
 
     private suspend fun setup() {
@@ -336,7 +420,7 @@ class Bootstrap(
             checkCancelled()
             try {
                 report(Stage.Agents, text(R.string.linux_step_agent, agent.name))
-                guest(agents.installScript(agent))
+                guest(agents.installScript(agent), root = false)
                 agents.onInstalled(agent)
             } catch (e: IllegalStateException) {
                 log.add(text(R.string.linux_log_agent_failed, agent.name))
@@ -530,6 +614,23 @@ class Bootstrap(
         if (runCatching { file.readText() }.getOrDefault("").isBlank()) file.writeText(java.util.UUID.randomUUID().toString().replace("-", "") + "\n")
     }
 
+    private fun makeAccount() {
+        val phone = Settings.Global.getString(context.contentResolver, Settings.Global.DEVICE_NAME) ?: Build.MODEL
+        val ascii = Transliterator.getInstance("Any-Latin; Latin-ASCII").transliterate(phone)
+        val hostname = File(proot.rootfs, "etc/hostname")
+        if (runCatching { hostname.readText().trim() }.getOrDefault("") in listOf("", IMAGE_HOSTNAME)) {
+            val host = LinuxAccount.hostName(ascii)
+            hostname.writeText("$host\n")
+            unlockBrowserProfiles()
+            File(proot.rootfs, "etc/hosts").run { if (isFile && host !in readText()) appendText("127.0.1.1 $host\n") }
+        }
+        val chosen = LauncherData.prefs(context).getString(LinuxAccount.CHOSEN_NAME, null)?.takeIf(LinuxAccount::valid)
+        runCatching { proot.account.create(chosen ?: LinuxAccount.userName(ascii)) }.onFailure { Log.e(TAG, "Linux stays root's", it) }
+    }
+
+    private fun unlockBrowserProfiles() =
+        File(proot.home, ".config").listFiles().orEmpty().forEach { Files.deleteIfExists(File(it, "SingletonLock").toPath()) }
+
     private fun dropOpenCodeNpmOptions() {
         val config = File(proot.home, MISE_GLOBAL_CONFIG)
         if (!config.isFile || Files.isSymbolicLink(config.toPath())) return
@@ -574,9 +675,12 @@ class Bootstrap(
         vararg args: Any,
     ) = context.getString(id, *args)
 
-    private fun guest(script: String) {
+    private fun guest(
+        script: String,
+        root: Boolean = true,
+    ) {
         log.add("$ $script")
-        val code = proot.run(script) { line -> if (log.add(line)) report(stage, step) }
+        val code = proot.run(script, root = root) { line -> if (log.add(line)) report(stage, step) }
         check(code == 0) { text(R.string.linux_error_command, script.take(60), code) }
     }
 }

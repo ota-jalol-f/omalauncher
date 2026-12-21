@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="translation_title">离线翻译</string>
+    <string name="translation_subtitle">手机上的翻译模型，供需要翻译的应用使用</string>
+    <string name="translation_about">翻译在这里下载的语言之间无需联网，任意两种都可以；英语随每种语言附带。翻译应用会在 Wi-Fi 下自动下载你选的语言。文本留在手机上。</string>
+    <string name="translation_pack">与其他已下载语言双向互译 · %1$s</string>
+    <string name="translation_no_model">没有 %1$s → %2$s 的离线翻译：请在 设置 → 离线翻译 中下载语言包</string>
+    <string name="translation_unavailable">此版本的启动器没有离线翻译</string>
+</resources>
