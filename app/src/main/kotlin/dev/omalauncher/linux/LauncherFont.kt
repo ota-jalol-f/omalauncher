@@ -26,7 +26,7 @@ class LauncherFont(
     private val style: StyleStore,
     private val resources: Resources,
 ) {
-    private val cache = File(proot.filesDir, "launcher-font")
+    private val cache = proot.own("launcher-font")
 
     private val system: FontFamily by lazy {
         SYSTEM_MONO.takeIf { File(it).isFile }?.let { withSymbols(listOf(Face(400, false, it)), guestPaths = false) } ?: FontFamily.Monospace

@@ -258,4 +258,8 @@
     <string name="linux_apps_quiet_channel">App Linux, silenziose</string>
     <string name="linux_step_screencast">Preparazione della condivisione dello schermo per i programmi Linux</string>
     <string name="linux_step_theme">Preparazione del tema scuro per i programmi Linux</string>
+    <string name="linux_system">Sistema Linux</string>
+    <string name="linux_system_note">Ognuno ha i suoi file e programmi. Cambiare riavvia il launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (prova)</string>
 </resources>

@@ -315,4 +315,8 @@
     <string name="linux_apps_quiet_channel">Aplikacje Linux, bez dźwięku</string>
     <string name="linux_step_screencast">Przygotowanie udostępniania ekranu dla programów Linux</string>
     <string name="linux_step_theme">Przygotowujemy ciemny motyw dla programów Linuksa</string>
+    <string name="linux_system">System Linux</string>
+    <string name="linux_system_note">Każdy ma własne pliki i programy. Przełączenie uruchamia launcher ponownie.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (test)</string>
 </resources>

@@ -305,4 +305,8 @@
     <string name="linux_apps_quiet_channel">برنامه‌های Linux، بی‌صدا</string>
     <string name="linux_step_screencast">آماده‌سازی اشتراک صفحه برای برنامه‌های Linux</string>
     <string name="linux_step_theme">آماده‌سازی پوسته تیره برای برنامه‌های Linux</string>
+    <string name="linux_system">سیستم Linux</string>
+    <string name="linux_system_note">هر کدام فایل‌ها و برنامه‌های خودش را دارد. تعویض، لانچر را دوباره راه‌اندازی می‌کند.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (آزمایشی)</string>
 </resources>

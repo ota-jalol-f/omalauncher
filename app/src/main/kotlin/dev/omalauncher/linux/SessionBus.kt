@@ -14,7 +14,7 @@ class SessionBus(
     proot: Proot,
 ) {
     private val rootfs = proot.rootfs
-    private val key = KeyringKey(File(proot.filesDir, "linux-keyring.key"), File(proot.home, KEYRING))
+    private val key = KeyringKey(proot.own("linux-keyring.key"), File(proot.home, KEYRING))
 
     private val keyring = GuestService(proot, "keyring", "$AFTER_BUS exec $SECRETS --login", { hasSecrets(rootfs) }, input = key::read)
     private val agent = GuestService(proot, "ssh-agent", "rm -f $SSH_AGENT; exec ssh-agent -D -a $SSH_AGENT", { hasSsh(rootfs) })

@@ -253,4 +253,8 @@
     <string name="linux_apps_quiet_channel">Linux uygulamaları, sessiz</string>
     <string name="linux_step_screencast">Linux programları için ekran paylaşımı hazırlanıyor</string>
     <string name="linux_step_theme">Linux programları için koyu tema hazırlanıyor</string>
+    <string name="linux_system">Linux sistemi</string>
+    <string name="linux_system_note">Her birinin kendi dosyaları ve programları var. Geçiş başlatıcıyı yeniden başlatır.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (deneme)</string>
 </resources>

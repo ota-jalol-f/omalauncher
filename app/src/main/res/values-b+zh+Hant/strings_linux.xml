@@ -248,4 +248,8 @@
     <string name="linux_apps_quiet_channel">Linux 應用程式（靜音）</string>
     <string name="linux_step_screencast">正在為 Linux 程式準備螢幕分享</string>
     <string name="linux_step_theme">正在為 Linux 程式準備深色主題</string>
+    <string name="linux_system">Linux 系統</string>
+    <string name="linux_system_note">每個系統有自己的檔案和程式。切換會重新啟動啟動器。</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy（測試）</string>
 </resources>

@@ -300,4 +300,8 @@
     <string name="linux_apps_quiet_channel">Linux 앱, 무음</string>
     <string name="linux_step_screencast">Linux 프로그램의 화면 공유 준비 중</string>
     <string name="linux_step_theme">Linux 프로그램용 어두운 테마 준비 중</string>
+    <string name="linux_system">Linux 시스템</string>
+    <string name="linux_system_note">각각 자체 파일과 프로그램을 가집니다. 전환하면 런처가 다시 시작됩니다.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (테스트)</string>
 </resources>

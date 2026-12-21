@@ -44,7 +44,7 @@ class SystemUpdates(
     private val pacman: Pacman,
     private val agents: AgentStore,
 ) {
-    private val file = File(proot.filesDir, "updates.json")
+    private val file = proot.own("updates.json")
 
     var pending by mutableStateOf<PendingUpdates?>(null)
         private set

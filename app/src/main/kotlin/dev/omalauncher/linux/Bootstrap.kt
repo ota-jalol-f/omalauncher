@@ -142,9 +142,9 @@ class Bootstrap(
     val updates = _updates.asStateFlow()
 
     private val log = OutputTail(200)
-    private val journal = StepJournal(File(proot.filesDir, "rootfs-steps.json"))
+    private val journal = StepJournal(proot.own("rootfs-steps.json"))
 
-    private val choiceFile get() = File(proot.filesDir, "setup-agents")
+    private val choiceFile get() = proot.own("setup-agents")
 
     val chosenAgents: List<Agent>
         get() = runCatching { choiceFile.readLines() }.getOrDefault(emptyList()).mapNotNull { bin -> AGENTS.find { it.bin == bin } }

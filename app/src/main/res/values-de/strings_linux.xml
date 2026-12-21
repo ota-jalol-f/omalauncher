@@ -254,4 +254,8 @@
     <string name="linux_apps_quiet_channel">Linux-Programme, lautlos</string>
     <string name="linux_step_screencast">Bildschirmfreigabe für Linux-Programme vorbereiten</string>
     <string name="linux_step_theme">Bereite das dunkle Design für Linux-Programme vor</string>
+    <string name="linux_system">Linux-System</string>
+    <string name="linux_system_note">Jedes hat eigene Dateien und Programme. Der Wechsel startet den Launcher neu.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (Test)</string>
 </resources>

@@ -68,6 +68,8 @@ fun LinuxScreen(
     val state by runtime.bootstrap.state.collectAsState()
     OverlayPanel(stringResource(R.string.linux_title), onDismiss, contentWidth = ReadingWidth, scrollsUnderBars = true) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(LocalPanelScrollEnd.current).padding(horizontal = 4.dp)) {
+            SystemPicker(runtime)
+            Spacer(Modifier.height(12.dp))
             when (val s = state) {
                 LinuxState.Checking -> BasicText(stringResource(R.string.settings_checking), style = Mono.copy(color = Palette.muted))
                 LinuxState.NotInstalled -> InstallOffer(runtime)
@@ -93,6 +95,21 @@ fun rememberLinuxInstall(runtime: Runtime): (List<String>) -> Unit {
             !context.hasPermission(Manifest.permission.POST_NOTIFICATIONS)
         ) {
             ask.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+}
+
+@Composable
+private fun SystemPicker(runtime: Runtime) {
+    val names = mapOf(dev.omalauncher.linux.LinuxSystems.MAIN to R.string.linux_system_arch, dev.omalauncher.linux.LinuxSystems.OMARCHY to R.string.linux_system_omarchy)
+    Column(Modifier.card()) {
+        BasicText(stringResource(R.string.linux_system), style = Mono.copy(fontSize = TextSize.Item))
+        BasicText(stringResource(R.string.linux_system_note), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
+        Row {
+            for ((system, label) in names) {
+                val current = system == runtime.proot.system
+                BracketAction(stringResource(label), if (current) Palette.accent else Palette.muted) { if (!current) runtime.switchSystem(system) }
+            }
         }
     }
 }

@@ -313,4 +313,8 @@
     <string name="linux_apps_quiet_channel">Linux apps, quiet</string>
     <string name="linux_step_screencast">Getting screen sharing ready for Linux programs</string>
     <string name="linux_step_theme">Getting the dark theme ready for Linux programs</string>
+    <string name="linux_system">Linux system</string>
+    <string name="linux_system_note">Each keeps its own files and programs. Switching restarts the launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (test)</string>
 </resources>

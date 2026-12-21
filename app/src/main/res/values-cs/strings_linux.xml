@@ -248,4 +248,8 @@
     <string name="linux_apps_quiet_channel">Aplikace Linuxu, tiché</string>
     <string name="linux_step_screencast">Příprava sdílení obrazovky pro programy Linuxu</string>
     <string name="linux_step_theme">Připravujeme tmavý motiv pro programy Linuxu</string>
+    <string name="linux_system">Systém Linux</string>
+    <string name="linux_system_note">Každý má své soubory a programy. Přepnutí restartuje launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (test)</string>
 </resources>

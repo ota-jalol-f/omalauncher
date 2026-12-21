@@ -233,4 +233,8 @@
     <string name="linux_apps_quiet_channel">แอป Linux แบบเงียบ</string>
     <string name="linux_step_screencast">กำลังเตรียมการแชร์หน้าจอสำหรับโปรแกรม Linux</string>
     <string name="linux_step_theme">กำลังเตรียมธีมมืดสำหรับโปรแกรม Linux</string>
+    <string name="linux_system">ระบบ Linux</string>
+    <string name="linux_system_note">แต่ละระบบมีไฟล์และโปรแกรมของตัวเอง การสลับจะรีสตาร์ตลอนเชอร์</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (ทดสอบ)</string>
 </resources>

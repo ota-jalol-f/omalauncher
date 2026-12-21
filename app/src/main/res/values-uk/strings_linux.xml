@@ -263,4 +263,8 @@
     <string name="linux_apps_quiet_channel">Програми Linux, без звуку</string>
     <string name="linux_step_screencast">Готуємо показ екрана для програм Linux</string>
     <string name="linux_step_theme">Готуємо темну тему для програм Linux</string>
+    <string name="linux_system">Система Linux</string>
+    <string name="linux_system_note">У кожної свої файли й програми. Перемикання перезапускає лаунчер.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (перевірка)</string>
 </resources>

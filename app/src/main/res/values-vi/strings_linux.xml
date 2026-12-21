@@ -263,4 +263,8 @@
     <string name="linux_apps_quiet_channel">Ứng dụng Linux, im lặng</string>
     <string name="linux_step_screencast">Chuẩn bị chia sẻ màn hình cho chương trình Linux</string>
     <string name="linux_step_theme">Đang chuẩn bị giao diện tối cho chương trình Linux</string>
+    <string name="linux_system">Hệ thống Linux</string>
+    <string name="linux_system_note">Mỗi hệ thống có tệp và chương trình riêng. Chuyển sẽ khởi động lại launcher.</string>
+    <string name="linux_system_arch">Arch Linux</string>
+    <string name="linux_system_omarchy">Omarchy (thử)</string>
 </resources>

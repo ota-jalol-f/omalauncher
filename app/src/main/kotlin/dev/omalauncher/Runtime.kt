@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import android.widget.Toast
+import dev.omalauncher.linux.LinuxSystems
 import dev.omalauncher.linux.AGENTS
 import dev.omalauncher.linux.Appearance
 import dev.omalauncher.linux.Agent
@@ -245,7 +246,7 @@ class Runtime(
     val provisioner: Provisioner =
         Provisioner(
             proot.filesDir,
-            LauncherData.GUEST_MANIFEST,
+            proot.own(LauncherData.GUEST_MANIFEST).name,
             listOf(
                 { defaultApps(proot.applications, omaterminal = TerminalLibrary.available) },
                 { appFlags(proot.home, asRoot = proot.user == null) },
@@ -461,6 +462,21 @@ class Runtime(
                 before?.join()
                 haltLinux()
                 setService(false)
+            }
+    }
+
+    fun switchSystem(system: String) {
+        if (system == proot.system) return
+        val before = linuxJob
+        linuxJob =
+            scope.launch {
+                before?.join()
+                if (linux) haltLinux()
+                setService(false)
+                LinuxSystems.choose(context, system)
+                val home = context.packageManager.getLaunchIntentForPackage(context.packageName)?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                if (home != null) context.startActivity(home)
+                android.os.Process.killProcess(android.os.Process.myPid())
             }
     }
 
