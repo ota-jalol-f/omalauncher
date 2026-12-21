@@ -142,8 +142,10 @@ itself, so Omarchy's Super+Space and Super+Enter can't be used.
 JAVA_HOME=<JDK 17> ./scripts/fetch-sherpa.sh  # sherpa-onnx, voice's speech recognition -> app/libs (needs unzip)
 ./gradlew :app:installFossDebug
 # optional: skip the 830 MB download on the device
-adb push ArchLinuxARM-aarch64-latest.tar.gz /sdcard/Android/data/dev.omalauncher/files/
+adb push ArchLinuxARM-aarch64-latest.tar.gz ArchLinuxARM-aarch64-latest.tar.gz.sig /sdcard/Android/data/dev.omalauncher/files/
 ```
+
+A new Linux install checks the Arch Linux ARM image's signature against the project's pinned signing key before unpacking it; an image put beside the app by ADB needs its `.tar.gz.sig` too (docs/LINUX_DOWNLOAD_VERIFICATION.md).
 
 Tests: `./gradlew :owl:test :app:testFossDebugUnitTest`. `./gradlew :owl:owlJar`
 builds `owl/build/cli/owl.jar`, the checker the widget store's CI runs.

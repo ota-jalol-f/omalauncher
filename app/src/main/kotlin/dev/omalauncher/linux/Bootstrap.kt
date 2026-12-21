@@ -35,6 +35,7 @@ import kotlin.concurrent.thread
 private const val TAG = "bootstrap"
 private const val ROOTFS_URL = "http://os.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz"
 private const val IMAGE_HOSTNAME = "alarm"
+private const val MAX_SIGNATURE = 16 * 1024
 private const val TARBALL = "ArchLinuxARM-aarch64-latest.tar.gz"
 
 private const val NETWORK_TRIES = 3
@@ -449,6 +450,25 @@ class Bootstrap(
             } catch (e: Exception) {
                 throw if (e.outOfSpace()) outOfSpace(e) else e
             }
+        val downloaded = tarball.parentFile == context.cacheDir
+        val signature =
+            try {
+                signatureOf(tarball, downloaded)
+            } catch (e: Exception) {
+                throw if (e is CancellationException || downloaded) e else NoRetry(text(R.string.linux_error_signature_missing), e)
+            }
+        try {
+            report(Stage.Download, text(R.string.linux_step_verify))
+            context.assets.open(RootfsSignature.KEY_ASSET).use { key -> signature.inputStream().use { RootfsSignature.verify(tarball, it, key) } }
+        } catch (e: Exception) {
+            if (e is CancellationException) throw e
+            if (downloaded) {
+                tarball.delete()
+                mirrorFile.delete()
+            }
+            throw IllegalStateException(text(R.string.linux_error_signature), e)
+        }
+        mirrorFile.delete()
         try {
             extract(tarball)
         } catch (e: Exception) {
@@ -456,10 +476,31 @@ class Bootstrap(
                 runCatching { LauncherData.deleteTree(proot.rootfs) }
                 throw if (e is NoRetry || e is CancellationException) e else outOfSpace(e)
             }
-            if (tarball.parentFile == context.cacheDir) tarball.delete()
+            if (downloaded) tarball.delete()
             throw e
         }
         tarball.delete()
+    }
+
+    private val mirrorFile get() = File(context.cacheDir, "$TARBALL.from")
+
+    private fun signatureOf(tarball: File, downloaded: Boolean): ByteArray {
+        if (!downloaded) {
+            val detached = File(tarball.path + ".sig")
+            check(detached.isFile && detached.length() <= MAX_SIGNATURE) { "no ${detached.name} beside ${tarball.name}" }
+            return detached.readBytes()
+        }
+        val from = mirrorFile.takeIf { it.isFile }?.readText()?.trim()?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: ROOTFS_URL
+        val conn = openHttp("$from.sig")
+        connection = conn
+        try {
+            checkCancelled()
+            if (conn.responseCode !in 200..299) error(text(R.string.linux_error_http, conn.responseCode))
+            return conn.inputStream.use { it.readNBytes(MAX_SIGNATURE + 1) }.also { check(it.size <= MAX_SIGNATURE) { "signature too large" } }
+        } finally {
+            connection = null
+            conn.disconnect()
+        }
     }
 
     private fun requireSpace(bytes: Long) {
@@ -487,6 +528,7 @@ class Bootstrap(
         try {
             checkCancelled()
             download(conn, partial, validator)
+            mirrorFile.writeText(conn.url.toString())
         } finally {
             connection = null
             conn.disconnect()

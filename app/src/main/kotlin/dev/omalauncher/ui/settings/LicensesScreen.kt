@@ -95,6 +95,13 @@ private val COMPONENTS =
             source = "https://github.com/termux/libandroid-shmem/tree/v0.7",
         ),
         Component(
+            "Bouncy Castle",
+            R.string.licenses_use_bouncycastle,
+            "bouncycastle",
+            "Copyright (c) 2000-2026 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org)",
+            "https://www.bouncycastle.org",
+        ),
+        Component(
             "Mesa",
             R.string.licenses_use_mesa,
             "mit",

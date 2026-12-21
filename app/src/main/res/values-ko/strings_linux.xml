@@ -308,4 +308,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (테스트)</string>
     <string name="linux_step_omarchy">Omarchy 설치 중</string>
+    <string name="linux_step_verify">Arch Linux ARM 서명 확인 중</string>
+    <string name="linux_error_signature">Arch Linux ARM 서명이 이 다운로드와 맞지 않아 압축을 풀지 않았습니다. 다시 다운로드합니다</string>
+    <string name="linux_error_signature_missing">그곳에 둔 Linux 이미지 옆에는 맞는 .tar.gz.sig 파일이 필요합니다</string>
+    <string name="licenses_use_bouncycastle">Linux 다운로드의 서명을 확인</string>
 </resources>

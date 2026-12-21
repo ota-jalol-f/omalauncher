@@ -313,4 +313,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (آزمایشی)</string>
     <string name="linux_step_omarchy">در حال نصب Omarchy</string>
+    <string name="linux_step_verify">در حال بررسی امضای Arch Linux ARM</string>
+    <string name="linux_error_signature">امضای Arch Linux ARM با این دانلود نمی‌خواند، پس باز نشد؛ دوباره دانلود می‌شود</string>
+    <string name="linux_error_signature_missing">تصویر Linux که آنجا گذاشته‌اید به فایل ‎.tar.gz.sig متناظرش در کنارش نیاز دارد</string>
+    <string name="licenses_use_bouncycastle">امضای دانلود Linux را بررسی می‌کند</string>
 </resources>

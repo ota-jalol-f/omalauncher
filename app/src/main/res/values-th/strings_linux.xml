@@ -241,4 +241,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (ทดสอบ)</string>
     <string name="linux_step_omarchy">กำลังติดตั้ง Omarchy</string>
+    <string name="linux_step_verify">กำลังตรวจลายเซ็นของ Arch Linux ARM</string>
+    <string name="linux_error_signature">ลายเซ็นของ Arch Linux ARM ไม่ตรงกับไฟล์ที่ดาวน์โหลด จึงไม่ได้แตกไฟล์ จะดาวน์โหลดใหม่</string>
+    <string name="linux_error_signature_missing">อิมเมจ Linux ที่วางไว้ตรงนั้นต้องมีไฟล์ .tar.gz.sig ที่ตรงกันวางคู่กัน</string>
+    <string name="licenses_use_bouncycastle">ตรวจลายเซ็นของไฟล์ Linux ที่ดาวน์โหลด</string>
 </resources>

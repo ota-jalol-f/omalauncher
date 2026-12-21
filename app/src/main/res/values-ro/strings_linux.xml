@@ -228,4 +228,8 @@
     <string name="packages_missing">lipsesc (%1$d)</string>
     <string name="packages_missing_about">din import sau necesare widgeturilor tale.</string>
     <string name="packages_missing_forget">uită lista</string>
+    <string name="linux_step_verify">Se verifică semnătura Arch Linux ARM</string>
+    <string name="linux_error_signature">Semnătura Arch Linux ARM nu se potrivește cu această descărcare, așa că nu a fost dezarhivată; va fi descărcată din nou</string>
+    <string name="linux_error_signature_missing">O imagine Linux pusă acolo are nevoie de .tar.gz.sig-ul ei alături</string>
+    <string name="licenses_use_bouncycastle">verifică semnătura descărcării Linux</string>
 </resources>

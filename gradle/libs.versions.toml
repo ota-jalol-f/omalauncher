@@ -14,6 +14,7 @@ junit = "4.13.2"
 org-json = "20261213"
 shizuku = "13.1.5"
 hiddenapibypass = "6.1"
+bouncycastle = "1.86"
 
 [libraries]
 libadb-android = { module = "com.github.MuntashirAkon:libadb-android", version = "3.1.1" }
@@ -34,6 +35,8 @@ zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
+
+bcpg = { module = "org.bouncycastle:bcpg-jdk18on", version.ref = "bouncycastle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

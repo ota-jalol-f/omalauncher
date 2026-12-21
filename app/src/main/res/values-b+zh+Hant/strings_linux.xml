@@ -256,4 +256,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy（測試）</string>
     <string name="linux_step_omarchy">正在安裝 Omarchy</string>
+    <string name="linux_step_verify">正在檢查 Arch Linux ARM 的簽章</string>
+    <string name="linux_error_signature">Arch Linux ARM 的簽章與這次下載不符，因此沒有解壓縮；將會重新下載</string>
+    <string name="linux_error_signature_missing">你放置的 Linux 映像檔旁邊需要有相符的 .tar.gz.sig</string>
+    <string name="licenses_use_bouncycastle">驗證 Linux 下載的簽章</string>
 </resources>

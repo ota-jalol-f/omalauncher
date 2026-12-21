@@ -321,4 +321,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (test)</string>
     <string name="linux_step_omarchy">Installing Omarchy</string>
+    <string name="linux_step_verify">Checking Arch Linux ARM\'s signature</string>
+    <string name="linux_error_signature">Arch Linux ARM\'s signature doesn\'t match this download, so it wasn\'t unpacked; it will be downloaded again</string>
+    <string name="linux_error_signature_missing">A Linux image you put there needs its matching .tar.gz.sig beside it</string>
+    <string name="licenses_use_bouncycastle">verifies the signature of the Linux download</string>
 </resources>

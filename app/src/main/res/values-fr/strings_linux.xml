@@ -266,4 +266,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (test)</string>
     <string name="linux_step_omarchy">Installation d’Omarchy</string>
+    <string name="linux_step_verify">Vérification de la signature d’Arch Linux ARM</string>
+    <string name="linux_error_signature">La signature d’Arch Linux ARM ne correspond pas à ce téléchargement : il n’a pas été décompressé et sera retéléchargé</string>
+    <string name="linux_error_signature_missing">Une image Linux déposée là a besoin de son .tar.gz.sig correspondant à côté</string>
+    <string name="licenses_use_bouncycastle">vérifie la signature du téléchargement Linux</string>
 </resources>

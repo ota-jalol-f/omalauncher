@@ -256,4 +256,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy（テスト）</string>
     <string name="linux_step_omarchy">Omarchyをインストール中</string>
+    <string name="linux_step_verify">Arch Linux ARM の署名を確認中</string>
+    <string name="linux_error_signature">Arch Linux ARM の署名がこのダウンロードと一致しないため展開しませんでした。もう一度ダウンロードします</string>
+    <string name="linux_error_signature_missing">そこに置いた Linux イメージには、対応する .tar.gz.sig を隣に置く必要があります</string>
+    <string name="licenses_use_bouncycastle">Linux のダウンロードの署名を検証</string>
 </resources>

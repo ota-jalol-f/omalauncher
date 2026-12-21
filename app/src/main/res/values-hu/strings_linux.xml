@@ -246,4 +246,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (teszt)</string>
     <string name="linux_step_omarchy">Omarchy telepítése</string>
+    <string name="linux_step_verify">Az Arch Linux ARM aláírásának ellenőrzése</string>
+    <string name="linux_error_signature">Az Arch Linux ARM aláírása nem egyezik ezzel a letöltéssel, ezért nem lett kicsomagolva; újra letöltődik</string>
+    <string name="linux_error_signature_missing">Az oda tett Linux-képfájl mellé kell a hozzá tartozó .tar.gz.sig is</string>
+    <string name="licenses_use_bouncycastle">ellenőrzi a Linux-letöltés aláírását</string>
 </resources>

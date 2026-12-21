@@ -261,4 +261,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (deneme)</string>
     <string name="linux_step_omarchy">Omarchy kuruluyor</string>
+    <string name="linux_step_verify">Arch Linux ARM imzası denetleniyor</string>
+    <string name="linux_error_signature">Arch Linux ARM imzası bu indirmeyle eşleşmiyor, bu yüzden açılmadı; yeniden indirilecek</string>
+    <string name="linux_error_signature_missing">Oraya koyduğunuz Linux kalıbının yanında eşleşen .tar.gz.sig dosyası olmalı</string>
+    <string name="licenses_use_bouncycastle">Linux indirmesinin imzasını doğrular</string>
 </resources>

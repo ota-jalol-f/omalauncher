@@ -257,4 +257,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy（测试）</string>
     <string name="linux_step_omarchy">正在安装 Omarchy</string>
+    <string name="linux_step_verify">正在检查 Arch Linux ARM 的签名</string>
+    <string name="linux_error_signature">Arch Linux ARM 的签名与这次下载不符，所以没有解压；将重新下载</string>
+    <string name="linux_error_signature_missing">你放在那里的 Linux 镜像旁边需要有对应的 .tar.gz.sig</string>
+    <string name="licenses_use_bouncycastle">验证 Linux 下载的签名</string>
 </resources>

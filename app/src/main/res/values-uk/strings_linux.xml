@@ -271,4 +271,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (перевірка)</string>
     <string name="linux_step_omarchy">Встановлюємо Omarchy</string>
+    <string name="linux_step_verify">Перевірка підпису Arch Linux ARM</string>
+    <string name="linux_error_signature">Підпис Arch Linux ARM не збігається з цим завантаженням, тож його не розпаковано; його буде завантажено знову</string>
+    <string name="linux_error_signature_missing">Поруч із покладеним туди образом Linux потрібен відповідний .tar.gz.sig</string>
+    <string name="licenses_use_bouncycastle">перевіряє підпис завантаження Linux</string>
 </resources>

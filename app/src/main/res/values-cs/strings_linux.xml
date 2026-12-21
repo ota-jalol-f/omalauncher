@@ -256,4 +256,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (test)</string>
     <string name="linux_step_omarchy">Instalujeme Omarchy</string>
+    <string name="linux_step_verify">Kontroluje se podpis Arch Linux ARM</string>
+    <string name="linux_error_signature">Podpis Arch Linux ARM neodpovídá tomuto stažení, proto nebylo rozbaleno; stáhne se znovu</string>
+    <string name="linux_error_signature_missing">Obraz Linuxu, který jste tam vložili, potřebuje vedle sebe odpovídající .tar.gz.sig</string>
+    <string name="licenses_use_bouncycastle">ověřuje podpis staženého Linuxu</string>
 </resources>

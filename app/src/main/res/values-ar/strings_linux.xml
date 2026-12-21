@@ -333,4 +333,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (تجربة)</string>
     <string name="linux_step_omarchy">جارٍ تثبيت Omarchy</string>
+    <string name="linux_step_verify">جارٍ التحقق من توقيع Arch Linux ARM</string>
+    <string name="linux_error_signature">توقيع Arch Linux ARM لا يطابق هذا التنزيل، لذا لم يُفك؛ سيُنزَّل مجددًا</string>
+    <string name="linux_error_signature_missing">صورة Linux التي وضعتها تحتاج ملف ‎.tar.gz.sig المطابق بجانبها</string>
+    <string name="licenses_use_bouncycastle">يتحقق من توقيع تنزيل Linux</string>
 </resources>

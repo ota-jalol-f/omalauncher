@@ -257,4 +257,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (uji)</string>
     <string name="linux_step_omarchy">Memasang Omarchy</string>
+    <string name="linux_step_verify">Memeriksa tanda tangan Arch Linux ARM</string>
+    <string name="linux_error_signature">Tanda tangan Arch Linux ARM tidak cocok dengan unduhan ini, jadi tidak diekstrak; akan diunduh ulang</string>
+    <string name="linux_error_signature_missing">Image Linux yang Anda taruh di sana butuh .tar.gz.sig yang cocok di sebelahnya</string>
+    <string name="licenses_use_bouncycastle">memverifikasi tanda tangan unduhan Linux</string>
 </resources>

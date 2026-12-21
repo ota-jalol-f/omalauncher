@@ -271,4 +271,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (thử)</string>
     <string name="linux_step_omarchy">Đang cài Omarchy</string>
+    <string name="linux_step_verify">Đang kiểm tra chữ ký của Arch Linux ARM</string>
+    <string name="linux_error_signature">Chữ ký của Arch Linux ARM không khớp với bản tải này nên chưa giải nén; sẽ tải lại</string>
+    <string name="linux_error_signature_missing">Ảnh Linux bạn đặt ở đó cần tệp .tar.gz.sig tương ứng bên cạnh</string>
+    <string name="licenses_use_bouncycastle">xác minh chữ ký của bản tải Linux</string>
 </resources>

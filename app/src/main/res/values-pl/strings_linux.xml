@@ -323,4 +323,8 @@
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (test)</string>
     <string name="linux_step_omarchy">Instalujemy Omarchy</string>
+    <string name="linux_step_verify">Sprawdzanie podpisu Arch Linux ARM</string>
+    <string name="linux_error_signature">Podpis Arch Linux ARM nie pasuje do tego pobrania, więc nie zostało rozpakowane; zostanie pobrane ponownie</string>
+    <string name="linux_error_signature_missing">Obraz Linuksa umieszczony tam potrzebuje obok pasującego pliku .tar.gz.sig</string>
+    <string name="licenses_use_bouncycastle">weryfikuje podpis pobranego Linuksa</string>
 </resources>
