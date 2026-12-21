@@ -329,4 +329,5 @@
     <string name="linux_system_note">لكل نظام ملفاته وبرامجه. التبديل يعيد تشغيل المشغل.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (تجربة)</string>
+    <string name="linux_step_omarchy">جارٍ تثبيت Omarchy</string>
 </resources>

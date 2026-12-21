@@ -319,4 +319,5 @@
     <string name="linux_system_note">Każdy ma własne pliki i programy. Przełączenie uruchamia launcher ponownie.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (test)</string>
+    <string name="linux_step_omarchy">Instalujemy Omarchy</string>
 </resources>

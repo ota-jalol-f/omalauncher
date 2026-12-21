@@ -253,4 +253,5 @@
     <string name="linux_system_note">Masing-masing punya file dan program sendiri. Beralih memulai ulang launcher.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (uji)</string>
+    <string name="linux_step_omarchy">Memasang Omarchy</string>
 </resources>

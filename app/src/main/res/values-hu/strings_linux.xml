@@ -242,4 +242,5 @@
     <string name="linux_system_note">Mindegyiknek saját fájljai és programjai vannak. A váltás újraindítja az indítót.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (teszt)</string>
+    <string name="linux_step_omarchy">Omarchy telepítése</string>
 </resources>

@@ -268,4 +268,5 @@
     <string name="linux_system_note">У каждой свои файлы и программы. Переключение перезапускает лаунчер.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (проверка)</string>
+    <string name="linux_step_omarchy">Устанавливаем Omarchy</string>
 </resources>

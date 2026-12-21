@@ -12,6 +12,7 @@ import dev.omalauncher.App
 import dev.omalauncher.assistant.Permission
 import dev.omalauncher.assistant.PhoneModel
 import dev.omalauncher.hearing.Tuning
+import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.translation.Translation
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -37,6 +38,12 @@ class AdbBridge : ContentProvider() {
         if (method == "record") return record(arg)
         if (method == "assistant") return assistant(arg)
         if (method == "engine") return engine(arg)
+        if (method == "user") return Bundle().apply {
+            val name = arg?.takeIf(LinuxAccount::valid)
+            LauncherData.prefs(context!!).edit().apply { if (name == null) remove(LinuxAccount.CHOSEN_NAME) else putString(LinuxAccount.CHOSEN_NAME, name) }.apply()
+            putInt("code", 0)
+            putString("out", "next install's user: ${name ?: "from the phone's name"}")
+        }
         if (method != "exec") throw IllegalArgumentException("unknown method $method; use exec with the command as the argument, tune, translation, log, hear, record, assistant, engine or desk")
         val command = requireNotNull(arg) { "exec needs the command as its argument" }
         val timeout = (extras?.getString("timeout")?.toIntOrNull() ?: DEFAULT_TIMEOUT_S).coerceIn(1, MAX_TIMEOUT_S)

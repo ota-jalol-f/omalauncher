@@ -258,4 +258,5 @@
     <string name="linux_system_note">Jedes hat eigene Dateien und Programme. Der Wechsel startet den Launcher neu.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (Test)</string>
+    <string name="linux_step_omarchy">Omarchy wird installiert</string>
 </resources>

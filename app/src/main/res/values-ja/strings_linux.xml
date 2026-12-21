@@ -252,4 +252,5 @@
     <string name="linux_system_note">それぞれ独自のファイルとプログラムを持ちます。切り替えるとランチャーが再起動します。</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy（テスト）</string>
+    <string name="linux_step_omarchy">Omarchyをインストール中</string>
 </resources>

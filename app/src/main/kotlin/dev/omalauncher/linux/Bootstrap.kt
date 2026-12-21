@@ -77,6 +77,25 @@ private val SECRETS_PACKAGES = listOf("oo7", "openssh")
 private const val PORTAL_PACKAGE = "xdg-desktop-portal-gtk"
 private const val THEME_PACKAGE = "gnome-themes-extra"
 
+private const val OMARCHY_KEY = "40DFB630FF42BCFFB047046CF0134EE680CAC571"
+
+private const val OMARCHY_KEYS =
+    "pacman -S --noconfirm --needed archlinuxarm-keyring && " +
+        "pacman-key --recv-keys $OMARCHY_KEY --keyserver hkps://keys.openpgp.org && pacman-key --lsign-key $OMARCHY_KEY"
+
+private const val OMARCHY_REPO =
+    "{ grep -q '^\\[omarchy\\]' /etc/pacman.conf || sed -i 's|^\\[core\\]|[omarchy]\\nServer = https://pkgs.omarchy.org/stable/\$arch\\n\\n[core]|' /etc/pacman.conf; } && " +
+        "pacman -Syy --noconfirm omarchy-keyring"
+
+private const val OMARCHY_PACKAGES = "pacman -S --noconfirm --needed omarchy && $CLEAN_PACMAN_CACHE"
+
+internal fun intact(
+    step: String,
+    script: String,
+) = "( $script ); code=\$?; home=\$(getent passwd 1000 | cut -d: -f6); " +
+    "if [ ! -x /usr/bin/pacman ] || [ ! -d \"\${home:-/root}\" ]; then echo 'the system lost its files in $step'; ls / 2>&1 | tr '\\n' ' '; exit 99; fi; exit \$code"
+
+
 private val SCREENCAST_PACKAGES = listOf("wireplumber", "gst-plugin-pipewire", "gst-plugins-base")
 
 private val X11_PACKAGES = listOf("xwayland-satellite", "xorg-xwayland")
@@ -201,7 +220,19 @@ class Bootstrap(
                 guest(pacmanInstall(X11_PACKAGES))
             },
             Step("keymap-1", Stage.Packages, R.string.linux_step_keymap, network = false, isDone = { proot.keymap.exists() }) { compileKeymap() },
+            omarchyStep("omarchy-keys-1", OMARCHY_KEYS),
+            omarchyStep("omarchy-repo-1", OMARCHY_REPO),
+            omarchyStep("omarchy-1", OMARCHY_PACKAGES),
+            omarchyStep("omarchy-user-1", "omarchy-provision-user --first-install", root = false),
         )
+
+    private fun omarchyStep(
+        id: String,
+        script: String,
+        root: Boolean = true,
+    ) = Step(id, Stage.Packages, R.string.linux_step_omarchy, network = true, isDone = { proot.system != LinuxSystems.OMARCHY || id in journal }) {
+        guest(intact(id, script), root = root)
+    }
 
     private fun Step.done() = isDone?.invoke() ?: (id in journal)
 
@@ -572,7 +603,8 @@ class Bootstrap(
             unlockBrowserProfiles()
             File(proot.rootfs, "etc/hosts").run { if (isFile && host !in readText()) appendText("127.0.1.1 $host\n") }
         }
-        runCatching { proot.account.create(LinuxAccount.userName(ascii)) }.onFailure { Log.e(TAG, "Linux stays root's", it) }
+        val chosen = LauncherData.prefs(context).getString(LinuxAccount.CHOSEN_NAME, null)?.takeIf(LinuxAccount::valid)
+        runCatching { proot.account.create(chosen ?: LinuxAccount.userName(ascii)) }.onFailure { Log.e(TAG, "Linux stays root's", it) }
     }
 
     private fun unlockBrowserProfiles() =

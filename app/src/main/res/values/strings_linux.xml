@@ -317,4 +317,5 @@
     <string name="linux_system_note">Each keeps its own files and programs. Switching restarts the launcher.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (test)</string>
+    <string name="linux_step_omarchy">Installing Omarchy</string>
 </resources>

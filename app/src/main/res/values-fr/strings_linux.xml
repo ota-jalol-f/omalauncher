@@ -262,4 +262,5 @@
     <string name="linux_system_note">Chacun garde ses fichiers et programmes. Changer redémarre le lanceur.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (test)</string>
+    <string name="linux_step_omarchy">Installation d’Omarchy</string>
 </resources>

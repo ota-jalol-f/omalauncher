@@ -62,7 +62,7 @@ class Proot(
 
     val burrowOffered = burrowBinary.isFile
 
-    var burrow by mutableStateOf(burrowOffered && prefs.getBoolean(BURROW, false))
+    var burrow by mutableStateOf(burrowOffered && prefs.getBoolean(BURROW, true))
         private set
 
     var engineFailed by mutableStateOf(false)

@@ -257,4 +257,5 @@
     <string name="linux_system_note">Her birinin kendi dosyaları ve programları var. Geçiş başlatıcıyı yeniden başlatır.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (deneme)</string>
+    <string name="linux_step_omarchy">Omarchy kuruluyor</string>
 </resources>

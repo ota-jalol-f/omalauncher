@@ -156,6 +156,8 @@ class LinuxAccount(
 
         fun words(asciiName: String) = asciiName.lowercase().split(Regex("[^a-z0-9]+")).filter { it.isNotEmpty() }
 
+        const val CHOSEN_NAME = "linux_user_name"
+
         fun userName(asciiName: String) = words(asciiName).map { it.trimStart { c -> c.isDigit() } }.firstOrNull { it.isNotEmpty() }?.take(LONGEST) ?: "user"
 
         fun hostName(asciiName: String) = words(asciiName).joinToString("-").take(LONGEST * 2).trim('-').ifEmpty { "phone" }

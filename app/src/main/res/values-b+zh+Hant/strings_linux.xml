@@ -252,4 +252,5 @@
     <string name="linux_system_note">每個系統有自己的檔案和程式。切換會重新啟動啟動器。</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy（測試）</string>
+    <string name="linux_step_omarchy">正在安裝 Omarchy</string>
 </resources>

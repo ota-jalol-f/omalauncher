@@ -267,4 +267,5 @@
     <string name="linux_system_note">Mỗi hệ thống có tệp và chương trình riêng. Chuyển sẽ khởi động lại launcher.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (thử)</string>
+    <string name="linux_step_omarchy">Đang cài Omarchy</string>
 </resources>

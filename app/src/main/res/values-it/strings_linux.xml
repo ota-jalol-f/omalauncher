@@ -262,4 +262,5 @@
     <string name="linux_system_note">Ognuno ha i suoi file e programmi. Cambiare riavvia il launcher.</string>
     <string name="linux_system_arch">Arch Linux</string>
     <string name="linux_system_omarchy">Omarchy (prova)</string>
+    <string name="linux_step_omarchy">Installazione di Omarchy</string>
 </resources>
