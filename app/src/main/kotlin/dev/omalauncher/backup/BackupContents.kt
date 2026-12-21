@@ -29,9 +29,9 @@ object BackupContents {
     val leftOutFiles =
         setOf(
             DIR,
-            "arch", "tmp", "tmp-discarded", "xdg", "sys", "proc", "keymap.xkb", "bwrap-shim", "launcher-font",
-            "rootfs-steps.json", "setup-agents", "updates.json", "managed.json",
-            "omarchy", "link", "voice", "voip-calls.json", "shader-guard.json", "announcements.json", "halloffame.txt",
+            "arch", "tmp", "tmp-discarded", "xdg", "sys", "proc", "udev", "input", "keymap.xkb", "bwrap-shim", "gpu-node", "launcher-font",
+            "rootfs-steps.json", "setup-agents", "updates.json", "managed.json", "debug-log",
+            "omarchy", "desk", "assistant", "link", "voice", "voip-calls.json", "shader-guard.json", "announcements.json", "halloffame.txt",
         )
 
     class Prefs(
