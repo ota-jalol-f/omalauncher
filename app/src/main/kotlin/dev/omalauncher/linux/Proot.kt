@@ -82,7 +82,7 @@ class Proot(
     }
 
     fun forgetEngine() {
-        burrow = false
+        burrow = burrowOffered
         engineFailed = false
         prefs.edit { remove(BURROW) }
     }
@@ -300,6 +300,7 @@ class Proot(
         root: Boolean,
         localized: Boolean,
     ): List<String> {
+        if (burrow) makeBurrowStore()
         val user = user.takeIf { !root }
 
         fun at(file: File) = if (burrow) file.canonicalPath else file.path
