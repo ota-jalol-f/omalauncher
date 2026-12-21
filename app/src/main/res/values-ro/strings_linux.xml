@@ -32,6 +32,7 @@
     <string name="linux_error_move_download">descărcarea nu poate fi mutată la locul ei</string>
     <string name="linux_error_cant_run">Linux nu poate rula comenzi aici (cod de ieșire %1$d)</string>
     <string name="linux_error_kernel">kernelul acestui telefon nu lasă programele Linux să pornească alte programe, așa că configurarea nu poate continua. ROM-urile personalizate cu kernel 4.14 au nevoie de commitul de kernel 05b289263772 de la cei care le întrețin; vezi problema #105 de pe github</string>
+    <string name="linux_error_ptrace">acest telefon nu permite launcher-ului să-și urmărească propriile programe (ptrace), iar Linux nu poate funcționa fără asta. pe GrapheneOS, permite launcher-ului depanarea codului nativ în setările telefonului › aplicații › Omalauncher › protecție contra exploit-urilor, apoi încearcă din nou</string>
     <string name="linux_error_command">`%1$s` nu a reușit (cod de ieșire %2$d)</string>
     <string name="linux_job_installing">se instalează</string>
     <string name="linux_job_removing">se elimină</string>

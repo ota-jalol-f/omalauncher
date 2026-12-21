@@ -15,6 +15,8 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
+internal fun ptraceRefused(output: String) = output.lineSequence().any { it.startsWith("proot error: ptrace(TRACEME)") }
+
 class Proot(
     private val context: Context,
 ) {

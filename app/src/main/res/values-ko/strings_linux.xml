@@ -51,6 +51,7 @@
     <!-- %1$d: the exit code. -->
     <string name="linux_error_cant_run">이 기기에서는 Linux가 명령을 실행할 수 없습니다(종료 코드 %1$d)</string>
     <string name="linux_error_kernel">이 휴대전화의 커널은 Linux 프로그램이 다른 프로그램을 시작하지 못하게 막기 때문에 설정을 계속할 수 없습니다. 4.14 커널을 쓰는 커스텀 ROM은 유지관리자에게 커널 커밋 05b289263772가 필요합니다. GitHub 이슈 #105를 참고하세요</string>
+    <string name="linux_error_ptrace">이 휴대전화는 런처가 자체 프로그램을 추적(ptrace)하는 것을 허용하지 않으며, 이것 없이는 Linux를 실행할 수 없습니다. GrapheneOS에서는 휴대전화 설정 › 앱 › Omalauncher › 익스플로잇 보호에서 런처의 네이티브 코드 디버깅을 허용한 후 다시 시도하세요</string>
     <!-- %1$s: the start of a shell command, %2$d: its exit code. -->
     <string name="linux_error_command">`%1$s` 실패(종료 코드 %2$d)</string>
 

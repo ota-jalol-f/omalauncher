@@ -31,6 +31,7 @@
     <string name="linux_error_move_download">a letöltött fájl nem helyezhető a helyére</string>
     <string name="linux_error_cant_run">a Linux itt nem tud parancsokat futtatni (kilépési kód: %1$d)</string>
     <string name="linux_error_kernel">ennek a telefonnak a kernele nem engedi, hogy a linuxos programok más programokat indítsanak, ezért a telepítés nem folytatható. a 4.14-es kernelt használó egyedi ROM-oknak a 05b289263772 kernelcommitra van szükségük a karbantartójuktól; lásd a github 105. számú hibajegyét (#105)</string>
+    <string name="linux_error_ptrace">ez a telefon nem engedi a launchert a saját programjainak nyomkövetésére (ptrace), és Linux nélküle nem tud futni. GrapheneOS-on engedélyezd a natív kód hibakeresését a launchernek a telefon beállításai › alkalmazások › Omalauncher › exploit-védelem menüpontban, majd próbáld újra</string>
     <string name="linux_error_command">`%1$s`: nem sikerült (kilépési kód: %2$d)</string>
     <string name="linux_job_installing">telepítés</string>
     <string name="linux_job_removing">eltávolítás</string>

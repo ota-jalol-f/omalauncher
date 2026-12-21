@@ -30,6 +30,7 @@
     <string name="linux_error_move_download">ย้ายไฟล์ที่ดาวน์โหลดไปยังตำแหน่งที่ต้องการไม่ได้</string>
     <string name="linux_error_cant_run">Linux เรียกใช้คำสั่งบนเครื่องนี้ไม่ได้ (exit %1$d)</string>
     <string name="linux_error_kernel">เคอร์เนลของโทรศัพท์เครื่องนี้ไม่ให้โปรแกรม Linux เริ่มโปรแกรมอื่น จึงตั้งค่าต่อไม่ได้ รอมดัดแปลงที่ใช้เคอร์เนล 4.14 ต้องให้ผู้ดูแลรอมใส่ kernel commit 05b289263772 ดู github issue #105</string>
+    <string name="linux_error_ptrace">โทรศัพท์เครื่องนี้ไม่อนุญาตให้ตัวเรียกใช้งานติดตามโปรแกรมของตัวเอง (ptrace) และ Linux ไม่สามารถทำงานได้หากไม่มีสิ่งนี้ บน GrapheneOS ให้อนุญาตการดีบักโค้ดเนทีฟสำหรับตัวเรียกใช้งานในการตั้งค่าโทรศัพท์ › แอป › Omalauncher › การป้องกันการโจมตี แล้วลองอีกครั้ง</string>
     <string name="linux_error_command">`%1$s` ไม่สำเร็จ (exit %2$d)</string>
     <string name="linux_job_installing">กำลังติดตั้ง</string>
     <string name="linux_job_removing">กำลังนำออก</string>

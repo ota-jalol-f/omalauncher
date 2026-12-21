@@ -54,6 +54,13 @@ import java.io.File
 
 private const val TAG = "phone"
 
+internal const val MAX_LAST_CALL_KEYS = 64
+
+internal fun cappedCallMap(): LinkedHashMap<String, Long> =
+    object : LinkedHashMap<String, Long>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>) = size > MAX_LAST_CALL_KEYS
+    }
+
 internal fun allowedCall(
     calls: MutableMap<String, Long>,
     key: String,
@@ -92,7 +99,7 @@ class PhoneBridge(
     private val inbox = File(proot.runtimeDir, "phone")
     private var observer: FileObserver? = null
 
-    private val lastCall = HashMap<String, Long>()
+    private val lastCall = cappedCallMap()
 
     private val activity = MutableStateFlow<List<Entry>>(emptyList())
 
