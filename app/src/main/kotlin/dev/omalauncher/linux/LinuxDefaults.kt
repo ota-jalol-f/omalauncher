@@ -12,9 +12,9 @@ class LinuxDefaults(
 
     suspend fun browsers(): List<App> = apps("grep -qs '^MimeType=.*x-scheme-handler/https' \"\$f\"")
 
-    suspend fun browser(): String = output("xdg-mime query default x-scheme-handler/https").trim().ifEmpty { ANDROID }
+    suspend fun browser(): String = output("xdg-settings get default-web-browser").trim().ifEmpty { ANDROID }
 
-    suspend fun chooseBrowser(entry: String) = output("xdg-mime default ${shellQuote(entry)} x-scheme-handler/http x-scheme-handler/https text/html")
+    suspend fun chooseBrowser(entry: String) = output("xdg-settings set default-web-browser ${shellQuote(entry)}")
 
     suspend fun type(guestPath: String): String = output("xdg-mime query filetype ${shellQuote(guestPath)}").trim()
 

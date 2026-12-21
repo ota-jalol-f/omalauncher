@@ -119,7 +119,7 @@ class OpenBridge(
                 """.trimIndent() + "\n"
             },
             // npm's open package (DeepSeek Harness, agents' logins) runs its own copy of xdg-utils' xdg-open, which
-            // skips BROWSER=xdg-open, so as not to call itself, and tries x-www-browser first.
+            // may try x-www-browser first.
             Managed.text(File(bin, "x-www-browser"), Policy.Owned, executable = true) {
                 """
                 #!/bin/sh
