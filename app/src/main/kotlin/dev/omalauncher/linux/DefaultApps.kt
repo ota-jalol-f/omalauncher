@@ -40,7 +40,7 @@ private val CURATED =
 
 private val OMATERMINAL = OMATERMINAL_COMMAND to entry("omaterminal", OMATERMINAL_COMMAND, terminal = false, icon = bundledIcon("omaterminal"))
 
-private val HIDDEN = listOf("avahi-discover", "bssh", "bvnc", "footclient", "foot-server", "vim", "nvim", "yazi", "qv4l2", "qvidcap")
+private val HIDDEN = listOf("avahi-discover", "bssh", "bvnc", "footclient", "foot-server", "vim", "nvim", "yazi", "qv4l2", "qvidcap", "vkcube", "vkcubepp")
 
 /**
  * Chromium and VS Code refuse to start as root without --no-sandbox, and under proot the guest only has root: tapping

@@ -222,11 +222,12 @@ new file mode 100644
 index 00000000000..7f8b6cb7c1c
 --- /dev/null
 +++ b/src/loader/oma_hardware_buffers.c
-@@ -0,0 +1,131 @@
+@@ -0,0 +1,132 @@
 +/* SPDX-License-Identifier: MIT */
 +
 +#include "oma_hardware_buffers.h"
 +
++#include <stdlib.h>
 +#include <string.h>
 +#include <unistd.h>
 +#include <wayland-client.h>
@@ -316,7 +317,7 @@ index 00000000000..7f8b6cb7c1c
 +static void
 +own_connect(void)
 +{
-+   own.display = wl_display_connect(NULL);
++   own.display = wl_display_connect(getenv("OMA_HARDWARE_BUFFERS"));
 +   if (!own.display)
 +      return;
 +   struct wl_registry *registry = wl_display_get_registry(own.display);

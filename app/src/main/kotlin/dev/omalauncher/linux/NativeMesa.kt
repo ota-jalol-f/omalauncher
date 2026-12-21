@@ -6,7 +6,7 @@ internal object NativeMesa {
     const val STAMP = "$HOME/archive.sha256"
     const val ASSET = "mesa-native/mesa.tar.xz"
     const val BUNDLE = "/usr/local/share/omalauncher/mesa-native.tar.xz"
-    const val SHA256 = "410689bdbd356181c145366cfc69565f3b000bd8fc7c5fa68a00aa987fdce6fb"
+    const val SHA256 = "e07ac895b4dcce4f11523819cb226621ebb595247c5cfe334bb56e0f4b6d79f8"
     private const val ICD = "$HOME/icd.json"
     private const val EGL = "$HOME/egl.json"
 
@@ -31,7 +31,7 @@ internal object NativeMesa {
     }
 
     const val PROBE =
-        "{ vk=\$(timeout 60 vulkaninfo --summary 2>/dev/null); echo \"\$vk\" | grep -E 'deviceName|driverID'; " +
-            "echo \"\$vk\" | grep -q DRIVER_ID_MESA_TURNIP && " +
+        "{ vk=\$(timeout 60 vulkaninfo --summary 2>&1); echo \"\$vk\" | grep -E 'deviceName|driverID'; " +
+            "echo \"\$vk\" | grep -q DRIVER_ID_MESA_TURNIP || { echo \"\$vk\" | tail -4; false; }; } && { " +
             "{ timeout 60 eglinfo -B -p wayland 2>/dev/null | grep 'renderer: zink' || { echo 'OpenGL: windows get no GPU'; false; }; }; }"
 }
