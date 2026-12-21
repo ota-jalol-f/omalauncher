@@ -59,6 +59,7 @@ import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.StyleStore
 import dev.omalauncher.theme.ThemeStore
 import dev.omalauncher.theme.WallpaperFile
+import dev.omalauncher.theme.outputScale
 import dev.omalauncher.theme.wallpaperProblems
 import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.KeyboardBridge
@@ -293,6 +294,7 @@ class Runtime(
         scope.launch {
             snapshotFlow { style.style[Style.FONT] }.drop(1).collect { launcherFont.apply() }
         }
+        scope.launch { followWindowScale() }
         scope.launch { reportWallpaperProblems() }
         androidApps.iconsFirst = {
             usage.recent.take(20).filter { it.startsWith("a:") }.mapTo(HashSet()) { it.substringAfter(':') } + widgets.shortcuts.items.mapNotNull(::androidKeyOf)
@@ -539,10 +541,18 @@ class Runtime(
         }
     }
 
+    private suspend fun followWindowScale() =
+        snapshotFlow { style.style[Style.WINDOW_SCALE] }.drop(1).collect {
+            if (servicesStarted) {
+                updateOutput()
+                wm.reconfigure()
+            }
+        }
+
     private fun updateOutput() {
         val metrics = context.resources.displayMetrics
         val mmPerPx = 25.4f / metrics.xdpi
-        val scale = outputScale()
+        val scale = outputScale(metrics.density, style.style[Style.WINDOW_SCALE])
         server.updateOutput(
             OutputInfo(
                 metrics.widthPixels,
@@ -554,12 +564,6 @@ class Runtime(
         )
         terminalFont.update(metrics.density, context.resources.configuration.fontScale, scale, metrics.widthPixels)
     }
-
-    /** wl_output scales are integers. */
-    private fun outputScale() =
-        context.resources.displayMetrics.density
-            .toInt()
-            .coerceIn(1, 4)
 
     fun retryUpdates() {
         if (linux) scope.launch { bootstrap.runBacklog() }

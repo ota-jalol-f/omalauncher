@@ -219,6 +219,7 @@ class Proot(
                 "GDK_BACKEND=wayland",
                 "QT_QPA_PLATFORM=wayland",
                 "MOZ_ENABLE_WAYLAND=1",
+                "MOZ_SHM_NO_SEALS=1",
                 "SDL_VIDEODRIVER=wayland",
             ) + graphicsEnv +
             // Only once the library is there: the dynamic linker complains on every start about one it can't find.

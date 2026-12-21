@@ -81,6 +81,16 @@ class StyleTest {
         assertTrue(decoded.problems.last().startsWith("home.tiles: not a setting"))
     }
 
+    @Test fun windowScaleFollowsTheDensityUntilPicked() {
+        assertEquals(3, outputScale(3.75f, Style()[Style.WINDOW_SCALE]))
+        assertEquals(1, outputScale(0.75f, Style.AUTO_SCALE))
+        assertEquals(4, outputScale(5f, Style.AUTO_SCALE))
+        val picked = StyleFile.decode(Toml.parse("[window]\nscale = 2\n"))
+        assertEquals(emptyList<String>(), picked.problems)
+        assertEquals(2, outputScale(3.75f, picked.style[Style.WINDOW_SCALE]))
+        assertEquals(1, StyleFile.decode(Toml.parse("[window]\nscale = 2.5\n")).problems.size)
+    }
+
     @Test fun outOfPresetValuesAreFine() {
         val t = linkedMapOf<String, Any>("corners.scale" to 0.75, "terminal.text" to 13.0, "navigation-bar.border" to "none", "status-bar.background" to "Accent")
         val decoded = StyleFile.decode(t)

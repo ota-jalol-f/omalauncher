@@ -89,6 +89,9 @@ class WindowManager : WindowManagerHooks {
         synchronized(server) { configure(window) }
     }
 
+    @MainThread
+    fun reconfigure() = synchronized(server) { sizes.keys.forEach(::configure) }
+
     fun close(window: XdgToplevel) = synchronized(server) { window.close() }
 
     @MainThread

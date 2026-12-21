@@ -274,6 +274,15 @@ class Style(
                 "The ⌨ button in the corner of terminals and Linux apps, which shows or hides the phone's keyboard. Without it, a tap on the line with the cursor opens the keyboard (anywhere in the launcher's own terminal) and Android's back closes it.",
             )
 
+        const val AUTO_SCALE = 0
+        val WINDOW_SCALE =
+            Setting.Count(
+                "window.scale",
+                AUTO_SCALE,
+                AUTO_SCALE..4,
+                "How large Linux apps draw: a smaller number fits more in their windows, 1 the most. 0 follows the phone's screen density. Terminals keep their text size.",
+            )
+
         val SWIPE_UP =
             Setting.Text(
                 "gestures.swipe-up",
@@ -308,6 +317,11 @@ class Style(
     }
 }
 
+fun outputScale(
+    density: Float,
+    picked: Int,
+): Int = if (picked == Style.AUTO_SCALE) density.toInt().coerceIn(1, 4) else picked
+
 /**
  * Holds only what differs from the defaults. Keys it doesn't know are kept,
  * for a newer launcher (after a downgrade) or a typo the user can still see and fix.
@@ -328,7 +342,7 @@ object StyleFile {
         with(Style) {
             listOf(THEME, BACKGROUND, WALLPAPER, LOCK_WALLPAPER, FONT, APP_TILES, RECENT_APPS, APP_ANIMATION, EMPTY_PAGE_LEFT, EMPTY_PAGE_RIGHT, PARALLAX, PAGE_TURN, HOME_PAGE, COLUMNS, FORCE_SINGLE_PAGE, COVER_SCREEN, UNFOLDED_LAYOUT, UNFOLDED_COLUMNS, GAPS_IN, GAPS_OUT, TILE_OPACITY, TILE_FROST, TILE_BORDER_WIDTH, TILE_BORDER, TILE_BORDER_FOCUSED) +
                 listOf(SCREEN_GAPS_OUT, SCREEN_BORDER_WIDTH, SCREEN_WRAP, KEYBAR_GAPS_OUT, KEYBAR_BORDER_WIDTH, MONOCHROME_ICONS, ICON_PACK, ICON_STYLE, CORNER_SCALE) +
-                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
+                listOf(STATUS_BAR_SHOWN) + STATUS_BAR.all + NAVIGATION_BAR.all + listOf(TERMINAL_BUILT_IN, TERMINAL_FONT, TERMINAL_TEXT, TERMINAL_SUGGESTIONS, TERMINAL_SPLASH, KEYBOARD_BUTTON, WINDOW_SCALE, SWIPE_UP, SWIPE_DOWN, DOUBLE_TAP)
         }
 
     private val byKey = ALL.associateBy { it.key }
