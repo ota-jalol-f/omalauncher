@@ -196,4 +196,5 @@
     <string name="desk_service_about">Conecta el teléfono a un monitor por USB-C y se abrirá un escritorio. El servicio de ventanas abre ahí las apps de Android en ventanas.</string>
     <string name="desk_privacy_camera">Cámara encendida</string>
     <string name="desk_privacy_microphone">Micrófono encendido</string>
+    <string name="desk_assistant">Asistente</string>
 </resources>

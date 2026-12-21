@@ -970,6 +970,8 @@ class Runtime(
 
     fun openVoice() = if (assistant.replacesVoice) openAssistant() else openAuthorVoice()
 
+    val voiceActivity: Class<*> get() = if (assistant.replacesVoice) AssistantActivity::class.java else VoiceActivity::class.java
+
     private fun openAuthorVoice() = InstantActivity.startInstantly(context, Intent(context, VoiceActivity::class.java))
 
     private fun openAssistant() = InstantActivity.startInstantly(context, Intent(context, AssistantActivity::class.java))

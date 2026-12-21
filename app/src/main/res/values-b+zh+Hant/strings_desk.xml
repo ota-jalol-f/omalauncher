@@ -194,4 +194,5 @@
     <string name="desk_service_about">用 USB-C 將手機連接到顯示器，顯示器上就會開啟桌面。視窗服務讓 Android 應用程式在桌面上以視窗開啟。</string>
     <string name="desk_privacy_camera">相機已開啟</string>
     <string name="desk_privacy_microphone">麥克風已開啟</string>
+    <string name="desk_assistant">助理</string>
 </resources>

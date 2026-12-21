@@ -194,4 +194,5 @@
     <string name="desk_service_about">Nối điện thoại với màn hình qua USB-C và màn hình làm việc sẽ mở ra. Dịch vụ cửa sổ mở ứng dụng Android trong cửa sổ trên đó.</string>
     <string name="desk_privacy_camera">Camera đang bật</string>
     <string name="desk_privacy_microphone">Micrô đang bật</string>
+    <string name="desk_assistant">Trợ lý</string>
 </resources>

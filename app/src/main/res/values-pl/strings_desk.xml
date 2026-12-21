@@ -197,4 +197,5 @@
     <string name="desk_service_about">Podłącz telefon do monitora przez USB-C, a otworzy się na nim pulpit. Usługa okien otwiera tam aplikacje Androida w oknach.</string>
     <string name="desk_privacy_camera">Kamera włączona</string>
     <string name="desk_privacy_microphone">Mikrofon włączony</string>
+    <string name="desk_assistant">Asystent</string>
 </resources>

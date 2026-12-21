@@ -194,4 +194,5 @@
     <string name="desk_service_about">เชื่อมต่อโทรศัพท์กับจอผ่าน USB-C แล้วเดสก์ท็อปจะเปิดขึ้นบนจอ บริการหน้าต่างเปิดแอป Android เป็นหน้าต่างบนนั้น</string>
     <string name="desk_privacy_camera">กล้องเปิดอยู่</string>
     <string name="desk_privacy_microphone">ไมโครโฟนเปิดอยู่</string>
+    <string name="desk_assistant">ผู้ช่วย</string>
 </resources>

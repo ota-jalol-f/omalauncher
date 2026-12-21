@@ -197,4 +197,5 @@
     <string name="desk_service_about">Підключіть телефон до монітора через USB-C, і на ньому відкриється робочий стіл. Служба вікон відкриває там Android-застосунки у вікнах.</string>
     <string name="desk_privacy_camera">Камера увімкнена</string>
     <string name="desk_privacy_microphone">Мікрофон увімкнено</string>
+    <string name="desk_assistant">Асистент</string>
 </resources>

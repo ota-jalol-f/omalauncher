@@ -197,4 +197,5 @@
     <string name="desk_service_about">Připojte telefon k monitoru přes USB-C a otevře se na něm plocha. Služba oken na ní otevírá aplikace Androidu v oknech.</string>
     <string name="desk_privacy_camera">Kamera je zapnutá</string>
     <string name="desk_privacy_microphone">Mikrofon je zapnutý</string>
+    <string name="desk_assistant">Asistent</string>
 </resources>

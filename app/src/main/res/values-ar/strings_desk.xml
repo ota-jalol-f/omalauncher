@@ -199,4 +199,5 @@
     <string name="desk_service_about">صل الهاتف بشاشة عبر USB-C فيُفتح عليها سطح مكتب. تفتح خدمة النوافذ تطبيقات Android في نوافذ عليه.</string>
     <string name="desk_privacy_camera">الكاميرا قيد التشغيل</string>
     <string name="desk_privacy_microphone">الميكروفون قيد التشغيل</string>
+    <string name="desk_assistant">المساعد</string>
 </resources>

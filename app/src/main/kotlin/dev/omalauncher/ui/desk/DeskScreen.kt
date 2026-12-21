@@ -607,6 +607,11 @@ class DeskScreen(
         addWindow(AndroidContent(ui, host.shell, key, args, icon, label, false, ui.resources.displayMetrics.densityDpi, prefs.windowScale))
     }
 
+    private fun openAssistant() {
+        val label = ui.getString(R.string.desk_assistant)
+        openAndroid("assistant", listOf("-n", "${ui.packageName}/${host.runtime.voiceActivity.name}"), label, ui.applicationInfo.loadIcon(ui.packageManager))
+    }
+
     fun showNotice(text: String) {
         notice.text = text
         notice.visibility = View.VISIBLE
@@ -1021,6 +1026,7 @@ class DeskScreen(
             listOf(
                 MenuItem(ui.getString(R.string.desk_apps)) { toggleLaunchpad() },
                 MenuItem(ui.getString(R.string.desk_overview)) { openOverview() },
+                MenuItem(ui.getString(R.string.desk_assistant)) { openAssistant() },
                 MenuItem(ui.getString(R.string.desk_settings), separatorBefore = true) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
             ),
             anchor,

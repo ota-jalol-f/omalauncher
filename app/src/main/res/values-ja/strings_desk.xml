@@ -194,4 +194,5 @@
     <string name="desk_service_about">スマートフォンをUSB-Cでモニターにつなぐと、そこにデスクトップが開きます。ウィンドウサービスはAndroidアプリをウィンドウで開きます。</string>
     <string name="desk_privacy_camera">カメラ使用中</string>
     <string name="desk_privacy_microphone">マイク使用中</string>
+    <string name="desk_assistant">アシスタント</string>
 </resources>

@@ -197,4 +197,5 @@
     <string name="desk_service_about">Подключите телефон к монитору по USB-C, и на нём откроется рабочий стол. Служба окон открывает на нём Android-приложения в окнах.</string>
     <string name="desk_privacy_camera">Камера включена</string>
     <string name="desk_privacy_microphone">Микрофон включён</string>
+    <string name="desk_assistant">Ассистент</string>
 </resources>

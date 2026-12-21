@@ -196,4 +196,5 @@
     <string name="desk_service_about">Collega il telefono a un monitor via USB-C e lì si apre un desktop. Il servizio finestre apre le app Android in finestre.</string>
     <string name="desk_privacy_camera">Fotocamera attiva</string>
     <string name="desk_privacy_microphone">Microfono attivo</string>
+    <string name="desk_assistant">Assistente</string>
 </resources>

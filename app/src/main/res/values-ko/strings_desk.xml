@@ -194,4 +194,5 @@
     <string name="desk_service_about">휴대폰을 USB-C로 모니터에 연결하면 데스크톱이 열립니다. 창 서비스는 그곳에서 Android 앱을 창으로 엽니다.</string>
     <string name="desk_privacy_camera">카메라 사용 중</string>
     <string name="desk_privacy_microphone">마이크 사용 중</string>
+    <string name="desk_assistant">어시스턴트</string>
 </resources>

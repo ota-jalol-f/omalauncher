@@ -195,4 +195,5 @@
     <string name="desk_service_about">Verbinde das Telefon per USB-C mit einem Monitor, dann öffnet sich dort ein Desktop. Der Fensterdienst öffnet Android-Apps darauf in Fenstern.</string>
     <string name="desk_privacy_camera">Kamera ist an</string>
     <string name="desk_privacy_microphone">Mikrofon ist an</string>
+    <string name="desk_assistant">Assistent</string>
 </resources>

@@ -195,4 +195,5 @@
     <string name="desk_service_about">Telefonu USB-C ile bir monitöre bağlayın, orada bir masaüstü açılır. Pencere hizmeti Android uygulamalarını orada pencerelerde açar.</string>
     <string name="desk_privacy_camera">Kamera açık</string>
     <string name="desk_privacy_microphone">Mikrofon açık</string>
+    <string name="desk_assistant">Asistan</string>
 </resources>

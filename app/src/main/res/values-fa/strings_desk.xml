@@ -195,4 +195,5 @@
     <string name="desk_service_about">گوشی را با USB-C به نمایشگر وصل کنید تا میز کار روی آن باز شود. سرویس پنجره‌ها برنامه‌های Android را در پنجره روی آن باز می‌کند.</string>
     <string name="desk_privacy_camera">دوربین روشن است</string>
     <string name="desk_privacy_microphone">میکروفون روشن است</string>
+    <string name="desk_assistant">دستیار</string>
 </resources>
