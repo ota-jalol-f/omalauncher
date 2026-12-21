@@ -37,6 +37,7 @@ import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
 
@@ -164,6 +165,12 @@ class DeskScreen(
             host.scope.launch {
                 androidx.compose.runtime.snapshotFlow { host.runtime.themes.backdrop?.path }.collect { loadWallpaper() }
             }
+        appsWatch =
+            host.scope.launch {
+                androidx.compose.runtime.snapshotFlow { Triple(host.runtime.linuxReady, host.runtime.linuxApps.apps.toList(), host.runtime.linuxApps.icons.keys.toSet()) }
+                    .drop(1)
+                    .collect { dock.rebuild() }
+            }
         tick()
         updateStatus()
         refreshApps { dock.rebuild() }
@@ -207,9 +214,11 @@ class DeskScreen(
 
     private var chromeViews: List<View> = emptyList()
     private var themeWatch: kotlinx.coroutines.Job? = null
+    private var appsWatch: kotlinx.coroutines.Job? = null
 
     override fun onStop() {
         themeWatch?.cancel()
+        appsWatch?.cancel()
         keys.active = false
         runCatching { ui.unregisterReceiver(batteryReceiver) }
         if (host.parked == null) host.parked = park()
