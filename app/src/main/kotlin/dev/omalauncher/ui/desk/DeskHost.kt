@@ -187,6 +187,12 @@ class DeskHost(
         screen?.windows?.forEach { (it.content as? SettingsContent)?.build() }
     }
 
+    fun pairShell() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
+        activity?.askNotifications()
+        starter.askForCode()
+    }
+
     fun startShell(byUser: Boolean) {
         if (shell.up || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
         if (starter.paired || !byUser) {

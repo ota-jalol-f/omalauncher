@@ -185,4 +185,6 @@
     <string name="desk_share_on">Megosztás</string>
     <string name="desk_share_stop">Megosztás leállítása</string>
     <string name="desk_share_ask">A(z) %1$s meg szeretné osztani a képernyőt</string>
+    <string name="desk_shell_unpaired">Számítógépről indult, ezért az indító vagy a telefon újraindítása után magától nem indul el.</string>
+    <string name="desk_shell_pair_now">Párosítás most</string>
 </resources>

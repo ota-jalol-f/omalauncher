@@ -22,6 +22,7 @@ import android.util.Range
 import android.util.Size
 import android.view.Display
 import android.view.Surface
+import androidx.annotation.Keep
 import androidx.annotation.WorkerThread
 import java.io.File
 import java.nio.ByteBuffer
@@ -114,6 +115,7 @@ object LinuxCamera {
 
     private fun allowed() = context.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
+    @Keep
     @JvmStatic
     fun started(
         camera: Int,
@@ -128,6 +130,7 @@ object LinuxCamera {
         main.post { ask { granted -> if (granted) worker.post { begin(camera, width, height, fps) } } }
     }
 
+    @Keep
     @JvmStatic
     fun stopped(camera: Int) {
         worker.post { end(camera) }

@@ -189,4 +189,6 @@
     <string name="desk_share_on">جارٍ المشاركة</string>
     <string name="desk_share_stop">إيقاف المشاركة</string>
     <string name="desk_share_ask">يريد %1$s مشاركة شاشتك</string>
+    <string name="desk_shell_unpaired">بدأت من حاسوب، لذا لن تعمل تلقائيًا بعد إعادة تشغيل المشغّل أو الهاتف.</string>
+    <string name="desk_shell_pair_now">الإقران الآن</string>
 </resources>

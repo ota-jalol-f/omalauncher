@@ -187,4 +187,6 @@
     <string name="desk_share_on">Показ екрана</string>
     <string name="desk_share_stop">Зупинити показ</string>
     <string name="desk_share_ask">%1$s хоче показати ваш екран</string>
+    <string name="desk_shell_unpaired">Запущено з комп’ютера, тому після перезапуску лаунчера чи телефона сама не підніметься.</string>
+    <string name="desk_shell_pair_now">Виконати сполучення</string>
 </resources>

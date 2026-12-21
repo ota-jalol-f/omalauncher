@@ -187,4 +187,6 @@
     <string name="desk_share_on">Udostępnianie</string>
     <string name="desk_share_stop">Zatrzymaj udostępnianie</string>
     <string name="desk_share_ask">%1$s chce udostępnić twój ekran</string>
+    <string name="desk_shell_unpaired">Uruchomiona z komputera, więc po restarcie launchera lub telefonu nie wystartuje sama.</string>
+    <string name="desk_shell_pair_now">Sparuj teraz</string>
 </resources>

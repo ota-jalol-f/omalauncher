@@ -187,4 +187,6 @@
     <string name="desk_share_on">Sdílení</string>
     <string name="desk_share_stop">Ukončit sdílení</string>
     <string name="desk_share_ask">%1$s chce sdílet vaši obrazovku</string>
+    <string name="desk_shell_unpaired">Spuštěno z počítače, takže se po restartu spouštěče nebo telefonu samo nespustí.</string>
+    <string name="desk_shell_pair_now">Spárovat nyní</string>
 </resources>

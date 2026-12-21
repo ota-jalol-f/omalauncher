@@ -199,7 +199,7 @@ class DeskScreen(
                 maxLines = 3
             }
         root.addView(notice, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = style.dp(44) })
-        if (!::cards.isInitialized) cards = NoteCards(this)
+        if (!::cards.isInitialized || cards.context !== ui) cards = NoteCards(this)
         root.addView(cards, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, barHeight + style.dp(8), style.dp(10), 0) })
         chromeViews = listOf(snap, bar, dock, tip, notice, cards)
     }
@@ -551,7 +551,12 @@ class DeskScreen(
                     DeskApps.SETTINGS -> windows.firstOrNull { it.content is SettingsContent }?.let { focus(it) } ?: addWindow(SettingsContent(this, app.icon), style.dp(760), style.dp(560))
                     DeskApps.TERMINAL -> host.runtime.terminal(null, "Terminal")
                 }
-            DeskApp.Kind.LINUX -> app.linux?.let { host.runtime.launch(it) }
+            DeskApp.Kind.LINUX ->
+                if (app.linux?.exec == dev.omalauncher.linux.FILES_COMMAND) {
+                    apps.find(DeskApps.FILES)?.let(::launch)
+                } else {
+                    app.linux?.let { host.runtime.launch(it) }
+                }
             DeskApp.Kind.ANDROID -> {
                 if (!host.shell.up) {
                     showNotice(ui.getString(R.string.desk_need_shell))

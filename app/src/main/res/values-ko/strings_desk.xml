@@ -184,4 +184,6 @@
     <string name="desk_share_on">공유 중</string>
     <string name="desk_share_stop">공유 중지</string>
     <string name="desk_share_ask">%1$s에서 화면을 공유하려고 합니다</string>
+    <string name="desk_shell_unpaired">컴퓨터에서 시작했기 때문에 런처나 휴대전화를 다시 시작하면 저절로 실행되지 않습니다.</string>
+    <string name="desk_shell_pair_now">지금 페어링</string>
 </resources>

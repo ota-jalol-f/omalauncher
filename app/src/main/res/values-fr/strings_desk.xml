@@ -186,4 +186,6 @@
     <string name="desk_share_on">Partage</string>
     <string name="desk_share_stop">Arrêter le partage</string>
     <string name="desk_share_ask">%1$s veut partager votre écran</string>
+    <string name="desk_shell_unpaired">Lancé depuis un ordinateur : il ne redémarrera pas seul après un redémarrage du lanceur ou du téléphone.</string>
+    <string name="desk_shell_pair_now">Associer maintenant</string>
 </resources>

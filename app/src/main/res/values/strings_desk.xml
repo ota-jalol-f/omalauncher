@@ -185,4 +185,6 @@
     <string name="desk_share_on">Sharing</string>
     <string name="desk_share_stop">Stop sharing</string>
     <string name="desk_share_ask">%1$s wants to share your screen</string>
+    <string name="desk_shell_unpaired">Started from a computer, so it won\'t come back by itself after the launcher or the phone restarts.</string>
+    <string name="desk_shell_pair_now">Pair now</string>
 </resources>

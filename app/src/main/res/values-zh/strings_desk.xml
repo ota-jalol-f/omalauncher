@@ -184,4 +184,6 @@
     <string name="desk_share_on">正在共享</string>
     <string name="desk_share_stop">停止共享</string>
     <string name="desk_share_ask">%1$s 想要共享你的屏幕</string>
+    <string name="desk_shell_unpaired">由电脑启动，因此在启动器或手机重启后不会自动运行。</string>
+    <string name="desk_shell_pair_now">立即配对</string>
 </resources>

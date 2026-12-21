@@ -184,4 +184,6 @@
     <string name="desk_share_on">Berbagi</string>
     <string name="desk_share_stop">Berhenti berbagi</string>
     <string name="desk_share_ask">%1$s ingin membagikan layar Anda</string>
+    <string name="desk_shell_unpaired">Dimulai dari komputer, jadi tidak akan berjalan sendiri setelah peluncur atau ponsel dimulai ulang.</string>
+    <string name="desk_shell_pair_now">Sambungkan sekarang</string>
 </resources>

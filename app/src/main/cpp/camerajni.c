@@ -30,11 +30,21 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *machine, void *reserved) {
     JNIEnv *env;
     if ((*vm)->GetEnv(vm, (void **) &env, JNI_VERSION_1_6) != JNI_OK) return JNI_ERR;
     jclass local = (*env)->FindClass(env, "dev/omalauncher/linux/LinuxCamera");
-    if (!local) return JNI_ERR;
+    if (!local) {
+        (*env)->ExceptionClear(env);
+        return JNI_ERR;
+    }
     feed = (*env)->NewGlobalRef(env, local);
     started_method = (*env)->GetStaticMethodID(env, feed, "started", "(IIII)V");
+    if (!started_method) {
+        (*env)->ExceptionClear(env);
+        return JNI_ERR;
+    }
     stopped_method = (*env)->GetStaticMethodID(env, feed, "stopped", "(I)V");
-    if (!started_method || !stopped_method) return JNI_ERR;
+    if (!stopped_method) {
+        (*env)->ExceptionClear(env);
+        return JNI_ERR;
+    }
     camera_set_hooks((struct camera_hooks) {started, stopped});
     return JNI_VERSION_1_6;
 }

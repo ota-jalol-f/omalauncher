@@ -2,6 +2,7 @@ package dev.omalauncher.ui.desk
 
 import android.annotation.SuppressLint
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.GridLayout
@@ -14,7 +15,7 @@ import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.SharedIcon
 import dev.omalauncher.ui.desk.chrome.TypedField
 
-@SuppressLint("ViewConstructor")
+@SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Launchpad(
     private val screen: DeskScreen,
 ) : FrameLayout(screen.ui) {
@@ -30,7 +31,6 @@ class Launchpad(
     init {
         elevation = style.dp(55).toFloat()
         setBackgroundColor(0xD80C0C10.toInt())
-        setOnClickListener { screen.closeLaunchpad() }
         val column = LinearLayout(context)
         column.orientation = LinearLayout.VERTICAL
         column.gravity = Gravity.CENTER_HORIZONTAL
@@ -50,6 +50,20 @@ class Launchpad(
         scroll.addView(groups)
         column.addView(scroll, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, 0, 1f).apply { topMargin = style.dp(28) })
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+    }
+
+    private var downX = 0f
+    private var downY = 0f
+
+    override fun onTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = e.x
+                downY = e.y
+            }
+            MotionEvent.ACTION_UP -> if (Math.hypot((e.x - downX).toDouble(), (e.y - downY).toDouble()) < style.dp(STILL_DP)) screen.closeLaunchpad()
+        }
+        return true
     }
 
     fun open() {
@@ -143,5 +157,9 @@ class Launchpad(
         cells.forEachIndexed { i, v ->
             v.background = style.round(if (i == selected && query.isNotEmpty()) style.selected else 0, 12f)
         }
+    }
+
+    private companion object {
+        const val STILL_DP = 8
     }
 }

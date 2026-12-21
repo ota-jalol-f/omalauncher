@@ -184,4 +184,6 @@
     <string name="desk_share_on">กำลังแชร์</string>
     <string name="desk_share_stop">หยุดแชร์</string>
     <string name="desk_share_ask">%1$s ต้องการแชร์หน้าจอของคุณ</string>
+    <string name="desk_shell_unpaired">เริ่มจากคอมพิวเตอร์ จึงจะไม่กลับมาทำงานเองหลังรีสตาร์ทตัวเรียกใช้หรือโทรศัพท์</string>
+    <string name="desk_shell_pair_now">จับคู่ตอนนี้</string>
 </resources>

@@ -88,7 +88,7 @@ class ScreenShare(
                     "! pipewiresink mode=provide stream-properties=\"props,media.class=Video/Source,node.name=$name,node.description=Desk\"",
             ).redirectErrorStream(true).start()
         thread(name = "screen-share-log", isDaemon = true) {
-            process.inputStream.bufferedReader().forEachLine { Log.i(TAG, it) }
+            runCatching { process.inputStream.bufferedReader().forEachLine { Log.i(TAG, it) } }
             if (running[session]?.process === process) {
                 stop(session)
                 ended(session)

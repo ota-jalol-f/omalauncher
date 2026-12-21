@@ -185,4 +185,6 @@
     <string name="desk_share_on">Paylaşılıyor</string>
     <string name="desk_share_stop">Paylaşımı durdur</string>
     <string name="desk_share_ask">%1$s ekranınızı paylaşmak istiyor</string>
+    <string name="desk_shell_unpaired">Bilgisayardan başlatıldı, bu yüzden başlatıcı veya telefon yeniden başlayınca kendiliğinden açılmaz.</string>
+    <string name="desk_shell_pair_now">Şimdi eşle</string>
 </resources>

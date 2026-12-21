@@ -205,6 +205,11 @@ class SettingsContent(
             },
         )
         starter.problem?.takeIf { !host.shell.up }?.let { note(it) }
+        if (host.shell.up && !starter.paired) {
+            note(s(R.string.desk_shell_unpaired))
+            note(s(R.string.desk_shell_pair_steps))
+            column.addView(pill(s(R.string.desk_shell_pair_now), true) { host.pairShell() }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(30)).apply { topMargin = style.dp(10) })
+        }
         if (!host.shell.up) {
             if (!starter.paired || state == dev.omalauncher.desk.shell.ShellStarter.State.NEED_PAIRING) note(s(R.string.desk_shell_pair_steps))
             column.addView(pill(s(if (starter.paired) R.string.desk_shell_start else R.string.desk_shell_pair), true) { host.startShell(byUser = true) }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(30)).apply { topMargin = style.dp(10) })
