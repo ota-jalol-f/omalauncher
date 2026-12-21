@@ -14,7 +14,7 @@
 18 app/src/main/cpp/pty.c
 15 app/src/main/cpp/scene3d.c
 48 app/src/main/cpp/vt.c
-21 app/src/main/cpp/wlbridge.c
+23 app/src/main/cpp/wlbridge.c
 3 app/src/main/kotlin/dev/omalauncher/EditorActivity.kt
 5 app/src/main/kotlin/dev/omalauncher/InstantActivity.kt
 1 app/src/main/kotlin/dev/omalauncher/LinuxService.kt
@@ -22,7 +22,7 @@
 4 app/src/main/kotlin/dev/omalauncher/LogText.kt
 4 app/src/main/kotlin/dev/omalauncher/MainActivity.kt
 1 app/src/main/kotlin/dev/omalauncher/PinShortcutActivity.kt
-8 app/src/main/kotlin/dev/omalauncher/Runtime.kt
+9 app/src/main/kotlin/dev/omalauncher/Runtime.kt
 3 app/src/main/kotlin/dev/omalauncher/ShareInActivity.kt
 1 app/src/main/kotlin/dev/omalauncher/SpeakNowActivity.kt
 33 app/src/main/kotlin/dev/omalauncher/apps/AndroidApps.kt
@@ -38,6 +38,7 @@
 30 app/src/main/kotlin/dev/omalauncher/linux/ComputerLink.kt
 1 app/src/main/kotlin/dev/omalauncher/linux/DefaultApps.kt
 10 app/src/main/kotlin/dev/omalauncher/linux/DeviceSync.kt
+41 app/src/main/kotlin/dev/omalauncher/linux/Gamepads.kt
 6 app/src/main/kotlin/dev/omalauncher/linux/Gpu.kt
 45 app/src/main/kotlin/dev/omalauncher/linux/GpuDrivers.kt
 10 app/src/main/kotlin/dev/omalauncher/linux/GuestFs.kt
@@ -48,6 +49,7 @@
 7 app/src/main/kotlin/dev/omalauncher/linux/LinuxDns.kt
 11 app/src/main/kotlin/dev/omalauncher/linux/OpenBridge.kt
 5 app/src/main/kotlin/dev/omalauncher/linux/Pacman.kt
+26 app/src/main/kotlin/dev/omalauncher/linux/PadLayout.kt
 15 app/src/main/kotlin/dev/omalauncher/linux/PhoneBridge.kt
 14 app/src/main/kotlin/dev/omalauncher/linux/ProcShim.kt
 16 app/src/main/kotlin/dev/omalauncher/linux/ProcessTree.kt
@@ -56,6 +58,7 @@
 11 app/src/main/kotlin/dev/omalauncher/linux/Shell.kt
 9 app/src/main/kotlin/dev/omalauncher/linux/SystemUpdates.kt
 16 app/src/main/kotlin/dev/omalauncher/linux/TerminalFont.kt
+13 app/src/main/kotlin/dev/omalauncher/linux/UdevRecords.kt
 8 app/src/main/kotlin/dev/omalauncher/net/Announcements.kt
 7 app/src/main/kotlin/dev/omalauncher/net/Http.kt
 8 app/src/main/kotlin/dev/omalauncher/net/WebSocket.kt
@@ -86,6 +89,7 @@
 2 app/src/main/kotlin/dev/omalauncher/ui/Components.kt
 3 app/src/main/kotlin/dev/omalauncher/ui/ExtraKeys.kt
 2 app/src/main/kotlin/dev/omalauncher/ui/FileDialogs.kt
+30 app/src/main/kotlin/dev/omalauncher/ui/GamePad.kt
 1 app/src/main/kotlin/dev/omalauncher/ui/Icons.kt
 17 app/src/main/kotlin/dev/omalauncher/ui/KeyFocus.kt
 24 app/src/main/kotlin/dev/omalauncher/ui/Keyboard.kt
@@ -153,7 +157,7 @@
 14 app/src/main/kotlin/dev/omalauncher/wayland/Compositor.kt
 3 app/src/main/kotlin/dev/omalauncher/wayland/Input.kt
 3 app/src/main/kotlin/dev/omalauncher/wayland/Keymap.kt
-1 app/src/main/kotlin/dev/omalauncher/wayland/Native.kt
+2 app/src/main/kotlin/dev/omalauncher/wayland/Native.kt
 2 app/src/main/kotlin/dev/omalauncher/wayland/Seat.kt
 2 app/src/main/kotlin/dev/omalauncher/wayland/TextInput.kt
 1 app/src/main/kotlin/dev/omalauncher/wayland/WaylandServer.kt
@@ -199,13 +203,16 @@
 2 app/src/test/kotlin/dev/omalauncher/apps/IconPackTest.kt
 4 app/src/test/kotlin/dev/omalauncher/linux/AgentsTest.kt
 8 app/src/test/kotlin/dev/omalauncher/linux/ComputerLinkTest.kt
+1 app/src/test/kotlin/dev/omalauncher/linux/GamepadsTest.kt
 1 app/src/test/kotlin/dev/omalauncher/linux/GpuTest.kt
 2 app/src/test/kotlin/dev/omalauncher/linux/LinkScriptTest.kt
 2 app/src/test/kotlin/dev/omalauncher/linux/OmalauncherScriptTest.kt
 2 app/src/test/kotlin/dev/omalauncher/linux/OutputTailTest.kt
+6 app/src/test/kotlin/dev/omalauncher/linux/PadLayoutTest.kt
 1 app/src/test/kotlin/dev/omalauncher/linux/ProcStatNativeTest.kt
 1 app/src/test/kotlin/dev/omalauncher/linux/SystemUpdatesTest.kt
 2 app/src/test/kotlin/dev/omalauncher/linux/TerminalFontTest.kt
+2 app/src/test/kotlin/dev/omalauncher/linux/UdevRecordsTest.kt
 3 app/src/test/kotlin/dev/omalauncher/net/WebSocketAutobahnTest.kt
 2 app/src/test/kotlin/dev/omalauncher/net/WebSocketConnectTest.kt
 3 app/src/test/kotlin/dev/omalauncher/terminal/TerminalKeyboardTest.kt
@@ -254,10 +261,11 @@
 1 owl/src/test/kotlin/dev/omalauncher/widgets/lang/Space3dTest.kt
 1 owl/src/test/kotlin/dev/omalauncher/widgets/market/ShareTest.kt
 147 patches/proot/fastpath/fastpath.c
+67 patches/proot/gamepads/gamepads.c
 6 scripts/autobahn.sh
 12 scripts/collage-captures.sh
 10 scripts/fetch-ghostty-vt.sh
-25 scripts/fetch-proot.sh
+26 scripts/fetch-proot.sh
 9 scripts/fetch-theme-colors.sh
 4 scripts/make-icons.sh
 13 scripts/mesa/build-aarch64.sh
