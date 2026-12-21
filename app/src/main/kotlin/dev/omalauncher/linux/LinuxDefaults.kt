@@ -16,7 +16,7 @@ class LinuxDefaults(
 
     suspend fun chooseBrowser(entry: String) = output("xdg-settings set default-web-browser ${shellQuote(entry)}")
 
-    suspend fun type(guestPath: String): String = output("xdg-mime query filetype ${shellQuote(guestPath)}").trim()
+    suspend fun type(guestPath: String): String = output("gio info -a standard::content-type -- ${shellQuote(guestPath)} | sed -n 's/^ *standard::content-type: //p'").trim()
 
     suspend fun handler(type: String): App? =
         output("xdg-mime query default ${shellQuote(type)}").trim().takeIf { it.isNotEmpty() && it != ANDROID }?.let { entry -> openers(type).firstOrNull { it.entry == entry } }

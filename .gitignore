@@ -28,6 +28,7 @@ store/collage/raw/
 /.worktrees/
 /logs/
 app/src/main/cpp/slimt/
+app/src/main/cpp/third_party/webrtc-apm/
 
 # Claude Code: eval cases, eval results and worktrees stay local
 .claude/skills/*/evals/
