@@ -49,6 +49,10 @@ class DeskKeys(
         screen.top()?.content?.text(String(Character.toChars(cp)))
     }
 
+    override fun typeText(text: String) {
+        screen.top()?.content?.text(text)
+    }
+
     override fun paste(text: String) {
         screen.top()?.content?.text(text)
     }

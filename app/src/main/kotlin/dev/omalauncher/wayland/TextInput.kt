@@ -28,6 +28,7 @@ class TextInput(
 
     private var pendingEnabled: Boolean? = null
     private var pendingCursor: IntArray? = null
+    private var commits = 0
 
     var enabled = false
         private set
@@ -48,6 +49,7 @@ class TextInput(
             2 -> pendingEnabled = false
             6 -> pendingCursor = intArrayOf(args.int(), args.int(), args.int(), args.int())
             7 -> {
+                commits++
                 val was = enabled
                 pendingEnabled?.let { enabled = it }
                 // text-input-v3: enabling resets the state, the cursor rectangle with it.
@@ -65,6 +67,11 @@ class TextInput(
     }
 
     fun enter(surface: Surface) = send(event(0).obj(surface.id))
+
+    fun commit(text: String) {
+        send(event(3).string(text))
+        send(event(5).uint(commits))
+    }
 
     override fun onDestroy() {
         if (!enabled) return
@@ -100,7 +107,9 @@ class TextInputV1(
 ) : Resource(client, id, version) {
     override val iface = "zwp_text_input_v1"
 
-    private var active: Surface? = null
+    var active: Surface? = null
+        private set
+    private var state = 0
 
     override fun request(
         opcode: Int,
@@ -117,8 +126,11 @@ class TextInputV1(
             }
             1 -> deactivate()
             2 -> input.inputPanelAsked(client)
+            9 -> state = args.uint()
         }
     }
+
+    fun commit(text: String) = send(event(7).uint(state).string(text))
 
     private fun deactivate() {
         if (active == null) return

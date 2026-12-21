@@ -48,6 +48,8 @@ interface KeyTarget {
 
     fun typeCodePoint(cp: Int)
 
+    fun typeText(text: String) = text.codePoints().forEach(::typeCodePoint)
+
     fun paste(text: String)
 
     fun composing(text: CharSequence) = Unit
@@ -148,18 +150,29 @@ class KeyboardBridge(
 
     fun type(text: CharSequence) {
         liftImplied()
+        val loose = StringBuilder()
         for (cp in text.codePoints().toArray()) {
             val mapped = if (cp <= 0xffff) KeyNames.forChar(cp.toChar()) ?: cyrillicKey(cp.toChar()).takeIf { latched } else null
             if (mapped == null) {
-                if (!Character.isISOControl(cp)) target?.typeCodePoint(cp) ?: wm.server.postInput { typeCodePoint(cp) }
+                if (!Character.isISOControl(cp)) loose.appendCodePoint(cp)
                 continue
             }
+            commitLoose(loose)
             val (code, shift) = mapped
             val heldShifts = down.filter { it == Keys.KEY_LEFTSHIFT || it == Keys.KEY_RIGHTSHIFT }
             withLatched {
                 for ((k, pressed) in typingKeys(code, shift, heldShifts)) key(k, pressed)
             }
         }
+        commitLoose(loose)
+    }
+
+    private fun commitLoose(loose: StringBuilder) {
+        if (loose.isEmpty()) return
+        val text = loose.toString()
+        loose.setLength(0)
+        val into = target
+        if (into != null) into.typeText(text) else wm.server.postInput { commitText(text) }
     }
 
     /** Agents attach an image's path only when it comes as a paste. */

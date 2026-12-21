@@ -61,6 +61,20 @@ class Input(
         k.send(k.event(0).uint(1).fd(fd, close = true).uint(file.length().toInt()))
     }
 
+    fun commitText(text: String) {
+        val focus = keyboardFocus
+        if (focus != null) {
+            val fields = textInputsOf(focus.client).filter { it.enabled }
+            val older = focus.client.all(TextInputV1::class.java).filter { it.active === focus }
+            if (fields.isNotEmpty() || older.isNotEmpty()) {
+                fields.forEach { it.commit(text) }
+                older.forEach { it.commit(text) }
+                return
+            }
+        }
+        text.codePoints().forEach(::typeCodePoint)
+    }
+
     fun typeCodePoint(codePoint: Int) {
         val map = keymap ?: return
         val (code, changed) = map.slotFor(codePoint)

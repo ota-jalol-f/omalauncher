@@ -250,8 +250,11 @@ class LinuxContent(
 
     override fun text(value: CharSequence): Boolean {
         if (wm.focused !== toplevel) wm.focus(toplevel)
-        runtime.keyboard.target = null
-        runtime.keyboard.type(value)
+        val keyboard = runtime.keyboard
+        val was = keyboard.target
+        keyboard.target = null
+        keyboard.type(value)
+        keyboard.target = was
         return true
     }
 
