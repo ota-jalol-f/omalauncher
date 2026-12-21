@@ -199,6 +199,10 @@ class Proot(
         return if (host.startsWith(rootfs)) "/" + host.relativeTo(rootfs).path else null
     }
 
+    fun showDevices(names: List<String>) {
+        if (rootfs.isDirectory && names.isNotEmpty()) DeviceList(File(rootfs, "dev")).write(*names.toTypedArray())
+    }
+
     /** Call once, before any guest runs. */
     fun prepare() {
         discardTmp()

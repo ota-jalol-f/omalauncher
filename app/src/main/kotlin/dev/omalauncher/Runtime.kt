@@ -584,6 +584,7 @@ class Runtime(
                 VideoDecoder.start(proot.runtimeDir)
                 SoundCard.start(proot.runtimeDir)
                 LinuxCamera.start(context, proot.runtimeDir)
+                proot.showDevices(LinuxCamera.lenses.map { it.device })
                 server.start()
                 proot.procShim.start()
                 openBridge.start()
