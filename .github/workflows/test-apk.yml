@@ -64,11 +64,11 @@ jobs:
           failed=$(grep -lE '<failure|<error ' app/build/test-results/*/*.xml owl/build/test-results/*/*.xml | grep -v 'TEST-dev.omalauncher.net.WebSocketConnectTest.xml' || true)
           [ -z "$failed" ] || { echo "failing tests:"; echo "$failed"; for x in $failed; do grep -A3 -E '<failure|<error ' "$x" | head -8; done; exit 1; }
 
-      - name: Name it the test app and add the signing key
+      - name: Build as dev.omalauncher (replaces the original)
         env:
           DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
         run: |
-          sed -i 's#<string name="app_name">Omalauncher</string>#<string name="app_name">Omalauncher test</string>#' app/src/main/res/values/strings.xml
+          sed -i '/applicationIdSuffix/d' app/build.gradle.kts
           if [ -n "$DEBUG_KEYSTORE" ]; then mkdir -p ~/.android && echo "$DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore; fi
 
       - name: Build
@@ -76,7 +76,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: omalauncher-test-apk
+          name: omalauncher-fork-apk
           path: app/build/outputs/apk/foss/debug/*.apk
 
       - name: Upload test reports
