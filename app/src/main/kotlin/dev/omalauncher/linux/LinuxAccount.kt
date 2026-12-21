@@ -8,7 +8,19 @@ import java.nio.file.Paths
 class LinuxAccount(
     private val rootfs: File,
 ) {
-    @Volatile private var entry = read()
+    private class Read(
+        val stamp: Long,
+        val entry: Entry?,
+    )
+
+    @Volatile private var last: Read? = null
+
+    private val entry: Entry?
+        get() {
+            val stamp = File(rootfs, "etc/passwd").lastModified() xor File(rootfs, GRANT).lastModified()
+            last?.takeIf { it.stamp == stamp }?.let { return it.entry }
+            return read().also { last = Read(stamp, it) }
+        }
 
     val name get() = entry?.name
 
@@ -46,7 +58,7 @@ class LinuxAccount(
         join(name, "wheel")
         withWritable(rootfs) { moveHome(before?.get(5), home) }
         grant(name)
-        entry = read()
+        last = null
     }
 
     private fun edit(
