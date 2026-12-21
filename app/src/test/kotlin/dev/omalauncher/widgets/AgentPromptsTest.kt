@@ -114,6 +114,6 @@ class AgentPromptsTest {
         val readme = AgentPrompts.readme()
         for (prompt in AgentPrompt.entries) assertTrue(readme.contains(prompt.fileName))
         assertFalse(readme.contains("review"))
-        assertTrue(WidgetEngine.agentGuide(BuildLimits(readsTexts = true, readsCallLog = true)).contains("\n\n## The launcher's prompts\n\n"))
+        assertTrue(WidgetEngine.agentGuide(BuildLimits(readsTexts = true, readsCallLog = true, usesScreen = true)).contains("\n\n## The launcher's prompts\n\n"))
     }
 }
