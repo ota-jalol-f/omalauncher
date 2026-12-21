@@ -220,6 +220,8 @@ composeCompiler {
     stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("app/compose-stability.conf"))
 }
 
+configurations.all { exclude(group = "org.bouncycastle", module = "bcprov-jdk15to18") }
+
 dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigationevent)
