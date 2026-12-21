@@ -364,6 +364,7 @@ class DeskHost(
                 s.button(dev.omalauncher.desk.input.Touchpad.BUTTON_PRIMARY, false)
             }
             "scroll" -> s.scroll(0f, n[0])
+            "keyboard" -> activity?.askKeyboard()
             "key" -> {
                 val code = n[0].toInt()
                 val meta = n.getOrNull(1)?.toInt() ?: 0

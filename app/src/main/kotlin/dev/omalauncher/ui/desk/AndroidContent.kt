@@ -258,7 +258,10 @@ class AndroidContent(
         if (display >= 0) shell.focusDisplay(display)
     }
 
-    override fun pressField() = tap(KeyEvent.KEYCODE_DPAD_CENTER)
+    override fun pressField() {
+        takeFocus()
+        tap(KeyEvent.KEYCODE_DPAD_CENTER)
+    }
 
     override fun key(event: KeyEvent): Boolean {
         if (display < 0) return false
