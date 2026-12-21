@@ -187,4 +187,9 @@
     <string name="desk_shell_unpaired">コンピュータから起動したため、ランチャーやスマートフォンを再起動すると自動では起動しません。</string>
     <string name="desk_shell_pair_now">今すぐペアリング</string>
     <string name="desk_settings_mouse">マウス</string>
+    <string name="desk_service_title">モニターのデスクトップ</string>
+    <string name="desk_service_ready">ウィンドウサービスは動作中で、自動で起動します</string>
+    <string name="desk_service_unpaired">ウィンドウサービスのペア設定が一度必要です</string>
+    <string name="desk_service_off">ウィンドウサービスは停止中です</string>
+    <string name="desk_service_about">スマートフォンをUSB-Cでモニターにつなぐと、そこにデスクトップが開きます。ウィンドウサービスはAndroidアプリをウィンドウで開きます。</string>
 </resources>

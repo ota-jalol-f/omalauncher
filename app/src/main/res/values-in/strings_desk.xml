@@ -187,4 +187,9 @@
     <string name="desk_shell_unpaired">Dimulai dari komputer, jadi tidak akan berjalan sendiri setelah peluncur atau ponsel dimulai ulang.</string>
     <string name="desk_shell_pair_now">Sambungkan sekarang</string>
     <string name="desk_settings_mouse">Mouse</string>
+    <string name="desk_service_title">Desktop di monitor</string>
+    <string name="desk_service_ready">Layanan jendela berjalan dan mulai sendiri</string>
+    <string name="desk_service_unpaired">Layanan jendela perlu dipasangkan sekali</string>
+    <string name="desk_service_off">Layanan jendela mati</string>
+    <string name="desk_service_about">Hubungkan ponsel ke monitor lewat USB-C dan desktop akan terbuka di sana. Layanan jendela membuka aplikasi Android dalam jendela.</string>
 </resources>

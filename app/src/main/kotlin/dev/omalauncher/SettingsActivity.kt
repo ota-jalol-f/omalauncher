@@ -67,6 +67,7 @@ class SettingsActivity : InstantActivity() {
 
 enum class SettingsPage {
     Settings,
+    Desk,
     Style,
 
     Pages,

@@ -187,4 +187,9 @@
     <string name="desk_shell_unpaired">Được khởi động từ máy tính nên sẽ không tự chạy lại sau khi khởi động lại trình chạy hoặc điện thoại.</string>
     <string name="desk_shell_pair_now">Ghép nối ngay</string>
     <string name="desk_settings_mouse">Chuột</string>
+    <string name="desk_service_title">Màn hình làm việc</string>
+    <string name="desk_service_ready">Dịch vụ cửa sổ đang chạy và tự khởi động</string>
+    <string name="desk_service_unpaired">Dịch vụ cửa sổ cần ghép nối một lần</string>
+    <string name="desk_service_off">Dịch vụ cửa sổ đang tắt</string>
+    <string name="desk_service_about">Nối điện thoại với màn hình qua USB-C và màn hình làm việc sẽ mở ra. Dịch vụ cửa sổ mở ứng dụng Android trong cửa sổ trên đó.</string>
 </resources>

@@ -188,4 +188,9 @@
     <string name="desk_shell_unpaired">از رایانه اجرا شده، پس پس از راه‌اندازی دوبارهٔ لانچر یا گوشی خودش بالا نمی‌آید.</string>
     <string name="desk_shell_pair_now">اکنون جفت کن</string>
     <string name="desk_settings_mouse">ماوس</string>
+    <string name="desk_service_title">میز کار روی نمایشگر</string>
+    <string name="desk_service_ready">سرویس پنجره‌ها فعال است و خودش اجرا می‌شود</string>
+    <string name="desk_service_unpaired">سرویس پنجره‌ها یک بار باید جفت شود</string>
+    <string name="desk_service_off">سرویس پنجره‌ها خاموش است</string>
+    <string name="desk_service_about">گوشی را با USB-C به نمایشگر وصل کنید تا میز کار روی آن باز شود. سرویس پنجره‌ها برنامه‌های Android را در پنجره روی آن باز می‌کند.</string>
 </resources>

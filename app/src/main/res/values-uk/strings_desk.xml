@@ -190,4 +190,9 @@
     <string name="desk_shell_unpaired">Запущено з комп’ютера, тому після перезапуску лаунчера чи телефона сама не підніметься.</string>
     <string name="desk_shell_pair_now">Виконати сполучення</string>
     <string name="desk_settings_mouse">Миша</string>
+    <string name="desk_service_title">Стіл на моніторі</string>
+    <string name="desk_service_ready">Служба вікон працює й запускається сама</string>
+    <string name="desk_service_unpaired">Службу вікон треба один раз сполучити</string>
+    <string name="desk_service_off">Служба вікон не запущена</string>
+    <string name="desk_service_about">Підключіть телефон до монітора через USB-C, і на ньому відкриється робочий стіл. Служба вікон відкриває там Android-застосунки у вікнах.</string>
 </resources>

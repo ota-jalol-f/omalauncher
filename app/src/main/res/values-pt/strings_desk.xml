@@ -189,4 +189,9 @@
     <string name="desk_shell_unpaired">Iniciado a partir de um computador, por isso não volta sozinho após reiniciar o launcher ou o telefone.</string>
     <string name="desk_shell_pair_now">Parear agora</string>
     <string name="desk_settings_mouse">Mouse</string>
+    <string name="desk_service_title">Mesa no monitor</string>
+    <string name="desk_service_ready">O serviço de janelas está ativo e inicia sozinho</string>
+    <string name="desk_service_unpaired">O serviço de janelas precisa ser pareado uma vez</string>
+    <string name="desk_service_off">O serviço de janelas está desligado</string>
+    <string name="desk_service_about">Ligue o telefone a um monitor por USB-C e uma mesa abre nele. O serviço de janelas abre ali os apps Android em janelas.</string>
 </resources>

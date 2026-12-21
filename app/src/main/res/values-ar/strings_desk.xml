@@ -192,4 +192,9 @@
     <string name="desk_shell_unpaired">بدأت من حاسوب، لذا لن تعمل تلقائيًا بعد إعادة تشغيل المشغّل أو الهاتف.</string>
     <string name="desk_shell_pair_now">الإقران الآن</string>
     <string name="desk_settings_mouse">الفأرة</string>
+    <string name="desk_service_title">سطح المكتب على الشاشة</string>
+    <string name="desk_service_ready">خدمة النوافذ تعمل وتبدأ تلقائيًا</string>
+    <string name="desk_service_unpaired">تحتاج خدمة النوافذ إلى إقران مرة واحدة</string>
+    <string name="desk_service_off">خدمة النوافذ متوقفة</string>
+    <string name="desk_service_about">صل الهاتف بشاشة عبر USB-C فيُفتح عليها سطح مكتب. تفتح خدمة النوافذ تطبيقات Android في نوافذ عليه.</string>
 </resources>

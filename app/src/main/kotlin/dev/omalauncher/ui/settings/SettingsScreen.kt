@@ -1,6 +1,7 @@
 package dev.omalauncher.ui.settings
 
 import dev.omalauncher.ui.LocalPanelScrollEnd
+import android.os.Build
 import android.app.role.RoleManager
 import android.content.Intent
 import android.provider.Settings
@@ -97,6 +98,7 @@ fun SettingsScreen(
     onHearing: () -> Unit,
     onTranslation: () -> Unit,
     onHallOfFame: () -> Unit,
+    onDesk: () -> Unit,
 ) {
     val context = LocalContext.current
     val linux by runtime.bootstrap.state.collectAsState()
@@ -155,6 +157,7 @@ fun SettingsScreen(
                 },
                 SettingsRow(R.string.settings_packages, if (installed) stringResource(R.string.settings_packages_subtitle) else needsLinux, if (installed) onPackages else onLinux),
                 SettingsRow(R.string.link_computers_title, linkedComputersStatus(runtime), onComputers),
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) SettingsRow(R.string.desk_service_title, deskServiceStatus(runtime), onDesk) else null,
                 SettingsRow(R.string.hearing_title, stringResource(R.string.hearing_subtitle), onHearing),
                 SettingsRow(R.string.translation_title, stringResource(R.string.translation_subtitle), onTranslation),
                 if (notHome) {

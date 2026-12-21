@@ -41,6 +41,7 @@ class DeskHost(
     val bluetooth = DeskBluetooth(context) { screen?.bluetoothChanged() }
     private val mouse = DeskMouse({ screen }) { prefs.mouseSpeed }
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
+    val serviceChanges = kotlinx.coroutines.flow.MutableStateFlow(0)
     val screenshots = Screenshots(this)
     var pending: Intent? = null
     var parked: ParkedWindows? = null
@@ -108,6 +109,7 @@ class DeskHost(
             main,
         )
         shell.listen {
+            serviceChanges.value++
             activity?.shellChanged()
             if (shell.up && screen != null) applyScreensaver(true)
             monitorMode.apply()
@@ -183,6 +185,7 @@ class DeskHost(
     }
 
     private fun starterChanged() {
+        serviceChanges.value++
         activity?.shellChanged()
         screen?.windows?.forEach { (it.content as? SettingsContent)?.build() }
     }

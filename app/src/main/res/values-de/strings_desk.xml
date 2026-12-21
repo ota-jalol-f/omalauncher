@@ -188,4 +188,9 @@
     <string name="desk_shell_unpaired">Vom Computer gestartet, deshalb startet sie nach einem Neustart des Launchers oder Handys nicht von selbst.</string>
     <string name="desk_shell_pair_now">Jetzt koppeln</string>
     <string name="desk_settings_mouse">Maus</string>
+    <string name="desk_service_title">Desktop am monitor</string>
+    <string name="desk_service_ready">Fensterdienst läuft und startet von selbst</string>
+    <string name="desk_service_unpaired">Fensterdienst muss einmal gekoppelt werden</string>
+    <string name="desk_service_off">Fensterdienst ist aus</string>
+    <string name="desk_service_about">Verbinde das Telefon per USB-C mit einem Monitor, dann öffnet sich dort ein Desktop. Der Fensterdienst öffnet Android-Apps darauf in Fenstern.</string>
 </resources>

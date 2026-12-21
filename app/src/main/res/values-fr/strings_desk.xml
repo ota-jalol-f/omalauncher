@@ -189,4 +189,9 @@
     <string name="desk_shell_unpaired">Lancé depuis un ordinateur : il ne redémarrera pas seul après un redémarrage du lanceur ou du téléphone.</string>
     <string name="desk_shell_pair_now">Associer maintenant</string>
     <string name="desk_settings_mouse">Souris</string>
+    <string name="desk_service_title">Bureau sur écran</string>
+    <string name="desk_service_ready">Le service de fenêtres tourne et démarre seul</string>
+    <string name="desk_service_unpaired">Le service de fenêtres doit être associé une fois</string>
+    <string name="desk_service_off">Le service de fenêtres est arrêté</string>
+    <string name="desk_service_about">Branchez le téléphone à un écran en USB-C et un bureau s’y ouvre. Le service de fenêtres y ouvre les applis Android dans des fenêtres.</string>
 </resources>

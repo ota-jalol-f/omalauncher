@@ -188,4 +188,9 @@
     <string name="desk_shell_unpaired">Számítógépről indult, ezért az indító vagy a telefon újraindítása után magától nem indul el.</string>
     <string name="desk_shell_pair_now">Párosítás most</string>
     <string name="desk_settings_mouse">Egér</string>
+    <string name="desk_service_title">Asztal a monitoron</string>
+    <string name="desk_service_ready">Az ablakszolgáltatás fut és magától indul</string>
+    <string name="desk_service_unpaired">Az ablakszolgáltatást egyszer párosítani kell</string>
+    <string name="desk_service_off">Az ablakszolgáltatás ki van kapcsolva</string>
+    <string name="desk_service_about">Csatlakoztasd a telefont USB-C-vel egy monitorhoz, és ott megnyílik egy asztal. Az ablakszolgáltatás ablakokban nyitja meg rajta az Android-appokat.</string>
 </resources>

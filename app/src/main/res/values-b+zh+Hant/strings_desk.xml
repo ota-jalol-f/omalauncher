@@ -187,4 +187,9 @@
     <string name="desk_shell_unpaired">由電腦啟動，因此在啟動器或手機重新啟動後不會自動執行。</string>
     <string name="desk_shell_pair_now">立即配對</string>
     <string name="desk_settings_mouse">滑鼠</string>
+    <string name="desk_service_title">顯示器桌面</string>
+    <string name="desk_service_ready">視窗服務正在執行，會自動啟動</string>
+    <string name="desk_service_unpaired">視窗服務需要配對一次</string>
+    <string name="desk_service_off">視窗服務未執行</string>
+    <string name="desk_service_about">用 USB-C 將手機連接到顯示器，顯示器上就會開啟桌面。視窗服務讓 Android 應用程式在桌面上以視窗開啟。</string>
 </resources>

@@ -188,4 +188,9 @@
     <string name="desk_shell_unpaired">Started from a computer, so it won\'t come back by itself after the launcher or the phone restarts.</string>
     <string name="desk_shell_pair_now">Pair now</string>
     <string name="desk_settings_mouse">Mouse</string>
+    <string name="desk_service_title">Monitor desk</string>
+    <string name="desk_service_ready">Window service is running and starts by itself</string>
+    <string name="desk_service_unpaired">Window service needs pairing once</string>
+    <string name="desk_service_off">Window service is off</string>
+    <string name="desk_service_about">Connect the phone to a monitor by USB-C and a desktop opens there. The window service lets Android apps open in windows on it.</string>
 </resources>

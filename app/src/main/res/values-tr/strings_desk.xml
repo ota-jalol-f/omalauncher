@@ -188,4 +188,9 @@
     <string name="desk_shell_unpaired">Bilgisayardan başlatıldı, bu yüzden başlatıcı veya telefon yeniden başlayınca kendiliğinden açılmaz.</string>
     <string name="desk_shell_pair_now">Şimdi eşle</string>
     <string name="desk_settings_mouse">Fare</string>
+    <string name="desk_service_title">Monitörde masaüstü</string>
+    <string name="desk_service_ready">Pencere hizmeti çalışıyor ve kendiliğinden başlıyor</string>
+    <string name="desk_service_unpaired">Pencere hizmetinin bir kez eşlenmesi gerekiyor</string>
+    <string name="desk_service_off">Pencere hizmeti kapalı</string>
+    <string name="desk_service_about">Telefonu USB-C ile bir monitöre bağlayın, orada bir masaüstü açılır. Pencere hizmeti Android uygulamalarını orada pencerelerde açar.</string>
 </resources>

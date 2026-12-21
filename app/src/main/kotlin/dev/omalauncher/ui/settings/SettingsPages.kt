@@ -95,7 +95,9 @@ private fun SettingsPage(
                 onHallOfFame = { stack.push(SettingsPage.HallOfFame) },
                 onHearing = { stack.push(SettingsPage.Hearing) },
                 onTranslation = { stack.push(SettingsPage.Translation) },
+                onDesk = { stack.push(SettingsPage.Desk) },
             )
+        SettingsPage.Desk -> DeskServiceScreen(runtime, onDismiss = close)
         SettingsPage.Style -> StyleScreen(runtime, onDismiss = close, onBrowse = { stack.push(SettingsPage.Themes) }, onAgent = ::agent)
         SettingsPage.Pages -> {
             var sharing by remember { mutableStateOf<WidgetSpec?>(null) }

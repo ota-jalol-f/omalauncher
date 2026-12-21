@@ -189,4 +189,9 @@
     <string name="desk_shell_unpaired">Avviato da un computer, quindi non ripartirà da solo dopo il riavvio del launcher o del telefono.</string>
     <string name="desk_shell_pair_now">Associa ora</string>
     <string name="desk_settings_mouse">Mouse</string>
+    <string name="desk_service_title">Desktop sul monitor</string>
+    <string name="desk_service_ready">Il servizio finestre è attivo e si avvia da solo</string>
+    <string name="desk_service_unpaired">Il servizio finestre va associato una volta</string>
+    <string name="desk_service_off">Il servizio finestre è spento</string>
+    <string name="desk_service_about">Collega il telefono a un monitor via USB-C e lì si apre un desktop. Il servizio finestre apre le app Android in finestre.</string>
 </resources>

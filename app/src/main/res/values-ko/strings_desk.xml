@@ -187,4 +187,9 @@
     <string name="desk_shell_unpaired">컴퓨터에서 시작했기 때문에 런처나 휴대전화를 다시 시작하면 저절로 실행되지 않습니다.</string>
     <string name="desk_shell_pair_now">지금 페어링</string>
     <string name="desk_settings_mouse">마우스</string>
+    <string name="desk_service_title">모니터 데스크톱</string>
+    <string name="desk_service_ready">창 서비스가 실행 중이며 자동으로 시작됩니다</string>
+    <string name="desk_service_unpaired">창 서비스를 한 번 페어링해야 합니다</string>
+    <string name="desk_service_off">창 서비스가 꺼져 있습니다</string>
+    <string name="desk_service_about">휴대폰을 USB-C로 모니터에 연결하면 데스크톱이 열립니다. 창 서비스는 그곳에서 Android 앱을 창으로 엽니다.</string>
 </resources>

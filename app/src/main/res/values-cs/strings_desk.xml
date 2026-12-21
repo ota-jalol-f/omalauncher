@@ -190,4 +190,9 @@
     <string name="desk_shell_unpaired">Spuštěno z počítače, takže se po restartu spouštěče nebo telefonu samo nespustí.</string>
     <string name="desk_shell_pair_now">Spárovat nyní</string>
     <string name="desk_settings_mouse">Myš</string>
+    <string name="desk_service_title">Plocha na monitoru</string>
+    <string name="desk_service_ready">Služba oken běží a spouští se sama</string>
+    <string name="desk_service_unpaired">Službu oken je třeba jednou spárovat</string>
+    <string name="desk_service_off">Služba oken je vypnutá</string>
+    <string name="desk_service_about">Připojte telefon k monitoru přes USB-C a otevře se na něm plocha. Služba oken na ní otevírá aplikace Androidu v oknech.</string>
 </resources>
