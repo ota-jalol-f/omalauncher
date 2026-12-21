@@ -94,7 +94,7 @@ index 67e52e5..506b602 100644
      cfg.bind_count = (int) v;
      for (int i = 0; i < cfg.bind_count; i++) {
 diff --git a/src/device.c b/src/device.c
-index 4474edb..e99a963 100644
+index 4474edb..f3ad6ae 100644
 --- a/src/device.c
 +++ b/src/device.c
 @@ -21,6 +21,8 @@
@@ -144,8 +144,28 @@ index 4474edb..e99a963 100644
  long device_open(const char* host, long flags) {
      struct kstat st;
      long r = sys(NR_newfstatat, AT_FDCWD, host, &st, 0);
+@@ -181,7 +191,7 @@ static int captures(uint32_t type) { return type == CAPTURE || type == CAPTURE_P
+ static long take_frame(long fd, struct buffer* b) {
+     struct device_frame frame;
+     long r = sys6(NR_recvfrom, fd, (long) &frame, sizeof frame, 0x40 /* MSG_DONTWAIT */, 0, 0);
+-    if (r == -EAGAIN && !(sys(NR_fcntl, fd, 3 /* F_GETFL */, 0, 0) & O_NONBLOCK))
++    if (r == -EAGAIN && option(fd, TCP_KEEPCNT) == 2 && !(sys(NR_fcntl, fd, 3 /* F_GETFL */, 0, 0) & O_NONBLOCK))
+         r = waiting(NR_recvfrom, fd, (long) &frame, sizeof frame, MSG_WAITALL, 0, 0);
+     if (r == 0) return -19 /* ENODEV */;
+     if (r < 0) return r;
+@@ -194,6 +204,10 @@ static long take_frame(long fd, struct buffer* b) {
+     b->sequence = frame.sequence;
+     if (b->type == CAPTURE) {
+         b->used = frame.used[0];
++        if (frame.length) {
++            b->length = frame.length;
++            b->m.any = frame.offset;
++        }
+         return 0;
+     }
+     for (uint32_t i = 0; i < b->length && i < DEVICE_PLANES; i++) {
 diff --git a/src/device_wire.h b/src/device_wire.h
-index 1b14e9b..1fd04d2 100644
+index 1b14e9b..6f460fc 100644
 --- a/src/device_wire.h
 +++ b/src/device_wire.h
 @@ -7,8 +7,10 @@
@@ -160,6 +180,15 @@ index 1b14e9b..1fd04d2 100644
  
  struct device_ask {
      uint32_t op, command, key, size;
+@@ -24,7 +26,7 @@ struct device_frame {
+     uint32_t index, flags, sequence, planes;
+     int64_t seconds, micros;
+     uint32_t used[DEVICE_PLANES];
+-    uint32_t spare[4];
++    uint32_t length, offset, spare[2];
+ };
+ 
+ #endif
 diff --git a/src/main.c b/src/main.c
 index e68fc78..34590b7 100644
 --- a/src/main.c

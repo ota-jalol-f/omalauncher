@@ -23,6 +23,7 @@
         tools:node="remove" />
     <!-- Speech input for the agent prompt bar; only recognized text reaches Linux. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <!-- Widgets' android.location, after a tap on location("request"): approximate only, and only while on screen. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -47,6 +48,12 @@
 
     <uses-feature
         android:name="android.software.live_wallpaper"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.front"
         android:required="false" />
     <!-- CALL_PHONE would otherwise keep the launcher off tablets without a SIM; there, calls(...) opens a dialer if any. -->
     <uses-feature

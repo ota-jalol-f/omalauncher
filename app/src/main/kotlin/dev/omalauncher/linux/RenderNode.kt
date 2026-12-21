@@ -22,7 +22,9 @@ class RenderNode(
     @Synchronized
     private fun prepare() {
         val done = File(tree, VERSION)
-        if (done.isFile) return
+        val cameras = LinuxCamera.lenses.map { it.device to it.name }
+        val marker = cameras.joinToString("\n") { (device, name) -> "$device $name" }
+        if (done.isFile && done.readText() == marker) return
         tree.deleteRecursively()
         write("dev/dri/$NAME", "")
         write("$PCI_DEVICE/vendor", "0x$VENDOR\n")
@@ -45,7 +47,17 @@ class RenderNode(
         write("$VIDEO/uevent", "MAJOR=${VIDEO_NUMBER.substringBefore(':')}\nMINOR=${VIDEO_NUMBER.substringAfter(':')}\nDEVNAME=${VideoDecoder.DEVICE}\n")
         link("$VIDEO/subsystem", "/sys/class/video4linux")
         link("sys/dev/char/$VIDEO_NUMBER", "/$VIDEO")
-        done.writeText("")
+        for ((index, camera) in cameras.withIndex()) {
+            val (device, name) = camera
+            val node = "sys/class/video4linux/$device"
+            write("$node/dev", "81:$index\n")
+            write("$node/name", "$name\n")
+            write("$node/index", "0\n")
+            write("$node/uevent", "MAJOR=81\nMINOR=$index\nDEVNAME=$device\n")
+            link("$node/subsystem", "/sys/class/video4linux")
+            link("sys/dev/char/81:$index", "/$node")
+        }
+        done.writeText(marker)
     }
 
     private fun write(
@@ -66,7 +78,7 @@ class RenderNode(
     }
 
     companion object {
-        private const val VERSION = "v2"
+        private const val VERSION = "v3"
         private const val NAME = "renderD128"
         private const val NUMBER = "226:128"
         private const val SLOT = "0000:00:00.0"

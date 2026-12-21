@@ -251,9 +251,21 @@ class DeskActivity :
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val granted = grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (requestCode == ASK_CAMERA) {
+            cameraAnswer?.invoke(granted)
+            cameraAnswer = null
+        }
         if (requestCode != ASK_MICROPHONE) return
-        microphoneAnswer?.invoke(grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
+        microphoneAnswer?.invoke(granted)
         microphoneAnswer = null
+    }
+
+    private var cameraAnswer: ((Boolean) -> Unit)? = null
+
+    private fun askCamera(answer: (Boolean) -> Unit) {
+        cameraAnswer = answer
+        requestPermissions(arrayOf(android.Manifest.permission.CAMERA), ASK_CAMERA)
     }
 
     fun pickWallpaper(): Boolean =
@@ -493,6 +505,7 @@ class DeskActivity :
         shellChanged()
         if (darkOnResume) dark(true)
         darkOnResume = false
+        dev.omalauncher.linux.LinuxCamera.ask = ::askCamera
     }
 
     override fun onPause() {
@@ -503,6 +516,7 @@ class DeskActivity :
         main.removeCallbacks(idle)
         dark(false)
         touchpad.cancel()
+        dev.omalauncher.linux.LinuxCamera.ask = { it(false) }
     }
 
     override fun onDestroy() {
@@ -525,5 +539,6 @@ class DeskActivity :
         const val IDLE_MS = 30_000L
         const val PICK_WALLPAPER = 2
         const val ASK_MICROPHONE = 3
+        const val ASK_CAMERA = 4
     }
 }

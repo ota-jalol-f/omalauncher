@@ -146,6 +146,7 @@ class WidgetAsks(
     activity: ComponentActivity,
 ) {
     private val mic = AskPermission(activity, Manifest.permission.RECORD_AUDIO)
+    private val camera = AskPermission(activity, Manifest.permission.CAMERA)
     private val place = AskPermission(activity, Manifest.permission.ACCESS_COARSE_LOCATION, orSettings = true)
 
     private val precisePlace = AskPermission(activity, Manifest.permission.ACCESS_FINE_LOCATION, orSettings = true, with = listOf(Manifest.permission.ACCESS_COARSE_LOCATION))
@@ -167,6 +168,7 @@ class WidgetAsks(
 
     fun resumed(runtime: Runtime) {
         runtime.dictation.askMic = mic::ask
+        dev.omalauncher.linux.LinuxCamera.ask = camera::ask
         runtime.location.ask = { precise, then -> if (precise) precisePlace.ask(then) else place.ask(then) }
         runtime.location.recheck()
         runtime.calendar.ask = calendar::ask
@@ -206,6 +208,7 @@ class WidgetAsks(
 
     fun paused(runtime: Runtime) {
         runtime.dictation.askMic = null
+        dev.omalauncher.linux.LinuxCamera.ask = { it(false) }
         runtime.location.ask = null
         runtime.calendar.ask = null
         runtime.steps.ask = null

@@ -58,6 +58,7 @@ import dev.omalauncher.linux.TerminalFont
 import dev.omalauncher.linux.bundledIcons
 import dev.omalauncher.linux.defaultApps
 import dev.omalauncher.linux.LinuxAccount
+import dev.omalauncher.linux.LinuxCamera
 import dev.omalauncher.linux.appFlags
 import dev.omalauncher.linux.matches
 import dev.omalauncher.linux.run
@@ -580,6 +581,7 @@ class Runtime(
             withContext(Dispatchers.IO) {
                 VideoDecoder.start(proot.runtimeDir)
                 SoundCard.start(proot.runtimeDir)
+                LinuxCamera.start(context, proot.runtimeDir)
                 server.start()
                 proot.procShim.start()
                 openBridge.start()

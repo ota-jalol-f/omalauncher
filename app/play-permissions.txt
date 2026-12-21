@@ -8,6 +8,7 @@ android.permission.ACTIVITY_RECOGNITION
 android.permission.BLUETOOTH
 android.permission.BLUETOOTH_CONNECT
 android.permission.CALL_PHONE
+android.permission.CAMERA
 android.permission.EXPAND_STATUS_BAR
 android.permission.FOREGROUND_SERVICE
 android.permission.FOREGROUND_SERVICE_MICROPHONE

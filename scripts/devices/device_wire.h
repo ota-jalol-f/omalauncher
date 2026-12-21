@@ -26,7 +26,7 @@ struct device_frame {
     uint32_t index, flags, sequence, planes;
     int64_t seconds, micros;
     uint32_t used[DEVICE_PLANES];
-    uint32_t spare[4];
+    uint32_t length, offset, spare[2];
 };
 
 #endif
