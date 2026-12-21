@@ -21,9 +21,9 @@ class Proot(
     private val nativeDir = File(context.applicationInfo.nativeLibraryDir)
     val filesDir: File = context.filesDir
     val system = LinuxSystems.current(context)
-    val rootfs = File(filesDir, system)
+    val rootfs = File(filesDir, LinuxSystems.dir(system))
 
-    fun own(name: String) = File(filesDir, if (system == LinuxSystems.MAIN) name else "$system-$name")
+    fun own(name: String) = File(filesDir, if (system == LinuxSystems.MAIN) name else "${LinuxSystems.dir(system)}-$name")
     val tmpDir = File(filesDir, "tmp")
 
     val runtimeDir = File(filesDir, "xdg")

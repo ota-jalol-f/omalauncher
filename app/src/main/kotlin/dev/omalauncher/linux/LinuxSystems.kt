@@ -11,6 +11,8 @@ object LinuxSystems {
 
     val all = listOf(MAIN, OMARCHY)
 
+    fun dir(system: String) = if (system == MAIN) MAIN else "system-$system"
+
     fun current(context: Context): String = LauncherData.prefs(context).getString(KEY, MAIN)?.takeIf { it in all } ?: MAIN
 
     fun choose(
