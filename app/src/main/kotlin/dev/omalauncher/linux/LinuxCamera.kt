@@ -12,7 +12,6 @@ import android.hardware.camera2.CameraManager
 import android.hardware.camera2.CaptureRequest
 import android.hardware.camera2.params.OutputConfiguration
 import android.hardware.camera2.params.SessionConfiguration
-import android.hardware.display.DisplayManager
 import android.media.ImageReader
 import android.os.Handler
 import android.os.HandlerThread
@@ -20,16 +19,18 @@ import android.os.Looper
 import android.util.Log
 import android.util.Range
 import android.util.Size
-import android.view.Display
-import android.view.Surface
+import android.view.OrientationEventListener
 import androidx.annotation.Keep
 import androidx.annotation.WorkerThread
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.concurrent.Executor
+import kotlin.math.abs
 
 object LinuxCamera {
     private const val TAG = "camera"
+    private const val UNKNOWN = -1
+    private const val TURN_AFTER = 60
     private val OFFERED = listOf(Size(640, 480), Size(1280, 720), Size(1920, 1080))
 
     class Lens(
@@ -52,6 +53,17 @@ object LinuxCamera {
     private val worker by lazy { Handler(thread.looper) }
     private val main = Handler(Looper.getMainLooper())
     private val open = HashMap<Int, Shot>()
+
+    @Volatile private var upright = UNKNOWN
+    private val tilt by lazy {
+        object : OrientationEventListener(context) {
+            override fun onOrientationChanged(degrees: Int) {
+                if (degrees == ORIENTATION_UNKNOWN) return
+                val nearest = (degrees + 45) / 90 % 4 * 90
+                if (upright == UNKNOWN || abs((degrees - upright + 540) % 360 - 180) > TURN_AFTER) upright = nearest
+            }
+        }
+    }
 
     private class Shot(
         val device: CameraDevice,
@@ -137,16 +149,8 @@ object LinuxCamera {
     }
 
     private fun rotation(lens: Lens): Int {
-        val display = context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
-        val screen =
-            when (display?.rotation) {
-                Surface.ROTATION_90 -> 90
-                Surface.ROTATION_180 -> 180
-                Surface.ROTATION_270 -> 270
-                else -> 0
-            }
-        val turned = (360 - screen) % 360
-        return if (lens.facing == CameraCharacteristics.LENS_FACING_FRONT) (lens.sensor + turned) % 360 else (lens.sensor - turned + 360) % 360
+        val turned = upright.coerceAtLeast(0)
+        return if (lens.facing == CameraCharacteristics.LENS_FACING_FRONT) (lens.sensor - turned + 360) % 360 else (lens.sensor + turned) % 360
     }
 
     private fun source(
@@ -171,6 +175,7 @@ object LinuxCamera {
         end(camera)
         val lens = lenses.getOrNull(camera) ?: return
         if (!allowed()) return
+        if (open.isEmpty()) tilt.enable()
         val turn = rotation(lens)
         val size = source(lens, width, height, turn % 180 != 0)
         val reader = ImageReader.newInstance(size.width, size.height, ImageFormat.YUV_420_888, 3)
@@ -209,6 +214,7 @@ object LinuxCamera {
         }.onFailure {
             Log.w(TAG, "can't open ${lens.name}", it)
             reader.close()
+            if (open.isEmpty()) tilt.disable()
         }
         Log.i(TAG, "${lens.name}: ${size.width}x${size.height} for ${width}x$height at $fps fps, turned $turn")
     }
@@ -248,5 +254,6 @@ object LinuxCamera {
         runCatching { shot.session?.close() }
         runCatching { shot.device.close() }
         shot.reader.close()
+        if (open.isEmpty()) tilt.disable()
     }
 }
