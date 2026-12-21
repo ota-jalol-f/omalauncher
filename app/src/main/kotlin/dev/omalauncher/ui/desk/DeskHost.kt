@@ -39,7 +39,7 @@ class DeskHost(
     val agent = DeskAgent(this)
     val network = DeskNetwork(context) { screen?.networkChanged() }
     val bluetooth = DeskBluetooth(context) { screen?.bluetoothChanged() }
-    private val mouse = DeskMouse({ screen }) { prefs.pointerSpeed }
+    private val mouse = DeskMouse({ screen }) { prefs.mouseSpeed }
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val screenshots = Screenshots(this)
     var pending: Intent? = null

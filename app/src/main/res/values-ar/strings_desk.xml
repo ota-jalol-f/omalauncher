@@ -191,4 +191,5 @@
     <string name="desk_share_ask">يريد %1$s مشاركة شاشتك</string>
     <string name="desk_shell_unpaired">بدأت من حاسوب، لذا لن تعمل تلقائيًا بعد إعادة تشغيل المشغّل أو الهاتف.</string>
     <string name="desk_shell_pair_now">الإقران الآن</string>
+    <string name="desk_settings_mouse">الفأرة</string>
 </resources>

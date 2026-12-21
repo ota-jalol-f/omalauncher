@@ -38,7 +38,7 @@ internal class HardwareMice(
     ) {
         val fd = EventNode.open(path)
         if (fd < 0) return
-        val known = EventNode.describe(fd) in mice
+        val known = EventNode.describe(fd)?.split(':', limit = 3)?.take(2)?.joinToString(":") in mice && EventNode.pointer(fd)
         val refused = if (known) EventNode.grab(fd, true) else 0
         if (!known || refused != 0) {
             if (refused != 0) log("mouse $path not taken: $refused")
@@ -110,7 +110,7 @@ internal class HardwareMice(
         InputDevice.getDeviceIds().toList()
             .mapNotNull { InputDevice.getDevice(it) }
             .filter { !it.isVirtual && it.isExternal && it.supportsSource(InputDevice.SOURCE_MOUSE) && !it.supportsSource(InputDevice.SOURCE_TOUCHPAD) }
-            .map { "${it.vendorId}:${it.productId}:${it.name.map { c -> if (c.code > 126) '?' else c }.joinToString("")}" }
+            .map { "${it.vendorId}:${it.productId}" }
             .toSet()
 
     companion object {

@@ -33,6 +33,16 @@ JNIEXPORT jstring JNICALL FN(describe)(JNIEnv *env, jclass cls, jint fd) {
     return (*env)->NewStringUTF(env, out);
 }
 
+#define BIT(bits, n) ((bits)[(n) / 8] & (1 << ((n) % 8)))
+
+JNIEXPORT jboolean JNICALL FN(pointer)(JNIEnv *env, jclass cls, jint fd) {
+    (void) env; (void) cls;
+    unsigned char rel[REL_MAX / 8 + 1] = {0};
+    unsigned char key[KEY_MAX / 8 + 1] = {0};
+    if (ioctl(fd, EVIOCGBIT(EV_REL, sizeof rel), rel) < 0 || ioctl(fd, EVIOCGBIT(EV_KEY, sizeof key), key) < 0) return JNI_FALSE;
+    return BIT(rel, REL_X) && BIT(rel, REL_Y) && BIT(key, BTN_LEFT) ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT jint JNICALL FN(grab)(JNIEnv *env, jclass cls, jint fd, jboolean on) {
     (void) env; (void) cls;
     return ioctl(fd, EVIOCGRAB, on ? 1 : 0) < 0 ? -errno : 0;

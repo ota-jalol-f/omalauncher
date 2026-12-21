@@ -188,4 +188,5 @@
     <string name="desk_share_ask">%1$s quiere compartir tu pantalla</string>
     <string name="desk_shell_unpaired">Iniciado desde un ordenador, así que no volverá solo tras reiniciar el lanzador o el teléfono.</string>
     <string name="desk_shell_pair_now">Vincular ahora</string>
+    <string name="desk_settings_mouse">Ratón</string>
 </resources>

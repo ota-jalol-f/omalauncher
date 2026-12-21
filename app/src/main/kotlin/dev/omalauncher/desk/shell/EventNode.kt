@@ -5,6 +5,8 @@ internal object EventNode {
 
     @JvmStatic external fun describe(fd: Int): String?
 
+    @JvmStatic external fun pointer(fd: Int): Boolean
+
     @JvmStatic external fun grab(
         fd: Int,
         on: Boolean,

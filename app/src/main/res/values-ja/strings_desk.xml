@@ -186,4 +186,5 @@
     <string name="desk_share_ask">%1$s が画面を共有しようとしています</string>
     <string name="desk_shell_unpaired">コンピュータから起動したため、ランチャーやスマートフォンを再起動すると自動では起動しません。</string>
     <string name="desk_shell_pair_now">今すぐペアリング</string>
+    <string name="desk_settings_mouse">マウス</string>
 </resources>

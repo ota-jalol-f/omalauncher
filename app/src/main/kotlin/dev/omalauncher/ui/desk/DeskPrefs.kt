@@ -26,6 +26,10 @@ class DeskPrefs(context: Context) {
         get() = prefs.getFloat("pointer_speed", 1f)
         set(value) = prefs.edit { putFloat("pointer_speed", value) }
 
+    var mouseSpeed: Float
+        get() = prefs.getFloat("mouse_speed", 1f)
+        set(value) = prefs.edit { putFloat("mouse_speed", value) }
+
     var naturalScroll: Boolean
         get() = prefs.getBoolean("natural_scroll", true)
         set(value) = prefs.edit { putBoolean("natural_scroll", value) }

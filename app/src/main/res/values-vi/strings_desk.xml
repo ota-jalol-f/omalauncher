@@ -186,4 +186,5 @@
     <string name="desk_share_ask">%1$s muốn chia sẻ màn hình của bạn</string>
     <string name="desk_shell_unpaired">Được khởi động từ máy tính nên sẽ không tự chạy lại sau khi khởi động lại trình chạy hoặc điện thoại.</string>
     <string name="desk_shell_pair_now">Ghép nối ngay</string>
+    <string name="desk_settings_mouse">Chuột</string>
 </resources>

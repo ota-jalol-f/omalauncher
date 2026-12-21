@@ -187,4 +187,5 @@
     <string name="desk_share_ask">%1$s می‌خواهد صفحه‌تان را به اشتراک بگذارد</string>
     <string name="desk_shell_unpaired">از رایانه اجرا شده، پس پس از راه‌اندازی دوبارهٔ لانچر یا گوشی خودش بالا نمی‌آید.</string>
     <string name="desk_shell_pair_now">اکنون جفت کن</string>
+    <string name="desk_settings_mouse">ماوس</string>
 </resources>

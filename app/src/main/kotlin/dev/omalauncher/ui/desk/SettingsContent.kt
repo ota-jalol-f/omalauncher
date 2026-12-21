@@ -127,6 +127,11 @@ class SettingsContent(
             }
         }
 
+        section(R.string.desk_settings_mouse)
+        row(R.string.desk_settings_speed) {
+            slider(DeskPrefs.POINTER_SPEEDS, (prefs.mouseSpeed * 100).roundToInt()) { prefs.mouseSpeed = it / 100f }
+        }
+
         section(R.string.desk_shots)
         row(R.string.desk_shot_copies) { toggle(prefs.shotCopies) { prefs.shotCopies = it } }
         row(R.string.desk_shot_card) { toggle(prefs.shotCard) { prefs.shotCard = it } }
