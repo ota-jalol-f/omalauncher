@@ -149,4 +149,5 @@
     <string name="backup_part_linux_apps_about">你安装过的应用列表。导入后可在设置 › 软件包中重新安装。</string>
     <string name="backup_part_none">无</string>
     <string name="settings_packages_missing">缺少 %1$d 个。点按即可安装</string>
+    <string name="gamepad_key_for">按键：%1$s</string>
 </resources>

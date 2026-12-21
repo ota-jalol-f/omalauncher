@@ -248,6 +248,7 @@ case $1 in
     if [ "${2-}" = wallpaper ] && [ -f "${3-}" ]; then
       set -- desk wallpaper "$(absolute "$3")"
     fi
+    ;;
   screen)
     [ "${2-}" != shot ] || [ $# -ne 3 ] || set -- screen shot "$(absolute "$3")"
     ;;

@@ -158,4 +158,5 @@
     <string name="backup_part_linux_apps_about">eine liste der von dir installierten. einstellungen › pakete kann sie nach einem import wieder installieren.</string>
     <string name="backup_part_none">keine</string>
     <string name="settings_packages_missing">%1$d fehlen. tippe, um sie zu installieren</string>
+    <string name="gamepad_key_for">taste für %1$s</string>
 </resources>

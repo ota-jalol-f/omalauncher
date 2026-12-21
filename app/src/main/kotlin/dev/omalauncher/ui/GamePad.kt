@@ -39,6 +39,8 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import dev.omalauncher.R
 import dev.omalauncher.theme.Palette
 import kotlin.math.atan2
 import kotlin.math.hypot
@@ -392,7 +394,7 @@ private fun KeyPicker(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            BasicText("key for ${button.label}", style = Mono.copy(color = Palette.foreground, fontSize = 16.sp))
+            BasicText(stringResource(R.string.gamepad_key_for, button.label), style = Mono.copy(color = Palette.foreground, fontSize = 16.sp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for ((name, code) in KeyNames.all) {
                     val on = code == current

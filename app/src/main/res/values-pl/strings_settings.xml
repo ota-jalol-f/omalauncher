@@ -168,4 +168,5 @@
     <string name="backup_part_linux_apps_about">lista tych, które zainstalowano. ustawienia › pakiety mogą je ponownie zainstalować po imporcie.</string>
     <string name="backup_part_none">brak</string>
     <string name="settings_packages_missing">brakuje: %1$d. stuknij, aby zainstalować</string>
+    <string name="gamepad_key_for">klawisz dla %1$s</string>
 </resources>

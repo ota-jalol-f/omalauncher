@@ -63,8 +63,10 @@ object BackupContents {
                     leftOut =
                         setOf(
                             "setup_done", "linux_stopped", "home_role_asked", "gpu_wanted", "gpu_checked_build", "gpu_device",
+                            "gpu_native_checked", "linux_system", "linux_engine_burrow",
                             "strip_height_px", "strip_width_px", "pending_android_widget_id", "pending_android_widget_page",
                             "pending_android_widget_provider", "pending_android_widget_screen",
+                            "code", "out", "err",
                         ),
                 ),
             "shortcuts" to Prefs(BackupPart.Home),
@@ -76,7 +78,7 @@ object BackupContents {
             "announcements" to Prefs(BackupPart.Settings),
         )
 
-    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused", "android_app_widgets")
+    val leftOutPrefs = setOf("app_usage", "github", "link", "calls", "steps", "screen_agent", "permissions_refused", "android_app_widgets", "desk_adb", "assistant", "phone-model", "translation_warm", "speech_warm", "desk")
 
     fun savesFile(path: String): Boolean {
         if (BackupPart.entries.any { path in it.singleFiles }) return true

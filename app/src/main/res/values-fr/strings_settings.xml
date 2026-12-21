@@ -151,4 +151,5 @@
     <string name="backup_part_linux_apps_about">une liste de celles que tu as installées. réglages › paquets peut les réinstaller après un import.</string>
     <string name="backup_part_none">aucune</string>
     <string name="settings_packages_missing">%1$d manquants. touche pour les installer</string>
+    <string name="gamepad_key_for">touche pour %1$s</string>
 </resources>

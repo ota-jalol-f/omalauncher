@@ -166,4 +166,6 @@
     <string name="backup_part_linux_apps_about">a list of the ones you installed. settings › packages can install them again after an import.</string>
     <string name="backup_part_none">none</string>
     <string name="settings_packages_missing">%1$d missing. tap to install them</string>
+    <!-- %1$s: the button label -->
+    <string name="gamepad_key_for">key for %1$s</string>
 </resources>

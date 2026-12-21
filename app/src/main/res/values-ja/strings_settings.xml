@@ -149,4 +149,5 @@
     <string name="backup_part_linux_apps_about">インストールしたものの一覧。読み込み後に設定 › パッケージから入れ直せます。</string>
     <string name="backup_part_none">なし</string>
     <string name="settings_packages_missing">%1$d 個が未インストール。タップしてインストール</string>
+    <string name="gamepad_key_for">%1$s のキー</string>
 </resources>

@@ -67,7 +67,7 @@ internal class LocalModel(
 
         private const val GIGAAM_DIR = "giga-am-v4-ru-en-2026-11-28"
 
-        private const val GIGAAM_HF = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-transducer-punct-giga-am-v4-ru-en-2026-11-28/resolve/main"
+        private const val GIGAAM_HF = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-transducer-punct-giga-am-v4-ru-en-2026-11-28/resolve/963201ca6ea635f0c37efa8b1d1ab62f9b47cdb1"
 
         val GIGAAM =
             LocalModel(
@@ -99,7 +99,7 @@ internal class LocalModel(
 
         private const val SENSE_VOICE_DIR = "sense-voice-2024-07-17-int8"
 
-        private const val SENSE_VOICE_HF = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/main"
+        private const val SENSE_VOICE_HF = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/resolve/2365baeacb507f821a0c8120fcee3d484dba7a07"
 
         val SENSE_VOICE =
             LocalModel(
@@ -129,10 +129,11 @@ internal class LocalModel(
         private fun single(
             id: String,
             repo: String,
+            commit: String,
             model: Pair<Long, String>,
             tokens: Pair<Long, String>,
         ): ModelFiles {
-            val hf = "https://huggingface.co/csukuangfj/$repo/resolve/main"
+            val hf = "https://huggingface.co/csukuangfj/$repo/resolve/$commit"
             return ModelFiles(
                 id,
                 id,
@@ -152,6 +153,7 @@ internal class LocalModel(
                 single(
                     "dolphin",
                     "sherpa-onnx-dolphin-small-ctc-multi-lang-int8-2025-04-02",
+                    "c8b6689509acfcd744c04e5e169164f9ac4cae32",
                     249_658_954L to "c1afcb9265de0ebd853eb8f570b371f399a6f9b2b9af9a3cb17c2e509171e697",
                     504_662L to "c3788261a51df1899ea4b210b552cd42139204de72c0ad60f6cebb199078872e",
                 ),
@@ -167,6 +169,7 @@ internal class LocalModel(
                 single(
                     "omnilingual",
                     "sherpa-onnx-omnilingual-asr-1600-languages-300M-ctc-int8-2025-11-12",
+                    "6abf1ece20cd2308bdb7d13cd78ec1c44fa4c094",
                     365_352_120L to "e7c4e54ee4c4c47829cc6667d5d00ed8ea7bef1dcfeef0fce766f77752a2726c",
                     86_423L to "a7a044c52cb29cbe8b0dc1953e92cefd4ca16b0ed968177b6beab21f9a7d0b31",
                 ),

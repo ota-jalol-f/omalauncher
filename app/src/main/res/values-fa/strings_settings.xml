@@ -165,4 +165,5 @@
     <string name="backup_part_linux_apps_about">فهرست آن‌هایی که نصب کرده‌اید. پس از درون‌ریزی، تنظیمات › بسته‌ها می‌تواند دوباره نصبشان کند.</string>
     <string name="backup_part_none">هیچ</string>
     <string name="settings_packages_missing">%1$d مورد نصب نیست. برای نصب ضربه بزنید</string>
+    <string name="gamepad_key_for">کلید برای %1$s</string>
 </resources>

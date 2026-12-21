@@ -148,4 +148,5 @@
     <string name="backup_part_linux_apps_about">seznam těch, které máš nainstalované. nastavení › balíčky je po importu umí znovu nainstalovat.</string>
     <string name="backup_part_none">žádné</string>
     <string name="settings_packages_missing">chybí: %1$d. klepnutím je nainstaluješ</string>
+    <string name="gamepad_key_for">klávesa pro %1$s</string>
 </resources>

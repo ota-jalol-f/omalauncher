@@ -149,4 +149,5 @@
     <string name="backup_part_linux_apps_about">daftar yang kamu pasang. setelah impor, setelan › paket bisa memasangnya lagi.</string>
     <string name="backup_part_none">tidak ada</string>
     <string name="settings_packages_missing">%1$d belum terpasang. ketuk untuk memasang</string>
+    <string name="gamepad_key_for">tombol untuk %1$s</string>
 </resources>

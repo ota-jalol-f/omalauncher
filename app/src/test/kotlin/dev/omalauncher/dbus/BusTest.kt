@@ -76,7 +76,7 @@ class BusTest {
             assertTrue(server.request("org.test"))
             val client = t.connect()
             val added = LinkedBlockingQueue<Message>()
-            client.listen("type='signal',interface='org.freedesktop.DBus.ObjectManager'") { added += it }
+            client.listen("type='signal',interface='org.freedesktop.DBus.ObjectManager'") { if (it.iface == "org.freedesktop.DBus.ObjectManager") added += it }
             val listed = client.call("org.test", "/org", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects")[0] as Map<*, *>
             assertEquals(setOf(ObjectPath("/org/test")), listed.keys)
             assertEquals(Variant("s", "first"), ((listed[ObjectPath("/org/test")] as Map<*, *>)["org.test.Thing"] as Map<*, *>)["Name"])

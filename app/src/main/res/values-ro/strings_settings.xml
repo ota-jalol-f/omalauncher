@@ -147,4 +147,5 @@
     <string name="backup_part_linux_apps_about">o listă cu cele instalate de tine. setări › pachete le poate instala din nou după un import.</string>
     <string name="backup_part_none">nimic</string>
     <string name="settings_packages_missing">lipsesc: %1$d. atinge pentru a le instala</string>
+    <string name="gamepad_key_for">tastă pentru %1$s</string>
 </resources>

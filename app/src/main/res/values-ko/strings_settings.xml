@@ -165,4 +165,5 @@
     <string name="backup_part_linux_apps_about">직접 설치한 앱 목록. 가져온 뒤 설정 › 패키지에서 다시 설치할 수 있습니다.</string>
     <string name="backup_part_none">없음</string>
     <string name="settings_packages_missing">%1$d개 없음. 탭하여 설치</string>
+    <string name="gamepad_key_for">%1$s 키</string>
 </resources>

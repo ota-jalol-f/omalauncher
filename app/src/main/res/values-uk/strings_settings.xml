@@ -152,4 +152,5 @@
     <string name="backup_part_linux_apps_about">список установлених вами. після імпорту їх можна знову встановити в налаштування › пакунки.</string>
     <string name="backup_part_none">немає</string>
     <string name="settings_packages_missing">бракує: %1$d. торкніться, щоб установити</string>
+    <string name="gamepad_key_for">клавіша для %1$s</string>
 </resources>

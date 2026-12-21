@@ -154,4 +154,5 @@
     <string name="ai_voice_app_voice">原作者版</string>
     <string name="ai_voice_app_picked">使用中</string>
     <string name="ai_voice_app_pick">選擇</string>
+    <string name="gamepad_key_for">按鍵：%1$s</string>
 </resources>

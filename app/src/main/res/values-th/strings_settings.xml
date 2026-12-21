@@ -145,4 +145,5 @@
     <string name="backup_part_linux_apps_about">รายการแอปที่คุณติดตั้ง หลังนำเข้า ติดตั้งใหม่ได้ที่การตั้งค่า › แพ็กเกจ</string>
     <string name="backup_part_none">ไม่มี</string>
     <string name="settings_packages_missing">ขาด %1$d รายการ แตะเพื่อติดตั้ง</string>
+    <string name="gamepad_key_for">ปุ่มสำหรับ %1$s</string>
 </resources>

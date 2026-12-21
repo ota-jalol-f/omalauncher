@@ -150,4 +150,5 @@
     <string name="backup_part_linux_apps_about">yüklediklerinin listesi. içe aktardıktan sonra ayarlar › paketler bunları yeniden yükleyebilir.</string>
     <string name="backup_part_none">yok</string>
     <string name="settings_packages_missing">%1$d eksik. yüklemek için dokun</string>
+    <string name="gamepad_key_for">%1$s için tuş</string>
 </resources>

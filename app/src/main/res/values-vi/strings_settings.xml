@@ -164,4 +164,5 @@
     <string name="backup_part_linux_apps_about">danh sách những ứng dụng bạn đã cài. sau khi nhập, cài đặt › gói có thể cài lại.</string>
     <string name="backup_part_none">không có</string>
     <string name="settings_packages_missing">thiếu %1$d. chạm để cài</string>
+    <string name="gamepad_key_for">phím cho %1$s</string>
 </resources>

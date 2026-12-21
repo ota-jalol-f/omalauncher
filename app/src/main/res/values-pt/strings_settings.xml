@@ -151,4 +151,5 @@
     <string name="backup_part_linux_apps_about">uma lista dos que você instalou. ajustes › pacotes pode instalá-los de novo após importar.</string>
     <string name="backup_part_none">nenhum</string>
     <string name="settings_packages_missing">%1$d faltando. toque para instalar</string>
+    <string name="gamepad_key_for">tecla para %1$s</string>
 </resources>

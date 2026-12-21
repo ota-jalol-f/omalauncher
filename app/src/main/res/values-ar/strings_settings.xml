@@ -169,4 +169,5 @@
     <string name="backup_part_linux_apps_about">قائمة بما ثبّتّه. يمكن تثبيتها من جديد بعد الاستيراد من الإعدادات › الحزم.</string>
     <string name="backup_part_none">لا يوجد</string>
     <string name="settings_packages_missing">ينقص %1$d. اضغط لتثبيتها</string>
+    <string name="gamepad_key_for">مفتاح لـ %1$s</string>
 </resources>

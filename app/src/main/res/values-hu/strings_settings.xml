@@ -146,4 +146,5 @@
     <string name="backup_part_linux_apps_about">az általad telepítettek listája. importálás után a beállítások › csomagok újra telepítheti őket.</string>
     <string name="backup_part_none">nincs</string>
     <string name="settings_packages_missing">%1$d hiányzik. koppints a telepítéshez</string>
+    <string name="gamepad_key_for">billentyű ehhez: %1$s</string>
 </resources>
