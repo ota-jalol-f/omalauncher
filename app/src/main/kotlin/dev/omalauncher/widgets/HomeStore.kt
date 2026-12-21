@@ -43,7 +43,7 @@ class HomeStore(
             prefs.edit { putString(WRITTEN, hash(text)) }
             engine.androidWidgets.canonicalLayoutWritten()
             val savedIds = runCatching { Toml.parse(text) }.getOrNull()?.let { parsed ->
-                val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout::columnsOf)
+                val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout.subgrid, layout::columnsOf)
                 declaredAndroidWidgetIds(listOf(decoded.layout) + decoded.screens.filterKeys { it != Screen.MAIN }.values)
             }.orEmpty()
             engine.androidWidgets.layoutWritten(savedIds)

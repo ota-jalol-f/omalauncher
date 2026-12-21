@@ -7,13 +7,11 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.app.role.RoleManager
 import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import dev.omalauncher.system.registerNotExported
 import android.content.pm.ActivityInfo
-import android.content.Context
-import android.content.BroadcastReceiver
-import android.content.IntentFilter
+import dev.omalauncher.system.registerNotExported
 import android.os.Bundle
 import android.os.Process
 import androidx.compose.runtime.getValue
@@ -50,7 +48,6 @@ import dev.omalauncher.ui.movesFocus
 import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.home.panelOf
 import dev.omalauncher.theme.LauncherStyle
-import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.apps.widgetPickerPackage
 import dev.omalauncher.ui.SystemBarsEffect
 import dev.omalauncher.ui.applySystemBars
@@ -264,6 +261,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         screenOff?.let { runCatching { unregisterReceiver(it) } }
+        if (application is App) runtime.widgets.androidWidgets.clearViews(this)
         super.onDestroy()
     }
 
@@ -316,11 +314,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private var androidWidgetPackageReceiver: BroadcastReceiver? = null
-
-    override fun onDestroy() {
-        if (application is App) runtime.widgets.androidWidgets.clearViews(this)
-        super.onDestroy()
-    }
 
     override fun onSaveInstanceState(outState: Bundle) {
         pendingAndroidWidgetId?.let { outState.putInt(PENDING_ANDROID_WIDGET_ID, it) }
