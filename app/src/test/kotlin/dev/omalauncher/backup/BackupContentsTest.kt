@@ -38,7 +38,7 @@ class BackupContentsTest {
     @Test
     fun everyFileIsSavedOrLeftOut() {
         val found = sources.flatMap { text -> Regex("""File\((?:\w+\.)*filesDir, ("[^"]+")\)""").findAll(text).map { it.groupValues[1].trim('"') } }.toSet()
-        assertTrue("$found", "widgets" in found && "arch" in found)
+        assertTrue("$found", "widgets" in found && "home" in found)
         val saved = BackupPart.entries.flatMap { it.roots }
         assertEquals(TELL, emptySet<String>(), found - saved.toSet() - BackupContents.leftOutFiles)
     }
