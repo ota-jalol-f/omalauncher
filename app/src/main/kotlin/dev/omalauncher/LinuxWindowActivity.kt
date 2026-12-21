@@ -14,6 +14,7 @@ import android.view.SurfaceView
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -43,6 +44,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -52,6 +54,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import dev.omalauncher.ui.ExtraKeys
 import dev.omalauncher.ui.ImagePicker
+import dev.omalauncher.ui.GamePad
+import dev.omalauncher.ui.GamePadState
 import dev.omalauncher.ui.KeyboardSink
 import dev.omalauncher.theme.Style
 import dev.omalauncher.theme.LauncherStyle
@@ -328,6 +332,9 @@ private fun AppWindow(
     window: XdgToplevel,
 ) {
     var sink by remember { mutableStateOf<KeyboardSink?>(null) }
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences("launcher", Context.MODE_PRIVATE) }
+    val gamePad = remember(window.appId) { GamePadState(prefs, window.appId) }
     var surfaceView by remember { mutableStateOf<WindowSurfaceView?>(null) }
     val background = Palette.background.toArgb()
     val density = LocalDensity.current
@@ -360,7 +367,24 @@ private fun AppWindow(
                 // Over the SurfaceView, which Compose's pointer input doesn't reach.
                 Box(Modifier.fillMaxSize().linuxWindowInput(runtime.wm, window) { sink?.takeUnless { it.showing }?.show() })
                 FieldKeyboard(runtime, window, sink)
-                if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier.align(Alignment.BottomEnd)) { sink?.toggle() }
+                GamePad(gamePad, onKey = { code, down ->
+                    if (runtime.wm.focused !== window) runtime.wm.focus(window)
+                    runtime.wm.server.postInput { key(code, down) }
+                })
+                Column(Modifier.align(if (gamePad.on) Alignment.TopEnd else Alignment.BottomEnd)) {
+                    Box(
+                        Modifier
+                            .padding(start = 12.dp, top = 12.dp, end = 12.dp)
+                            .size(40.dp)
+                            .background(Palette.overlay, CircleShape)
+                            .border(1.5.dp, if (gamePad.on) Palette.accent else Palette.overlay, CircleShape)
+                            .clickable { gamePad.toggle() },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        BasicText("\u271A", style = Mono.copy(color = if (gamePad.on) Palette.accent else Palette.foreground))
+                    }
+                    if (LauncherStyle.style[Style.KEYBOARD_BUTTON]) KeyboardButton(Modifier) { sink?.toggle() }
+                }
             }
             // Only over a docked keyboard: a hardware keyboard's toolbar takes no height.
             if (keyboard > 0) ExtraKeys(runtime, Modifier.background(Palette.background))
