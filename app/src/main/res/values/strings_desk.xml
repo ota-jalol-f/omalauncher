@@ -162,12 +162,21 @@
     <string name="desk_settings_language">Language</string>
     <string name="desk_language_phone">Same as the phone</string>
     <string name="desk_settings_language_note">For the desk and for Linux programs opened after the change</string>
-    <string name="desk_settings_widgets">Widgets on the desk</string>
-    <string name="desk_settings_widgets_note">The home screen\'s widgets, at their size on the phone</string>
     <string name="desk_network_none">No connection</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Mobile data</string>
     <string name="desk_network_wired">Wired network</string>
     <string name="desk_network_settings">Network settings…</string>
     <string name="desk_network_settings_title">Network</string>
+    <string name="desk_battery_charging">Charging, %1$d%%</string>
+    <string name="desk_battery_on_battery">On battery, %1$d%%</string>
+    <string name="desk_battery_full_in">Full in %1$s</string>
+    <string name="desk_battery_lasts">Lasts about %1$s</string>
+    <string name="desk_battery_draw">Using %1$s W</string>
+    <string name="desk_battery_settings">Battery settings…</string>
+    <string name="desk_battery_title">Battery</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth is on</string>
+    <string name="desk_bluetooth_off">Bluetooth is off</string>
+    <string name="desk_bluetooth_settings">Bluetooth settings…</string>
 </resources>

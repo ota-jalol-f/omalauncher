@@ -161,12 +161,21 @@
     <string name="desk_settings_language">言語</string>
     <string name="desk_language_phone">スマートフォンと同じ</string>
     <string name="desk_settings_language_note">デスクと、変更後に開く Linux プログラムに適用</string>
-    <string name="desk_settings_widgets">デスクのウィジェット</string>
-    <string name="desk_settings_widgets_note">ホーム画面のウィジェットを、スマートフォンと同じ大きさで</string>
     <string name="desk_network_none">接続なし</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">モバイルデータ</string>
     <string name="desk_network_wired">有線ネットワーク</string>
     <string name="desk_network_settings">ネットワーク設定…</string>
     <string name="desk_network_settings_title">ネットワーク</string>
+    <string name="desk_battery_charging">充電中、%1$d%%</string>
+    <string name="desk_battery_on_battery">バッテリー駆動、%1$d%%</string>
+    <string name="desk_battery_full_in">満充電まで %1$s</string>
+    <string name="desk_battery_lasts">あと約 %1$s</string>
+    <string name="desk_battery_draw">消費電力 %1$s W</string>
+    <string name="desk_battery_settings">バッテリーの設定…</string>
+    <string name="desk_battery_title">バッテリー</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth オン</string>
+    <string name="desk_bluetooth_off">Bluetooth オフ</string>
+    <string name="desk_bluetooth_settings">Bluetooth の設定…</string>
 </resources>

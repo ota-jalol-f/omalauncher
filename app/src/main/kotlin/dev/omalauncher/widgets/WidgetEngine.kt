@@ -249,10 +249,6 @@ class WidgetEngine(
         if (n > 0) shownApps[name] = n else shownApps.remove(name)
     }
 
-    fun shownOnDesk(name: String) = appStarted(name)
-
-    fun goneFromDesk(name: String) = appStopped(name)
-
     val appCloses = MutableSharedFlow<String>(extraBufferCapacity = 4)
 
     fun apps(): List<WidgetSpec> = specs.filter { it.kind == OwlKind.App && it.program != null && !waitsForLinux(it) }
@@ -1297,7 +1293,6 @@ class WidgetEngine(
             places and states, the dock, the wallpaper, the size and the language). The user can ask you to change it:
             `omalauncher desk open <app>` (`desk apps` lists them), `desk window <id> focus|close|minimize|maximize|fullscreen`,
             `desk window <id> move <x> <y>` and `size <width> <height>`, `desk dock side|size|hide|pin|unpin`,
-            `desk widgets on|off` and `desk widget <name> on|off` (the home screen's widgets, shown at the desk's edge),
             `desk wallpaper <picture>|theme|<gradient>|#rrggbb`, `desk size <percent>`, `desk window-size <percent>` and
             `desk language <code>|phone`, which also sets LANG for Linux programs started afterwards. Each prints the desk
             again. The colors follow the launcher's theme.

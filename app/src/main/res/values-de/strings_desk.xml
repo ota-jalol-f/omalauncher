@@ -162,12 +162,21 @@
     <string name="desk_settings_language">Sprache</string>
     <string name="desk_language_phone">Wie auf dem Handy</string>
     <string name="desk_settings_language_note">Für den Schreibtisch und für Linux-Programme, die danach geöffnet werden</string>
-    <string name="desk_settings_widgets">Widgets auf dem Schreibtisch</string>
-    <string name="desk_settings_widgets_note">Die Widgets vom Startbildschirm, so groß wie auf dem Handy</string>
     <string name="desk_network_none">Keine Verbindung</string>
     <string name="desk_network_wifi">WLAN</string>
     <string name="desk_network_mobile">Mobile Daten</string>
     <string name="desk_network_wired">Kabelnetzwerk</string>
     <string name="desk_network_settings">Netzwerkeinstellungen …</string>
     <string name="desk_network_settings_title">Netzwerk</string>
+    <string name="desk_battery_charging">Wird geladen, %1$d %%</string>
+    <string name="desk_battery_on_battery">Akkubetrieb, %1$d %%</string>
+    <string name="desk_battery_full_in">Voll in %1$s</string>
+    <string name="desk_battery_lasts">Reicht etwa %1$s</string>
+    <string name="desk_battery_draw">Verbrauch %1$s W</string>
+    <string name="desk_battery_settings">Akkueinstellungen …</string>
+    <string name="desk_battery_title">Akku</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth ist an</string>
+    <string name="desk_bluetooth_off">Bluetooth ist aus</string>
+    <string name="desk_bluetooth_settings">Bluetooth-Einstellungen …</string>
 </resources>

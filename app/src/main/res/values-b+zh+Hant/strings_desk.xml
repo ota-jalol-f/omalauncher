@@ -161,12 +161,21 @@
     <string name="desk_settings_language">語言</string>
     <string name="desk_language_phone">與手機相同</string>
     <string name="desk_settings_language_note">用於桌面和變更後開啟的 Linux 程式</string>
-    <string name="desk_settings_widgets">桌面上的小工具</string>
-    <string name="desk_settings_widgets_note">主畫面上的小工具，大小與手機上相同</string>
     <string name="desk_network_none">無網路連線</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">行動數據</string>
     <string name="desk_network_wired">有線網路</string>
     <string name="desk_network_settings">網路設定…</string>
     <string name="desk_network_settings_title">網路</string>
+    <string name="desk_battery_charging">充電中，%1$d%%</string>
+    <string name="desk_battery_on_battery">使用電池，%1$d%%</string>
+    <string name="desk_battery_full_in">%1$s後充飽</string>
+    <string name="desk_battery_lasts">約可使用 %1$s</string>
+    <string name="desk_battery_draw">耗電 %1$s W</string>
+    <string name="desk_battery_settings">電池設定…</string>
+    <string name="desk_battery_title">電池</string>
+    <string name="desk_bluetooth">藍牙</string>
+    <string name="desk_bluetooth_on">藍牙已開啟</string>
+    <string name="desk_bluetooth_off">藍牙已關閉</string>
+    <string name="desk_bluetooth_settings">藍牙設定…</string>
 </resources>

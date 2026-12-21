@@ -161,12 +161,21 @@
     <string name="desk_settings_language">ภาษา</string>
     <string name="desk_language_phone">เหมือนโทรศัพท์</string>
     <string name="desk_settings_language_note">สำหรับเดสก์และโปรแกรม Linux ที่เปิดหลังการเปลี่ยน</string>
-    <string name="desk_settings_widgets">วิดเจ็ตบนเดสก์</string>
-    <string name="desk_settings_widgets_note">วิดเจ็ตจากหน้าจอหลัก ขนาดเท่าบนโทรศัพท์</string>
     <string name="desk_network_none">ไม่มีการเชื่อมต่อ</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">ข้อมูลมือถือ</string>
     <string name="desk_network_wired">เครือข่ายแบบใช้สาย</string>
     <string name="desk_network_settings">การตั้งค่าเครือข่าย…</string>
     <string name="desk_network_settings_title">เครือข่าย</string>
+    <string name="desk_battery_charging">กำลังชาร์จ %1$d%%</string>
+    <string name="desk_battery_on_battery">ใช้แบตเตอรี่ %1$d%%</string>
+    <string name="desk_battery_full_in">เต็มในอีก %1$s</string>
+    <string name="desk_battery_lasts">ใช้ได้อีกประมาณ %1$s</string>
+    <string name="desk_battery_draw">ใช้พลังงาน %1$s W</string>
+    <string name="desk_battery_settings">การตั้งค่าแบตเตอรี่…</string>
+    <string name="desk_battery_title">แบตเตอรี่</string>
+    <string name="desk_bluetooth">บลูทูธ</string>
+    <string name="desk_bluetooth_on">บลูทูธเปิดอยู่</string>
+    <string name="desk_bluetooth_off">บลูทูธปิดอยู่</string>
+    <string name="desk_bluetooth_settings">การตั้งค่าบลูทูธ…</string>
 </resources>

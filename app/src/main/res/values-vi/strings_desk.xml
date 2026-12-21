@@ -161,12 +161,21 @@
     <string name="desk_settings_language">Ngôn ngữ</string>
     <string name="desk_language_phone">Giống điện thoại</string>
     <string name="desk_settings_language_note">Cho bàn làm việc và các chương trình Linux mở sau khi đổi</string>
-    <string name="desk_settings_widgets">Tiện ích trên bàn làm việc</string>
-    <string name="desk_settings_widgets_note">Các tiện ích của màn hình chính, cùng kích thước như trên điện thoại</string>
     <string name="desk_network_none">Không có kết nối</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Dữ liệu di động</string>
     <string name="desk_network_wired">Mạng có dây</string>
     <string name="desk_network_settings">Cài đặt mạng…</string>
     <string name="desk_network_settings_title">Mạng</string>
+    <string name="desk_battery_charging">Đang sạc, %1$d%%</string>
+    <string name="desk_battery_on_battery">Đang dùng pin, %1$d%%</string>
+    <string name="desk_battery_full_in">Đầy sau %1$s</string>
+    <string name="desk_battery_lasts">Dùng được khoảng %1$s</string>
+    <string name="desk_battery_draw">Tiêu thụ %1$s W</string>
+    <string name="desk_battery_settings">Cài đặt pin…</string>
+    <string name="desk_battery_title">Pin</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth đang bật</string>
+    <string name="desk_bluetooth_off">Bluetooth đang tắt</string>
+    <string name="desk_bluetooth_settings">Cài đặt Bluetooth…</string>
 </resources>

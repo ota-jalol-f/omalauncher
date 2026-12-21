@@ -46,14 +46,6 @@ class DeskPrefs(context: Context) {
         get() = prefs.getString("power_before", null)
         set(value) = prefs.edit(commit = true) { putString("power_before", value) }
 
-    var widgets: Boolean
-        get() = prefs.getBoolean("widgets", true)
-        set(value) = prefs.edit { putBoolean("widgets", value) }
-
-    var hiddenWidgets: Set<String>
-        get() = prefs.getStringSet("hidden_widgets", null).orEmpty()
-        set(value) = prefs.edit { putStringSet("hidden_widgets", value) }
-
     var language: String
         get() = prefs.getString("language", "") ?: ""
         set(value) = prefs.edit { putString("language", value) }

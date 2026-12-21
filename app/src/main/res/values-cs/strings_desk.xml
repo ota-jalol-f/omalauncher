@@ -164,12 +164,21 @@
     <string name="desk_settings_language">Jazyk</string>
     <string name="desk_language_phone">Jako v telefonu</string>
     <string name="desk_settings_language_note">Pro plochu a programy Linuxu otevřené po změně</string>
-    <string name="desk_settings_widgets">Widgety na ploše</string>
-    <string name="desk_settings_widgets_note">Widgety z domovské obrazovky ve velikosti jako v telefonu</string>
     <string name="desk_network_none">Bez připojení</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Mobilní data</string>
     <string name="desk_network_wired">Kabelová síť</string>
     <string name="desk_network_settings">Nastavení sítě…</string>
     <string name="desk_network_settings_title">Síť</string>
+    <string name="desk_battery_charging">Nabíjí se, %1$d %%</string>
+    <string name="desk_battery_on_battery">Na baterii, %1$d %%</string>
+    <string name="desk_battery_full_in">Plně nabito za %1$s</string>
+    <string name="desk_battery_lasts">Vydrží asi %1$s</string>
+    <string name="desk_battery_draw">Spotřeba %1$s W</string>
+    <string name="desk_battery_settings">Nastavení baterie…</string>
+    <string name="desk_battery_title">Baterie</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth je zapnutý</string>
+    <string name="desk_bluetooth_off">Bluetooth je vypnutý</string>
+    <string name="desk_bluetooth_settings">Nastavení Bluetooth…</string>
 </resources>

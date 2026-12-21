@@ -163,12 +163,21 @@
     <string name="desk_settings_language">Langue</string>
     <string name="desk_language_phone">Comme sur le téléphone</string>
     <string name="desk_settings_language_note">Pour le bureau et les programmes Linux ouverts après le changement</string>
-    <string name="desk_settings_widgets">Widgets sur le bureau</string>
-    <string name="desk_settings_widgets_note">Les widgets de l\'écran d\'accueil, à leur taille sur le téléphone</string>
     <string name="desk_network_none">Aucune connexion</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Données mobiles</string>
     <string name="desk_network_wired">Réseau filaire</string>
     <string name="desk_network_settings">Réglages réseau…</string>
     <string name="desk_network_settings_title">Réseau</string>
+    <string name="desk_battery_charging">En charge, %1$d %%</string>
+    <string name="desk_battery_on_battery">Sur batterie, %1$d %%</string>
+    <string name="desk_battery_full_in">Pleine dans %1$s</string>
+    <string name="desk_battery_lasts">Tient environ %1$s</string>
+    <string name="desk_battery_draw">Consommation %1$s W</string>
+    <string name="desk_battery_settings">Réglages de la batterie…</string>
+    <string name="desk_battery_title">Batterie</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth activé</string>
+    <string name="desk_bluetooth_off">Bluetooth désactivé</string>
+    <string name="desk_bluetooth_settings">Réglages Bluetooth…</string>
 </resources>

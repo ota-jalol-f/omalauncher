@@ -166,12 +166,21 @@
     <string name="desk_settings_language">اللغة</string>
     <string name="desk_language_phone">مثل الهاتف</string>
     <string name="desk_settings_language_note">للمكتب ولبرامج Linux المفتوحة بعد التغيير</string>
-    <string name="desk_settings_widgets">الأدوات على المكتب</string>
-    <string name="desk_settings_widgets_note">أدوات الشاشة الرئيسية بحجمها على الهاتف</string>
     <string name="desk_network_none">لا يوجد اتصال</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">بيانات الجوال</string>
     <string name="desk_network_wired">شبكة سلكية</string>
     <string name="desk_network_settings">إعدادات الشبكة…</string>
     <string name="desk_network_settings_title">الشبكة</string>
+    <string name="desk_battery_charging">جارٍ الشحن، %1$d%%</string>
+    <string name="desk_battery_on_battery">على البطارية، %1$d%%</string>
+    <string name="desk_battery_full_in">يكتمل الشحن خلال %1$s</string>
+    <string name="desk_battery_lasts">يكفي نحو %1$s</string>
+    <string name="desk_battery_draw">الاستهلاك %1$s واط</string>
+    <string name="desk_battery_settings">إعدادات البطارية…</string>
+    <string name="desk_battery_title">البطارية</string>
+    <string name="desk_bluetooth">بلوتوث</string>
+    <string name="desk_bluetooth_on">البلوتوث مشغّل</string>
+    <string name="desk_bluetooth_off">البلوتوث متوقف</string>
+    <string name="desk_bluetooth_settings">إعدادات البلوتوث…</string>
 </resources>

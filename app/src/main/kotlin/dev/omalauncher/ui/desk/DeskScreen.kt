@@ -1,8 +1,5 @@
 package dev.omalauncher.ui.desk
 
-import androidx.lifecycle.setViewTreeViewModelStoreOwner
-import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import androidx.lifecycle.setViewTreeLifecycleOwner
 import android.annotation.SuppressLint
 import android.app.Presentation
 import android.content.BroadcastReceiver
@@ -52,7 +49,6 @@ class DeskScreen(
     lateinit var style: DeskStyle
     lateinit var ui: Context
         private set
-    private val lifecycle = DeskLifecycle()
     val prefs get() = host.prefs
     val apps get() = host.apps
     lateinit var root: FrameLayout
@@ -66,6 +62,7 @@ class DeskScreen(
     private lateinit var batteryGlyph: Glyph
     private lateinit var soundGlyph: Glyph
     private lateinit var networkView: ImageView
+    private lateinit var bluetoothView: ImageView
     private var volumeSlider: DeskSlider? = null
     private lateinit var language: TextView
     lateinit var dock: Dock
@@ -93,6 +90,7 @@ class DeskScreen(
     private var hiddenForDesktop: List<DeskWindow> = emptyList()
     private var batteryLevel = -1
     private var charging = false
+    private var batteryVolts = 0f
     private val batteryReceiver =
         object : BroadcastReceiver() {
             override fun onReceive(
@@ -103,6 +101,7 @@ class DeskScreen(
                 val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100)
                 batteryLevel = if (level >= 0) level * 100 / scale else -1
                 charging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                batteryVolts = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) / 1000f
                 updateStatus()
             }
         }
@@ -140,9 +139,6 @@ class DeskScreen(
                 }
             }
         root.clipChildren = false
-        root.setViewTreeLifecycleOwner(lifecycle)
-        root.setViewTreeSavedStateRegistryOwner(lifecycle)
-        root.setViewTreeViewModelStoreOwner(lifecycle)
         wallpaper = ImageView(ui).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
         root.addView(wallpaper, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         wallpaper.setOnClickListener { focusNone() }
@@ -204,12 +200,7 @@ class DeskScreen(
         root.addView(notice, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = style.dp(44) })
         if (!::cards.isInitialized) cards = NoteCards(this)
         root.addView(cards, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { setMargins(0, barHeight + style.dp(8), style.dp(10), 0) })
-        val widgets = if (prefs.widgets) DeskWidgets(this) else null
-        if (widgets != null) {
-            val side = if (prefs.dockSide == DeskPrefs.SIDE_LEFT) Gravity.END else Gravity.START
-            root.addView(widgets, root.indexOfChild(layer), FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT, side).apply { topMargin = barHeight })
-        }
-        chromeViews = listOfNotNull(snap, bar, dock, tip, notice, cards, widgets)
+        chromeViews = listOf(snap, bar, dock, tip, notice, cards)
     }
 
     private var chromeViews: List<View> = emptyList()
@@ -220,7 +211,6 @@ class DeskScreen(
         keys.active = false
         runCatching { ui.unregisterReceiver(batteryReceiver) }
         if (host.parked == null) host.parked = park()
-        lifecycle.end()
         super.onStop()
     }
 
@@ -278,6 +268,12 @@ class DeskScreen(
         networkView.setOnClickListener { networkMenu(it) }
         b.addView(networkView, LinearLayout.LayoutParams(style.dp(32), style.dp(20)))
         networkChanged()
+        bluetoothView = ImageView(ui)
+        bluetoothView.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(2))
+        style.hoverable(bluetoothView, 6f)
+        bluetoothView.setOnClickListener { bluetoothMenu(it) }
+        b.addView(bluetoothView, LinearLayout.LayoutParams(style.dp(32), style.dp(20)))
+        bluetoothChanged()
         val sound = ImageView(ui)
         soundGlyph = Glyph(Glyph.Kind.SOUND, style.text)
         sound.setImageDrawable(soundGlyph)
@@ -298,6 +294,8 @@ class DeskScreen(
         battery.setCompoundDrawables(batteryGlyph, null, null, null)
         battery.compoundDrawablePadding = style.dp(4)
         battery.setPadding(style.dp(8), 0, style.dp(8), 0)
+        style.hoverable(battery, 6f)
+        battery.setOnClickListener { batteryMenu(it) }
         b.addView(battery, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
         clock = style.text("", 12.5f, style.text, bold = true)
         clock.setPadding(style.dp(8), 0, style.dp(6), 0)
@@ -990,16 +988,10 @@ class DeskScreen(
             listOf(
                 MenuItem(ui.getString(R.string.desk_apps)) { toggleLaunchpad() },
                 MenuItem(ui.getString(R.string.desk_overview)) { openOverview() },
-                MenuItem(ui.getString(R.string.desk_wallpaper), separatorBefore = true) { showWallpapers() },
-                MenuItem(ui.getString(R.string.desk_settings)) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
+                MenuItem(ui.getString(R.string.desk_settings), separatorBefore = true) { apps.find(DeskApps.SETTINGS)?.let(::activate) },
             ),
             anchor,
         )
-
-    private fun showWallpapers() {
-        apps.find(DeskApps.SETTINGS)?.let(::activate)
-        windows.firstNotNullOfOrNull { it.content as? SettingsContent }?.showWallpapers()
-    }
 
     fun networkChanged() {
         if (!::networkView.isInitialized) return
@@ -1034,6 +1026,48 @@ class DeskScreen(
             ),
             anchorOf(v),
         )
+    }
+
+    fun bluetoothChanged() {
+        if (!::bluetoothView.isInitialized) return
+        val now = host.bluetooth.now()
+        bluetoothView.visibility = if (now.present) View.VISIBLE else View.GONE
+        bluetoothView.setImageDrawable(Glyph(Glyph.Kind.BLUETOOTH, style.text).apply { level = if (now.on) 1f else 0f })
+        bluetoothView.contentDescription = ui.getString(R.string.desk_bluetooth)
+    }
+
+    private fun bluetoothMenu(v: View) {
+        val now = host.bluetooth.now()
+        val lines = mutableListOf(MenuItem(ui.getString(if (now.on) R.string.desk_bluetooth_on else R.string.desk_bluetooth_off), enabled = false))
+        for (name in now.devices) lines += MenuItem(name, checked = true, enabled = false)
+        lines += MenuItem(ui.getString(R.string.desk_bluetooth_settings), separatorBefore = true) {
+            openAndroid("a:com.android.settings", listOf("-a", android.provider.Settings.ACTION_BLUETOOTH_SETTINGS), ui.getString(R.string.desk_bluetooth), apps.androidIcon("com.android.settings"))
+        }
+        showMenu(lines, anchorOf(v))
+    }
+
+    private fun batteryMenu(v: View) {
+        val meter = ui.getSystemService(BatteryManager::class.java)
+        val amps = meter.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW).takeIf { it != Long.MIN_VALUE && it != 0L }?.let { kotlin.math.abs(it) / 1_000_000f }
+        val left = meter.getIntProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER).takeIf { it > 0 }?.let { it / 1_000_000f }
+        val lines = mutableListOf(MenuItem(ui.getString(if (charging) R.string.desk_battery_charging else R.string.desk_battery_on_battery, batteryLevel), enabled = false))
+        val full = if (charging) meter.computeChargeTimeRemaining().takeIf { it > 0 } else null
+        val lasts = if (!charging && amps != null && left != null) (left / amps * 3_600_000).toLong() else null
+        full?.let { lines += MenuItem(ui.getString(R.string.desk_battery_full_in, duration(it)), enabled = false) }
+        lasts?.let { lines += MenuItem(ui.getString(R.string.desk_battery_lasts, duration(it)), enabled = false) }
+        if (amps != null && batteryVolts > 0) lines += MenuItem(ui.getString(R.string.desk_battery_draw, String.format(ui.resources.configuration.locales[0], "%.1f", amps * batteryVolts)), enabled = false)
+        lines += MenuItem(ui.getString(R.string.desk_battery_settings), separatorBefore = true) {
+            openAndroid("a:com.android.settings", listOf("-a", Intent.ACTION_POWER_USAGE_SUMMARY), ui.getString(R.string.desk_battery_title), apps.androidIcon("com.android.settings"))
+        }
+        showMenu(lines, anchorOf(v))
+    }
+
+    private fun duration(ms: Long): String {
+        val minutes = ms / 60_000
+        val format = android.icu.text.MeasureFormat.getInstance(ui.resources.configuration.locales[0], android.icu.text.MeasureFormat.FormatWidth.SHORT)
+        val hours = android.icu.util.Measure(minutes / 60, android.icu.util.MeasureUnit.HOUR)
+        val rest = android.icu.util.Measure(minutes % 60, android.icu.util.MeasureUnit.MINUTE)
+        return if (minutes >= 60) format.formatMeasures(hours, rest) else format.formatMeasures(rest)
     }
 
     private fun soundMenu(v: View) {

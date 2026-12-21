@@ -162,12 +162,21 @@
     <string name="desk_settings_language">Nyelv</string>
     <string name="desk_language_phone">Mint a telefonon</string>
     <string name="desk_settings_language_note">Az asztalra és a változás után megnyitott Linux-programokra</string>
-    <string name="desk_settings_widgets">Widgetek az asztalon</string>
-    <string name="desk_settings_widgets_note">A kezdőképernyő widgetjei, a telefonon látható méretben</string>
     <string name="desk_network_none">Nincs kapcsolat</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Mobiladat</string>
     <string name="desk_network_wired">Vezetékes hálózat</string>
     <string name="desk_network_settings">Hálózati beállítások…</string>
     <string name="desk_network_settings_title">Hálózat</string>
+    <string name="desk_battery_charging">Töltés, %1$d%%</string>
+    <string name="desk_battery_on_battery">Akkumulátorról, %1$d%%</string>
+    <string name="desk_battery_full_in">Teljes töltöttség: %1$s múlva</string>
+    <string name="desk_battery_lasts">Kb. %1$s üzemidő</string>
+    <string name="desk_battery_draw">Fogyasztás: %1$s W</string>
+    <string name="desk_battery_settings">Akkumulátor-beállítások…</string>
+    <string name="desk_battery_title">Akkumulátor</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">A Bluetooth be van kapcsolva</string>
+    <string name="desk_bluetooth_off">A Bluetooth ki van kapcsolva</string>
+    <string name="desk_bluetooth_settings">Bluetooth-beállítások…</string>
 </resources>

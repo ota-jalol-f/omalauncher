@@ -161,12 +161,21 @@
     <string name="desk_settings_language">Bahasa</string>
     <string name="desk_language_phone">Sama seperti ponsel</string>
     <string name="desk_settings_language_note">Untuk meja dan program Linux yang dibuka setelah perubahan</string>
-    <string name="desk_settings_widgets">Widget di meja</string>
-    <string name="desk_settings_widgets_note">Widget layar utama, seukuran di ponsel</string>
     <string name="desk_network_none">Tidak ada koneksi</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Data seluler</string>
     <string name="desk_network_wired">Jaringan kabel</string>
     <string name="desk_network_settings">Setelan jaringan…</string>
     <string name="desk_network_settings_title">Jaringan</string>
+    <string name="desk_battery_charging">Mengisi daya, %1$d%%</string>
+    <string name="desk_battery_on_battery">Pakai baterai, %1$d%%</string>
+    <string name="desk_battery_full_in">Penuh dalam %1$s</string>
+    <string name="desk_battery_lasts">Bertahan sekitar %1$s</string>
+    <string name="desk_battery_draw">Pemakaian %1$s W</string>
+    <string name="desk_battery_settings">Setelan baterai…</string>
+    <string name="desk_battery_title">Baterai</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth aktif</string>
+    <string name="desk_bluetooth_off">Bluetooth nonaktif</string>
+    <string name="desk_bluetooth_settings">Setelan Bluetooth…</string>
 </resources>

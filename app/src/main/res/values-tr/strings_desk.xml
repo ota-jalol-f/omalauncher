@@ -162,12 +162,21 @@
     <string name="desk_settings_language">Dil</string>
     <string name="desk_language_phone">Telefondakiyle aynı</string>
     <string name="desk_settings_language_note">Masaüstü ve değişiklikten sonra açılan Linux programları için</string>
-    <string name="desk_settings_widgets">Masaüstünde widget\'lar</string>
-    <string name="desk_settings_widgets_note">Ana ekrandaki widget\'lar, telefondaki boyutlarında</string>
     <string name="desk_network_none">Bağlantı yok</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Mobil veri</string>
     <string name="desk_network_wired">Kablolu ağ</string>
     <string name="desk_network_settings">Ağ ayarları…</string>
     <string name="desk_network_settings_title">Ağ</string>
+    <string name="desk_battery_charging">Şarj oluyor, %%%1$d</string>
+    <string name="desk_battery_on_battery">Pil gücünde, %%%1$d</string>
+    <string name="desk_battery_full_in">%1$s içinde dolacak</string>
+    <string name="desk_battery_lasts">Yaklaşık %1$s yeter</string>
+    <string name="desk_battery_draw">Tüketim %1$s W</string>
+    <string name="desk_battery_settings">Pil ayarları…</string>
+    <string name="desk_battery_title">Pil</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth açık</string>
+    <string name="desk_bluetooth_off">Bluetooth kapalı</string>
+    <string name="desk_bluetooth_settings">Bluetooth ayarları…</string>
 </resources>

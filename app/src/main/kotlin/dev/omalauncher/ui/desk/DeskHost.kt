@@ -38,6 +38,7 @@ class DeskHost(
     val wallpapers = DeskWallpapers(context, runtime, prefs)
     val agent = DeskAgent(this)
     val network = DeskNetwork(context) { screen?.networkChanged() }
+    val bluetooth = DeskBluetooth(context) { screen?.bluetoothChanged() }
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val screenshots = Screenshots(this)
     var pending: Intent? = null

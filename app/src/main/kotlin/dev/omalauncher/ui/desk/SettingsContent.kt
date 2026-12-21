@@ -110,27 +110,8 @@ class SettingsContent(
             }
         }
 
-        wallpapersAt = section(R.string.desk_wallpaper)
+        section(R.string.desk_wallpaper)
         column.addView(wallpapers(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = style.dp(6) })
-        row(R.string.desk_settings_widgets, s(R.string.desk_settings_widgets_note)) {
-            toggle(prefs.widgets) {
-                prefs.widgets = it
-                scroll.post {
-                    screen.resizeDesk()
-                    build()
-                }
-            }
-        }
-        if (prefs.widgets) {
-            for (item in DeskWidgets.onHome(host.runtime.widgets)) {
-                row(item.spec.name, null) {
-                    toggle(item.key !in prefs.hiddenWidgets) { on ->
-                        prefs.hiddenWidgets = if (on) prefs.hiddenWidgets - item.key else prefs.hiddenWidgets + item.key
-                        scroll.post { screen.resizeDesk() }
-                    }
-                }
-            }
-        }
 
         section(R.string.desk_settings_touchpad)
         row(R.string.desk_settings_speed) {
@@ -283,12 +264,6 @@ class SettingsContent(
         if (context !== screen.ui) return SettingsContent(screen, icon)
         build()
         return this
-    }
-
-    private var wallpapersAt: View? = null
-
-    fun showWallpapers() {
-        scroll.post { wallpapersAt?.let { scroll.smoothScrollTo(0, it.top) } }
     }
 
     private fun wallpapers(): View {

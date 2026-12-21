@@ -13,7 +13,7 @@ class Glyph(
     private val color: Int,
     private val weight: Float = 1.6f,
 ) : Drawable() {
-    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SHRINK, SCREEN_WHOLE, SELECTION, SHARE, COPY, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, DOWN, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE, WIFI, MOBILE, WIRED }
+    enum class Kind { CLOSE, MINUS, PLUS, EXPAND, SHRINK, SCREEN_WHOLE, SELECTION, SHARE, COPY, SEARCH, SOUND, GRID, FOLDER, FILE, TERMINAL, GEAR, BACK, FORWARD, UP, DOWN, BATTERY, KEYBOARD, WINDOWS, SCREEN, CHEVRON, CHECK, HOME, TRASH, DOTS, ROTATE, WIFI, MOBILE, WIRED, BLUETOOTH }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -116,6 +116,12 @@ class Glyph(
                 for (i in 0..3) {
                     val bar = RectF(4.5f + i * 4.2f, 17.5f - (i + 1) * 3.2f, 6.9f + i * 4.2f, 18.5f)
                     if (level > i / 4f) canvas.drawRoundRect(bar, 0.8f, 0.8f, fill) else p.addRoundRect(bar, 0.8f, 0.8f, Path.Direction.CW)
+                }
+            }
+            Kind.BLUETOOTH -> {
+                p.moveTo(7f, 8f); p.lineTo(16.5f, 15.5f); p.lineTo(12f, 19.5f); p.lineTo(12f, 4.5f); p.lineTo(16.5f, 8.5f); p.lineTo(7f, 16f)
+                if (level <= 0f) {
+                    p.moveTo(4f, 4f); p.lineTo(20f, 20f)
                 }
             }
             Kind.WIRED -> {

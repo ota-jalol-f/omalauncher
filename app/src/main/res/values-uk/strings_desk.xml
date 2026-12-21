@@ -164,12 +164,21 @@
     <string name="desk_settings_language">Мова</string>
     <string name="desk_language_phone">Як на телефоні</string>
     <string name="desk_settings_language_note">Для столу й програм Linux, відкритих після зміни</string>
-    <string name="desk_settings_widgets">Віджети на столі</string>
-    <string name="desk_settings_widgets_note">Віджети головного екрана, такого ж розміру, як на телефоні</string>
     <string name="desk_network_none">Немає з’єднання</string>
     <string name="desk_network_wifi">Wi-Fi</string>
     <string name="desk_network_mobile">Мобільний інтернет</string>
     <string name="desk_network_wired">Дротова мережа</string>
     <string name="desk_network_settings">Налаштування мережі…</string>
     <string name="desk_network_settings_title">Мережа</string>
+    <string name="desk_battery_charging">Заряджається, %1$d%%</string>
+    <string name="desk_battery_on_battery">Від батареї, %1$d%%</string>
+    <string name="desk_battery_full_in">До повного заряду %1$s</string>
+    <string name="desk_battery_lasts">Вистачить приблизно на %1$s</string>
+    <string name="desk_battery_draw">Споживання %1$s Вт</string>
+    <string name="desk_battery_settings">Налаштування батареї…</string>
+    <string name="desk_battery_title">Батарея</string>
+    <string name="desk_bluetooth">Bluetooth</string>
+    <string name="desk_bluetooth_on">Bluetooth увімкнено</string>
+    <string name="desk_bluetooth_off">Bluetooth вимкнено</string>
+    <string name="desk_bluetooth_settings">Налаштування Bluetooth…</string>
 </resources>

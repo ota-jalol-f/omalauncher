@@ -68,8 +68,7 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   a request to a device this phone follows, as
                                   JSON (omalauncher-sync --help lists them)
        omalauncher desk           the desk on the monitor: {monitor, language,
-                                  size, windowSize, wallpaper, widgets,
-                                  widgetList: [{name, shown}], dock: {side,
+                                  size, windowSize, wallpaper, dock: {side,
                                   size, autohide, pinned}, windows: [{id, app,
                                   title, x, y, width, height, focused,
                                   minimized, maximized, fullscreen}]}; monitor
@@ -87,10 +86,6 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
        omalauncher desk dock hide on|off
        omalauncher desk dock pin|unpin <app>
        omalauncher desk wallpaper <picture>|theme|dusk|ocean|sunset|aurora|forest|graphite|#rrggbb
-       omalauncher desk widgets on|off
-                                  the home screen's widgets on the desk
-       omalauncher desk widget <name> on|off
-                                  one of them
        omalauncher desk size <70-150>
                                   the desk's own size (bar, dock, menus), percent
        omalauncher desk window-size <50-150>
