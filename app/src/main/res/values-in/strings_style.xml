@@ -137,6 +137,9 @@
     <string name="gestures_swipe_down">geser ke bawah</string>
     <string name="gestures_double_tap">ketuk dua kali</string>
     <string name="gestures_lock">kunci layar</string>
+    <string name="gestures_recents">aplikasi yang baru dibuka</string>
+    <string name="gestures_home_button">tombol beranda di layar utama</string>
+    <string name="gestures_home_page">halaman utama</string>
     <string name="gestures_nothing">tidak ada</string>
     <string name="gestures_has_errors">%1$s (ada error)</string>
     <string name="gestures_missing">%1$s (hilang)</string>

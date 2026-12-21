@@ -172,6 +172,9 @@
     <string name="gestures_swipe_down">przesunięcie w dół</string>
     <string name="gestures_double_tap">dwukrotne dotknięcie</string>
     <string name="gestures_lock">zablokuj ekran</string>
+    <string name="gestures_recents">ostatnie aplikacje</string>
+    <string name="gestures_home_button">przycisk home na ekranie głównym</string>
+    <string name="gestures_home_page">strona główna</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">nic</string>
     <!-- %1$s is a panel's name. -->

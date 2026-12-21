@@ -135,6 +135,9 @@
     <string name="gestures_swipe_down">přejetí dolů</string>
     <string name="gestures_double_tap">dvojité klepnutí</string>
     <string name="gestures_lock">zamknout obrazovku</string>
+    <string name="gestures_recents">nedávné aplikace</string>
+    <string name="gestures_home_button">tlačítko domů na ploše</string>
+    <string name="gestures_home_page">domovská stránka</string>
     <string name="gestures_nothing">nic</string>
     <string name="gestures_has_errors">%1$s (obsahuje chyby)</string>
     <string name="gestures_missing">%1$s (chybí)</string>

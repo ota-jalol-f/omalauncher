@@ -9,5 +9,6 @@
     <string name="activity_files">Dateien</string>
     <string name="activity_voice">Sprechen</string>
     <string name="activity_settings">Einstellungen</string>
+    <string name="activity_recents">Letzte Apps</string>
     <string name="notification_listener">Omalauncher-Widgets</string>
 </resources>

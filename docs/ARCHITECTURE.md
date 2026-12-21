@@ -406,7 +406,8 @@ already open, and stays loaded while Voice is in sight.
 The app has two build flavors. `foss` (GitHub releases, F-Droid, the default)
 may do what Google Play doesn't allow: it asks for permissions Play restricts,
 like the call log. `play` is what goes on the Play Store. Apart from the
-updater (see Updates), both builds run the same code:
+updater (see Updates) and the recents screen's Shizuku client, both builds run
+the same code:
 
 - **The manifest decides.** A permission only the foss build has goes in
   `app/src/foss/AndroidManifest.xml`, which Gradle merges over the main one.
@@ -426,6 +427,14 @@ updater (see Updates), both builds run the same code:
   which fields only the foss build fills.
 - **Settings follow the manifest.** The permissions screen shows a row only for
   a permission the build declares.
+- **Shizuku is foss only.** The recent apps screen (`recents/`) lists Android's
+  tasks with their screenshots, switches to them and removes them through
+  Shizuku, which makes those calls with adb's permissions. The client is a twin
+  like the updater's: `app/src/foss/.../recents/SystemTasks.kt` (with Shizuku's
+  provider in the foss manifest) and a play one that reports
+  `TasksAccess.Unsupported`, where the screen lists the apps opened from the
+  launcher instead. Home's gestures, Super+Tab, a Quick Settings tile and a
+  shortcut (`dev.omalauncher.action.RECENTS`, for gesture apps) open it.
 
 A flavor-specific class (`app/src/foss` and `app/src/play`) is only for code
 the other build can't ship, like Play's closed-source update library.

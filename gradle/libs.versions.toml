@@ -12,6 +12,8 @@ play-app-update = "2.1.0"
 androidx-fragment = "1.9.2"
 junit = "4.13.2"
 org-json = "20261213"
+shizuku = "13.1.5"
+hiddenapibypass = "6.1"
 
 [libraries]
 libadb-android = { module = "com.github.MuntashirAkon:libadb-android", version = "3.1.1" }
@@ -29,6 +31,9 @@ commons-compress = { module = "org.apache.commons:commons-compress", version.ref
 androidx-fragment = { module = "androidx.fragment:fragment", version.ref = "androidx-fragment" }
 play-app-update = { module = "com.google.android.play:app-update", version.ref = "play-app-update" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
+hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

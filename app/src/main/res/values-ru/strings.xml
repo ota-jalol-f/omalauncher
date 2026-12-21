@@ -9,5 +9,6 @@
     <string name="activity_files">Файлы</string>
     <string name="activity_voice">Голос</string>
     <string name="activity_settings">Настройки</string>
+    <string name="activity_recents">Недавние приложения</string>
     <string name="notification_listener">Виджеты Omalauncher</string>
 </resources>

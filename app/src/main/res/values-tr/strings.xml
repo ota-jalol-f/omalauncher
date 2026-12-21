@@ -9,5 +9,6 @@
     <string name="activity_files">Dosyalar</string>
     <string name="activity_voice">Ses</string>
     <string name="activity_settings">Ayarlar</string>
+    <string name="activity_recents">Son uygulamalar</string>
     <string name="notification_listener">Omalauncher widget’ları</string>
 </resources>

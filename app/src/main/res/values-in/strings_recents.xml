@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">aplikasi yang baru dibuka</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">Aplikasi yang baru dibuka</string>
+    <string name="recents_clear_all">hapus semua</string>
+    <string name="recents_empty">tidak ada yang terbuka</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">hapus dari yang baru dibuka</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">layar terpisah</string>
+    <string name="recents_float">jendela mengambang</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">pilih aplikasi untuk ditaruh di samping %1$s</string>
+    <string name="recents_cancel">batal</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">buka %1$s saja</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">pisahkan</string>
+    <string name="recents_unsupported">versi ini menampilkan aplikasi yang kamu buka dari launcher. launcher dari GitHub atau F-Droid menampilkan semua aplikasi yang terbuka beserta screenshot, lewat Shizuku</string>
+    <string name="recents_no_shizuku">screenshot dan menutup aplikasi memerlukan Shizuku, aplikasi gratis yang memberi launcher akses adb ke aplikasi yang baru dibuka. sebelum itu, di sini tampil aplikasi yang kamu buka dari launcher</string>
+    <string name="recents_get_shizuku">dapatkan Shizuku</string>
+    <string name="recents_not_running">Shizuku tidak berjalan. jalankan di Shizuku dengan debugging nirkabel, dan ulangi setiap kali ponsel dimulai ulang. di ponsel Xiaomi, aktifkan juga debugging USB (setelan keamanan) di opsi developer</string>
+    <string name="recents_open_shizuku">buka Shizuku</string>
+    <string name="recents_needs_permission">izinkan launcher memakai Shizuku, untuk menampilkan aplikasi yang terbuka beserta screenshot dan menutupnya</string>
+    <string name="recents_allow">izinkan</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">android menolak akses ke aplikasi yang baru dibuka: %1$s</string>
+</resources>

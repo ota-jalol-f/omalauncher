@@ -171,6 +171,10 @@
     <string name="gestures_swipe_down">swipe down</string>
     <string name="gestures_double_tap">double tap</string>
     <string name="gestures_lock">lock screen</string>
+    <string name="gestures_recents">recent apps</string>
+    <!-- What pressing Android's Home button does while home already shows. -->
+    <string name="gestures_home_button">home button on home</string>
+    <string name="gestures_home_page">home page</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">nothing</string>
     <!-- %1$s is a panel's name. -->

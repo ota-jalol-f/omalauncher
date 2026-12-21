@@ -78,6 +78,10 @@ class Gestures(
         get() = LauncherStyle.style[Style.DOUBLE_TAP]
         set(choice) = style.update { it.with(Style.DOUBLE_TAP, choice) }
 
+    var homeButton: String
+        get() = LauncherStyle.style[Style.HOME_BUTTON]
+        set(choice) = style.update { it.with(Style.HOME_BUTTON, choice) }
+
     val canLock: Boolean get() = ScreenAgent.declared(context)
 
     fun forget(panel: String) {
@@ -134,6 +138,8 @@ class Gestures(
 
         fun isSystem(choice: String) = choice == NOTIFICATIONS || choice == QUICK_SETTINGS
         const val LOCK = "lock"
+        const val RECENTS = "recents"
+        const val PAGE = "page"
         private const val OLD_SWIPE_UP = "gesture_swipe_up"
         private const val MOVED = "gestures_in_style"
     }
@@ -149,6 +155,7 @@ internal fun Runtime.gestureLabel(choice: String) =
         choice == Gestures.NOTIFICATIONS -> gestures.context.getString(R.string.gestures_notifications)
         choice == Gestures.QUICK_SETTINGS -> gestures.context.getString(R.string.gestures_quick_settings)
         choice == Gestures.LOCK && gestures.canLock -> gestures.context.getString(R.string.gestures_lock)
+        choice == Gestures.RECENTS -> gestures.context.getString(R.string.gestures_recents)
         else -> widgets.panels().firstOrNull { it.file.name == choice }?.let(::panelName) ?: choice.removeSuffix(".owl")
     }
 
@@ -167,6 +174,7 @@ internal fun Runtime.doubleTapAction(
     return when {
         choice == Gestures.NONE -> null
         choice == Gestures.LOCK -> if (gestures.canLock) ({ if (!ScreenAgent.lock()) onLockOff() }) else null
+        choice == Gestures.RECENTS -> ({ openRecents() })
         else -> ({ panelOf(choice)?.let(state::openPull) })
     }
 }
@@ -256,6 +264,10 @@ internal fun Modifier.homeSwipe(
                                 state.upPanel = up
                                 HomeDrag.Drawer
                             }
+                            dy > 0f && down == Gestures.RECENTS -> {
+                                runtime.openRecents()
+                                HomeDrag.Ignored
+                            }
                             dy > 0f && Gestures.isSystem(down) -> {
                                 gestures.openSystem(down)
                                 HomeDrag.Ignored
@@ -344,7 +356,8 @@ fun GesturesScreen(
             Gestures.QUICK_SETTINGS to stringResource(R.string.gestures_quick_settings),
         )
     val upChoices = panels + listOf(nothing) + system
-    val downChoices = listOf(nothing) + system + panels
+    val recents = Gestures.RECENTS to stringResource(R.string.gestures_recents)
+    val downChoices = listOf(nothing, recents) + system + panels
     OverlayPanel(stringResource(R.string.gestures_title), onDismiss, contentWidth = ReadingWidth) {
         GestureRow(stringResource(R.string.gestures_swipe_up), upChoices, gestures.swipeUp) { gestures.swipeUp = it }
         EditPanel(runtime, gestures.swipeUp, onAgent, onShare)
@@ -355,7 +368,7 @@ fun GesturesScreen(
         ZoneRows(runtime, downChoices, Style.SWIPE_DOWN_ZONES, onAgent, onShare)
         Spacer(Modifier.height(8.dp))
         val lock = if (gestures.canLock) listOf(Gestures.LOCK to stringResource(R.string.gestures_lock)) else emptyList()
-        GestureRow(stringResource(R.string.gestures_double_tap), listOf(nothing) + lock + panels, gestures.doubleTap) { gestures.doubleTap = it }
+        GestureRow(stringResource(R.string.gestures_double_tap), listOf(nothing) + lock + listOf(recents) + panels, gestures.doubleTap) { gestures.doubleTap = it }
         if (gestures.doubleTap == Gestures.LOCK && gestures.canLock) {
             ScreenAccessRow(
                 stringResource(R.string.gestures_lock_on),
@@ -365,6 +378,12 @@ fun GesturesScreen(
             )
         }
         EditPanel(runtime, gestures.doubleTap, onAgent, onShare)
+        Spacer(Modifier.height(8.dp))
+        GestureRow(
+            stringResource(R.string.gestures_home_button),
+            listOf(Gestures.PAGE to stringResource(R.string.gestures_home_page), recents),
+            gestures.homeButton,
+        ) { gestures.homeButton = it }
         Spacer(Modifier.height(8.dp))
         BracketAction(stringResource(R.string.gestures_store), Palette.accent, Modifier.padding(start = 6.dp), onStore)
         BasicText(

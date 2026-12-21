@@ -2,6 +2,7 @@ package dev.omalauncher
 
 import androidx.annotation.MainThread
 import android.app.ActivityManager
+import dev.omalauncher.recents.taskSource
 import android.content.ComponentCallbacks
 import android.content.Context
 import android.content.res.Configuration
@@ -172,6 +173,7 @@ class Runtime(
     val linuxApps = LinuxAppCatalog(context, proot)
     val androidApps = AndroidAppCatalog(context)
     val usage = AppUsage(context)
+    val tasks by lazy { taskSource(context) }
     val themes = ThemeStore(context, proot, style, isLinux = { linux }, onConfigChanged = ::syncGuest)
     private val audio = AudioBridge(proot)
 
@@ -1032,6 +1034,10 @@ class Runtime(
 
     fun openOwlApp(name: String) {
         if (widgets.isApp(name)) InstantActivity.startInstantly(context, OwlAppActivity.intent(context, name))
+    }
+
+    fun openRecents() {
+        InstantActivity.startInstantly(context, RecentsActivity.intent(context))
     }
 
     fun openVoice() = if (assistant.replacesVoice) openAssistant() else openAuthorVoice()

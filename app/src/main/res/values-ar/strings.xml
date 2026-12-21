@@ -10,6 +10,7 @@
     <string name="activity_files">الملفات</string>
     <string name="activity_voice">الصوت</string>
     <string name="activity_settings">الإعدادات</string>
+    <string name="activity_recents">التطبيقات الأخيرة</string>
     <!-- In Android's notification access settings. -->
     <string name="notification_listener">أدوات Omalauncher</string>
 </resources>

@@ -139,6 +139,9 @@
     <string name="gestures_swipe_down">aşağı kaydır</string>
     <string name="gestures_double_tap">çift dokunma</string>
     <string name="gestures_lock">ekranı kilitle</string>
+    <string name="gestures_recents">son uygulamalar</string>
+    <string name="gestures_home_button">ana ekrandayken ana ekran düğmesi</string>
+    <string name="gestures_home_page">ana sayfa</string>
     <string name="gestures_nothing">hiçbiri</string>
     <string name="gestures_has_errors">%1$s (hatalı)</string>
     <string name="gestures_missing">%1$s (eksik)</string>

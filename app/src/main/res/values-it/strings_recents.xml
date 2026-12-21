@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">app recenti</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">App recenti</string>
+    <string name="recents_clear_all">cancella tutto</string>
+    <string name="recents_empty">niente di aperto</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">rimuovi dalle recenti</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">schermo diviso</string>
+    <string name="recents_float">finestra mobile</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">scegli l\'app da affiancare a %1$s</string>
+    <string name="recents_cancel">annulla</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">apri solo %1$s</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">separa</string>
+    <string name="recents_unsupported">questa versione elenca le app che hai aperto dal launcher. il launcher di GitHub o F-Droid mostra tutte le app aperte con uno screenshot, tramite Shizuku</string>
+    <string name="recents_no_shizuku">per gli screenshot e per chiudere le app serve Shizuku, un\'app gratuita che dà al launcher l\'accesso di adb alle app recenti. fino ad allora, qui trovi le app che hai aperto dal launcher</string>
+    <string name="recents_get_shizuku">scarica Shizuku</string>
+    <string name="recents_not_running">Shizuku non è in esecuzione. avvialo in Shizuku con il debug wireless, e di nuovo dopo ogni riavvio. sui telefoni Xiaomi, attiva anche debug USB (impostazioni di sicurezza) nelle opzioni sviluppatore</string>
+    <string name="recents_open_shizuku">apri Shizuku</string>
+    <string name="recents_needs_permission">consenti al launcher di usare Shizuku, per mostrare le app aperte con gli screenshot e chiuderle</string>
+    <string name="recents_allow">consenti</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">android ha negato le app recenti: %1$s</string>
+</resources>

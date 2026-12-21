@@ -176,6 +176,9 @@
     <string name="gestures_swipe_down">السحب للأسفل</string>
     <string name="gestures_double_tap">نقر مزدوج</string>
     <string name="gestures_lock">قفل الشاشة</string>
+    <string name="gestures_recents">التطبيقات الأخيرة</string>
+    <string name="gestures_home_button">زر الشاشة الرئيسية وأنت عليها</string>
+    <string name="gestures_home_page">الصفحة الرئيسية</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">لا شيء</string>
     <!-- %1$s is a panel's name. -->

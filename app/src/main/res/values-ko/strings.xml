@@ -10,6 +10,7 @@
     <string name="activity_files">파일</string>
     <string name="activity_voice">음성</string>
     <string name="activity_settings">설정</string>
+    <string name="activity_recents">최근 앱</string>
     <!-- In Android's notification access settings. -->
     <string name="notification_listener">Omalauncher 위젯</string>
 </resources>

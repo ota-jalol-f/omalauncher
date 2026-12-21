@@ -131,6 +131,9 @@
     <string name="gestures_swipe_down">csúsztatás lefelé</string>
     <string name="gestures_double_tap">dupla koppintás</string>
     <string name="gestures_lock">képernyő lezárása</string>
+    <string name="gestures_recents">legutóbbi alkalmazások</string>
+    <string name="gestures_home_button">kezdőlap gomb a kezdőlapon</string>
+    <string name="gestures_home_page">kezdőoldal</string>
     <string name="gestures_nothing">semmi</string>
     <string name="gestures_has_errors">%1$s (hibás)</string>
     <string name="gestures_missing">%1$s (hiányzik)</string>

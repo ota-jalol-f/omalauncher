@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recents_title">最近使用的應用程式</string>
+    <string name="recents_tile">最近使用的應用程式</string>
+    <string name="recents_clear_all">全部清除</string>
+    <string name="recents_empty">沒有開啟的應用程式</string>
+    <string name="recents_remove">從最近使用的應用程式移除</string>
+    <string name="recents_split">分割畫面</string>
+    <string name="recents_float">浮動視窗</string>
+    <string name="recents_split_pick">選擇要與 %1$s 並排顯示的應用程式</string>
+    <string name="recents_cancel">取消</string>
+    <string name="recents_open_alone">單獨開啟 %1$s</string>
+    <string name="recents_separate">分開</string>
+    <string name="recents_unsupported">此版本會列出你從啟動器開啟過的應用程式。GitHub 或 F-Droid 版啟動器可透過 Shizuku 顯示所有開啟的應用程式與螢幕截圖</string>
+    <string name="recents_no_shizuku">顯示截圖和關閉應用程式需要 Shizuku。它是一款免費應用程式，可讓啟動器以 adb 的權限存取最近使用的應用程式。在此之前，這裡會列出你從啟動器開啟過的應用程式</string>
+    <string name="recents_get_shizuku">取得 Shizuku</string>
+    <string name="recents_not_running">Shizuku 尚未執行。請在 Shizuku 中透過無線偵錯啟動，每次重新啟動手機後都需要再次啟動。在 Xiaomi 手機上，也請在開發人員選項中開啟「USB 偵錯（安全設定）」</string>
+    <string name="recents_open_shizuku">開啟 Shizuku</string>
+    <string name="recents_needs_permission">允許啟動器使用 Shizuku，以顯示開啟的應用程式與截圖並將其關閉</string>
+    <string name="recents_allow">允許</string>
+    <string name="recents_failed">android 拒絕存取最近使用的應用程式：%1$s</string>
+</resources>

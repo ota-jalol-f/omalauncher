@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">ứng dụng gần đây</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">Ứng dụng gần đây</string>
+    <string name="recents_clear_all">xóa tất cả</string>
+    <string name="recents_empty">không có gì đang mở</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">xóa khỏi mục gần đây</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">chia đôi màn hình</string>
+    <string name="recents_float">cửa sổ nổi</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">chọn ứng dụng để đặt bên cạnh %1$s</string>
+    <string name="recents_cancel">hủy</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">chỉ mở %1$s</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">tách riêng</string>
+    <string name="recents_unsupported">bản này liệt kê các ứng dụng bạn đã mở từ launcher. launcher từ GitHub hoặc F-Droid hiển thị mọi ứng dụng đang mở kèm ảnh chụp màn hình, thông qua Shizuku</string>
+    <string name="recents_no_shizuku">ảnh chụp màn hình và đóng ứng dụng cần có Shizuku, một ứng dụng miễn phí cấp cho launcher quyền truy cập của adb vào các ứng dụng gần đây. cho đến lúc đó, đây là các ứng dụng bạn đã mở từ launcher</string>
+    <string name="recents_get_shizuku">tải Shizuku</string>
+    <string name="recents_not_running">Shizuku chưa chạy. hãy khởi động nó trong Shizuku bằng gỡ lỗi không dây, và làm lại sau mỗi lần khởi động lại máy. trên điện thoại Xiaomi, hãy bật thêm gỡ lỗi USB (cài đặt bảo mật) trong tùy chọn nhà phát triển</string>
+    <string name="recents_open_shizuku">mở Shizuku</string>
+    <string name="recents_needs_permission">cho phép launcher dùng Shizuku để hiển thị các ứng dụng đang mở kèm ảnh chụp màn hình và đóng chúng</string>
+    <string name="recents_allow">cho phép</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">android đã từ chối cấp các ứng dụng gần đây: %1$s</string>
+</resources>

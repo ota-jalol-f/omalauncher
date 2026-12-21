@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">التطبيقات الأخيرة</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">التطبيقات الأخيرة</string>
+    <string name="recents_clear_all">مسح الكل</string>
+    <string name="recents_empty">لا شيء مفتوح</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">إزالة من التطبيقات الأخيرة</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">تقسيم الشاشة</string>
+    <string name="recents_float">نافذة عائمة</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">اختر التطبيق الذي تريد وضعه بجانب %1$s</string>
+    <string name="recents_cancel">إلغاء</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">فتح %1$s بمفرده</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">فصل</string>
+    <string name="recents_unsupported">يعرض هذا الإصدار التطبيقات التي فتحتها من المشغّل. أما المشغّل من GitHub أو F-Droid فيعرض كل تطبيق مفتوح مع لقطة شاشة، عبر Shizuku</string>
+    <string name="recents_no_shizuku">لقطات الشاشة وإغلاق التطبيقات تحتاج إلى Shizuku، وهو تطبيق مجاني يمنح المشغّل صلاحية adb للوصول إلى التطبيقات الأخيرة. وإلى ذلك الحين، تظهر هنا التطبيقات التي فتحتها من المشغّل</string>
+    <string name="recents_get_shizuku">احصل على Shizuku</string>
+    <string name="recents_not_running">Shizuku لا يعمل. شغّله من داخل Shizuku عبر تصحيح الأخطاء اللاسلكي، وكرّر ذلك بعد كل إعادة تشغيل. في هواتف Xiaomi، فعّل أيضًا تصحيح أخطاء USB (إعدادات الأمان) في خيارات المطورين</string>
+    <string name="recents_open_shizuku">فتح Shizuku</string>
+    <string name="recents_needs_permission">اسمح للمشغّل باستخدام Shizuku، ليعرض تطبيقاتك المفتوحة مع لقطات الشاشة ويغلقها</string>
+    <string name="recents_allow">سماح</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">رفض android طلب التطبيقات الأخيرة: ⁨%1$s⁩</string>
+</resources>

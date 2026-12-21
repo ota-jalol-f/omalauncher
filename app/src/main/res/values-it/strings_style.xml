@@ -141,6 +141,9 @@
     <string name="gestures_swipe_down">scorri verso il basso</string>
     <string name="gestures_double_tap">doppio tocco</string>
     <string name="gestures_lock">blocca schermo</string>
+    <string name="gestures_recents">app recenti</string>
+    <string name="gestures_home_button">tasto home sulla schermata home</string>
+    <string name="gestures_home_page">pagina principale</string>
     <string name="gestures_nothing">niente</string>
     <string name="gestures_has_errors">%1$s (ha errori)</string>
     <string name="gestures_missing">%1$s (manca)</string>

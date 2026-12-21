@@ -166,6 +166,9 @@
     <string name="gestures_swipe_down">vuốt xuống</string>
     <string name="gestures_double_tap">chạm hai lần</string>
     <string name="gestures_lock">khóa màn hình</string>
+    <string name="gestures_recents">ứng dụng gần đây</string>
+    <string name="gestures_home_button">nút home khi ở màn hình chính</string>
+    <string name="gestures_home_page">trang chính</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">không có gì</string>
     <!-- %1$s is a panel's name. -->

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">applis récentes</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">Applis récentes</string>
+    <string name="recents_clear_all">tout effacer</string>
+    <string name="recents_empty">rien d\'ouvert</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">retirer des récents</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">écran partagé</string>
+    <string name="recents_float">fenêtre flottante</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">choisis l\'appli à mettre à côté de %1$s</string>
+    <string name="recents_cancel">annuler</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">ouvrir uniquement %1$s</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">séparer</string>
+    <string name="recents_unsupported">cette version liste les applis que tu as ouvertes depuis le launcher. le launcher de GitHub ou F-Droid montre toutes les applis ouvertes avec une capture d\'écran, grâce à Shizuku</string>
+    <string name="recents_no_shizuku">les captures d\'écran et la fermeture des applis nécessitent Shizuku, une appli gratuite qui donne au launcher l\'accès d\'adb aux applis récentes. en attendant, voici les applis que tu as ouvertes depuis le launcher</string>
+    <string name="recents_get_shizuku">obtenir Shizuku</string>
+    <string name="recents_not_running">Shizuku n\'est pas en cours d\'exécution. démarre-le dans Shizuku avec le débogage sans fil, et à nouveau après chaque redémarrage. sur les téléphones Xiaomi, active aussi le débogage USB (paramètres de sécurité) dans les options pour les développeurs</string>
+    <string name="recents_open_shizuku">ouvrir Shizuku</string>
+    <string name="recents_needs_permission">autorise le launcher à utiliser Shizuku, pour afficher tes applis ouvertes avec des captures d\'écran et les fermer</string>
+    <string name="recents_allow">autoriser</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">android a refusé les applis récentes : %1$s</string>
+</resources>

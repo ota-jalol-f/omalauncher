@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">최근 앱</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">최근 앱</string>
+    <string name="recents_clear_all">모두 닫기</string>
+    <string name="recents_empty">열린 앱 없음</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">최근 앱에서 삭제</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">분할 화면</string>
+    <string name="recents_float">플로팅 창</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">%1$s 옆에 둘 앱을 선택하세요</string>
+    <string name="recents_cancel">취소</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">%1$s만 열기</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">분리</string>
+    <string name="recents_unsupported">이 버전은 런처에서 연 앱을 목록으로 보여 줍니다. GitHub 또는 F-Droid에서 받은 런처는 Shizuku를 통해 열려 있는 모든 앱을 스크린샷과 함께 보여 줍니다</string>
+    <string name="recents_no_shizuku">스크린샷을 보고 앱을 닫으려면 Shizuku가 필요합니다. Shizuku는 런처에 최근 앱에 대한 adb 권한을 주는 무료 앱입니다. 그전까지는 런처에서 연 앱이 여기에 표시됩니다</string>
+    <string name="recents_get_shizuku">Shizuku 설치</string>
+    <string name="recents_not_running">Shizuku가 실행 중이 아닙니다. Shizuku에서 무선 디버깅으로 시작하세요. 휴대전화를 다시 시작할 때마다 다시 해야 합니다. Xiaomi 휴대전화에서는 개발자 옵션에서 USB 디버깅(보안 설정)도 사용 설정하세요</string>
+    <string name="recents_open_shizuku">Shizuku 열기</string>
+    <string name="recents_needs_permission">열려 있는 앱을 스크린샷과 함께 보여 주고 닫을 수 있도록 런처의 Shizuku 사용을 허용하세요</string>
+    <string name="recents_allow">허용</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">Android에서 최근 앱 접근을 거부했습니다: %1$s</string>
+</resources>

@@ -129,6 +129,9 @@
     <string name="gestures_swipe_down">ปัดลง</string>
     <string name="gestures_double_tap">แตะสองครั้ง</string>
     <string name="gestures_lock">ล็อกหน้าจอ</string>
+    <string name="gestures_recents">แอปล่าสุด</string>
+    <string name="gestures_home_button">ปุ่มหน้าหลักเมื่ออยู่หน้าหลัก</string>
+    <string name="gestures_home_page">หน้าหลัก</string>
     <string name="gestures_nothing">ไม่มี</string>
     <string name="gestures_has_errors">%1$s (มีข้อผิดพลาด)</string>
     <string name="gestures_missing">%1$s (หายไป)</string>

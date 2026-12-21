@@ -10,6 +10,7 @@
     <string name="activity_files">Pliki</string>
     <string name="activity_voice">Głos</string>
     <string name="activity_settings">Ustawienia</string>
+    <string name="activity_recents">Ostatnie aplikacje</string>
     <!-- In Android's notification access settings. -->
     <string name="notification_listener">Widżety Omalauncher</string>
 </resources>

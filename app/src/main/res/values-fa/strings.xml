@@ -10,6 +10,7 @@
     <string name="activity_files">فایل‌ها</string>
     <string name="activity_voice">صدا</string>
     <string name="activity_settings">تنظیمات</string>
+    <string name="activity_recents">برنامه‌های اخیر</string>
     <!-- In Android's notification access settings. -->
     <string name="notification_listener">ابزارک‌های Omalauncher</string>
 </resources>

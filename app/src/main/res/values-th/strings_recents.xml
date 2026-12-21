@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recents_title">แอปล่าสุด</string>
+    <string name="recents_tile">แอปล่าสุด</string>
+    <string name="recents_clear_all">ล้างทั้งหมด</string>
+    <string name="recents_empty">ไม่มีแอปที่เปิดอยู่</string>
+    <string name="recents_remove">นำออกจากแอปล่าสุด</string>
+    <string name="recents_split">แบ่งหน้าจอ</string>
+    <string name="recents_float">หน้าต่างลอย</string>
+    <string name="recents_split_pick">เลือกแอปที่จะเปิดคู่กับ %1$s</string>
+    <string name="recents_cancel">ยกเลิก</string>
+    <string name="recents_open_alone">เปิด %1$s แบบเต็มจอ</string>
+    <string name="recents_separate">แยกออกจากกัน</string>
+    <string name="recents_unsupported">รุ่นนี้แสดงเฉพาะแอปที่เปิดจากลอนเชอร์ รุ่นจาก GitHub หรือ F-Droid จะแสดงทุกแอปที่เปิดอยู่พร้อมภาพหน้าจอผ่าน Shizuku</string>
+    <string name="recents_no_shizuku">การแสดงภาพหน้าจอและปิดแอปต้องใช้ Shizuku ซึ่งเป็นแอปฟรีที่ให้สิทธิ์ adb แก่ลอนเชอร์ในการเข้าถึงแอปล่าสุด ระหว่างนี้จะแสดงเฉพาะแอปที่เปิดจากลอนเชอร์</string>
+    <string name="recents_get_shizuku">รับ Shizuku</string>
+    <string name="recents_not_running">Shizuku ไม่ได้ทำงานอยู่ เปิดใน Shizuku ด้วยการแก้ไขข้อบกพร่องแบบไร้สาย และทำซ้ำหลังรีสตาร์ตทุกครั้ง สำหรับมือถือ Xiaomi ให้เปิดการแก้ไขข้อบกพร่อง USB (การตั้งค่าความปลอดภัย) ในตัวเลือกสำหรับนักพัฒนาด้วย</string>
+    <string name="recents_open_shizuku">เปิด Shizuku</string>
+    <string name="recents_needs_permission">อนุญาตให้ลอนเชอร์ใช้ Shizuku เพื่อแสดงแอปที่เปิดอยู่พร้อมภาพหน้าจอและปิดแอปได้</string>
+    <string name="recents_allow">อนุญาต</string>
+    <string name="recents_failed">android ปฏิเสธการเข้าถึงแอปล่าสุด: %1$s</string>
+</resources>

@@ -233,6 +233,9 @@ dependencies {
     implementation(libs.hiddenapibypass)
     implementation(project(":owl"))
     implementation(files(sherpaAar))
+    "fossImplementation"(libs.shizuku.api)
+    "fossImplementation"(libs.shizuku.provider)
+    "fossImplementation"(libs.hiddenapibypass)
     "playImplementation"(libs.play.app.update)
     // Play's library brings fragment 1.0.0, too old for registerForActivityResult.
     "playImplementation"(libs.androidx.fragment)

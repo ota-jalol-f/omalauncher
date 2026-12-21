@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recents_title">nedávné aplikace</string>
+    <string name="recents_tile">Nedávné aplikace</string>
+    <string name="recents_clear_all">vymazat vše</string>
+    <string name="recents_empty">nic není otevřeno</string>
+    <string name="recents_remove">odebrat z nedávných</string>
+    <string name="recents_split">rozdělená obrazovka</string>
+    <string name="recents_float">plovoucí okno</string>
+    <string name="recents_split_pick">vyberte aplikaci vedle %1$s</string>
+    <string name="recents_cancel">zrušit</string>
+    <string name="recents_open_alone">otevřít %1$s samostatně</string>
+    <string name="recents_separate">oddělit</string>
+    <string name="recents_unsupported">tato verze vypisuje aplikace otevřené z launcheru. verze z GitHubu nebo F-Droidu zobrazuje přes Shizuku všechny otevřené aplikace i se snímky obrazovky</string>
+    <string name="recents_no_shizuku">snímky obrazovky a zavírání aplikací vyžadují Shizuku, bezplatnou aplikaci, která launcheru dává přístup adb k nedávným aplikacím. do té doby se zobrazují aplikace otevřené z launcheru</string>
+    <string name="recents_get_shizuku">získat Shizuku</string>
+    <string name="recents_not_running">Shizuku neběží. spusťte jej v Shizuku přes bezdrátové ladění, a to znovu po každém restartu. na telefonech Xiaomi v možnostech pro vývojáře zapněte také Ladění USB (Nastavení zabezpečení)</string>
+    <string name="recents_open_shizuku">otevřít Shizuku</string>
+    <string name="recents_needs_permission">povolte launcheru používat Shizuku, aby mohl zobrazovat otevřené aplikace se snímky obrazovky a zavírat je</string>
+    <string name="recents_allow">povolit</string>
+    <string name="recents_failed">android odmítl nedávné aplikace: %1$s</string>
+</resources>

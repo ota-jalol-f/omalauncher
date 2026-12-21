@@ -42,6 +42,7 @@ import dev.omalauncher.ui.movesFocus
 import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.home.panelOf
 import dev.omalauncher.theme.LauncherStyle
+import dev.omalauncher.ui.home.Gestures
 import dev.omalauncher.ui.SystemBarsEffect
 import dev.omalauncher.ui.applySystemBars
 import dev.omalauncher.ui.showStatusBar
@@ -241,9 +242,12 @@ class MainActivity : ComponentActivity() {
             // Android keeps Super+Space (the Assistant on a Pixel) and Super+Enter (Home) for itself.
             KeyEvent.KEYCODE_D, KeyEvent.KEYCODE_SPACE -> state.toggle()
             KeyEvent.KEYCODE_T, KeyEvent.KEYCODE_ENTER -> runtime.terminal(null, "Terminal")
+            KeyEvent.KEYCODE_TAB -> runtime.openRecents()
             KeyEvent.KEYCODE_DPAD_DOWN ->
                 if (state.pulled != null) {
                     state.closePull()
+                } else if (runtime.gestures.swipeDown == Gestures.RECENTS) {
+                    runtime.openRecents()
                 } else if (Gestures.isSystem(runtime.gestures.swipeDown)) {
                     runtime.gestures.openSystem(runtime.gestures.swipeDown)
                 } else {

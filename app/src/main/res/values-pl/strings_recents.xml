@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">ostatnie aplikacje</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">Ostatnie aplikacje</string>
+    <string name="recents_clear_all">zamknij wszystkie</string>
+    <string name="recents_empty">nic nie jest otwarte</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">usuń z ostatnich</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">podzielony ekran</string>
+    <string name="recents_float">pływające okno</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">wybierz aplikację do wyświetlenia obok %1$s</string>
+    <string name="recents_cancel">anuluj</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">otwórz tylko %1$s</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">rozdziel</string>
+    <string name="recents_unsupported">ta wersja pokazuje listę aplikacji otwartych z launchera. launcher z GitHuba lub F-Droida pokazuje przez Shizuku każdą otwartą aplikację ze zrzutem ekranu</string>
+    <string name="recents_no_shizuku">zrzuty ekranu i zamykanie aplikacji wymagają Shizuku, darmowej aplikacji, która daje launcherowi dostęp adb do ostatnich aplikacji. do tego czasu widać tu aplikacje otwarte z launchera</string>
+    <string name="recents_get_shizuku">pobierz Shizuku</string>
+    <string name="recents_not_running">Shizuku nie działa. uruchom je w aplikacji Shizuku przez debugowanie bezprzewodowe, po każdym restarcie telefonu od nowa. na telefonach Xiaomi włącz też w opcjach programisty debugowanie USB (ustawienia zabezpieczeń)</string>
+    <string name="recents_open_shizuku">otwórz Shizuku</string>
+    <string name="recents_needs_permission">zezwól launcherowi na korzystanie z Shizuku, aby pokazywał twoje otwarte aplikacje ze zrzutami ekranu i je zamykał</string>
+    <string name="recents_allow">zezwól</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">android odmówił dostępu do ostatnich aplikacji: %1$s</string>
+</resources>

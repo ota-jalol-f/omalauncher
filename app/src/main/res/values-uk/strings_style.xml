@@ -143,6 +143,9 @@
     <string name="gestures_swipe_down">свайп униз</string>
     <string name="gestures_double_tap">подвійний дотик</string>
     <string name="gestures_lock">заблокувати екран</string>
+    <string name="gestures_recents">нещодавні додатки</string>
+    <string name="gestures_home_button">кнопка «додому» на головному екрані</string>
+    <string name="gestures_home_page">головна сторінка</string>
     <string name="gestures_nothing">нічого</string>
     <string name="gestures_has_errors">%1$s (з помилками)</string>
     <string name="gestures_missing">%1$s (немає файлу)</string>

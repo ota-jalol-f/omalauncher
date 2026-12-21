@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">letzte apps</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">Letzte Apps</string>
+    <string name="recents_clear_all">alle schließen</string>
+    <string name="recents_empty">nichts offen</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">aus den letzten apps entfernen</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">geteilter bildschirm</string>
+    <string name="recents_float">schwebendes fenster</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">wähle die app, die neben %1$s soll</string>
+    <string name="recents_cancel">abbrechen</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">nur %1$s öffnen</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">trennen</string>
+    <string name="recents_unsupported">diese version listet die apps auf, die du aus dem launcher geöffnet hast. der launcher von GitHub oder F-Droid zeigt über Shizuku jede offene app mit screenshot</string>
+    <string name="recents_no_shizuku">für screenshots und das schließen von apps braucht es Shizuku, eine kostenlose app, die dem launcher den adb-zugriff auf die letzten apps gibt. bis dahin stehen hier die apps, die du aus dem launcher geöffnet hast</string>
+    <string name="recents_get_shizuku">Shizuku holen</string>
+    <string name="recents_not_running">Shizuku läuft nicht. starte es in Shizuku mit debugging über wlan, nach jedem neustart wieder. auf Xiaomi-handys schalte in den entwickleroptionen auch USB-debugging (sicherheitseinstellungen) ein</string>
+    <string name="recents_open_shizuku">Shizuku öffnen</string>
+    <string name="recents_needs_permission">erlaube dem launcher, Shizuku zu nutzen, um deine offenen apps mit screenshots zu zeigen und sie zu schließen</string>
+    <string name="recents_allow">erlauben</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">android hat die letzten apps verweigert: %1$s</string>
+</resources>

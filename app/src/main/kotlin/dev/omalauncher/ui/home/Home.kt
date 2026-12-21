@@ -279,7 +279,13 @@ fun HomeScreen(
     val typing = terminals.active != null
     LaunchedEffect(typing) { if (!typing) terminals.keyboard?.hide() }
     DisposableEffect(state) {
-        state.onHomeAgain = { if (arrange.folder != null) arrange.folder = null else state.requestedPage = homePage() }
+        state.onHomeAgain = {
+            when {
+                arrange.folder != null -> arrange.folder = null
+                runtime.gestures.homeButton == Gestures.RECENTS -> runtime.openRecents()
+                else -> state.requestedPage = homePage()
+            }
+        }
         onDispose { state.onHomeAgain = {} }
     }
     LaunchedEffect(state.requestedPage) {

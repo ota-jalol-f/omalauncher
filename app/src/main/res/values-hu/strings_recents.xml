@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recents_title">legutóbbi alkalmazások</string>
+    <string name="recents_tile">Legutóbbi alkalmazások</string>
+    <string name="recents_clear_all">összes törlése</string>
+    <string name="recents_empty">nincs megnyitott alkalmazás</string>
+    <string name="recents_remove">eltávolítás a legutóbbiakból</string>
+    <string name="recents_split">osztott képernyő</string>
+    <string name="recents_float">lebegő ablak</string>
+    <string name="recents_split_pick">válassz alkalmazást %1$s mellé</string>
+    <string name="recents_cancel">mégse</string>
+    <string name="recents_open_alone">%1$s megnyitása önállóan</string>
+    <string name="recents_separate">szétválasztás</string>
+    <string name="recents_unsupported">ez a verzió csak a launcherből megnyitott alkalmazásokat listázza. a GitHubról vagy F-Droidról telepített változat Shizuku segítségével minden megnyitott alkalmazást megmutat képernyőképpel</string>
+    <string name="recents_no_shizuku">a képernyőképekhez és az alkalmazások bezárásához Shizuku szükséges, egy ingyenes alkalmazás, amely adb-hozzáférést ad a launchernek a legutóbbi alkalmazásokhoz. addig a launcherből megnyitott alkalmazások láthatók</string>
+    <string name="recents_get_shizuku">Shizuku letöltése</string>
+    <string name="recents_not_running">a Shizuku nem fut. indítsd el a Shizukuban vezeték nélküli hibakereséssel, minden újraindítás után újra. Xiaomi telefonokon kapcsold be az USB-hibakeresés (biztonsági beállítások) opciót is a fejlesztői beállításokban</string>
+    <string name="recents_open_shizuku">Shizuku megnyitása</string>
+    <string name="recents_needs_permission">engedélyezd a launchernek a Shizuku használatát a megnyitott alkalmazások képernyőképeinek megjelenítéséhez és bezárásához</string>
+    <string name="recents_allow">engedélyezés</string>
+    <string name="recents_failed">az android megtagadta a legutóbbi alkalmazásokat: %1$s</string>
+</resources>

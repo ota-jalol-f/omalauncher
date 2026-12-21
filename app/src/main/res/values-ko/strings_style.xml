@@ -166,6 +166,9 @@
     <string name="gestures_swipe_down">아래로 스와이프</string>
     <string name="gestures_double_tap">두 번 탭</string>
     <string name="gestures_lock">화면 잠금</string>
+    <string name="gestures_recents">최근 앱</string>
+    <string name="gestures_home_button">홈 화면에서 홈 버튼</string>
+    <string name="gestures_home_page">기본 페이지</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">없음</string>
     <!-- %1$s is a panel's name. -->

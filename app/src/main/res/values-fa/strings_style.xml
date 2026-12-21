@@ -168,6 +168,9 @@
     <string name="gestures_swipe_down">تند کشیدن به پایین</string>
     <string name="gestures_double_tap">دو ضربه</string>
     <string name="gestures_lock">قفل صفحه</string>
+    <string name="gestures_recents">برنامه‌های اخیر</string>
+    <string name="gestures_home_button">دکمه خانه در صفحه اصلی</string>
+    <string name="gestures_home_page">صفحه اصلی</string>
     <!-- What a swipe opens when it opens no panel. -->
     <string name="gestures_nothing">هیچ‌چیز</string>
     <!-- %1$s is a panel's name. -->

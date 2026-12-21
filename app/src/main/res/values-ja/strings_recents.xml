@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The recent apps screen (recents/RecentsScreen.kt). -->
+    <string name="recents_title">最近のアプリ</string>
+    <!-- The Quick Settings tile and the shortcut that open it, shown by Android, so capitalized. -->
+    <string name="recents_tile">最近のアプリ</string>
+    <string name="recents_clear_all">すべて消去</string>
+    <string name="recents_empty">開いているアプリはありません</string>
+    <!-- A screen reader's action on a card; swiping it up does the same. -->
+    <string name="recents_remove">最近のアプリから削除</string>
+    <!-- The menu of a card, from a tap on its name or a long press on it. -->
+    <string name="recents_split">分割画面</string>
+    <string name="recents_float">フローティング ウィンドウ</string>
+    <!-- After "split screen" on one card; %1$s is that app's name. -->
+    <string name="recents_split_pick">%1$s と並べるアプリを選択してください</string>
+    <string name="recents_cancel">キャンセル</string>
+    <!-- The menu of a split screen pair's card. %1$s is one of the two apps' names. -->
+    <string name="recents_open_alone">%1$s だけを開く</string>
+    <!-- Shows the pair as two cards again, without opening either. -->
+    <string name="recents_separate">別々にする</string>
+    <string name="recents_unsupported">このビルドでは、ランチャーから開いたアプリを一覧表示します。GitHub や F-Droid 版のランチャーなら、Shizuku を使って開いているすべてのアプリをスクリーンショット付きで表示します</string>
+    <string name="recents_no_shizuku">スクリーンショットの表示とアプリの終了には Shizuku が必要です。Shizuku は、最近のアプリへの adb のアクセス権をランチャーに与える無料アプリです。それまでは、ランチャーから開いたアプリを一覧表示します</string>
+    <string name="recents_get_shizuku">Shizuku を入手</string>
+    <string name="recents_not_running">Shizuku が起動していません。Shizuku でワイヤレス デバッグを使って起動してください。再起動のたびに必要です。Xiaomi の端末では、開発者向けオプションの USB デバッグ（セキュリティ設定）もオンにしてください</string>
+    <string name="recents_open_shizuku">Shizuku を開く</string>
+    <string name="recents_needs_permission">開いているアプリをスクリーンショット付きで表示して終了できるように、ランチャーに Shizuku の使用を許可してください</string>
+    <string name="recents_allow">許可</string>
+    <!-- %1$s is Android's error, in English. -->
+    <string name="recents_failed">android が最近のアプリへのアクセスを拒否しました：%1$s</string>
+</resources>

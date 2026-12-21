@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_recents"
+        android:shortcutId="recents"
+        android:shortcutShortLabel="@string/recents_tile">
+        <intent
+            android:action="dev.omalauncher.action.RECENTS"
+            android:targetClass="dev.omalauncher.RecentsActivity"
+            android:targetPackage="dev.omalauncher" />
+    </shortcut>
+</shortcuts>

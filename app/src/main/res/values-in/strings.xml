@@ -9,5 +9,6 @@
     <string name="activity_files">File</string>
     <string name="activity_voice">Suara</string>
     <string name="activity_settings">Setelan</string>
+    <string name="activity_recents">Aplikasi yang baru dibuka</string>
     <string name="notification_listener">Widget Omalauncher</string>
 </resources>
