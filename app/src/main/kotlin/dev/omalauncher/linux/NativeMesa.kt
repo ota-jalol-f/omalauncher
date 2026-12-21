@@ -31,7 +31,7 @@ internal object NativeMesa {
     }
 
     const val PROBE =
-        "{ vk=\$(timeout 60 vulkaninfo --summary 2>&1); echo \"\$vk\" | grep -E 'deviceName|driverID'; " +
+        "{ vk=\$(env -u DISPLAY -u WAYLAND_DISPLAY timeout 60 vulkaninfo --summary 2>&1); echo \"\$vk\" | grep -E 'deviceName|driverID'; " +
             "echo \"\$vk\" | grep -q DRIVER_ID_MESA_TURNIP || { echo \"\$vk\" | tail -4; false; }; } && { " +
             "{ timeout 60 eglinfo -B -p wayland 2>/dev/null | grep 'renderer: zink' || { echo 'OpenGL: windows get no GPU'; false; }; }; }"
 }

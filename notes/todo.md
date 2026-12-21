@@ -129,6 +129,11 @@
       с `SYSTEMD_OFFLINE=1`, как в chroot их ISO. Пропущены два шага, которым нужно ядро с root: `snapper.sh` (btrfs) и
       `firewall.sh` (netfilter). Стоковый pacman.conf Omarchy (песочница, DownloadUser) под Burrow работает.
 - [ ] На странице Linux установленная Omarchy подписана «arch linux».
+- [ ] Chrome (Omarchy): WebGL 1.0 есть, WebGL 2.0 нет, хотя zink даёт OpenGL 4.6 — проверить ANGLE и список блокировок
+      Chrome (`chrome://gpu`). Web Bluetooth — через BlueZ поверх Android (BLE у Android для приложений есть). Web NFC в
+      настольном Chrome не реализован вовсе.
+- [ ] На Omarchy лаунчер ставит пакеты через `pacman -Syu`, а страж Omarchy (`00-omarchy-update-guard.hook`) прерывает
+      прямые обновления. На Omarchy ставить пакеты её способом (`omarchy-pkg-add`), обновлять через `omarchy update`.
 - [ ] Сетевой слой в прослойке (большая задача, «в идеальном мире»): USB-Ethernet и другие USB-сетевые карты через
       Android USB Host API (без root) с драйвером в нашем слое, в Linux видны как `eth1`, `eth2`; Burrow эмулирует netlink
       (`ip link`, `ip addr`), сырые сокеты (`tcpdump`), пересылку между интерфейсами. Туда же nftables для ufw (сейчас шаг
