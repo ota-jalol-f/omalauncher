@@ -195,4 +195,6 @@
     <string name="desk_service_unpaired">Службу вікон треба один раз сполучити</string>
     <string name="desk_service_off">Служба вікон не запущена</string>
     <string name="desk_service_about">Підключіть телефон до монітора через USB-C, і на ньому відкриється робочий стіл. Служба вікон відкриває там Android-застосунки у вікнах.</string>
+    <string name="desk_privacy_camera">Камера увімкнена</string>
+    <string name="desk_privacy_microphone">Мікрофон увімкнено</string>
 </resources>

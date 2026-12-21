@@ -192,4 +192,6 @@
     <string name="desk_service_unpaired">窗口服务需要配对一次</string>
     <string name="desk_service_off">窗口服务未运行</string>
     <string name="desk_service_about">用 USB-C 将手机连接到显示器，显示器上就会打开桌面。窗口服务让 Android 应用在桌面上以窗口打开。</string>
+    <string name="desk_privacy_camera">摄像头已开启</string>
+    <string name="desk_privacy_microphone">麦克风已开启</string>
 </resources>

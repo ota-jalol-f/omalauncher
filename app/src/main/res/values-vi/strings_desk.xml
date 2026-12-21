@@ -192,4 +192,6 @@
     <string name="desk_service_unpaired">Dịch vụ cửa sổ cần ghép nối một lần</string>
     <string name="desk_service_off">Dịch vụ cửa sổ đang tắt</string>
     <string name="desk_service_about">Nối điện thoại với màn hình qua USB-C và màn hình làm việc sẽ mở ra. Dịch vụ cửa sổ mở ứng dụng Android trong cửa sổ trên đó.</string>
+    <string name="desk_privacy_camera">Camera đang bật</string>
+    <string name="desk_privacy_microphone">Micrô đang bật</string>
 </resources>

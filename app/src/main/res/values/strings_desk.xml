@@ -193,4 +193,6 @@
     <string name="desk_service_unpaired">Window service needs pairing once</string>
     <string name="desk_service_off">Window service is off</string>
     <string name="desk_service_about">Connect the phone to a monitor by USB-C and a desktop opens there. The window service lets Android apps open in windows on it.</string>
+    <string name="desk_privacy_camera">Camera is on</string>
+    <string name="desk_privacy_microphone">Microphone is on</string>
 </resources>

@@ -195,4 +195,6 @@
     <string name="desk_service_unpaired">Службе окон нужно один раз выполнить сопряжение</string>
     <string name="desk_service_off">Служба окон не запущена</string>
     <string name="desk_service_about">Подключите телефон к монитору по USB-C, и на нём откроется рабочий стол. Служба окон открывает на нём Android-приложения в окнах.</string>
+    <string name="desk_privacy_camera">Камера включена</string>
+    <string name="desk_privacy_microphone">Микрофон включён</string>
 </resources>

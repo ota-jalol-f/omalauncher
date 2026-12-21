@@ -194,4 +194,6 @@
     <string name="desk_service_unpaired">O serviço de janelas precisa ser pareado uma vez</string>
     <string name="desk_service_off">O serviço de janelas está desligado</string>
     <string name="desk_service_about">Ligue o telefone a um monitor por USB-C e uma mesa abre nele. O serviço de janelas abre ali os apps Android em janelas.</string>
+    <string name="desk_privacy_camera">Câmera ligada</string>
+    <string name="desk_privacy_microphone">Microfone ligado</string>
 </resources>

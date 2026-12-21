@@ -63,6 +63,7 @@ class DeskScreen(
     private lateinit var soundGlyph: Glyph
     private lateinit var networkView: ImageView
     private lateinit var bluetoothView: ImageView
+    private lateinit var privacyView: TextView
     private lateinit var shareView: TextView
     private var volumeSlider: DeskSlider? = null
     private lateinit var language: TextView
@@ -269,6 +270,12 @@ class DeskScreen(
         shareView.visibility = View.GONE
         shareView.setOnClickListener { v -> showMenu(listOf(MenuItem(ui.getString(R.string.desk_share_stop)) { host.runtime.screenShare.stopAll() }), anchorOf(v)) }
         b.addView(shareView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
+        privacyView = style.text("", 11f, style.text)
+        privacyView.setPadding(style.dp(6), 0, style.dp(6), 0)
+        style.hoverable(privacyView, 6f)
+        privacyView.setOnClickListener { privacyMenu(it) }
+        b.addView(privacyView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
+        privacyChanged()
         networkView = ImageView(ui)
         networkView.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(2))
         style.hoverable(networkView, 6f)
@@ -1045,6 +1052,31 @@ class DeskScreen(
         )
     }
 
+    fun privacyChanged() {
+        if (!::privacyView.isInitialized) return
+        val privacy = host.privacy
+        val dots = android.text.SpannableStringBuilder()
+        fun dot(color: Int) {
+            if (dots.isNotEmpty()) dots.append(' ')
+            dots.append("●", android.text.style.ForegroundColorSpan(color), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        if (privacy.camera) dot(CAMERA_DOT)
+        if (privacy.microphone) dot(MICROPHONE_DOT)
+        privacyView.text = dots
+        privacyView.visibility = if (dots.isEmpty()) View.GONE else View.VISIBLE
+        privacyView.contentDescription = privacyLines().joinToString(", ")
+    }
+
+    private fun privacyLines() =
+        listOfNotNull(
+            ui.getString(R.string.desk_privacy_camera).takeIf { host.privacy.camera },
+            ui.getString(R.string.desk_privacy_microphone).takeIf { host.privacy.microphone },
+        )
+
+    private fun privacyMenu(v: View) {
+        showMenu(privacyLines().map { MenuItem(it, enabled = false) }, anchorOf(v))
+    }
+
     fun bluetoothChanged() {
         if (!::bluetoothView.isInitialized) return
         val now = host.bluetooth.now()
@@ -1478,6 +1510,8 @@ class DeskScreen(
 
     companion object {
         private const val CLEAN_FRAMES = 4
+        private const val CAMERA_DOT = 0xFF34C759.toInt()
+        private const val MICROPHONE_DOT = 0xFFFF9F0A.toInt()
         private val SHOT_KEYS = setOf(KeyEvent.KEYCODE_4, KeyEvent.KEYCODE_5, KeyEvent.KEYCODE_S)
         const val DESK_DEVICE = 0
         const val SWITCHER_TALLEST = 0.2f

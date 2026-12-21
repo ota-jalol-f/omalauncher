@@ -192,4 +192,6 @@
     <string name="desk_service_unpaired">Layanan jendela perlu dipasangkan sekali</string>
     <string name="desk_service_off">Layanan jendela mati</string>
     <string name="desk_service_about">Hubungkan ponsel ke monitor lewat USB-C dan desktop akan terbuka di sana. Layanan jendela membuka aplikasi Android dalam jendela.</string>
+    <string name="desk_privacy_camera">Kamera aktif</string>
+    <string name="desk_privacy_microphone">Mikrofon aktif</string>
 </resources>

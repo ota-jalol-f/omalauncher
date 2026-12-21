@@ -194,4 +194,6 @@
     <string name="desk_service_unpaired">Il servizio finestre va associato una volta</string>
     <string name="desk_service_off">Il servizio finestre è spento</string>
     <string name="desk_service_about">Collega il telefono a un monitor via USB-C e lì si apre un desktop. Il servizio finestre apre le app Android in finestre.</string>
+    <string name="desk_privacy_camera">Fotocamera attiva</string>
+    <string name="desk_privacy_microphone">Microfono attivo</string>
 </resources>

@@ -39,6 +39,7 @@ class DeskHost(
     val agent = DeskAgent(this)
     val network = DeskNetwork(context) { screen?.networkChanged() }
     val bluetooth = DeskBluetooth(context) { screen?.bluetoothChanged() }
+    val privacy = DeskPrivacy(context) { screen?.privacyChanged() }
     private val mouse = DeskMouse({ screen }) { prefs.mouseSpeed }
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val serviceChanges = kotlinx.coroutines.flow.MutableStateFlow(0)
