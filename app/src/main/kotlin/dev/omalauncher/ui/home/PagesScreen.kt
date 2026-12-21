@@ -60,7 +60,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import dev.omalauncher.R
 import dev.omalauncher.Runtime
-import dev.omalauncher.theme.LauncherStyle
 import dev.omalauncher.widgets.HomeItem
 import dev.omalauncher.widgets.WidgetItem
 import dev.omalauncher.widgets.WidgetSpec

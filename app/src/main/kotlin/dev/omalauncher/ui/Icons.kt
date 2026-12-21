@@ -129,6 +129,9 @@ object Icons {
     val Gear: Painter
         @Composable get() = painter(SmoothIcons.Gear, "gear")
 
+    val Home: Painter
+        @Composable get() = rememberVectorPainter(SmoothIcons.Home)
+
     val Folder: Painter
         @Composable get() = painter(SmoothIcons.Folder, "folder")
 

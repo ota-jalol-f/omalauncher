@@ -496,7 +496,17 @@ class Bootstrap(
         try {
             checkCancelled()
             if (conn.responseCode !in 200..299) error(text(R.string.linux_error_http, conn.responseCode))
-            return conn.inputStream.use { it.readNBytes(MAX_SIGNATURE + 1) }.also { check(it.size <= MAX_SIGNATURE) { "signature too large" } }
+            val out = java.io.ByteArrayOutputStream()
+            conn.inputStream.use { input ->
+                val buf = ByteArray(4096)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    check(out.size() <= MAX_SIGNATURE) { "signature too large" }
+                }
+            }
+            return out.toByteArray()
         } finally {
             connection = null
             conn.disconnect()

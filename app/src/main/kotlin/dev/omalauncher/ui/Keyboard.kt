@@ -345,13 +345,6 @@ class KeyboardSink(
 
     override fun getAccessibilityClassName(): CharSequence = EditText::class.java.name
 
-    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
-        super.onInitializeAccessibilityNodeInfo(info)
-        info.isEditable = softKeyboard
-        info.text = lastTyped
-        info.setTextSelection(lastTyped.length, lastTyped.length)
-    }
-
     private val subtypeObserver =
         object : ContentObserver(Handler(Looper.getMainLooper())) {
             override fun onChange(selfChange: Boolean) {
@@ -398,6 +391,8 @@ class KeyboardSink(
         info.isEditable = true
         info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_TEXT)
         AccessibilityNodeInfoCompat.wrap(info).addAction(AccessibilityActionCompat.ACTION_IME_ENTER)
+        info.text = lastTyped
+        info.setTextSelection(lastTyped.length, lastTyped.length)
     }
 
     override fun performAccessibilityAction(

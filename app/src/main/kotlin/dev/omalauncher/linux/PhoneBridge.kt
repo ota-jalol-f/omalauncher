@@ -182,7 +182,7 @@ class PhoneBridge(
     ) {
         val result =
             when (reply) {
-                is Answer.Ok -> "ok"
+                is Answer.Ok, is Answer.OkJson -> "ok"
                 is Answer.Denied -> "denied"
                 is Answer.Error -> "error"
                 is Answer.Usage -> "usage"

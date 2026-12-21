@@ -25,7 +25,7 @@ import dev.omalauncher.linux.AgentStore
 import dev.omalauncher.linux.Proot
 import dev.omalauncher.voice.Speaker
 import dev.omalauncher.voice.VOICE_LINKS
-import dev.omalauncher.voice.VoiceSession
+import dev.omalauncher.voice.YesNo
 import dev.omalauncher.widgets.render.Markdown
 import dev.omalauncher.widgets.render.MarkdownLook
 import dev.omalauncher.widgets.runtime.AgentChat
@@ -242,8 +242,8 @@ class Assistant(
         said: String,
     ) = when {
         ask.question != null -> r.answer(ask.id, true, said)
-        VoiceSession.YES.containsMatchIn(said) -> r.answer(ask.id, true)
-        VoiceSession.NO.matches(said) -> r.answer(ask.id, false)
+        YesNo.YES.containsMatchIn(said) -> r.answer(ask.id, true)
+        YesNo.NO.matches(said) -> r.answer(ask.id, false)
         else -> r.answer(ask.id, false, said)
     }
 
