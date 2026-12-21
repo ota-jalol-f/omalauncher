@@ -41,7 +41,7 @@ class DeskHost(
     val network = DeskNetwork(context) { screen?.networkChanged() }
     val bluetooth = DeskBluetooth(context) { screen?.bluetoothChanged() }
     val privacy = DeskPrivacy(context) { screen?.privacyChanged() }
-    val defaults by lazy { dev.omalauncher.linux.LinuxDefaults(runtime.proot) }
+    val defaults by lazy { dev.omalauncher.linux.LinuxDefaults(runtime.proot, runtime::launchApp) }
     private val mouse = DeskMouse({ screen }, { prefs.mouseSpeed }) { prefs.mouseAcceleration }
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val serviceChanges = kotlinx.coroutines.flow.MutableStateFlow(0)

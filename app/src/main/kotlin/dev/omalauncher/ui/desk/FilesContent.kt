@@ -346,7 +346,7 @@ class FilesContent(
         if (guest == null || !screen.host.runtime.linuxReady) return openOnPhone(item)
         screen.host.scope.launch {
             val handler = defaults.handler(defaults.type(guest))
-            if (handler != null) defaults.open(handler.entry, guest) else openOnPhone(item)
+            if (handler != null) defaults.open(handler, guest) else openOnPhone(item)
         }
     }
 
@@ -377,10 +377,8 @@ class FilesContent(
             done(
                 apps.map { app ->
                     MenuItem(app.name, checked = always && app.entry == current) {
-                        screen.host.scope.launch {
-                            if (always) defaults.choose(type, app.entry)
-                            defaults.open(app.entry, guest)
-                        }
+                        defaults.open(app, guest)
+                        if (always) screen.host.scope.launch { defaults.choose(type, app.entry) }
                     }
                 } +
                     MenuItem(context.getString(R.string.desk_files_android_app), separatorBefore = apps.isNotEmpty(), checked = always && current == null) {
