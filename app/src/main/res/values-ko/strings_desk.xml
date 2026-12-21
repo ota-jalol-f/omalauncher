@@ -178,4 +178,10 @@
     <string name="desk_bluetooth_on">블루투스 켜짐</string>
     <string name="desk_bluetooth_off">블루투스 꺼짐</string>
     <string name="desk_bluetooth_settings">블루투스 설정…</string>
+    <string name="desk_share_someone">Linux 프로그램</string>
+    <string name="desk_share_allow">화면 공유</string>
+    <string name="desk_share_deny">공유 안 함</string>
+    <string name="desk_share_on">공유 중</string>
+    <string name="desk_share_stop">공유 중지</string>
+    <string name="desk_share_ask">%1$s에서 화면을 공유하려고 합니다</string>
 </resources>

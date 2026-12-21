@@ -109,6 +109,19 @@ class ShellLink {
             it.writeInt(dpi)
         }) { it.readInt() } ?: -1
 
+    fun mirror(
+        surface: Surface,
+        width: Int,
+        height: Int,
+        source: Int,
+    ): Int =
+        call(DeskProtocol.MIRROR, false, {
+            surface.writeToParcel(it, 0)
+            it.writeInt(width)
+            it.writeInt(height)
+            it.writeInt(source)
+        }) { it.readInt() } ?: -1
+
     fun surface(
         display: Int,
         surface: Surface?,

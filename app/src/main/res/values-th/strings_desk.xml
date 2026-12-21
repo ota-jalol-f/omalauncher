@@ -178,4 +178,10 @@
     <string name="desk_bluetooth_on">บลูทูธเปิดอยู่</string>
     <string name="desk_bluetooth_off">บลูทูธปิดอยู่</string>
     <string name="desk_bluetooth_settings">การตั้งค่าบลูทูธ…</string>
+    <string name="desk_share_someone">โปรแกรม Linux</string>
+    <string name="desk_share_allow">แชร์หน้าจอ</string>
+    <string name="desk_share_deny">ไม่แชร์</string>
+    <string name="desk_share_on">กำลังแชร์</string>
+    <string name="desk_share_stop">หยุดแชร์</string>
+    <string name="desk_share_ask">%1$s ต้องการแชร์หน้าจอของคุณ</string>
 </resources>

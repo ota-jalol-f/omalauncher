@@ -29,7 +29,8 @@ object DeskProtocol {
     const val KEYBOARDS = 27
     const val MICROPHONE = 28
     const val LANGUAGE = 29
-    const val LAST = LANGUAGE
+    const val MIRROR = 30
+    const val LAST = MIRROR
 
     const val EVENT_POWER_PRESSED = 1
     const val EVENT_HARDWARE_KEY = 2

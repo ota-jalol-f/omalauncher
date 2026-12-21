@@ -178,4 +178,10 @@
     <string name="desk_bluetooth_on">Bluetooth オン</string>
     <string name="desk_bluetooth_off">Bluetooth オフ</string>
     <string name="desk_bluetooth_settings">Bluetooth の設定…</string>
+    <string name="desk_share_someone">Linux プログラム</string>
+    <string name="desk_share_allow">画面を共有</string>
+    <string name="desk_share_deny">共有しない</string>
+    <string name="desk_share_on">共有中</string>
+    <string name="desk_share_stop">共有を停止</string>
+    <string name="desk_share_ask">%1$s が画面を共有しようとしています</string>
 </resources>

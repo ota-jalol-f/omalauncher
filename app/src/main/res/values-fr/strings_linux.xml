@@ -256,4 +256,5 @@
     <string name="linux_apps_channel">Applications Linux</string>
     <string name="linux_media_channel">Lecture dans Linux</string>
     <string name="linux_apps_quiet_channel">Applications Linux, silencieuses</string>
+    <string name="linux_step_screencast">Préparation du partage d\'écran pour les programmes Linux</string>
 </resources>

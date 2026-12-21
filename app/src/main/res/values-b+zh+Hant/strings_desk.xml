@@ -178,4 +178,10 @@
     <string name="desk_bluetooth_on">藍牙已開啟</string>
     <string name="desk_bluetooth_off">藍牙已關閉</string>
     <string name="desk_bluetooth_settings">藍牙設定…</string>
+    <string name="desk_share_someone">一個 Linux 程式</string>
+    <string name="desk_share_allow">分享螢幕</string>
+    <string name="desk_share_deny">不分享</string>
+    <string name="desk_share_on">分享中</string>
+    <string name="desk_share_stop">停止分享</string>
+    <string name="desk_share_ask">%1$s 想要分享你的螢幕</string>
 </resources>

@@ -41,6 +41,7 @@ import dev.omalauncher.dbus.NetworkNow
 import dev.omalauncher.dbus.NotificationHost
 import dev.omalauncher.dbus.Notifications
 import dev.omalauncher.dbus.Players
+import dev.omalauncher.dbus.ScreenCast
 import dev.omalauncher.dbus.Playing
 import dev.omalauncher.dbus.RawImage
 import dev.omalauncher.dbus.Tray
@@ -71,6 +72,7 @@ class LinuxServices(
     private val proot: Proot,
     private val nameOf: (desktopEntry: String?, app: String) -> String,
     private val openApp: (desktopEntry: String?, app: String) -> Unit,
+    private val screenShare: ScreenShare,
 ) {
     private val main = Handler(Looper.getMainLooper())
     private var wanted = false
@@ -185,6 +187,8 @@ class LinuxServices(
         icons.start()
         main.post { tray = icons }
         players = Players(bus) { now -> main.post { play(now) } }.also(Players::start)
+        val cast = ScreenCast(bus, screenShare).also(ScreenCast::start)
+        screenShare.ended = cast::ended
         Inhibitors(bus) { on ->
             inhibited = on
             hold(screenSaver, on)

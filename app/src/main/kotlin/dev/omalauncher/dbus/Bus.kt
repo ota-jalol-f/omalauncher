@@ -35,6 +35,7 @@ class Reply(
 ) {
     companion object {
         val NOTHING = Reply("", emptyList())
+        val LATER = Reply("", emptyList())
 
         fun of(
             signature: String,
@@ -150,18 +151,26 @@ class Bus(
         result
             .onSuccess { r ->
                 if (r == null) return refuse(m, UNKNOWN_METHOD, "no ${m.iface}.${m.member} at ${m.path}")
-                val reply = runCatching { encode(Message(Message.RETURN, replyTo = m.serial, destination = m.sender, signature = r.signature, body = r.values, fds = r.fds.size), 0) }
-                if (reply.isFailure) return refuse(m, FAILED, "can't encode the answer to ${m.member}: ${reply.exceptionOrNull()}")
-                send(Message(Message.RETURN, replyTo = m.serial, destination = m.sender, signature = r.signature, body = r.values, fds = r.fds.size), r.fds)
+                if (r !== Reply.LATER) reply(m, r)
             }.onFailure { e -> refuse(m, (e as? BusError)?.name ?: FAILED, e.message ?: e.toString()) }
     }
 
-    private fun refuse(
+    fun reply(
+        m: Message,
+        r: Reply,
+    ) {
+        val made = Message(Message.RETURN, replyTo = m.serial, destination = m.sender, signature = r.signature, body = r.values, fds = r.fds.size)
+        val encoded = runCatching { encode(made, 0) }
+        if (encoded.isFailure) return refuse(m, FAILED, "can't encode the answer to ${m.member}: ${encoded.exceptionOrNull()}")
+        quietly { send(made, r.fds) }
+    }
+
+    fun refuse(
         m: Message,
         name: String,
         text: String,
     ) {
-        send(Message(Message.ERROR, error = name, replyTo = m.serial, destination = m.sender, signature = "s", body = listOf(text)))
+        quietly { send(Message(Message.ERROR, error = name, replyTo = m.serial, destination = m.sender, signature = "s", body = listOf(text))) }
     }
 
     private fun serve(m: Message): Reply? {

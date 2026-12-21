@@ -75,6 +75,7 @@ val CORE_PACKAGES = PACKAGES.toSet()
 private val SECRETS_PACKAGES = listOf("oo7", "openssh")
 
 private const val PORTAL_PACKAGE = "xdg-desktop-portal-gtk"
+private val SCREENCAST_PACKAGES = listOf("wireplumber", "gst-plugin-pipewire", "gst-plugins-base")
 
 private val X11_PACKAGES = listOf("xwayland-satellite", "xorg-xwayland")
 
@@ -187,6 +188,9 @@ class Bootstrap(
             },
             Step("portal-1", Stage.Packages, R.string.linux_step_portal, network = true, isDone = { "portal-1" in journal || !pacman.has("gtk3") || pacman.has(PORTAL_PACKAGE) }) {
                 guest(pacmanInstall(listOf(PORTAL_PACKAGE)))
+            },
+            Step("screencast-1", Stage.Packages, R.string.linux_step_screencast, network = true, isDone = { "screencast-1" in journal || !pacman.has("gtk3") || SCREENCAST_PACKAGES.all(pacman::has) }) {
+                guest(pacmanInstall(SCREENCAST_PACKAGES))
             },
             Step("x11-1", Stage.Packages, R.string.linux_step_x11, network = true, isDone = { "x11-1" in journal || X11_PACKAGES.all(pacman::has) }) {
                 guest(pacmanInstall(X11_PACKAGES))

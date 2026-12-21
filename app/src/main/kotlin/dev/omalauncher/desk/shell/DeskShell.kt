@@ -172,6 +172,18 @@ object DeskShell {
                 log("create $id ${width}x$height $dpi")
                 reply?.writeInt(id)
             }
+            DeskProtocol.MIRROR -> {
+                val surface = Surface.CREATOR.createFromParcel(data)
+                val width = data.readInt()
+                val height = data.readInt()
+                val source = data.readInt()
+                val make = DisplayManager::class.java.getMethod("createVirtualDisplay", String::class.java, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, Surface::class.java)
+                val vd = make.invoke(null, "oma-share", width, height, source, surface) as VirtualDisplay
+                val id = vd.display.displayId
+                synchronized(virtual) { virtual[id] = vd }
+                log("mirror $source into $id ${width}x$height")
+                reply?.writeInt(id)
+            }
             DeskProtocol.SURFACE -> {
                 val id = data.readInt()
                 val surface = if (data.readInt() == 1) Surface.CREATOR.createFromParcel(data) else null

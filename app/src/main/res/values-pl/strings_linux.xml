@@ -313,4 +313,5 @@
     <string name="linux_apps_channel">Aplikacje Linux</string>
     <string name="linux_media_channel">Odtwarzanie w Linuksie</string>
     <string name="linux_apps_quiet_channel">Aplikacje Linux, bez dźwięku</string>
+    <string name="linux_step_screencast">Przygotowanie udostępniania ekranu dla programów Linux</string>
 </resources>

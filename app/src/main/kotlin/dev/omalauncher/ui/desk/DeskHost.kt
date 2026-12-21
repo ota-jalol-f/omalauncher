@@ -74,6 +74,14 @@ class DeskHost(
         )
         runtime.wm.asked = { window, what -> contentOf(window)?.asked(what) != null }
         runtime.services.trayChanged = { screen?.showTray() }
+        runtime.screenShare.monitor = {
+            screen?.let { s ->
+                val mode = s.display.mode
+                dev.omalauncher.linux.ScreenShare.Monitor(s.display.displayId, mode.physicalWidth, mode.physicalHeight, shell)
+            }
+        }
+        runtime.screenShare.ask = { app, answer -> screen?.askShare(app, answer) ?: answer(false) }
+        runtime.screenShare.sharing = { on -> screen?.sharingChanged(on) }
         runtime.wm.activated = { window -> screen?.run { windows.firstOrNull { (it.content as? LinuxContent)?.toplevel === window }?.let(::focus) } }
         runtime.server.input.run {
             cursorChanged = { cursor ->

@@ -63,6 +63,7 @@ class DeskScreen(
     private lateinit var soundGlyph: Glyph
     private lateinit var networkView: ImageView
     private lateinit var bluetoothView: ImageView
+    private lateinit var shareView: TextView
     private var volumeSlider: DeskSlider? = null
     private lateinit var language: TextView
     lateinit var dock: Dock
@@ -262,6 +263,12 @@ class DeskScreen(
         trayBox = LinearLayout(ui).apply { gravity = Gravity.CENTER_VERTICAL }
         b.addView(trayBox, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(22)))
         showTray()
+        shareView = style.text("● " + ui.getString(R.string.desk_share_on), 12f, 0xFFFF5A52.toInt(), bold = true)
+        shareView.setPadding(style.dp(8), 0, style.dp(8), 0)
+        style.hoverable(shareView, 6f)
+        shareView.visibility = View.GONE
+        shareView.setOnClickListener { v -> showMenu(listOf(MenuItem(ui.getString(R.string.desk_share_stop)) { host.runtime.screenShare.stopAll() }), anchorOf(v)) }
+        b.addView(shareView, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, style.dp(20)))
         networkView = ImageView(ui)
         networkView.setPadding(style.dp(8), style.dp(2), style.dp(8), style.dp(2))
         style.hoverable(networkView, 6f)
@@ -899,9 +906,14 @@ class DeskScreen(
         items: List<MenuItem>,
         anchor: Rect,
         below: Boolean = true,
+        dismissed: () -> Unit = {},
     ) {
         closeMenus()
-        val m = DeskMenu(style, root) { if (menu?.showing != true) menu = null }
+        val m =
+            DeskMenu(style, root) {
+                if (menu?.showing != true) menu = null
+                dismissed()
+            }
         menu = m
         m.show(items, anchor, below)
         pointer.bringToFront()
@@ -1044,6 +1056,33 @@ class DeskScreen(
             openAndroid("a:com.android.settings", listOf("-a", android.provider.Settings.ACTION_BLUETOOTH_SETTINGS), ui.getString(R.string.desk_bluetooth), apps.androidIcon("com.android.settings"))
         }
         showMenu(lines, anchorOf(v))
+    }
+
+    fun askShare(
+        app: String,
+        answer: (Boolean) -> Unit,
+    ) {
+        var done = false
+        fun once(yes: Boolean) {
+            if (done) return
+            done = true
+            answer(yes)
+        }
+        val who = app.ifEmpty { ui.getString(R.string.desk_share_someone) }
+        val at = Rect(root.width / 2 - style.dp(120), barHeight, root.width / 2 + style.dp(120), barHeight)
+        showMenu(
+            listOf(
+                MenuItem(ui.getString(R.string.desk_share_ask, who), enabled = false),
+                MenuItem(ui.getString(R.string.desk_share_allow), separatorBefore = true) { once(true) },
+                MenuItem(ui.getString(R.string.desk_share_deny)) { once(false) },
+            ),
+            at,
+        ) { root.post { once(false) } }
+    }
+
+    fun sharingChanged(on: Boolean) {
+        if (!::shareView.isInitialized) return
+        shareView.visibility = if (on) View.VISIBLE else View.GONE
     }
 
     private fun batteryMenu(v: View) {

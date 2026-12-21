@@ -178,4 +178,10 @@
     <string name="desk_bluetooth_on">Bluetooth aktif</string>
     <string name="desk_bluetooth_off">Bluetooth nonaktif</string>
     <string name="desk_bluetooth_settings">Setelan Bluetooth…</string>
+    <string name="desk_share_someone">Program Linux</string>
+    <string name="desk_share_allow">Bagikan layar</string>
+    <string name="desk_share_deny">Jangan bagikan</string>
+    <string name="desk_share_on">Berbagi</string>
+    <string name="desk_share_stop">Berhenti berbagi</string>
+    <string name="desk_share_ask">%1$s ingin membagikan layar Anda</string>
 </resources>

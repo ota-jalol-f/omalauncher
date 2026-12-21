@@ -22,10 +22,14 @@ class SessionBus(
 
     private val x11 = GuestService(proot, "x11", X11, { hasX11(rootfs) }, localized = true)
 
+    private val pipewire = GuestService(proot, "pipewire", "$AFTER_BUS exec pipewire", { hasScreencast(rootfs) })
+
+    private val sessionManager = GuestService(proot, "wireplumber", "$AFTER_PIPEWIRE exec wireplumber", { hasScreencast(rootfs) })
+
     private val system =
         GuestService(proot, "system-bus", "mkdir -p /run/dbus; rm -f ${LinuxServices.SYSTEM_BUS}; exec dbus-daemon --config-file=${LinuxServices.SYSTEM_BUS_CONFIG} --nofork --nopidfile")
 
-    private val services = listOf(bus, system, keyring, agent)
+    private val services = listOf(bus, system, keyring, agent, pipewire, sessionManager)
 
     fun start() = services.forEach(GuestService::start)
 
@@ -36,6 +40,9 @@ class SessionBus(
     fun managed(): List<Managed> =
         listOf(
             Managed.text(File(rootfs, LinuxServices.SYSTEM_BUS_CONFIG.removePrefix("/")), Policy.Owned) { LinuxServices.SYSTEM_BUS_TEXT },
+            Managed.text(File(rootfs, "etc/wireplumber/wireplumber.conf.d/50-omalauncher.conf"), Policy.Owned) { WIREPLUMBER },
+            Managed.text(File(rootfs, "usr/share/xdg-desktop-portal/portals/omalauncher.portal"), Policy.Owned) { PORTAL },
+            Managed.text(File(rootfs, "usr/share/xdg-desktop-portal/omalauncher-portals.conf"), Policy.Owned) { PORTALS },
             Managed.text(File(rootfs, "etc/ssh/ssh_config.d/20-omalauncher.conf"), Policy.Seeded) {
                 "# omalauncher: a key's passphrase is asked for once, then ssh-agent holds the key until Linux stops\nAddKeysToAgent yes\n"
             },
@@ -48,6 +55,18 @@ class SessionBus(
         const val AFTER_BUS = "n=0; while [ ! -S ${Proot.GUEST_RUNTIME_DIR}/bus ] && [ \$n -lt 100 ]; do sleep 0.1; n=\$((n+1)); done;"
 
         const val SSH_AGENT = "${Proot.GUEST_RUNTIME_DIR}/ssh-agent.socket"
+
+        const val PIPEWIRE = "${Proot.GUEST_RUNTIME_DIR}/pipewire-0"
+
+        private const val AFTER_PIPEWIRE = "n=0; while [ ! -S $PIPEWIRE ] && [ \$n -lt 100 ]; do sleep 0.1; n=\$((n+1)); done;"
+
+        private const val WIREPLUMBER = "wireplumber.profiles = {\n  main = {\n    monitor.alsa = disabled\n    monitor.alsa-midi = disabled\n    monitor.bluez = disabled\n    monitor.bluez.midi = disabled\n    monitor.libcamera = disabled\n  }\n}\n"
+
+        private const val PORTAL = "[portal]\nDBusName=${dev.omalauncher.dbus.ScreenCast.NAME}\nInterfaces=${dev.omalauncher.dbus.ScreenCast.IFACE};\n"
+
+        private const val PORTALS = "[preferred]\ndefault=gtk\norg.freedesktop.impl.portal.Secret=oo7-portal\n${dev.omalauncher.dbus.ScreenCast.IFACE}=omalauncher\n"
+
+        fun hasScreencast(rootfs: File) = File(rootfs, "usr/bin/wireplumber").isFile && File(rootfs, "usr/lib/gstreamer-1.0/libgstpipewire.so").isFile
 
         private const val SECRETS = "/usr/lib/oo7-daemon"
         private const val KEYRING = ".local/share/keyrings/v1/login.keyring"

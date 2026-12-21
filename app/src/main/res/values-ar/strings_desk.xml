@@ -183,4 +183,10 @@
     <string name="desk_bluetooth_on">البلوتوث مشغّل</string>
     <string name="desk_bluetooth_off">البلوتوث متوقف</string>
     <string name="desk_bluetooth_settings">إعدادات البلوتوث…</string>
+    <string name="desk_share_someone">برنامج Linux</string>
+    <string name="desk_share_allow">مشاركة الشاشة</string>
+    <string name="desk_share_deny">عدم المشاركة</string>
+    <string name="desk_share_on">جارٍ المشاركة</string>
+    <string name="desk_share_stop">إيقاف المشاركة</string>
+    <string name="desk_share_ask">يريد %1$s مشاركة شاشتك</string>
 </resources>

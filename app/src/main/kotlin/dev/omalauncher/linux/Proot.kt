@@ -279,7 +279,7 @@ class Proot(
     private fun videoEnv() = if (VideoDecoder.listening && videoDriver.isFile) VideoDecoder.env else emptyList()
 
     private fun sessionEnv(): List<String> =
-        (if (SessionBus.hasSecrets(rootfs)) listOf("XDG_CURRENT_DESKTOP=Omalauncher:GNOME") else emptyList()) +
+        listOf(if (SessionBus.hasSecrets(rootfs)) "XDG_CURRENT_DESKTOP=Omalauncher:GNOME" else "XDG_CURRENT_DESKTOP=Omalauncher") +
             (if (SessionBus.hasSsh(rootfs)) listOf("SSH_AUTH_SOCK=${SessionBus.SSH_AGENT}") else emptyList()) +
             if (SessionBus.hasX11(rootfs)) listOf("DISPLAY=${SessionBus.X11_DISPLAY}") else emptyList()
 

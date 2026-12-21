@@ -167,12 +167,14 @@ class Runtime(
     private val micBridge = MicBridge(proot, mic)
     private val batteryFiles = BatteryFiles(context, proot.sysDir)
     private val sessionBus = SessionBus(proot)
+    val screenShare = dev.omalauncher.linux.ScreenShare(proot)
     val services =
         LinuxServices(
             context,
             proot,
             nameOf = { entry, app -> linuxApps.apps.firstOrNull { it.matches(entry ?: app) }?.name ?: app.ifEmpty { entry.orEmpty() } },
             openApp = { entry, app -> focusLinux(entry ?: app) },
+            screenShare = screenShare,
         )
     private val appearance = Appearance(proot)
     private val openBridge =

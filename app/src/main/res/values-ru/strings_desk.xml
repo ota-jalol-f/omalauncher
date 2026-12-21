@@ -181,4 +181,10 @@
     <string name="desk_bluetooth_on">Bluetooth включён</string>
     <string name="desk_bluetooth_off">Bluetooth выключен</string>
     <string name="desk_bluetooth_settings">Настройки Bluetooth…</string>
+    <string name="desk_share_someone">Программа Linux</string>
+    <string name="desk_share_allow">Показать экран</string>
+    <string name="desk_share_deny">Не показывать</string>
+    <string name="desk_share_on">Показ экрана</string>
+    <string name="desk_share_stop">Остановить показ</string>
+    <string name="desk_share_ask">%1$s хочет показать ваш экран</string>
 </resources>

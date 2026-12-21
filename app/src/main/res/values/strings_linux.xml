@@ -311,4 +311,5 @@
     <string name="linux_apps_channel">Linux apps</string>
     <string name="linux_media_channel">Playing in Linux</string>
     <string name="linux_apps_quiet_channel">Linux apps, quiet</string>
+    <string name="linux_step_screencast">Getting screen sharing ready for Linux programs</string>
 </resources>

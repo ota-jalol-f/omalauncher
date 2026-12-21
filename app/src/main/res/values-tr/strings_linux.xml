@@ -251,4 +251,5 @@
     <string name="linux_apps_channel">Linux uygulamaları</string>
     <string name="linux_media_channel">Linux\'ta çalan</string>
     <string name="linux_apps_quiet_channel">Linux uygulamaları, sessiz</string>
+    <string name="linux_step_screencast">Linux programları için ekran paylaşımı hazırlanıyor</string>
 </resources>

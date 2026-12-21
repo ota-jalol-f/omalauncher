@@ -180,4 +180,10 @@
     <string name="desk_bluetooth_on">Bluetooth ativado</string>
     <string name="desk_bluetooth_off">Bluetooth desativado</string>
     <string name="desk_bluetooth_settings">Configurações do Bluetooth…</string>
+    <string name="desk_share_someone">Um programa Linux</string>
+    <string name="desk_share_allow">Compartilhar tela</string>
+    <string name="desk_share_deny">Não compartilhar</string>
+    <string name="desk_share_on">Compartilhando</string>
+    <string name="desk_share_stop">Parar de compartilhar</string>
+    <string name="desk_share_ask">%1$s quer compartilhar sua tela</string>
 </resources>

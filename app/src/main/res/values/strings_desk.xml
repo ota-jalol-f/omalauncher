@@ -179,4 +179,10 @@
     <string name="desk_bluetooth_on">Bluetooth is on</string>
     <string name="desk_bluetooth_off">Bluetooth is off</string>
     <string name="desk_bluetooth_settings">Bluetooth settings…</string>
+    <string name="desk_share_someone">A Linux program</string>
+    <string name="desk_share_allow">Share the screen</string>
+    <string name="desk_share_deny">Don\'t share</string>
+    <string name="desk_share_on">Sharing</string>
+    <string name="desk_share_stop">Stop sharing</string>
+    <string name="desk_share_ask">%1$s wants to share your screen</string>
 </resources>

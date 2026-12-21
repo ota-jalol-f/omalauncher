@@ -178,4 +178,10 @@
     <string name="desk_bluetooth_on">Bluetooth đang bật</string>
     <string name="desk_bluetooth_off">Bluetooth đang tắt</string>
     <string name="desk_bluetooth_settings">Cài đặt Bluetooth…</string>
+    <string name="desk_share_someone">Một chương trình Linux</string>
+    <string name="desk_share_allow">Chia sẻ màn hình</string>
+    <string name="desk_share_deny">Không chia sẻ</string>
+    <string name="desk_share_on">Đang chia sẻ</string>
+    <string name="desk_share_stop">Dừng chia sẻ</string>
+    <string name="desk_share_ask">%1$s muốn chia sẻ màn hình của bạn</string>
 </resources>

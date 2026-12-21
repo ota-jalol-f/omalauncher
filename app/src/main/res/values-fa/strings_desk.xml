@@ -179,4 +179,10 @@
     <string name="desk_bluetooth_on">بلوتوث روشن است</string>
     <string name="desk_bluetooth_off">بلوتوث خاموش است</string>
     <string name="desk_bluetooth_settings">تنظیمات بلوتوث…</string>
+    <string name="desk_share_someone">یک برنامهٔ Linux</string>
+    <string name="desk_share_allow">اشتراک صفحه</string>
+    <string name="desk_share_deny">اشتراک نگذار</string>
+    <string name="desk_share_on">در حال اشتراک</string>
+    <string name="desk_share_stop">توقف اشتراک</string>
+    <string name="desk_share_ask">%1$s می‌خواهد صفحه‌تان را به اشتراک بگذارد</string>
 </resources>
