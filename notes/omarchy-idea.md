@@ -20,3 +20,15 @@ Linux. Телефонный лаунчер выглядит как Omarchy (об
 ## Следующий шаг
 Эксперимент: Hyprland с конфигами Omarchy окном на мониторе; посмотреть, что работает. Исследование —
 notes/omarchy-research.md.
+
+## Замеры 2026-12-21
+Скорость Burrow, одна статическая программа (Android напрямую → Linux под Burrow):
+getppid 333 → 268 нс; stat 1,0 → 3,3 мкс; open+close 1,6 → 3,8 мкс; mmap, pipe, fork — одинаково;
+fork+exec 1,47 → 1,76 мс. Перехватываются только вызовы с путями (~2 мкс), остальное на скорости железа.
+Свой движок с нуля не нужен; если понадобится — ускорять пути (кэш).
+
+systemd 262 `--user` под Burrow: после создания /run/systemd/system проходит проверку sd_booted и встаёт на
+«Failed to pin cgroup hierarchy / Failed to allocate manager object»: нет /sys/fs/cgroup, а /proc/self/cgroup
+показывает группы Android (/apps/uid_10567/...). Путь без костылей: Burrow даёт программам cgroup v2 —
+делегированное поддерево /sys/fs/cgroup/user.slice/... (mkdir, cgroup.procs, cgroup.events, subtree_control),
+и /proc/<pid>/cgroup по своему учёту процессов. Тогда работает настоящий systemd --user, а не подделка.
