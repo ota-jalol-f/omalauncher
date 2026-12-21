@@ -299,4 +299,5 @@
     <string name="linux_media_channel">Linux에서 재생 중</string>
     <string name="linux_apps_quiet_channel">Linux 앱, 무음</string>
     <string name="linux_step_screencast">Linux 프로그램의 화면 공유 준비 중</string>
+    <string name="linux_step_theme">Linux 프로그램용 어두운 테마 준비 중</string>
 </resources>

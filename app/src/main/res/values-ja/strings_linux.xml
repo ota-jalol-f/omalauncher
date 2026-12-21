@@ -247,4 +247,5 @@
     <string name="linux_media_channel">Linux で再生中</string>
     <string name="linux_apps_quiet_channel">Linux アプリ（サイレント）</string>
     <string name="linux_step_screencast">Linux プログラムの画面共有を準備中</string>
+    <string name="linux_step_theme">Linuxプログラムのダークテーマを準備中</string>
 </resources>

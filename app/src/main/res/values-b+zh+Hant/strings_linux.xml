@@ -247,4 +247,5 @@
     <string name="linux_media_channel">正在 Linux 中播放</string>
     <string name="linux_apps_quiet_channel">Linux 應用程式（靜音）</string>
     <string name="linux_step_screencast">正在為 Linux 程式準備螢幕分享</string>
+    <string name="linux_step_theme">正在為 Linux 程式準備深色主題</string>
 </resources>

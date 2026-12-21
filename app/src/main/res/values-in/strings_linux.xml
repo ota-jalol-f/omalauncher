@@ -248,4 +248,5 @@
     <string name="linux_media_channel">Diputar di Linux</string>
     <string name="linux_apps_quiet_channel">Aplikasi Linux, senyap</string>
     <string name="linux_step_screencast">Menyiapkan berbagi layar untuk program Linux</string>
+    <string name="linux_step_theme">Menyiapkan tema gelap untuk program Linux</string>
 </resources>

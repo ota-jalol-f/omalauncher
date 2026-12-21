@@ -258,4 +258,5 @@
     <string name="linux_media_channel">Reproducción en Linux</string>
     <string name="linux_apps_quiet_channel">Apps de Linux, sin sonido</string>
     <string name="linux_step_screencast">Preparando la pantalla compartida para los programas de Linux</string>
+    <string name="linux_step_theme">Preparando el tema oscuro para los programas de Linux</string>
 </resources>

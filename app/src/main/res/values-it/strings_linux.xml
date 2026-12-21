@@ -257,4 +257,5 @@
     <string name="linux_media_channel">Riproduzione in Linux</string>
     <string name="linux_apps_quiet_channel">App Linux, silenziose</string>
     <string name="linux_step_screencast">Preparazione della condivisione dello schermo per i programmi Linux</string>
+    <string name="linux_step_theme">Preparazione del tema scuro per i programmi Linux</string>
 </resources>

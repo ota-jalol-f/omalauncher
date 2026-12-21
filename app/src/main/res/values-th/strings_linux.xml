@@ -232,4 +232,5 @@
     <string name="linux_media_channel">กำลังเล่นใน Linux</string>
     <string name="linux_apps_quiet_channel">แอป Linux แบบเงียบ</string>
     <string name="linux_step_screencast">กำลังเตรียมการแชร์หน้าจอสำหรับโปรแกรม Linux</string>
+    <string name="linux_step_theme">กำลังเตรียมธีมมืดสำหรับโปรแกรม Linux</string>
 </resources>
