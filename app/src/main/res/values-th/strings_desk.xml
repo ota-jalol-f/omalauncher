@@ -201,4 +201,6 @@
     <string name="desk_files_open_with">เปิดด้วย</string>
     <string name="desk_files_always_with">เปิดด้วยเสมอ</string>
     <string name="desk_files_android_app">แอป Android</string>
+    <string name="desk_settings_acceleration">การเร่งตัวชี้</string>
+    <string name="desk_settings_acceleration_note">ช้าแม่นยำ เร็วข้ามทั้งจอ</string>
 </resources>

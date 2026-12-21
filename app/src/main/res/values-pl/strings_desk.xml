@@ -204,4 +204,6 @@
     <string name="desk_files_open_with">Otwórz za pomocą</string>
     <string name="desk_files_always_with">Zawsze otwieraj za pomocą</string>
     <string name="desk_files_android_app">Aplikacja Androida</string>
+    <string name="desk_settings_acceleration">Przyspieszenie wskaźnika</string>
+    <string name="desk_settings_acceleration_note">Wolno — precyzyjnie, szybko — przez cały ekran</string>
 </resources>

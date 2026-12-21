@@ -201,4 +201,6 @@
     <string name="desk_files_open_with">Buka dengan</string>
     <string name="desk_files_always_with">Selalu buka dengan</string>
     <string name="desk_files_android_app">Aplikasi Android</string>
+    <string name="desk_settings_acceleration">Akselerasi penunjuk</string>
+    <string name="desk_settings_acceleration_note">Pelan untuk presisi, cepat untuk melintasi layar</string>
 </resources>

@@ -151,6 +151,9 @@ class SettingsContent(
         row(R.string.desk_settings_speed) {
             slider(DeskPrefs.POINTER_SPEEDS, (prefs.mouseSpeed * 100).roundToInt()) { prefs.mouseSpeed = it / 100f }
         }
+        row(R.string.desk_settings_acceleration, s(R.string.desk_settings_acceleration_note)) {
+            toggle(prefs.mouseAcceleration) { prefs.mouseAcceleration = it }
+        }
 
         section(R.string.desk_shots)
         row(R.string.desk_shot_copies) { toggle(prefs.shotCopies) { prefs.shotCopies = it } }

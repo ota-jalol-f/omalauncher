@@ -203,4 +203,6 @@
     <string name="desk_files_open_with">Ouvrir avec</string>
     <string name="desk_files_always_with">Toujours ouvrir avec</string>
     <string name="desk_files_android_app">Appli Android</string>
+    <string name="desk_settings_acceleration">Accélération du pointeur</string>
+    <string name="desk_settings_acceleration_note">Lent pour la précision, rapide pour traverser l’écran</string>
 </resources>

@@ -202,4 +202,6 @@
     <string name="desk_files_open_with">Megnyitás ezzel</string>
     <string name="desk_files_always_with">Mindig ezzel nyissa meg</string>
     <string name="desk_files_android_app">Android-app</string>
+    <string name="desk_settings_acceleration">Mutatógyorsítás</string>
+    <string name="desk_settings_acceleration_note">Lassan pontos, gyorsan átér a képernyőn</string>
 </resources>

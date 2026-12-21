@@ -201,4 +201,6 @@
     <string name="desk_files_open_with">Mở bằng</string>
     <string name="desk_files_always_with">Luôn mở bằng</string>
     <string name="desk_files_android_app">Ứng dụng Android</string>
+    <string name="desk_settings_acceleration">Tăng tốc con trỏ</string>
+    <string name="desk_settings_acceleration_note">Chậm thì chính xác, nhanh thì qua cả màn hình</string>
 </resources>

@@ -206,4 +206,6 @@
     <string name="desk_files_open_with">فتح باستخدام</string>
     <string name="desk_files_always_with">الفتح دائمًا باستخدام</string>
     <string name="desk_files_android_app">تطبيق Android</string>
+    <string name="desk_settings_acceleration">تسريع المؤشر</string>
+    <string name="desk_settings_acceleration_note">البطء للدقة والسرعة لعبور الشاشة</string>
 </resources>

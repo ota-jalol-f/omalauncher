@@ -202,4 +202,6 @@
     <string name="desk_files_open_with">Open With</string>
     <string name="desk_files_always_with">Always Open With</string>
     <string name="desk_files_android_app">Android app</string>
+    <string name="desk_settings_acceleration">Pointer acceleration</string>
+    <string name="desk_settings_acceleration_note">Slow moves are precise, fast ones cross the screen</string>
 </resources>

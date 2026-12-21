@@ -201,4 +201,6 @@
     <string name="desk_files_open_with">打开方式</string>
     <string name="desk_files_always_with">始终使用此方式打开</string>
     <string name="desk_files_android_app">Android 应用</string>
+    <string name="desk_settings_acceleration">指针加速</string>
+    <string name="desk_settings_acceleration_note">慢速精确，快速跨越屏幕</string>
 </resources>

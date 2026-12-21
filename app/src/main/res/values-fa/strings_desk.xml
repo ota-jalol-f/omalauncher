@@ -202,4 +202,6 @@
     <string name="desk_files_open_with">باز کردن با</string>
     <string name="desk_files_always_with">همیشه باز کردن با</string>
     <string name="desk_files_android_app">برنامه Android</string>
+    <string name="desk_settings_acceleration">شتاب نشانگر</string>
+    <string name="desk_settings_acceleration_note">آهسته دقیق، سریع در سراسر صفحه</string>
 </resources>

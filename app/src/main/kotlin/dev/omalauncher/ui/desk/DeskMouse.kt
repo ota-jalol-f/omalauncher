@@ -5,10 +5,12 @@ import androidx.annotation.AnyThread
 import androidx.annotation.MainThread
 import dev.omalauncher.desk.input.Touchpad
 import dev.omalauncher.desk.shell.HardwareMice
+import kotlin.math.hypot
 
 class DeskMouse(
     private val screen: () -> DeskScreen?,
     private val speed: () -> Float,
+    private val accelerated: () -> Boolean,
 ) {
     private class Step(
         var dx: Int,
@@ -21,7 +23,8 @@ class DeskMouse(
     private val steps = ArrayDeque<Step>()
     private var scheduled = false
     private var pressed = 0
-    private val frame = Choreographer.FrameCallback { apply() }
+    private var lastFrame = 0L
+    private val frame = Choreographer.FrameCallback { apply(it) }
 
     @AnyThread
     fun arrived(
@@ -48,10 +51,14 @@ class DeskMouse(
     }
 
     @MainThread
-    private fun apply() {
+    private fun apply(now: Long) {
         val all = synchronized(steps) { steps.toList().also { steps.clear(); scheduled = false } }
+        val elapsed = ((now - lastFrame) / 1_000_000.0).coerceIn(MIN_FRAME_MS, MAX_FRAME_MS)
+        lastFrame = now
         val s = screen() ?: return
-        val scale = speed() / s.style.density
+        val travelled = hypot(all.sumOf { it.dx }.toDouble(), all.sumOf { it.dy }.toDouble())
+        val gain = if (accelerated()) acceleration(travelled / elapsed).toFloat() else 1f
+        val scale = speed() * gain / s.style.density
         for (step in all) {
             if (step.dx != 0 || step.dy != 0) s.move(step.dx * scale, step.dy * scale)
             for ((bit, button) in BUTTONS) {
@@ -64,7 +71,21 @@ class DeskMouse(
         }
     }
 
-    private companion object {
-        val BUTTONS = listOf(HardwareMice.LEFT to Touchpad.BUTTON_PRIMARY, HardwareMice.RIGHT to Touchpad.BUTTON_SECONDARY, HardwareMice.MIDDLE to Touchpad.BUTTON_TERTIARY)
+    internal companion object {
+        private const val MIN_FRAME_MS = 4.0
+        private const val MAX_FRAME_MS = 50.0
+        private const val SLOW = 0.07
+        private const val THRESHOLD = 0.4
+        private const val INCLINE = 1.1
+        private const val MAX_GAIN = 3.0
+
+        fun acceleration(countsPerMs: Double): Double =
+            when {
+                countsPerMs < SLOW -> 10 * countsPerMs + 0.3
+                countsPerMs < THRESHOLD -> 1.0
+                else -> minOf(MAX_GAIN, 1 + INCLINE * (countsPerMs - THRESHOLD))
+            }
+
+        private val BUTTONS = listOf(HardwareMice.LEFT to Touchpad.BUTTON_PRIMARY, HardwareMice.RIGHT to Touchpad.BUTTON_SECONDARY, HardwareMice.MIDDLE to Touchpad.BUTTON_TERTIARY)
     }
 }

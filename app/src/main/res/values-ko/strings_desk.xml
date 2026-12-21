@@ -201,4 +201,6 @@
     <string name="desk_files_open_with">다음으로 열기</string>
     <string name="desk_files_always_with">항상 다음으로 열기</string>
     <string name="desk_files_android_app">Android 앱</string>
+    <string name="desk_settings_acceleration">포인터 가속</string>
+    <string name="desk_settings_acceleration_note">천천히 움직이면 정밀하게, 빠르면 화면을 가로질러</string>
 </resources>
