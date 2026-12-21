@@ -195,4 +195,10 @@
     <string name="desk_privacy_camera">카메라 사용 중</string>
     <string name="desk_privacy_microphone">마이크 사용 중</string>
     <string name="desk_assistant">어시스턴트</string>
+    <string name="desk_settings_browser">기본 브라우저</string>
+    <string name="desk_settings_browser_note">Linux 앱의 링크를 여는 곳</string>
+    <string name="desk_browser_android">Android 브라우저</string>
+    <string name="desk_files_open_with">다음으로 열기</string>
+    <string name="desk_files_always_with">항상 다음으로 열기</string>
+    <string name="desk_files_android_app">Android 앱</string>
 </resources>

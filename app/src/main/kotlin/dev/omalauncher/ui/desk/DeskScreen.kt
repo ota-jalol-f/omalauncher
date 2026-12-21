@@ -607,6 +607,12 @@ class DeskScreen(
         addWindow(AndroidContent(ui, host.shell, key, args, icon, label, false, ui.resources.displayMetrics.densityDpi, prefs.windowScale))
     }
 
+    fun openFiles(guest: String?) {
+        val files = FilesContent(this, apps.find(DeskApps.FILES)?.icon)
+        if (guest != null) files.show(guest)
+        addWindow(files)
+    }
+
     private fun openAssistant() {
         val label = ui.getString(R.string.desk_assistant)
         host.pending = android.content.Intent(ui, host.runtime.voiceActivity).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)

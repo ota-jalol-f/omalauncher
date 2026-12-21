@@ -196,4 +196,10 @@
     <string name="desk_privacy_camera">Kamera açık</string>
     <string name="desk_privacy_microphone">Mikrofon açık</string>
     <string name="desk_assistant">Asistan</string>
+    <string name="desk_settings_browser">Varsayılan tarayıcı</string>
+    <string name="desk_settings_browser_note">Linux uygulamalarındaki bağlantıların açıldığı yer</string>
+    <string name="desk_browser_android">Android tarayıcısı</string>
+    <string name="desk_files_open_with">Birlikte aç</string>
+    <string name="desk_files_always_with">Her zaman birlikte aç</string>
+    <string name="desk_files_android_app">Android uygulaması</string>
 </resources>

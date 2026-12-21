@@ -196,4 +196,10 @@
     <string name="desk_privacy_camera">دوربین روشن است</string>
     <string name="desk_privacy_microphone">میکروفون روشن است</string>
     <string name="desk_assistant">دستیار</string>
+    <string name="desk_settings_browser">مرورگر پیش‌فرض</string>
+    <string name="desk_settings_browser_note">پیوندهای برنامه‌های Linux کجا باز شوند</string>
+    <string name="desk_browser_android">مرورگر Android</string>
+    <string name="desk_files_open_with">باز کردن با</string>
+    <string name="desk_files_always_with">همیشه باز کردن با</string>
+    <string name="desk_files_android_app">برنامه Android</string>
 </resources>

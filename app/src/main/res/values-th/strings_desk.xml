@@ -195,4 +195,10 @@
     <string name="desk_privacy_camera">กล้องเปิดอยู่</string>
     <string name="desk_privacy_microphone">ไมโครโฟนเปิดอยู่</string>
     <string name="desk_assistant">ผู้ช่วย</string>
+    <string name="desk_settings_browser">เบราว์เซอร์เริ่มต้น</string>
+    <string name="desk_settings_browser_note">ที่เปิดลิงก์จากแอป Linux</string>
+    <string name="desk_browser_android">เบราว์เซอร์ Android</string>
+    <string name="desk_files_open_with">เปิดด้วย</string>
+    <string name="desk_files_always_with">เปิดด้วยเสมอ</string>
+    <string name="desk_files_android_app">แอป Android</string>
 </resources>

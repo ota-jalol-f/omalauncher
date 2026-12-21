@@ -198,4 +198,10 @@
     <string name="desk_privacy_camera">Kamera włączona</string>
     <string name="desk_privacy_microphone">Mikrofon włączony</string>
     <string name="desk_assistant">Asystent</string>
+    <string name="desk_settings_browser">Domyślna przeglądarka</string>
+    <string name="desk_settings_browser_note">Gdzie otwierają się linki z aplikacji Linuksa</string>
+    <string name="desk_browser_android">Przeglądarka Androida</string>
+    <string name="desk_files_open_with">Otwórz za pomocą</string>
+    <string name="desk_files_always_with">Zawsze otwieraj za pomocą</string>
+    <string name="desk_files_android_app">Aplikacja Androida</string>
 </resources>

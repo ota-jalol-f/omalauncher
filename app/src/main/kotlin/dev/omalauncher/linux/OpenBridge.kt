@@ -81,12 +81,24 @@ class OpenBridge(
         return listOf(
             Managed.text(File(proot.rootfs, "usr/local/share/applications/$BROWSER_ENTRY"), Policy.Owned) { browserEntry() },
             Managed.text(File(proot.rootfs, "etc/xdg/mimeapps.list"), Policy.Seeded) { browserDefaults() },
+            Managed.text(File(proot.rootfs, "usr/local/share/applications/$FOLDERS_ENTRY"), Policy.Owned) { foldersEntry() },
+            Managed.text(File(proot.rootfs, "usr/local/share/applications/mimeapps.list"), Policy.Owned) { "[Default Applications]\ninode/directory=$FOLDERS_ENTRY\n" },
             Managed.text(File(bin, "xdg-open"), Policy.Owned, executable = true) {
                 """
                 #!/bin/sh
-                # omalauncher: opens URLs in the Android browser, an app's own links (vscode://) in that app, and asks where a file opens: in Files or Android's apps (see OpenBridge.kt)
+                # omalauncher: opens URLs in the default browser chosen in Linux, else the Android browser, an app's own links (vscode://) in that app, and asks where a file opens: in Files or Android's apps (see OpenBridge.kt)
+                launch() {
+                    for dir in "${'$'}{XDG_DATA_HOME:-${'$'}HOME/.local/share}/applications" /usr/local/share/applications /usr/share/applications; do
+                        [ -f "${'$'}dir/${'$'}1" ] || continue
+                        grep -qs '^Exec=' "${'$'}dir/${'$'}1" || return
+                        grep -qs '^Terminal=true' "${'$'}dir/${'$'}1" && return
+                        exec gio launch "${'$'}dir/${'$'}1" "${'$'}2"
+                    done
+                }
                 case ${'$'}1 in
                 http://* | https://*)
+                    handler=${'$'}(xdg-mime query default "x-scheme-handler/${'$'}{1%%:*}" 2>/dev/null)
+                    [ -z "${'$'}handler" ] || [ "${'$'}handler" = $BROWSER_ENTRY ] || launch "${'$'}handler" "${'$'}1"
                     pid=${'$'}${'$'} from=
                     while [ "${'$'}{pid:-0}" -gt 1 ]; do
                         from=${'$'}from${'$'}{from:+,}${'$'}pid up=
@@ -95,7 +107,11 @@ class OpenBridge(
                     done
                     set -- "$LINK_PREFIX${'$'}from ${'$'}1"
                     ;;
-                /* | file:*) ;;
+                /* | file:*)
+                    type=${'$'}(gio info -a standard::content-type -- "${'$'}1" 2>/dev/null | sed -n 's/^ *standard::content-type: //p')
+                    handler=${'$'}(xdg-mime query default "${'$'}type" 2>/dev/null)
+                    [ -z "${'$'}handler" ] || [ "${'$'}handler" = $BROWSER_ENTRY ] || launch "${'$'}handler" "${'$'}1"
+                    ;;
                 *:*) command -v gio >/dev/null && exec gio open "${'$'}1" ;;
                 *) set -- "${'$'}PWD/${'$'}1" ;;
                 esac
@@ -170,7 +186,7 @@ class OpenBridge(
 
 internal fun openedBy(link: String): Pair<List<Int>, String> = link.substringBefore(' ').split(',').mapNotNull { it.toIntOrNull() } to link.substringAfter(' ')
 
-private const val BROWSER_ENTRY = "omalauncher-browser.desktop"
+private const val BROWSER_ENTRY = LinuxDefaults.ANDROID
 
 private val BROWSER_TYPES = listOf("x-scheme-handler/http", "x-scheme-handler/https", "text/html")
 
@@ -182,6 +198,18 @@ internal fun browserEntry() =
     Exec=/usr/local/bin/xdg-open %u
     NoDisplay=true
     MimeType=${BROWSER_TYPES.joinToString("") { "$it;" }}
+    """.trimIndent() + "\n"
+
+private const val FOLDERS_ENTRY = "omalauncher-folders.desktop"
+
+internal fun foldersEntry() =
+    """
+    [Desktop Entry]
+    Type=Application
+    Name=Files
+    Exec=/usr/local/bin/$FILES_COMMAND %f
+    NoDisplay=true
+    MimeType=inode/directory;
     """.trimIndent() + "\n"
 
 internal fun browserDefaults() = (listOf("[Default Applications]") + BROWSER_TYPES.map { "$it=$BROWSER_ENTRY" }).joinToString("\n", postfix = "\n")

@@ -31,6 +31,7 @@ import dev.omalauncher.ui.desk.chrome.MenuItem
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
 
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
@@ -248,6 +249,20 @@ class FilesContent(
         }
     }
 
+    fun show(guest: String) {
+        val proot = screen.host.runtime.proot
+        val home = proot.account.home
+        val storage = dev.omalauncher.storage.PhoneStorage.GUEST
+        val name = guest.trimEnd('/').substringAfterLast('/')
+        val place =
+            when {
+                guest == storage || guest.startsWith("$storage/") -> Place(phoneRoot + guest.removePrefix(storage), name, false)
+                guest == home || guest.startsWith("$home/") -> Place(proot.home.path + guest.removePrefix(home), name, true)
+                else -> return
+            }
+        go(place)
+    }
+
     override fun park(): (DeskScreen) -> DeskContent? {
         val at = location
         return { s -> FilesContent(s, icon).also { it.go(at, remember = false) } }
@@ -322,11 +337,27 @@ class FilesContent(
 
     private fun full(item: Item) = location.path.trimEnd('/') + "/" + item.name
 
+    private fun guest(item: Item): String? {
+        val proot = screen.host.runtime.proot
+        if (location.linux) return proot.account.home + full(item).removePrefix(proot.home.path)
+        if (!dev.omalauncher.storage.PhoneStorage.supported() || !full(item).startsWith(phoneRoot)) return null
+        return dev.omalauncher.storage.PhoneStorage.GUEST + full(item).removePrefix(phoneRoot)
+    }
+
     private fun open(item: Item) {
         if (item.directory) return go(Place(full(item), item.name, location.linux))
+        val guest = guest(item)
+        val defaults = screen.host.defaults
+        if (guest == null || !screen.host.runtime.linuxReady) return openOnPhone(item)
+        screen.host.scope.launch {
+            val handler = defaults.handler(defaults.type(guest))
+            if (handler != null) defaults.open(handler.entry, guest) else openOnPhone(item)
+        }
+    }
+
+    private fun openOnPhone(item: Item) {
         if (location.linux) {
-            val guest = screen.host.runtime.proot.account.home + full(item).removePrefix(screen.host.runtime.proot.home.path)
-            screen.host.runtime.launchApp("xdg-open " + shellQuote(guest))
+            guest(item)?.let { screen.host.runtime.launchApp("xdg-open " + shellQuote(it)) }
             return
         }
         val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(item.name.substringAfterLast('.', "").lowercase()) ?: "*/*"
@@ -334,6 +365,36 @@ class FilesContent(
             val uri = shell.mediaUri(full(item)) ?: Uri.fromFile(File(full(item))).toString()
             val intent = Intent(Intent.ACTION_VIEW).setDataAndType(Uri.parse(uri), mime)
             rootView.post { screen.openIntent(intent, listOf("-d", uri, "-t", mime, "--grant-read-uri-permission"), item.name) }
+        }
+    }
+
+    private fun openWith(
+        item: Item,
+        at: Rect,
+        always: Boolean,
+    ) {
+        val guest = guest(item) ?: return openOnPhone(item)
+        val defaults = screen.host.defaults
+        screen.host.scope.launch {
+            val type = defaults.type(guest)
+            val current = defaults.handler(type)?.entry
+            val apps = defaults.openers(type)
+            val items =
+                apps.map { app ->
+                    MenuItem(app.name, checked = always && app.entry == current) {
+                        screen.host.scope.launch {
+                            if (always) defaults.choose(type, app.entry)
+                            defaults.open(app.entry, guest)
+                        }
+                    }
+                } +
+                    MenuItem(context.getString(R.string.desk_files_android_app), separatorBefore = apps.isNotEmpty(), checked = always && current == null) {
+                        screen.host.scope.launch {
+                            if (always) defaults.choose(type, dev.omalauncher.linux.LinuxDefaults.ANDROID)
+                            openOnPhone(item)
+                        }
+                    }
+            screen.showMenu(items, at)
         }
     }
 
@@ -348,6 +409,10 @@ class FilesContent(
             buildList {
                 if (item != null) {
                     add(MenuItem(context.getString(R.string.desk_files_open)) { open(item) })
+                    if (!item.directory && screen.host.runtime.linuxReady) {
+                        add(MenuItem(context.getString(R.string.desk_files_open_with)) { openWith(item, Rect(x, y, x, y), always = false) })
+                        add(MenuItem(context.getString(R.string.desk_files_always_with)) { openWith(item, Rect(x, y, x, y), always = true) })
+                    }
                     add(MenuItem(context.getString(R.string.desk_files_rename), separatorBefore = true) { rename(item) })
                     add(MenuItem(context.getString(R.string.desk_files_delete)) { delete(item) })
                     add(MenuItem(context.getString(R.string.desk_files_copy_path), separatorBefore = true) { copyPath(item) })

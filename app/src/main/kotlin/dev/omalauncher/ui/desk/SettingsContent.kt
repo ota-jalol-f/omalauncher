@@ -11,11 +11,13 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import dev.omalauncher.R
+import dev.omalauncher.linux.LinuxDefaults
 import dev.omalauncher.ui.desk.chrome.DeskSlider
 import dev.omalauncher.ui.desk.chrome.DeskStyle
 import dev.omalauncher.ui.desk.chrome.Glyph
 import dev.omalauncher.ui.desk.chrome.MenuItem
 import dev.omalauncher.ui.desk.chrome.WrapLayout
+import kotlinx.coroutines.launch
 import kotlin.concurrent.thread
 import kotlin.math.roundToInt
 
@@ -107,6 +109,24 @@ class SettingsContent(
             toggle(prefs.dockAutoHide) {
                 prefs.dockAutoHide = it
                 screen.rebuildChrome()
+            }
+        }
+        if (host.runtime.linuxReady) {
+            row(R.string.desk_settings_browser, s(R.string.desk_settings_browser_note)) {
+                val box = LinearLayout(context).apply { minimumHeight = style.dp(30) }
+                host.scope.launch {
+                    val options = listOf(LinuxDefaults.ANDROID to s(R.string.desk_browser_android)) + host.defaults.browsers().map { it.entry to it.name }
+                    val now = host.defaults.browser()
+                    box.addView(
+                        chooser(options, now) { entry ->
+                            host.scope.launch {
+                                host.defaults.chooseBrowser(entry)
+                                build()
+                            }
+                        },
+                    )
+                }
+                box
             }
         }
 

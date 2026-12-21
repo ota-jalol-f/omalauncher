@@ -197,4 +197,10 @@
     <string name="desk_privacy_camera">Caméra activée</string>
     <string name="desk_privacy_microphone">Micro activé</string>
     <string name="desk_assistant">Assistant</string>
+    <string name="desk_settings_browser">Navigateur par défaut</string>
+    <string name="desk_settings_browser_note">Où s’ouvrent les liens des applis Linux</string>
+    <string name="desk_browser_android">Navigateur Android</string>
+    <string name="desk_files_open_with">Ouvrir avec</string>
+    <string name="desk_files_always_with">Toujours ouvrir avec</string>
+    <string name="desk_files_android_app">Appli Android</string>
 </resources>

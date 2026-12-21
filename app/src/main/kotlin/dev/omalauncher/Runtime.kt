@@ -982,6 +982,7 @@ class Runtime(
     }
 
     fun openFiles(path: String? = null) {
+        if (desk.openFiles(path)) return
         InstantActivity.startInstantly(context, Intent(context, FilesActivity::class.java).putExtra(FilesActivity.EXTRA_PATH, path))
     }
 

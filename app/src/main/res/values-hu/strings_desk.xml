@@ -196,4 +196,10 @@
     <string name="desk_privacy_camera">A kamera be van kapcsolva</string>
     <string name="desk_privacy_microphone">A mikrofon be van kapcsolva</string>
     <string name="desk_assistant">Asszisztens</string>
+    <string name="desk_settings_browser">Alapértelmezett böngésző</string>
+    <string name="desk_settings_browser_note">Hol nyílnak meg a Linux-appok linkjei</string>
+    <string name="desk_browser_android">Android-böngésző</string>
+    <string name="desk_files_open_with">Megnyitás ezzel</string>
+    <string name="desk_files_always_with">Mindig ezzel nyissa meg</string>
+    <string name="desk_files_android_app">Android-app</string>
 </resources>

@@ -195,4 +195,10 @@
     <string name="desk_privacy_camera">Camera đang bật</string>
     <string name="desk_privacy_microphone">Micrô đang bật</string>
     <string name="desk_assistant">Trợ lý</string>
+    <string name="desk_settings_browser">Trình duyệt mặc định</string>
+    <string name="desk_settings_browser_note">Nơi mở liên kết từ ứng dụng Linux</string>
+    <string name="desk_browser_android">Trình duyệt Android</string>
+    <string name="desk_files_open_with">Mở bằng</string>
+    <string name="desk_files_always_with">Luôn mở bằng</string>
+    <string name="desk_files_android_app">Ứng dụng Android</string>
 </resources>

@@ -195,4 +195,10 @@
     <string name="desk_privacy_camera">摄像头已开启</string>
     <string name="desk_privacy_microphone">麦克风已开启</string>
     <string name="desk_assistant">助手</string>
+    <string name="desk_settings_browser">默认浏览器</string>
+    <string name="desk_settings_browser_note">Linux 应用中的链接在哪里打开</string>
+    <string name="desk_browser_android">Android 浏览器</string>
+    <string name="desk_files_open_with">打开方式</string>
+    <string name="desk_files_always_with">始终使用此方式打开</string>
+    <string name="desk_files_android_app">Android 应用</string>
 </resources>

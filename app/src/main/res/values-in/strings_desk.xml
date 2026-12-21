@@ -195,4 +195,10 @@
     <string name="desk_privacy_camera">Kamera aktif</string>
     <string name="desk_privacy_microphone">Mikrofon aktif</string>
     <string name="desk_assistant">Asisten</string>
+    <string name="desk_settings_browser">Browser default</string>
+    <string name="desk_settings_browser_note">Tempat tautan dari aplikasi Linux dibuka</string>
+    <string name="desk_browser_android">Browser Android</string>
+    <string name="desk_files_open_with">Buka dengan</string>
+    <string name="desk_files_always_with">Selalu buka dengan</string>
+    <string name="desk_files_android_app">Aplikasi Android</string>
 </resources>
