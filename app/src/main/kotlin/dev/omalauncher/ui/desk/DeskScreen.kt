@@ -609,7 +609,8 @@ class DeskScreen(
 
     private fun openAssistant() {
         val label = ui.getString(R.string.desk_assistant)
-        openAndroid("assistant", listOf("-n", "${ui.packageName}/${host.runtime.voiceActivity.name}"), label, ui.applicationInfo.loadIcon(ui.packageManager))
+        host.pending = android.content.Intent(ui, host.runtime.voiceActivity).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        openAndroid("assistant", listOf("-n", "${ui.packageName}/${dev.omalauncher.DeskIntentActivity::class.java.name}"), label, ui.applicationInfo.loadIcon(ui.packageManager))
     }
 
     fun showNotice(text: String) {

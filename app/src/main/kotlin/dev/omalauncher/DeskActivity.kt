@@ -20,7 +20,6 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -61,13 +60,12 @@ class DeskActivity :
     private lateinit var status: TextView
     private lateinit var shellChip: TextView
     private lateinit var hint: TextView
-    private lateinit var keys: EditText
+    private lateinit var keys: dev.omalauncher.ui.desk.TypingField
     private var screen: DeskScreen? = null
     private val focusShare = FocusShare(this, { e -> hardwareKey(e) }) { screen?.back() }
     private val imagePicker = ImagePicker(this) { host.runtime }
     private var darkened = false
     private lateinit var cover: View
-    private var clearing = false
     private val xs = FloatArray(10)
     private val ys = FloatArray(10)
 
@@ -160,7 +158,7 @@ class DeskActivity :
         )
         main.addView(row, if (sideways) LinearLayout.LayoutParams(style.dp(76), LinearLayout.LayoutParams.MATCH_PARENT) else LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         column.addView(main, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        keys = EditText(this)
+        keys = dev.omalauncher.ui.desk.TypingField(this)
         keys.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_MULTI_LINE
         keys.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         keys.alpha = 0.01f
@@ -179,14 +177,12 @@ class DeskActivity :
                     before: Int,
                     count: Int,
                 ) {
-                    if (!clearing && count > 0) screen?.text(s.subSequence(start, start + count))
+                    if (!keys.clearing && count > 0) screen?.text(s.subSequence(start, start + count))
                 }
 
                 override fun afterTextChanged(e: Editable) {
-                    if (clearing || e.isEmpty()) return
-                    clearing = true
-                    e.clear()
-                    clearing = false
+                    if (keys.clearing || e.isEmpty()) return
+                    keys.handOver(e)
                 }
             },
         )
