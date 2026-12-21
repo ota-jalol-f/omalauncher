@@ -44,6 +44,8 @@ class ScreenShare(
     )
 
     private val running = ConcurrentHashMap<String, Running>()
+    private var allowedApp: String? = null
+    private var allowedAt = 0L
     private val main = Handler(Looper.getMainLooper())
 
     override fun share(
@@ -52,9 +54,16 @@ class ScreenShare(
         answer: (ScreenStream?) -> Unit,
     ) {
         main.post {
+            val start = { thread(name = "screen-share") { answer(runCatching { begin(session) }.onFailure { Log.w(TAG, "can't share the screen", it) }.getOrNull()) } }
+            if (app == allowedApp && SystemClock.uptimeMillis() - allowedAt < ALLOWED_MS) {
+                start()
+                return@post
+            }
             ask(app) { yes ->
                 if (!yes) return@ask answer(null)
-                thread(name = "screen-share") { answer(runCatching { begin(session) }.onFailure { Log.w(TAG, "can't share the screen", it) }.getOrNull()) }
+                allowedApp = app
+                allowedAt = SystemClock.uptimeMillis()
+                start()
             }
         }
     }
@@ -162,5 +171,6 @@ class ScreenShare(
         const val LONGEST = 1920
         const val NODE_TRIES = 25
         const val NODE_WAIT_MS = 200L
+        const val ALLOWED_MS = 60_000L
     }
 }
