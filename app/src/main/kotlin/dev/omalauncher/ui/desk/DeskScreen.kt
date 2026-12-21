@@ -893,9 +893,8 @@ class DeskScreen(
         y: Float,
     ): Boolean {
         val m = menu ?: return false
-        if (!m.showing || m.childCount == 0) return false
-        val list = m.getChildAt(0)
-        return x >= list.x && y >= list.y && x < list.x + list.width && y < list.y + list.height
+        if (!m.showing) return false
+        return (0 until m.childCount).map(m::getChildAt).any { x >= it.x && y >= it.y && x < it.x + it.width && y < it.y + it.height }
     }
 
     private fun contextMenuAt(
