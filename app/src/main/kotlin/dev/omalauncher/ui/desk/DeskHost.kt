@@ -33,8 +33,9 @@ class DeskHost(
     val prefs = DeskPrefs(context)
     val monitorMode = MonitorMode(this)
     val shell = ShellLink()
-    val apps = DeskApps(context, runtime)
-    val sound = DeskSound(context, shell, prefs, { monitor()?.name }, { soundChanged() }, { screen?.volumeChanged() })
+    val strings = DeskStrings(context, prefs)
+    val apps = DeskApps(context, runtime, strings)
+    val sound = DeskSound(context, shell, prefs, strings, { monitor()?.name }, { soundChanged() }, { screen?.volumeChanged() })
     val wallpapers = DeskWallpapers(context, runtime, prefs)
     val agent = DeskAgent(this)
     val network = DeskNetwork(context) { screen?.networkChanged() }

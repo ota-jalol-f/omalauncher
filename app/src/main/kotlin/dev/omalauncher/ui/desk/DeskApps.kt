@@ -31,6 +31,7 @@ class DeskApp(
 class DeskApps(
     private val context: Context,
     private val runtime: Runtime,
+    private val strings: DeskStrings,
 ) {
     private var android: List<DeskApp> = emptyList()
     private val icons = HashMap<String, Drawable>()
@@ -57,9 +58,9 @@ class DeskApps(
 
     fun builtIns(): List<DeskApp> =
         buildList {
-            add(DeskApp(FILES, context.getString(R.string.desk_files), AppTile(Glyph(Glyph.Kind.FOLDER, 0xFFFFFFFF.toInt(), 1.8f), 0xFF3D8BFD.toInt()), DeskApp.Kind.BUILT_IN))
-            if (runtime.linuxReady) add(DeskApp(TERMINAL, context.getString(R.string.desk_terminal), AppTile(Glyph(Glyph.Kind.TERMINAL, 0xFFFFFFFF.toInt(), 1.8f), 0xFF2B2D35.toInt()), DeskApp.Kind.BUILT_IN))
-            add(DeskApp(SETTINGS, context.getString(R.string.desk_settings), AppTile(Glyph(Glyph.Kind.GEAR, 0xFFFFFFFF.toInt(), 1.8f), 0xFF6E6E78.toInt()), DeskApp.Kind.BUILT_IN))
+            add(DeskApp(FILES, strings.get(R.string.desk_files), AppTile(Glyph(Glyph.Kind.FOLDER, 0xFFFFFFFF.toInt(), 1.8f), 0xFF3D8BFD.toInt()), DeskApp.Kind.BUILT_IN))
+            if (runtime.linuxReady) add(DeskApp(TERMINAL, strings.get(R.string.desk_terminal), AppTile(Glyph(Glyph.Kind.TERMINAL, 0xFFFFFFFF.toInt(), 1.8f), 0xFF2B2D35.toInt()), DeskApp.Kind.BUILT_IN))
+            add(DeskApp(SETTINGS, strings.get(R.string.desk_settings), AppTile(Glyph(Glyph.Kind.GEAR, 0xFFFFFFFF.toInt(), 1.8f), 0xFF6E6E78.toInt()), DeskApp.Kind.BUILT_IN))
         }
 
     fun linux(): List<DeskApp> =

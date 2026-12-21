@@ -21,6 +21,7 @@ class DeskSound(
     private val context: Context,
     private val shell: ShellLink,
     private val prefs: DeskPrefs,
+    private val strings: DeskStrings,
     private val monitorName: () -> String?,
     private val changed: () -> Unit,
     private val volumeChanged: () -> Unit,
@@ -67,13 +68,13 @@ class DeskSound(
         }
 
     fun outputs(): List<Device> {
-        val list = arrayListOf(Device(0, context.getString(R.string.desk_sound_auto)))
+        val list = arrayListOf(Device(0, strings.get(R.string.desk_sound_auto)))
         val seen = HashSet<String>()
         for (d in audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
             val kind = kind(d) ?: continue
             val phone = d.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
-            val name = if (phone) context.getString(kind) else monitorName().takeIf { kind == R.string.desk_sound_monitor } ?: d.productName.toString()
-            if (seen.add("${d.type}/${d.address}/$name")) list += Device(d.id, if (phone) name else context.getString(kind) + ": " + name, name)
+            val name = if (phone) strings.get(kind) else monitorName().takeIf { kind == R.string.desk_sound_monitor } ?: d.productName.toString()
+            if (seen.add("${d.type}/${d.address}/$name")) list += Device(d.id, if (phone) name else strings.get(kind) + ": " + name, name)
         }
         return list
     }
@@ -99,9 +100,9 @@ class DeskSound(
     }
 
     private fun input(d: AudioDeviceInfo): String? {
-        if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) return context.getString(R.string.desk_sound_phone)
+        if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) return strings.get(R.string.desk_sound_phone)
         val kind = if (d.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO) R.string.desk_sound_bluetooth else kind(d)
-        return kind?.let { context.getString(it) + ": " + d.productName }
+        return kind?.let { strings.get(it) + ": " + d.productName }
     }
 
     private fun microphoneKey(d: AudioDeviceInfo) = if (d.type == AudioDeviceInfo.TYPE_BUILTIN_MIC) PHONE else "${d.type}/${d.productName}"
@@ -111,7 +112,7 @@ class DeskSound(
             .filter { input(it) != null && it.address != DeskProtocol.BACK_MICROPHONE }
             .distinctBy(::microphoneKey)
 
-    fun microphones(): List<Device> = listOf(Device(0, context.getString(R.string.desk_sound_auto))) + inputDevices().map { Device(it.id, input(it).orEmpty()) }
+    fun microphones(): List<Device> = listOf(Device(0, strings.get(R.string.desk_sound_auto))) + inputDevices().map { Device(it.id, input(it).orEmpty()) }
 
     fun microphone(): Int = inputDevices().firstOrNull { microphoneKey(it) == prefs.microphone }?.id ?: 0
 

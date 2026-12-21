@@ -8,6 +8,18 @@ import java.util.Locale
 
 val DESK_LANGUAGES = listOf("en", "ar", "cs", "de", "es", "fa", "fr", "hu", "id", "it", "ja", "ko", "pl", "pt", "ru", "th", "tr", "uk", "vi", "zh-Hans", "zh-Hant")
 
+class DeskStrings(
+    private val base: Context,
+    private val prefs: DeskPrefs,
+) {
+    @Volatile private var made: Pair<String, Context>? = null
+
+    val context: Context
+        get() = prefs.language.let { tag -> made?.takeIf { it.first == tag }?.second ?: deskContext(base, tag).also { made = tag to it } }
+
+    fun get(id: Int): String = context.getString(id)
+}
+
 fun deskContext(
     base: Context,
     tag: String,
