@@ -16,6 +16,7 @@ import java.io.InputStream
 class ShellLink {
     var onPower: () -> Unit = {}
     var onHardwareKey: (device: Int, code: Int, value: Int) -> Unit = { _, _, _ -> }
+    var onMouse: (dx: Int, dy: Int, wheel: Int, sideways: Int, buttons: Int) -> Unit = { _, _, _, _, _ -> }
 
     val token =
         object : Binder() {
@@ -33,6 +34,7 @@ class ShellLink {
                         val value = data.readInt()
                         main.post { onHardwareKey(device, key, value) }
                     }
+                    DeskProtocol.EVENT_MOUSE -> onMouse(data.readInt(), data.readInt(), data.readInt(), data.readInt(), data.readInt())
                     else -> return super.onTransact(code, data, reply, flags)
                 }
                 return true

@@ -15,6 +15,11 @@ internal object EventNode {
         into: IntArray,
     ): Int
 
+    @JvmStatic external fun events(
+        fd: Int,
+        into: IntArray,
+    ): Int
+
     @JvmStatic external fun create(
         name: String,
         vendor: Int,

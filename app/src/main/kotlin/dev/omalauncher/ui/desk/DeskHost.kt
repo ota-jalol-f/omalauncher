@@ -39,6 +39,7 @@ class DeskHost(
     val agent = DeskAgent(this)
     val network = DeskNetwork(context) { screen?.networkChanged() }
     val bluetooth = DeskBluetooth(context) { screen?.bluetoothChanged() }
+    private val mouse = DeskMouse({ screen }) { prefs.pointerSpeed }
     val starter = dev.omalauncher.desk.shell.ShellStarter(context, shell) { main.post { starterChanged() } }
     val screenshots = Screenshots(this)
     var pending: Intent? = null
@@ -61,6 +62,16 @@ class DeskHost(
     private val settingsWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
 
     init {
+        context.getSystemService(android.hardware.input.InputManager::class.java).registerInputDeviceListener(
+            object : android.hardware.input.InputManager.InputDeviceListener {
+                override fun onInputDeviceAdded(id: Int) = applyKeyboards()
+
+                override fun onInputDeviceRemoved(id: Int) = Unit
+
+                override fun onInputDeviceChanged(id: Int) = Unit
+            },
+            android.os.Handler(android.os.Looper.getMainLooper()),
+        )
         runtime.wm.asked = { window, what -> contentOf(window)?.asked(what) != null }
         runtime.services.trayChanged = { screen?.showTray() }
         runtime.wm.activated = { window -> screen?.run { windows.firstOrNull { (it.content as? LinuxContent)?.toplevel === window }?.let(::focus) } }
@@ -99,6 +110,7 @@ class DeskHost(
         }
         shell.onPower = { powerPressed() }
         shell.onHardwareKey = hardware::key
+        shell.onMouse = mouse::arrived
         applyPowerKey()
     }
 

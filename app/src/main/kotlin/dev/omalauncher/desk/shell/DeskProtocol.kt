@@ -33,6 +33,7 @@ object DeskProtocol {
 
     const val EVENT_POWER_PRESSED = 1
     const val EVENT_HARDWARE_KEY = 2
+    const val EVENT_MOUSE = 3
     const val POWER_SETTING = "power_button_short_press"
 
     const val KEYBOARD_NAME = "Omalauncher desk keyboard"

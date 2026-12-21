@@ -53,6 +53,7 @@ object DeskShell {
     private val handler by lazy { Handler(Looper.getMainLooper()) }
     private val microphones by lazy { Microphones(audio, handler, ::log) }
     private val hardwareKeys by lazy { HardwareKeys(appLibraries(), handler, ::log, ::hardwareKey) }
+    private val hardwareMice by lazy { HardwareMice({ hardwareKeys.ready }, ::log, ::mouseMoved) }
     private val setDisplay: Method = InputEvent::class.java.getMethod("setDisplayId", Int::class.javaPrimitiveType)
     private val virtual = HashMap<Int, VirtualDisplay>()
     private val imePolicies = HashSet<Int>()
@@ -230,7 +231,11 @@ object DeskShell {
                 val id = data.readInt()
                 data.readFileDescriptor()?.let { Screenshot.write(displays, id, it) }
             }
-            DeskProtocol.KEYBOARDS -> hardwareKeys.hold(data.readInt() == 1)
+            DeskProtocol.KEYBOARDS -> {
+                val on = data.readInt() == 1
+                hardwareKeys.hold(on)
+                hardwareMice.hold(on)
+            }
             DeskProtocol.MICROPHONE -> {
                 val device = data.readInt()
                 handler.post { microphones.use(device) }
@@ -428,6 +433,24 @@ object DeskShell {
         data.recycle()
     }
 
+    private fun mouseMoved(
+        dx: Int,
+        dy: Int,
+        wheel: Int,
+        sideways: Int,
+        buttons: Int,
+    ) {
+        val target = app ?: return
+        val data = Parcel.obtain()
+        data.writeInt(dx)
+        data.writeInt(dy)
+        data.writeInt(wheel)
+        data.writeInt(sideways)
+        data.writeInt(buttons)
+        runCatching { target.transact(DeskProtocol.EVENT_MOUSE, data, null, IBinder.FLAG_ONEWAY) }
+        data.recycle()
+    }
+
     private fun hardwareKey(
         device: Int,
         code: Int,
@@ -467,6 +490,7 @@ object DeskShell {
 
     private fun cleanUp() {
         hardwareKeys.hold(false)
+        hardwareMice.hold(false)
         releasePower()
         val all = synchronized(virtual) { virtual.values.toList().also { virtual.clear() } }
         all.forEach { it.release() }

@@ -60,6 +60,30 @@ JNIEXPORT jint JNICALL FN(read)(JNIEnv *env, jclass cls, jint fd, jintArray into
     return n;
 }
 
+JNIEXPORT jint JNICALL FN(events)(JNIEnv *env, jclass cls, jint fd, jintArray into) {
+    (void) cls;
+    struct input_event events[64];
+    jint out[3 * 64];
+    jsize room = (*env)->GetArrayLength(env, into) / 3;
+    struct pollfd wait = {.fd = fd, .events = POLLIN};
+    int ready = poll(&wait, 1, 300);
+    if (ready < 0) return errno == EINTR ? 0 : -errno;
+    if (ready == 0) return 0;
+    if (wait.revents & (POLLERR | POLLHUP)) return -ENODEV;
+    ssize_t got = read(fd, events, sizeof events);
+    if (got < 0) return errno == EAGAIN || errno == EINTR ? 0 : -errno;
+    int n = 0;
+    for (size_t i = 0; i < (size_t) got / sizeof *events && n < room && n < 64; i++) {
+        if (events[i].type != EV_KEY && events[i].type != EV_REL && events[i].type != EV_SYN) continue;
+        out[3 * n] = events[i].type;
+        out[3 * n + 1] = events[i].code;
+        out[3 * n + 2] = events[i].value;
+        n++;
+    }
+    (*env)->SetIntArrayRegion(env, into, 0, 3 * n, out);
+    return n;
+}
+
 JNIEXPORT jint JNICALL FN(create)(JNIEnv *env, jclass cls, jstring name, jint vendor, jint product) {
     (void) cls;
     int fd = open("/dev/uinput", O_WRONLY | O_CLOEXEC);

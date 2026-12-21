@@ -14,7 +14,7 @@ internal class HardwareKeys(
     private val log: (String) -> Unit,
     private val key: (device: Int, code: Int, value: Int) -> Unit,
 ) {
-    private val ready = runCatching { System.load(File(libraries, "libdeskkeys.so").path) }.onFailure { log("no keyboards: $it") }.isSuccess
+    val ready = runCatching { System.load(File(libraries, "libdeskkeys.so").path) }.onFailure { log("no keyboards: $it") }.isSuccess
     private val held = HashMap<String, Held>()
     private var twin = NONE
     private val twinDown = HashSet<Int>()

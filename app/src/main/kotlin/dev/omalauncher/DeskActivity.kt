@@ -13,7 +13,6 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.InputDevice
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
@@ -63,16 +62,6 @@ class DeskActivity :
     private lateinit var shellChip: TextView
     private lateinit var hint: TextView
     private lateinit var keys: EditText
-    private lateinit var padView: View
-    private val inputs by lazy { getSystemService(android.hardware.input.InputManager::class.java) }
-    private val mice =
-        object : android.hardware.input.InputManager.InputDeviceListener {
-            override fun onInputDeviceAdded(id: Int) = captureMouse()
-
-            override fun onInputDeviceRemoved(id: Int) = captureMouse()
-
-            override fun onInputDeviceChanged(id: Int) = captureMouse()
-        }
     private var screen: DeskScreen? = null
     private val focusShare = FocusShare(this, { e -> hardwareKey(e) }) { screen?.back() }
     private val imagePicker = ImagePicker(this) { host.runtime }
@@ -119,49 +108,6 @@ class DeskActivity :
         monitorChanged()
         shellChanged()
         if (!host.shell.up && host.starter.paired) host.startShell(byUser = false)
-        inputs.registerInputDeviceListener(mice, main)
-    }
-
-    private fun mouseConnected() =
-        InputDevice.getDeviceIds().any { id ->
-            InputDevice.getDevice(id)?.let { !it.isVirtual && it.isExternal && it.supportsSource(InputDevice.SOURCE_MOUSE) } == true
-        }
-
-    private fun captureMouse() {
-        if (!::padView.isInitialized) return
-        val wanted = resumed && screen != null && hasWindowFocus() && mouseConnected()
-        if (wanted == padView.hasPointerCapture()) return
-        if (wanted) {
-            if (!keys.hasFocus()) {
-                padView.isFocusable = true
-                padView.requestFocus()
-            }
-            (if (keys.hasFocus()) keys else padView).requestPointerCapture()
-        } else {
-            padView.releasePointerCapture()
-            keys.releasePointerCapture()
-        }
-    }
-
-    private fun mouse(e: MotionEvent): Boolean {
-        val s = screen ?: return false
-        wake()
-        when (e.actionMasked) {
-            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_HOVER_MOVE -> {
-                val speed = host.prefs.pointerSpeed
-                for (i in 0 until e.historySize) s.move(e.getHistoricalX(i) * speed, e.getHistoricalY(i) * speed)
-                s.move(e.x * speed, e.y * speed)
-            }
-            MotionEvent.ACTION_BUTTON_PRESS -> MOUSE_BUTTONS[e.actionButton]?.let { s.button(it, true) }
-            MotionEvent.ACTION_BUTTON_RELEASE -> MOUSE_BUTTONS[e.actionButton]?.let { s.button(it, false) }
-            MotionEvent.ACTION_SCROLL -> s.scroll(e.getAxisValue(MotionEvent.AXIS_HSCROLL), e.getAxisValue(MotionEvent.AXIS_VSCROLL))
-        }
-        return true
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        captureMouse()
     }
 
     private fun orientation() = if (host.prefs.padSideways) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -180,8 +126,6 @@ class DeskActivity :
                 }
             }
         pad.background = style.round(0xFF17171B.toInt(), 22f, 0x14FFFFFF)
-        padView = pad
-        pad.setOnCapturedPointerListener { _, e -> mouse(e) }
         val padBox = FrameLayout(this)
         padBox.addView(pad, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
         hint = style.text(getString(R.string.desk_pad_hint), 13f, 0xFF4A4A52.toInt())
@@ -217,7 +161,6 @@ class DeskActivity :
         main.addView(row, if (sideways) LinearLayout.LayoutParams(style.dp(76), LinearLayout.LayoutParams.MATCH_PARENT) else LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
         column.addView(main, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         keys = EditText(this)
-        keys.setOnCapturedPointerListener { _, e -> mouse(e) }
         keys.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_FLAG_MULTI_LINE
         keys.imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         keys.alpha = 0.01f
@@ -550,7 +493,6 @@ class DeskActivity :
         shellChanged()
         if (darkOnResume) dark(true)
         darkOnResume = false
-        captureMouse()
     }
 
     override fun onPause() {
@@ -564,7 +506,6 @@ class DeskActivity :
     }
 
     override fun onDestroy() {
-        inputs.unregisterInputDeviceListener(mice)
         main.removeCallbacks(idle)
         main.removeCallbacks(leave)
         dark(false)
@@ -584,11 +525,5 @@ class DeskActivity :
         const val IDLE_MS = 30_000L
         const val PICK_WALLPAPER = 2
         const val ASK_MICROPHONE = 3
-        private val MOUSE_BUTTONS =
-            mapOf(
-                MotionEvent.BUTTON_PRIMARY to Touchpad.BUTTON_PRIMARY,
-                MotionEvent.BUTTON_SECONDARY to Touchpad.BUTTON_SECONDARY,
-                MotionEvent.BUTTON_TERTIARY to Touchpad.BUTTON_TERTIARY,
-            )
     }
 }
