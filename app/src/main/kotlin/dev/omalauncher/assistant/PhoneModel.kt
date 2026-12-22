@@ -29,7 +29,7 @@ internal object PhoneModel {
             "phone-model",
             "phone-model",
             listOf(
-                Part(MAIN, "$HF/Qwen3.5-4B-GGUF/resolve/main/$MAIN", 2_740_937_888, "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"),
+                Part(MAIN, "$HF/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/$MAIN", 2_740_937_888, "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"),
             ),
             pref = "phone-model",
         )

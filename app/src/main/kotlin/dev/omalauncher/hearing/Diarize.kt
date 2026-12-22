@@ -29,7 +29,7 @@ internal object Diarize {
         ModelFiles(
             "speaker-segmentation",
             "speaker-segmentation",
-            listOf(Part(FILE, "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/main/model.int8.onnx", 1_540_506, "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d")),
+            listOf(Part(FILE, "https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/resolve/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/model.int8.onnx", 1_540_506, "d582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d")),
             "speaker-segmentation",
         )
 

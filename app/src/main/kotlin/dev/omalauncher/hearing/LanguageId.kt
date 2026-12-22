@@ -15,7 +15,7 @@ internal object LanguageId {
 
     const val NAME = "Whisper tiny"
 
-    private const val HF = "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-tiny/resolve/main"
+    private const val HF = "https://huggingface.co/csukuangfj/sherpa-onnx-whisper-tiny/resolve/65176e2deb88badc814a94058666cadccc29b61c"
 
     val files =
         ModelFiles(
