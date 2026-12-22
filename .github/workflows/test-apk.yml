@@ -73,7 +73,7 @@ jobs:
       - name: Build
         run: |
           mkdir -p out
-          name() { sed -i "s#<string name=\"app_name\">[^<]*</string>#<string name=\"app_name\">$1</string>#" app/src/foss/res/values/strings_fork.xml; }
+          name() { sed -i "s#<string name=\"app_name\">[^<]*</string>#<string name=\"app_name\">$1</string>#" app/src/foss/res/values*/strings_fork.xml; }
           name "Omalauncher test"
           ./gradlew :app:assembleFossDebug -PforkBuild=${{ github.run_number }}
           cp app/build/outputs/apk/foss/debug/*.apk out/omalauncher-test.apk
