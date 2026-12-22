@@ -23,8 +23,7 @@ android {
     ndkVersion = prootNdk
 
     defaultConfig {
-        applicationId = "dev.omalauncher"
-        applicationIdSuffix = ".test"
+        applicationId = "io.github.otajalolf.launcher"
         minSdk = 29
         targetSdk = 37
         versionCode = 60
@@ -253,6 +252,6 @@ android.defaultConfig { buildConfigField("String", "UPDATE_REPO", "\"ota-jalol-f
 providers.gradleProperty("forkBuild").orNull?.toInt()?.let { build ->
     android.defaultConfig {
         versionCode = versionCode!! * 1000 + build
-        versionName = "$versionName-test.$build"
+        versionName = "$versionName-fork.$build"
     }
 }

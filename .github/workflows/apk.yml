@@ -1,6 +1,6 @@
-name: test-apk
+name: apk
 
-# Signed with the DEBUG_KEYSTORE secret when set, so each build updates the last.
+# The fork's release build, signed with its own key (SIGNING_KEYSTORE), so each build installs over the last.
 on:
   push:
     branches: [linux-window-scale]
@@ -63,34 +63,22 @@ jobs:
           failed=$(grep -lE '<failure|<error ' app/build/test-results/*/*.xml owl/build/test-results/*/*.xml | grep -v 'TEST-dev.omalauncher.net.WebSocketConnectTest.xml' || true)
           [ -z "$failed" ] || { echo "failing tests:"; echo "$failed"; for x in $failed; do grep -A3 -E '<failure|<error ' "$x" | head -8; done; exit 1; }
 
-      - name: Add the signing key
+      - name: Signing key
         env:
-          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
-        run: if [ -n "$DEBUG_KEYSTORE" ]; then mkdir -p ~/.android && echo "$DEBUG_KEYSTORE" | base64 -d > ~/.android/debug.keystore; fi
-
-      # Two APKs from one commit: dev.omalauncher.test installs beside the real launcher to try it,
-      # dev.omalauncher replaces the real one once it works (after uninstalling a differently signed copy).
-      - name: Build
+          SIGNING_KEYSTORE: ${{ secrets.SIGNING_KEYSTORE }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
         run: |
-          mkdir -p out
-          name() { sed -i "s#<string name=\"app_name\">[^<]*</string>#<string name=\"app_name\">$1</string>#" app/src/foss/res/values*/strings_fork.xml; }
-          name "Omalauncher test"
-          ./gradlew :app:assembleFossDebug -PforkBuild=${{ github.run_number }}
-          cp app/build/outputs/apk/foss/debug/*.apk out/omalauncher-test.apk
-          name "Omalauncher"
-          sed -i '/applicationIdSuffix/d' app/build.gradle.kts
-          ./gradlew :app:assembleFossDebug -PforkBuild=${{ github.run_number }}
-          cp app/build/outputs/apk/foss/debug/*.apk out/omalauncher.apk
+          [ -n "$SIGNING_KEYSTORE" ] && [ -n "$SIGNING_PASSWORD" ] || { echo "the SIGNING_KEYSTORE and SIGNING_PASSWORD secrets are missing"; exit 1; }
+          echo "$SIGNING_KEYSTORE" | base64 -d > release.jks
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=launcher\nkeyPassword=%s\n' "$SIGNING_PASSWORD" "$SIGNING_PASSWORD" > keystore.properties
+
+      - name: Build
+        run: ./gradlew :app:assembleFossRelease -PforkBuild=${{ github.run_number }}
 
       - uses: actions/upload-artifact@v7
         with:
-          name: omalauncher-test-apk
-          path: out/omalauncher-test.apk
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: omalauncher-fork-apk
-          path: out/omalauncher.apk
+          name: oyna-apk
+          path: app/build/outputs/apk/foss/release/*.apk
 
       - name: Upload test reports
         if: failure()
