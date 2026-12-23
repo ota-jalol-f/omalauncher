@@ -249,6 +249,8 @@ dependencies {
 
 android.defaultConfig { buildConfigField("String", "UPDATE_REPO", "\"ota-jalol-f/omalauncher\"") }
 
+base.archivesName = "oyna"
+
 providers.gradleProperty("forkBuild").orNull?.toInt()?.let { build ->
     android.defaultConfig {
         versionCode = versionCode!! * 1000 + build
